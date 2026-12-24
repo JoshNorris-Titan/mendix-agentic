@@ -9,7 +9,7 @@
 // pushed or changed.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { netGit } from "./net-git.mjs";
+import { askServer } from "./net-git.mjs";
 
 // sp-merge.ps1's failure when it met the box and cancelled it (ui.ps1 Get-SignInRefusal, before or after the step had
 // started). Not the 11.17 connection's "answer Studio Pro's sign-in box first" (a box left for Josh, nothing cancelled).
@@ -30,7 +30,7 @@ export function windowsLeft(failed) {
 // the tracked files with changes (git status; untracked: every untracked file too), or null when git can't say
 export function trackedChanges(checkout, { timeoutMs = 15_000, untracked = false } = {}) {
   try {
-    const out = execFileSync("git", ["-C", checkout, "status", "--porcelain", "-z", `--untracked-files=${untracked ? "all" : "no"}`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
+    const out = execFileSync("git", ["-C", checkout, "status", "--porcelain", "-z", `--untracked-files=${untracked ? "all" : "no"}`], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: timeoutMs, windowsHide: true, maxBuffer: 1 << 28, env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" } });
     return out.split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l)).sort();
   } catch { return null; }
 }
@@ -38,10 +38,10 @@ export function trackedChanges(checkout, { timeoutMs = 15_000, untracked = false
 // git's view of a checkout, read-only. read(): { head, onBranch, server, open[, changed] }: head is the branch's own ref
 // (refs/heads/<branch>), not HEAD, so a detached HEAD left at the server's commit isn't read as the branch moving;
 // onBranch: HEAD is that branch (false when detached or on another); server: the branch on the server, asked of the
-// server (null when it can't be read, the 15 s limit included); open: a rebase or merge in progress.
+// server (null when it can't be read, its 60 s limit included); open: a rebase or merge in progress.
 // changed (with changes: true, for a commit): trackedChanges.
 // has(a, b): commit a is in b's history; count(range): rev-list --count of the range, or null.
-// Every git call has a 15 s limit and can't prompt (a server asking for a sign-in fails at once instead).
+// Every other git call has a 15 s limit and can't prompt (a server asking for a sign-in fails at once instead).
 export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_000, changes = false } = {}) {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
   const run = (a, stdio = ["ignore", "pipe", "pipe"]) => execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio, timeout: timeoutMs, env, windowsHide: true });
@@ -49,8 +49,8 @@ export function gitView(checkout, branch, { remote = "origin", timeoutMs = 15_00
   const read = () => {
     const head = g("rev-parse", "--verify", "-q", `refs/heads/${branch}`);
     const onBranch = g("symbolic-ref", "-q", "HEAD") === `refs/heads/${branch}`;
-    const asked = netGit(checkout, ["ls-remote", remote, `refs/heads/${branch}`], { timeoutMs });
-    const server = (asked.status === 0 ? asked.stdout.trim() : "").split(/\s/)[0] || null;
+    const asked = askServer(checkout, branch, { remote, tries: 1, ...(timeoutMs < 15_000 ? { timeoutMs } : {}) });
+    const server = asked.tip || null;
     const p = (x) => g("rev-parse", "--path-format=absolute", "--git-path", x);
     const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) || !!g("rev-parse", "-q", "--verify", "MERGE_HEAD");
     return changes ? { head, onBranch, server, open, changed: trackedChanges(checkout, { timeoutMs }) } : { head, onBranch, server, open };

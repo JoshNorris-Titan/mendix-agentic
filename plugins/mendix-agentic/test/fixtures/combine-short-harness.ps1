@@ -49,7 +49,7 @@ function G {
     'rev-parse refs/heads/main' { $script:git.head; break }
     'fetch -q --no-tags --refmap= origin refs/heads/main' { $script:git.fetched = $true; break }
     'rev-parse --abbrev-ref HEAD' { $script:git.branch; break }
-    'ls-remote origin refs/heads/*' { if ($script:git.server) { "$($script:git.server)`trefs/heads/main" }; break }
+    'ls-remote origin refs/heads/*' { if (-not $script:git.server) { $global:LASTEXITCODE = 128 } elseif ($script:git.server -ne 'no-branch') { "$($script:git.server)`trefs/heads/main" }; break }
     # theirs < mine < on-top-of-mine; someone-elses holds theirs only; those last two are known here once fetched;
     # never-known can't be fetched
     'merge-base --is-ancestor *' {
@@ -100,6 +100,7 @@ Case 'second-push-error-but-landed' @('Rebase complete') $rebase -push { $script
 Case 'second-push-nothing' @('Rebase complete') $rebase -push { }
 Case 'second-push-then-silent' @('Rebase complete') $rebase -push { $script:git.server = '' }
 Case 'colleague-on-top' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'on-top-of-mine' } }
+Case 'branch-gone' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'no-branch' } }
 Case 'tip-never-known' @('Rebase complete') $rebase @{ $press = { $script:git.server = 'never-known' } }
 # while Push is greyed out: the branch switched, the server moved
 Case 'branch-switched-while-waiting' @('Rebase complete') $rebase @{ $press = { After 12 { $script:git.branch = 'other' } } } -pushAfter 25

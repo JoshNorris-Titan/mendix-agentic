@@ -15,6 +15,7 @@ Theirs; $r.moved = Server-State
 X -C $checkout fetch -q origin; X -C $checkout rebase -q origin/main; $r.rebased = Server-State
 X -C $checkout push -q origin main; $r.pushed = Server-State
 Theirs; $r.newerOnTop = Server-State
+X -C $bare branch other; X -C $bare symbolic-ref HEAD refs/heads/other; X -C $bare branch -m main away; $r.gone = Server-State; X -C $bare branch -m away main
 X -C $checkout checkout -q --detach; $r.detached = Server-State; X -C $checkout checkout -q main
 X -C $checkout remote set-url origin "$Root\nope"; $r.unreachable = Server-State; X -C $checkout remote set-url origin $bare
 # a checkout whose own refspecs bring Studio Pro's notes, forced: the look must not overwrite one not pushed yet
@@ -23,5 +24,7 @@ X -C $checkout config --add remote.origin.fetch '+refs/notes/mx_metadata:refs/no
 X -C $checkout commit --allow-empty -qm mine2; X -C $checkout notes --ref=mx_metadata add -m meta HEAD
 Theirs; $r.movedWithNotes = Server-State; $r.note = G notes --ref=mx_metadata show HEAD
 X -C $checkout remote set-url origin $Silent
+# the 60 s wait cut to 5 for the test
+. ([scriptblock]::Create('function G {' + (Get-Command G).Definition.Replace('lowSpeedTime=60', 'lowSpeedTime=5') + '}'))
 $t = [Diagnostics.Stopwatch]::StartNew(); $r.silent = Server-State; $r.silentMs = $t.ElapsedMilliseconds
 $r | ConvertTo-Json -Compress

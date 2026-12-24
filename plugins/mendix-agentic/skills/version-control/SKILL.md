@@ -91,15 +91,18 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
     cleans its git store) and pushing with its own Push wasn't safe or didn't work. Run `push`; if the server is ahead,
     `pull` first. Never commit again. When the second push works, the step simply succeeds and says so.
     "Not pushed" is the server's own answer. When it couldn't be asked, the step says it couldn't tell: run `push` when
-    the server answers.
+    the server answers. A slow server is waited for: up to a minute without a word from it, and asked twice.
   - However Studio Pro's step ended, `commit` reads git at the end and exits 0 only when all of this is proven: this run
-    made the commit, on the branch it began on; the server has it; none of its files is still changed on disk; no window
-    is left open in Studio Pro. A step that failed can so end as "committed and pushed" (nothing to run), and one that
+    made the commit, on the branch it began on; the server has it; none of its files was left out of it; no window
+    of the step is left open in Studio Pro. Two things don't stop it and are said after the rest: a file changed again since the
+    commit, and windows that couldn't be looked at (look at Studio Pro before the next step). A step that failed can so end as "committed and pushed" (nothing to run), and one that
     "succeeded" can end as `REFUSED`, which says what is true, what isn't and what couldn't be told. Do what it says; when
     it says to read git log and tell Josh, run no commit or push first.
   - "NOT-COMBINED": the commit is here; nothing was combined or pushed. Run `pull`, then `push`.
   - "UNSAVED": Studio Pro asked to save changes first and was answered Cancel; the step (commit, combine, push or
     pull) didn't go ahead, and what was already done is said. Run the save command it gives, then what it says after it (the step again, or a push when the commit is already made).
+  - "a lock file stops git (<file>)": another git is at work in the checkout, or one was stopped. Nothing is deleted for
+    it. Wait and run the step again; still there with no git running, tell Josh.
   - An abort after a clash that failed on git's lock is pressed again, three times at most, before it says STILL OPEN.
 - **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
   refused outside a hands-off run.

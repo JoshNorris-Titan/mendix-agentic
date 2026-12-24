@@ -37,8 +37,8 @@ import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs"
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { describeAfterSignIn, gitView, metSignIn, trackedChanges, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
 import { findSignInBox } from "../../../lib/sign-in-box.mjs";
-import { NET, netGit } from "../../../lib/net-git.mjs";
-import { allProven, committedHere, localText, outcomeText, ownCommit } from "../../../lib/commit-outcome.mjs";
+import { askServer, fetchProblem, NET, netGit } from "../../../lib/net-git.mjs";
+import { allProven, committedHere, localText, notes, outcomeText, ownCommit } from "../../../lib/commit-outcome.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -84,7 +84,7 @@ const mpr = project.mprPath;
 if (!mpr || !fs.existsSync(mpr)) refuse(`no .mpr in ${checkout}`);
 // a command that asks the server has a time limit and can't prompt (lib/net-git.mjs)
 const git = (...a) => {
-  if (!NET.has(a[0])) return execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+  if (!NET.has(a[0])) return execFileSync("git", ["-C", checkout, ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 28 }).trim();
   const r = netGit(checkout, a);
   if (r.status !== 0) throw Object.assign(new Error(r.stderr || `git ${a[0]} failed`), r);
   return r.stdout.trim();
@@ -150,12 +150,13 @@ const ahead = () => Number(tryGit("rev-list", "--count", "@{u}..HEAD") ?? NaN);
 const behindBy = () => Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
 const HOW = { rebase: "REBASE (your work goes on top of the server's)", merge: "MERGE (both lines kept, joined by a merge commit)" };
 // What the server's branch has of a commit here, asked of the server: "has" (its tip, or under newer work), "lacks", or
-// "unknown" (it didn't answer, or its tip couldn't be fetched to look). Never said to be missing without its word. The fetch takes the
+// "unknown" (it didn't answer, or its tip couldn't be fetched to look). Never said to be missing without its word.
+// tip: its id, "" for no such branch, null when it didn't answer. The fetch takes the
 // branch's commits only: the checkout's own refspecs can carry Studio Pro's notes, and would overwrite unpushed ones.
 function serverSays(sha, branch) {
-  const said = tryGit("ls-remote", "origin", `refs/heads/${branch}`), tip = (said ?? "").split(/\s/)[0];
-  if (said == null || !sha) return { is: "unknown", tip };
-  if (!tip) return { is: "lacks", tip }; // it answered: no such branch there
+  const s = askServer(checkout, branch), tip = s.known ? s.tip : null;
+  if (tip === null || !sha) return { is: "unknown", tip };
+  if (!tip) return { is: "lacks", tip };
   if (tip === sha) return { is: "has", tip };
   if (tryGit("cat-file", "-e", `${tip}^{commit}`) == null) tryGit("fetch", "-q", "--no-tags", "--refmap=", "origin", `refs/heads/${branch}`);
   if (tryGit("cat-file", "-e", `${tip}^{commit}`) == null) return { is: "unknown", tip };
@@ -167,17 +168,22 @@ const stepSaid = (r) => (r.failed ?? r).replace(/^FAILED:\s*/, "").replace(/\. T
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 // Studio Pro's windows, read-only (lib/sign-in-box.mjs), or null when the look failed
 const windowsOpen = () => { const l = findSignInBox(mpr); return l.state === "failed" ? null : (l.windows ?? []).filter((n) => n && n !== "Notification Stack"); };
-// The windows a step left: those open now that weren't before it. A progress window goes by itself, and a busy Studio
-// Pro can't be looked at, so four looks. A window the step's own words call still open counts, whatever the look says.
+// The windows a step left, { left, look }: those open now that weren't before it. A progress window goes by itself, and
+// a busy Studio Pro can't be looked at, so four looks. A window the step's own words call still open counts, whatever
+// the look says. look: what couldn't be seen; with no look before the step, the windows open now may be older ones.
 async function windowsLeftBy(r, before) {
-  let left = null;
-  for (let i = 0; i < 4 && (!left || left.length); i++) {
+  let now = null, left = [];
+  for (let i = 0; i < 4 && (!now || left.length); i++) {
     if (i) await pause(3000);
-    const now = windowsOpen(), was = [...(before ?? [])];
-    left = now && now.filter((n) => { const k = was.indexOf(n); if (k >= 0) was.splice(k, 1); return k < 0; });
+    now = windowsOpen();
+    const was = [...(before ?? [])];
+    left = (now ?? []).filter((n) => { const k = was.indexOf(n); if (k >= 0) was.splice(k, 1); return k < 0; });
   }
+  const look = !now ? "Studio Pro's windows couldn't be looked at: look at Studio Pro before the next version-control step"
+    : !before && left.length ? `Open in Studio Pro, perhaps since before the step (it couldn't be looked at then): ${left.join(", ")}. Look at Studio Pro before the next version-control step` : "";
+  if (!before) left = [];
   const said = (r.failed ?? r).match(/\bIts ([\w ]+?) (?:window )?is still open in Studio Pro/)?.[1] ?? (/still open/i.test(r.failed ?? r) ? "a window of the step" : null);
-  return said && !left?.includes(said) ? [...(left ?? []), said] : left;
+  return { left: said && !left.includes(said) ? [...left, said] : left, look };
 }
 // SPB-294: what a commit started from, read before it, for concludeCommit (and localFacts) after it
 const commitStart = (msg, server) => ({ before: git("rev-parse", "HEAD"), branch: branchNow(), message: msg, server, had: [server, tryGit("rev-parse", "--verify", "-q", "@{u}")],
@@ -185,14 +191,17 @@ const commitStart = (msg, server) => ({ before: git("rev-parse", "HEAD"), branch
 // what git here shows after it. The files are looked at again for a few seconds: Studio Pro may still be writing
 async function localFacts(c) {
   const head = tryGit("rev-parse", "HEAD"), made = ownCommit(tryGit, { before: c.before, had: c.had, head, message: c.message });
-  let left = null;
+  // files its commit has: changed again since, by a hook or Studio Pro, not left out of it
+  const taken = made.is === "yes" ? new Set((tryGit("diff", "--name-only", "--no-renames", "-z", `${made.sha}^`, made.sha) ?? "").split("\0")) : new Set();
+  let left = null, again = [];
   for (let i = 0; i < 3 && (!left || left.length); i++) {
     if (i) await pause(2000);
     const now = trackedChanges(checkout, { untracked: true });
-    left = c.files && now && now.filter((f) => c.files.includes(f));
+    const still = c.files && now && now.filter((f) => c.files.includes(f));
+    left = still && still.filter((f) => !taken.has(f)); again = (still ?? []).filter((f) => taken.has(f));
     if (head === c.before) break;
   }
-  return { head, before: c.before, branch: c.branch, onBranch: tryGit("symbolic-ref", "-q", "HEAD") === `refs/heads/${c.branch}`, made, left };
+  return { head, before: c.before, branch: c.branch, onBranch: tryGit("symbolic-ref", "-q", "HEAD") === `refs/heads/${c.branch}`, made, left, again };
 }
 // The end of every commit, however Studio Pro's step ended: r is its line, or { failed }. The facts decide
 // (lib/commit-outcome.mjs): exit 0 only when all are proven. What is known here is printed before the server is asked.
@@ -207,18 +216,19 @@ async function concludeCommit(r, c, { behind = 0 } = {}) {
     refuse(`${/\bNOT-COMBINED:/.test(failed) ? `Studio Pro said it made the commit, but git shows none (${c.branch} is still at ${c.before.slice(0, 10)}). It said: ${stepSaid(r)}` : failed}. Nothing was committed: put right what stopped it, then run the commit again.${saveFirst(failed)}`);
   }
   if (open) refuse(open);
-  if (/CLASH:/.test(failed)) refuse(clash(failed, ` ${outcomeText({ ...f, windows: [] }).replace(/\. (Push it|When the server answers)[^]*$/, "")}.`));
+  if (/CLASH:/.test(failed)) refuse(clash(failed, ` ${outcomeText({ ...f, windows: [], look: "" }).replace(/\. (Push it|When the server answers)[^]*$/, "")}.`));
   if (f.made.is === "no" && f.head === c.before) {
     // the window closing with no commit looks the same as Josh pressing Cancel in it, so his ask stays spent
     if (!failed) refuse("Studio Pro's Commit window closed but no commit was made (if Josh cancelled it, don't run it again unless he asks)");
     refuse(/didn't finish/.test(failed) ? `${failed}. No commit yet, but Studio Pro may still make it: a box in Studio Pro (a sign-in, say) holds it until someone answers. Never run the commit again; tell Josh, and check git log after he has dealt with Studio Pro`
       : `${failed}. Nothing was committed.${saveFirst(failed)}`);
   }
-  f.windows = await windowsLeftBy(r, c.windows);
+  const w = await windowsLeftBy(r, c.windows); f.windows = w.left; f.look = w.look;
   if (allProven(f)) {
     const at = `${c.branch} at ${f.head.slice(0, 10)}; ${levelText(f.server, f.head)}; ${noteText(f.head)}`;
     console.log(failed ? `${f.head.slice(0, 10)} on ${c.branch} is ${levelText(f.server, f.head)}, so it is committed and pushed: never commit or push it again. Studio Pro's step ended with: ${stepSaid(r)}. ${noteText(f.head)}`
       : behind > 0 ? `${r}\ncommitted, combined with the server's ${behind} commit(s) by ${pass.combine} and pushed; ${at}` : `${r}\ncommitted ${f.head.slice(0, 10)} on ${c.branch}; pushed; ${at}`);
+    if (notes(f)) console.log(`${notes(f)}.`);
     process.exit(0);
   }
   const save = saveFirst(failed);
@@ -231,7 +241,7 @@ function checkPulled(theirs, serverBefore, how) {
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
   console.log(`pulled ${theirs} commit(s)${how ? `, ${how}` : ""}; ${branchNow()} at ${local.slice(0, 10)}; nothing pushed${n > 0 ? `: ${n} commit(s) wait to be pushed (vc.mjs push)` : ""}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
   if (left > 0) { console.log(`but the server still has ${left} commit(s) ${branchNow()} doesn't`); process.exit(1); }
-  if (server !== serverBefore) console.log(`note: the server's ${branchNow()} moved during the pull (now ${server.slice(0, 10) || "missing"}); someone else pushed, or check Studio Pro`);
+  if (server !== null && serverBefore !== null && server !== serverBefore) console.log(`note: the server's ${branchNow()} moved during the pull (now ${server.slice(0, 10) || "missing"}); someone else pushed, or check Studio Pro`);
 }
 // SPB-243: sp-merge.ps1 met Studio Pro's version-control Sign In box and cancelled it (only a person can answer it).
 // Studio Pro may carry on: on 11.12.2 and 11.17.0, against a file:// remote, a push, a pull, a rebase and a held commit
@@ -271,9 +281,8 @@ function stillOpen(failed) {
   return open ? `${failed.replace(/^FAILED:\s*/, "")}.${saveFirst(failed) && `${saveFirst(failed)}.`} A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "Abort Rebase in the bar across its window, or the conflict window's Abort"}).` : null;
 }
 
-// every change on disk, which Studio Pro's Commit takes. -z: paths unquoted, NUL-separated; a rename's entry is
-// followed by its old path, which is checked too.
-const changedFiles = () => git("status", "--porcelain", "-z", "--untracked-files=all").split("\0").filter(Boolean).map((l) => (/^[ MADRCU?!]{2} /.test(l) ? l.slice(3) : l));
+// every change on disk, which Studio Pro's Commit takes, a rename's old path too (lib/after-sign-in.mjs)
+const changedFiles = () => trackedChanges(checkout, { untracked: true, timeoutMs: 120_000 }) ?? refuse("git couldn't say what is changed in the checkout (git status failed), so the changes can't be checked; run it again");
 // an agent file among the changes would ship with the app. Anywhere in the tree (a nested CLAUDE.md or .claude too),
 // and mxcli's catalog folder.
 function agentFiles(changed) {
@@ -294,7 +303,8 @@ function privateConstantsFirst(what, noteOnly) {
   if (r.refuse) refuse(`${r.lines.join("\n")}\nNothing was ${what}.`);
   for (const l of r.lines.filter((x) => /^\s*note:/.test(x))) console.log(l.trim());
 }
-const serverNow = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+// the server's branch: its id, "" for no such branch, null when it didn't answer (never compare a null)
+const serverNow = () => { const s = askServer(checkout, branchNow()); return s.known ? s.tip : null; };
 
 // his message named a branch ("commit to main") that isn't the one checked out: this would act on the wrong one
 if (pass.target && ["commit", "push", "pull"].includes(step) && pass.target.toLowerCase() !== branchNow().toLowerCase()) refuse(`Josh's message names branch ${pass.target}, but the checkout is on ${branchNow()}, and ${step} only acts on the branch checked out. Tell him; switching branches is its own step (vc.mjs switch), with Studio Pro closed`);
@@ -314,7 +324,8 @@ if (step === "commit") {
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so Studio Pro can't push it; create branches with vc.mjs branch`);
   // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), by the
   // way the guard's pass carries
-  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has newer work; check the connection and run it again");
+  const noFetch = fetchProblem(checkout, { branch: branchNow() });
+  if (noFetch) refuse(`${noFetch} can't tell whether the server has newer work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} run it again`);
   const behind = behindBy();
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit, and the guard's pass carries no way to combine (rebase or merge). Run the commit again through the guard`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
@@ -354,11 +365,12 @@ if (step === "commit") {
   if (!(n > 0)) refuse(Number.isNaN(n) ? `branch ${branchNow()} has no branch on the server` : "nothing to push");
   // the tracking branch can be behind the server: an earlier push that landed without its word
   if (serverSays(git("rev-parse", "HEAD"), branchNow()).is === "has") { console.log(`nothing to push: the server already has ${git("rev-parse", "--short=10", "HEAD")} on ${branchNow()}`); process.exit(0); }
-  const serverAt = () => (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
+  let says = null; // what the server said after the push; asked once, since a silent one takes two minutes
+  const serverAt = () => (says ? says.tip : serverNow());
   const remoteBefore = serverAt();
   const headBefore = git("rev-parse", "HEAD"), branch0 = branchNow();
   // the connection's push starts a pull flow in Studio Pro when the server has moved on, so it is used only when it hasn't
-  const viaConn = !!conn && tryGit("fetch", "-q", "origin") != null && behindBy() === 0;
+  const viaConn = !!conn && fetchProblem(checkout, { branch: branch0 }) === null && behindBy() === 0;
   const windowsBefore = windowsOpen();
   if (!viaConn) needDesktop();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro${viaConn ? "'s connection" : ""}`);
@@ -378,10 +390,10 @@ if (step === "commit") {
   // the push can land all the same: late, or without its word. What is known here first, then the server is asked
   const head = tryGit("rev-parse", "HEAD"), onBranch = tryGit("symbolic-ref", "-q", "HEAD") === `refs/heads/${branch0}`;
   if (r.failed) console.log(`Here: HEAD is ${head === headBefore ? "still" : "now"} ${(head ?? "missing").slice(0, 10)}${onBranch ? ` on ${branch0}` : `, not on ${branch0} any more`}`);
-  const says = serverSays(headBefore, branch0);
+  says = serverSays(headBefore, branch0);
   if (r.failed && says.is === "has" && !stillOpen(r.failed)) {
-    const left = await windowsLeftBy(r, windowsBefore), clean = onBranch && head === headBefore && !!left && !left.length;
-    console.log(`${headBefore.slice(0, 10)} is ${levelText(says, headBefore)}, so it is pushed: never push it again. Studio Pro's step ended with: ${stepSaid(r)}.${clean ? "" : onBranch && head === headBefore ? ` ${left ? `Still open in Studio Pro: ${left.join(", ")}` : "Studio Pro's windows couldn't be looked at, so one may be still open"}: Josh closes it before the next version-control step.` : " HEAD moved meanwhile: read git log before anything else, and tell Josh."}`);
+    const { left, look } = await windowsLeftBy(r, windowsBefore), still = onBranch && head === headBefore, clean = still && !left.length;
+    console.log(`${headBefore.slice(0, 10)} is ${levelText(says, headBefore)}, so it is pushed: never push it again. Studio Pro's step ended with: ${stepSaid(r)}.${look && ` ${look}.`}${clean ? "" : still ? ` Still open in Studio Pro: ${left.join(", ")}: Josh closes it before the next version-control step.` : " HEAD moved meanwhile: read git log before anything else, and tell Josh."}`);
     process.exit(clean ? 0 : 1);
   }
   if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? `${r.failed}${says.is === "unknown" ? ". Whether it was pushed couldn't be told, since the server couldn't be asked: when it answers, run vc.mjs push again, which says when there is nothing to push" : ""}${saveFirst(r.failed) && `.${saveFirst(r.failed)}`}`); }
@@ -394,7 +406,8 @@ if (step === "commit") {
   // since Studio Pro won't pull over them (its warning, left open, greys Pull out) and backing a clash out discards
   // what the combine changed. The combined result stays here until a push.
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so there is nothing to pull from`);
-  if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed), so it can't tell whether the server has new work; check the connection and run it again");
+  const noFetch = fetchProblem(checkout, { branch: branchNow() });
+  if (noFetch) refuse(`${noFetch} can't tell whether the server has new work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} run it again`);
   const theirs = behindBy(), mine0 = ahead();
   // nothing new on the server: nothing to bring down, so nothing is committed first either
   if (!(theirs > 0)) {
@@ -449,7 +462,9 @@ if (step === "commit") {
       ? `${c.failed.replace(/^FAILED:\s*(NO-LOCAL:\s*)?/, "")}. ${said(c.failed)}: tell Josh; he commits or sets the changes aside himself, then pulls`
       : `${c.failed}. ${said(c.failed)}.${saveFirst(c.failed)}`);
     if (now === before) refuse("Studio Pro's Commit window closed but no commit was made, so the pull didn't run (if Josh cancelled it, leave it)");
-    if (serverNow() !== serverBefore) refuse(`your changes were committed (${now.slice(0, 10)}), but the server's ${branchNow()} moved while that ran; the pull didn't run. Tell Josh before doing anything else`);
+    const serverThen = serverNow();
+    if (serverThen === null || serverBefore === null) refuse(`your changes were committed (${now.slice(0, 10)}), but the server couldn't be asked whether its ${branchNow()} moved while that ran, so the pull didn't run. When it answers, run it again`);
+    if (serverThen !== serverBefore) refuse(`your changes were committed (${now.slice(0, 10)}), but the server's ${branchNow()} moved while that ran; the pull didn't run. Tell Josh before doing anything else`);
     saved = now;
     console.log(`committed your changes locally as ${now.slice(0, 10)} (not pushed)`);
   }
@@ -479,7 +494,10 @@ if (step === "commit") {
   if (!name) refuse(`${step} needs a branch name`);
   // already there (and, for a new branch, already on the server): the ask is met and no file changes, so Studio Pro
   // may stay open. A rerun of a request whose branch step already ran lands here (SPB-072 proof).
-  if (branchNow() === name && (step === "switch" || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`) != null)) {
+  // only the server's own "no such branch" makes a name free; no answer is no answer
+  const there = step === "branch" ? askServer(checkout, name) : null;
+  if (there && !there.known) refuse(`the server couldn't be asked whether it has a branch ${name}, so nothing was created; check the connection and ask again`);
+  if (branchNow() === name && (step === "switch" || there.tip)) {
     console.log(`already on ${name}${step === "branch" ? " (the branch is on the server; this doesn't say its commits are)" : ""}, at ${git("rev-parse", "--short", "HEAD")}; nothing to do`);
     process.exit(0);
   }
@@ -488,7 +506,8 @@ if (step === "commit") {
   const dirty = git("status", "--porcelain", "--untracked-files=no");
   if (dirty) refuse(`the checkout has uncommitted changes; commit them (vc.mjs commit) or have Josh deal with them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   if (step === "switch") {
-    if (tryGit("fetch", "-q", "origin") == null) refuse("couldn't reach the server (git fetch failed); check the connection and ask again");
+    const noFetch = fetchProblem(checkout, { branch: name });
+    if (noFetch) refuse(`${noFetch} can't tell where the server's ${name} is; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} ask again`);
     const local = tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
     const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
     if (!local && !remote) refuse(`no branch ${name} here or on the server`);
@@ -496,22 +515,28 @@ if (step === "commit") {
     try { git("switch", "-q", name); } catch (e) { acting = false; refuse(`git couldn't switch to ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
     console.log(`switched to ${name} (${git("rev-parse", "--short", "HEAD")}); open Studio Pro on it`);
   } else {
-    if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || tryGit("ls-remote", "--exit-code", "origin", `refs/heads/${name}`)) refuse(`branch ${name} already exists; switch to it instead`);
+    if (tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) || there.tip) refuse(`branch ${name} already exists; switch to it instead`);
     const from = branchNow();
     if (tryGit("check-ref-format", "--branch", name) == null) refuse(`${name} isn't a valid branch name`);
     announce(`CREATE branch ${name} from ${from}, PUBLISH it to the server and switch to it`);
     try { git("switch", "-q", "-c", name); } catch (e) { acting = false; refuse(`git couldn't create ${name}: ${String(e.stderr || e.message).trim().split("\n")[0]}`); }
-    try { git("push", "-q", "-u", "origin", `HEAD:refs/heads/${name}`); }
+    // the empty lease: refused when the server has the branch by now, so an existing one is never moved
+    try { git("push", "-q", "-u", `--force-with-lease=refs/heads/${name}:`, "origin", `HEAD:refs/heads/${name}`); }
     catch (e) {
-      // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
-      tryGit("switch", "-q", from); tryGit("branch", "-D", name);
-      // nothing changed only if it's back where it was; then his ask isn't used up
-      const back = branchNow() === from && !tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
-      if (back) acting = false;
-      else refuse(`couldn't publish ${name}, and couldn't put the checkout back: it is on ${branchNow()}${tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) ? `, and the local branch ${name} still exists` : ""}. Tell Josh; don't try again until he has looked`);
-      const lines = String(e.stderr || e.message).trim().split("\n");
-      if (e.timedOut) refuse(`couldn't publish ${name}: the server didn't answer in time, so it may have the branch all the same; still on ${from}. When it answers, look with git ls-remote before asking again`);
-      refuse(`couldn't publish ${name} (${(lines.find((l) => /^(fatal|error):/.test(l)) ?? lines[0]).trim()}); nothing changed, still on ${from}`);
+      // it can have landed all the same (a push stopped at its limit): then only the link to it is missing here
+      const got = askServer(checkout, name, { tries: 1 }), landed = got.known && got.tip === git("rev-parse", "HEAD")
+        && tryGit("fetch", "-q", "--no-tags", "--refmap=", "origin", `refs/heads/${name}:refs/remotes/origin/${name}`) != null && tryGit("branch", "-q", "-u", `origin/${name}`) != null;
+      if (!landed) {
+        // Studio Pro can't use a branch that isn't on the server: undo the local one and stay where we were
+        tryGit("switch", "-q", from); tryGit("branch", "-D", name);
+        // nothing changed only if it's back where it was; then his ask isn't used up
+        const back = branchNow() === from && !tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
+        if (back) acting = false;
+        else refuse(`couldn't publish ${name}, and couldn't put the checkout back: it is on ${branchNow()}${tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`) ? `, and the local branch ${name} still exists` : ""}. Tell Josh; don't try again until he has looked`);
+        const lines = String(e.stderr || e.message).trim().split("\n");
+        if (e.timedOut) refuse(`couldn't publish ${name}: the server didn't answer in time, so it may have the branch all the same; still on ${from}. When it answers, look with git ls-remote before asking again`);
+        refuse(`couldn't publish ${name} (${(lines.find((l) => /^(fatal|error):/.test(l)) ?? lines[0]).trim()}); nothing changed, still on ${from}`);
+      }
     }
     console.log(`created ${name} from ${from} at ${git("rev-parse", "--short", "HEAD")}, published it and switched to it; open Studio Pro on it`);
   }

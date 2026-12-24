@@ -172,20 +172,23 @@ $checkout = if ($Mpr) { Split-Path -Parent $Mpr }
 # git in the checkout, read-only. ui.ps1 sets ErrorActionPreference Stop, under which Windows PowerShell 5.1 turns any
 # stderr line from a native command (a warning, "no upstream") into a terminating error: here it's just no answer
 # A command that asks the server gets a time limit and can't wait for a password: the caller holds the input lock. At the
-# limit git and the helpers it started are stopped, by git's own process id; that is no answer (exit code 124).
+# limit git and the helpers it started are stopped, by git's own process id; that is no answer (exit code 124). As in
+# lib/net-git.mjs git gives up on a silent server by itself first, and a fetch starts no clean-up of the store: a stopped
+# fetch can leave lock files.
 function G {
   $ErrorActionPreference = 'Continue'
   if ($args[0] -notin 'ls-remote', 'fetch') { try { return (& git -C $checkout @args 2>$null) } catch { return $null } }
   $q = $null; $global:LASTEXITCODE = 128
   try {
-    $i = New-Object Diagnostics.ProcessStartInfo 'git', ($args -join ' ')
+    $i = New-Object Diagnostics.ProcessStartInfo 'git', ("-c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 -c maintenance.auto=false -c gc.auto=0 $($args -join ' ')")
     $i.WorkingDirectory = $checkout; $i.UseShellExecute = $false; $i.CreateNoWindow = $true
     $i.RedirectStandardInput = $true; $i.RedirectStandardOutput = $true; $i.RedirectStandardError = $true
     $i.EnvironmentVariables['GIT_TERMINAL_PROMPT'] = '0'; $i.EnvironmentVariables['GCM_INTERACTIVE'] = 'never'
     $q = [Diagnostics.Process]::Start($i); $q.StandardInput.Close()
     $said = $q.StandardOutput.ReadToEndAsync(); $null = $q.StandardError.ReadToEndAsync()
-    if (-not $q.WaitForExit($(if ($args[0] -eq 'fetch') { 30000 } else { 10000 }))) { $null = & taskkill /PID $q.Id /T /F 2>$null; $global:LASTEXITCODE = 124; return $null }
-    $text = if ($said.Wait(5000)) { $said.Result.Trim() }
+    if (-not $q.WaitForExit($(if ($args[0] -eq 'fetch') { 300000 } else { 75000 }))) { $null = & taskkill /PID $q.Id /T /F 2>$null; $global:LASTEXITCODE = 124; return $null }
+    if (-not $said.Wait(5000)) { $global:LASTEXITCODE = 124; return $null }   # its words didn't come: no answer either
+    $text = $said.Result.Trim()
     $global:LASTEXITCODE = $q.ExitCode
     if ($text) { $text -split '\r?\n' }
   } catch { $null }
@@ -207,14 +210,16 @@ function Level {
   [bool]($h -and $r -and $h -eq $r)
 }
 # What the server has of this branch's work, asked of the server: 'has' (our commit is its tip, or under newer work),
-# 'lacks' (what it has is all here, and ours isn't there), 'newer' (it has work that isn't here, without ours), or
-# 'unknown' (it didn't answer, or git couldn't say). A tip this checkout doesn't know is fetched first: the
-# branch's commits only, never the checkout's own refspecs, which can overwrite Studio Pro's unpushed notes.
+# 'lacks' (what it has is all here, and ours isn't there), 'newer' (it has work that isn't here, without ours), 'gone'
+# (it answered that it has no such branch), or 'unknown' (it didn't answer, or git couldn't say). A tip this checkout
+# doesn't know is fetched first: the branch's commits only, never the checkout's own refspecs, which can overwrite
+# Studio Pro's unpushed notes.
 function Server-State {
   $ref = "refs/heads/$branch0"
   $h = G rev-parse $ref
   $t = (G ls-remote origin $ref) -split '\s' | Select-Object -First 1
-  if (-not $h -or -not $t) { return 'unknown' }
+  if (-not $h -or $LASTEXITCODE) { return 'unknown' }
+  if (-not $t) { return 'gone' }
   if ($t -eq $h) { return 'has' }
   # 0 yes, 1 no, anything else git couldn't say (set first: a git that never ran leaves the last one's)
   $under = { param($a, $b) $global:LASTEXITCODE = 128; $null = G merge-base --is-ancestor $a $b; $LASTEXITCODE }
@@ -226,12 +231,13 @@ function Server-State {
 }
 # The end of a combine whose push didn't end the ordinary way ($why): the server says which it was, never the windows.
 function End-Combined([string]$how, [string]$why) {
-  $s = 'unknown'; $until = (Get-Date).AddSeconds(15)
-  for ($i = 0; $i -lt 3 -and $s -eq 'unknown' -and (Get-Date) -lt $until; $i++) { if ($i) { Start-Sleep -Seconds 3 }; $s = Server-State }
+  $s = 'unknown'
+  for ($i = 0; $i -lt 2 -and $s -eq 'unknown'; $i++) { if ($i) { Start-Sleep -Seconds 3 }; $s = Server-State }
   if ($s -eq 'has') { return "combined by $how and pushed (the server has it, though Studio Pro's own word for it was missed: $why)" }
   Fail "$why. $(switch ($s) {
     'lacks' { "The work is combined here by $how, not pushed" }
     'newer' { "The work is combined here by $how, not pushed, and the server's $branch0 has newer work" }
+    'gone' { "The work is combined here by $how, not pushed: the server has no branch $branch0 any more" }
     default { "The work is combined here by $how; whether it was pushed couldn't be told, since the server couldn't be asked" } })"
 }
 # Version Control > Push (n commit(s)) and its result: 'pushed', or the step fails. Studio Pro counts the commits to push
@@ -243,6 +249,7 @@ function Push-Here([int]$every = 10, [switch]$asked) {
   while ($true) {
     $s = if ($asked) { Server-State } else { 'lacks' }
     if ($s -eq 'has') { Close-PushedBox; return 'landed' }
+    if ($s -eq 'gone') { Fail "the server has no branch $branch0 any more, so nothing more was sent" }
     if ($s -eq 'newer') { Fail "the server's $branch0 has newer work now, so nothing more was sent" }
     if ($checkout -and ($b = G rev-parse --abbrev-ref HEAD) -ne $branch0) { Fail "the checkout is on $b now, not $branch0, so nothing more was sent" }
     if ($s -ne 'lacks') { if ((Get-Date) -gt $until) { Fail "the server couldn't be asked, so nothing more was sent" }; Start-Sleep -Seconds $every; continue }
@@ -272,7 +279,7 @@ function Close-PushedBox {
 # forced, and only when that sends just this: the branch the combine ran on, on top of everything the server has now.
 function Push-Combined([string]$how) {
   $s = Server-State
-  if ($s -eq 'has') { return "combined by $how and pushed" }
+  if ($s -eq 'has') { Close-PushedBox; return "combined by $how and pushed" }
   if ($s -ne 'lacks') { return (End-Combined $how 'Rebase complete closed without saying it pushed, so nothing more was sent') }
   $r = $null; $why = $null; $script:FailThrows = $true
   try { $r = Push-Here 3 -asked } catch { $why = "$($_.Exception.Message)" } finally { $script:FailThrows = $false }
@@ -367,7 +374,8 @@ function Finish-Combine([string]$how, [switch]$local) {
       $done = $all | Where-Object { (Read-Uia $_ Name) -eq 'Rebase complete' } | Select-Object -First 1
       if ($pushed -and -not $done -and -not (Combine-Open)) {
         # pushed, but the window closed without its message: the server's branch is the result
-        if ((Server-State) -eq 'has') { Close-PushedBox; return 'combined by rebase and pushed' }
+        # (asked at the first look only: a slow server's answer takes longer than all five, and Push-Combined asks again)
+        if ($shut -eq 0 -and (Server-State) -eq 'has') { Close-PushedBox; return 'combined by rebase and pushed' }
         # SPB-294: closed and not pushed. A push that is going keeps its window (Rebase complete, Push changes) until its
         # message, so five looks, about 4 s, with nothing but the windows that were there before the press means there is
         # none. A window with another name may be the push's own on some version, so it is waited for.
