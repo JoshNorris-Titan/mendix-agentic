@@ -1,0 +1,91 @@
+11.17.0 open 1 (127 s) lock {"SessionId":"a7f42559-6a40-4d6c-a9d2-085d582a2e3b","ProcessId":6388} mtime 2026-12-24T03:20:32.907Z
+  broken 3.7s after the open
+  broken +0.0s took 4.5s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +5.5s took 5.9s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +12.4s took 6.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +19.5s took 7.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +27.6s took 8.2s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +36.8s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +38.9s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +42.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +47.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +52.1s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +62.1s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +0.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +1.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +3.1s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +8.1s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +0.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +1.0s took 0.4s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +3.4s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +8.4s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  lock {"SessionId":"a7f42559-6a40-4d6c-a9d2-085d582a2e3b","ProcessId":6388} mtime 2026-12-24T03:20:32.907Z
+11.17.0 open 2 (133 s) lock {"SessionId":"bfda1d01-348b-4296-98d1-a8e1ed5d2e45","ProcessId":12628} mtime 2026-12-24T03:23:52.067Z
+  before any change +0.1s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken 0.4s after the open
+  broken +0.0s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +1.1s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +2.2s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +3.2s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +4.3s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +5.3s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +7.3s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +10.3s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +15.4s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +20.4s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken +30.5s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +0.0s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +1.2s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +3.3s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +8.3s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +0.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +1.0s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +3.1s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +8.2s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  lock {"SessionId":"bfda1d01-348b-4296-98d1-a8e1ed5d2e45","ProcessId":12628} mtime 2026-12-24T03:23:52.067Z
+11.17.0 open 3 (219 s) lock {"SessionId":"a33ed890-6f1a-4a31-b77d-0bdc2ef87731","ProcessId":19344} mtime 2026-12-24T03:28:19.937Z
+  broken 5.7s after the open
+  broken +0.0s took 15.8s: ('(error "checking is taking longer than usual; continue and check again later")')
+  broken +16.9s took 10.8s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +28.8s took 0.2s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +30.0s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +31.1s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +32.2s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +34.3s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +37.4s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +42.6s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +47.7s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +57.8s took 15.2s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken again +0.0s took 12.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken again +13.0s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken again +15.1s took 4.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken again +24.1s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +0.0s took 2.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +3.1s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +5.1s took 1.6s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +11.7s took 4.7s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  lock {"SessionId":"a33ed890-6f1a-4a31-b77d-0bdc2ef87731","ProcessId":19344} mtime 2026-12-24T03:28:19.937Z
+11.17.0 open 4 (260 s) lock {"SessionId":"ebc42bfd-9e77-4e19-9c3c-fc1a0e7315e1","ProcessId":18740} mtime 2026-12-24T03:35:59.840Z
+  before any change +0.2s took 15.0s: ('(error "checking is taking longer than usual; continue and check again later")')
+  broken 19.0s after the open
+  broken +0.0s took 3.9s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +5.0s took 1.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +7.1s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +8.2s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +9.3s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +10.5s took 0.2s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +12.7s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +15.8s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +20.8s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +25.9s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  broken +35.9s took 0.2s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +0.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 2 :page (1 1 1))")
+  broken again +1.0s took 0.1s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +3.2s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  broken again +8.2s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +0.0s took 0.0s: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 3 :page (1 1 1))")
+  put right +1.0s took 1.2s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +4.2s took 0.1s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  put right +9.3s took 0.0s: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calli
+  lock {"SessionId":"ebc42bfd-9e77-4e19-9c3c-fc1a0e7315e1","ProcessId":18740} mtime 2026-12-24T03:35:59.840Z
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

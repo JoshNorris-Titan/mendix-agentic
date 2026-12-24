@@ -24,7 +24,7 @@ export const CHANGELOG_120 = CHANGELOG_110.replace("# Changelog\n\n", "# Changel
 
 export const GITHUB_SOURCE = { source: "github", repo: "JoshNorris-Titan/mendix-agentic", ref: "release" };
 
-export function setup({ installed = "1.0.0", inCache = true, recorded, source = GITHUB_SOURCE, starter = false, projectJson } = {}) {
+export function setup({ installed = "1.0.0", inCache = true, recorded, source = GITHUB_SOURCE, starter = false, starterVersion = "1.0.0", projectJson } = {}) {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-"));
   const remote = path.join(tmp, "remote");
   fs.mkdirSync(path.join(remote, "plugins", "mendix-agentic"), { recursive: true });
@@ -55,12 +55,12 @@ export function setup({ installed = "1.0.0", inCache = true, recorded, source = 
   fs.writeFileSync(path.join(proj, ".claude", "settings.json"), JSON.stringify({ extraKnownMarketplaces: { "mendix-agentic": { source } } }, null, 2));
   const entry = (v) => ({ scope: "project", projectPath: proj, installPath: plugin, version: v });
   const plugins = { "mendix-agentic@mendix-agentic": [entry(installed)] };
-  if (starter) plugins["mendix-starter@mendix-agentic"] = [entry("1.0.0")];
+  if (starter) plugins["mendix-starter@mendix-agentic"] = [entry(starterVersion)];
   fs.mkdirSync(path.join(config, "plugins"), { recursive: true });
   fs.writeFileSync(path.join(config, "plugins", "installed_plugins.json"), JSON.stringify({ version: 2, plugins }, null, 2));
 
   // Stand-in for `claude`: logs its arguments and what it was started with; `plugin update mendix-agentic@...`
-  // moves the install to FAKE_TO; FAKE_FAIL names a subcommand ("marketplace" or "update") that fails.
+  // moves the install to FAKE_TO, and the starter's to FAKE_STARTER_TO; FAKE_FAIL names a subcommand ("marketplace" or "update") that fails.
   const fake = path.join(tmp, "fake-claude.mjs");
   fs.writeFileSync(fake, `
 import fs from "node:fs"; import path from "node:path";
@@ -74,6 +74,13 @@ if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@
   j.plugins["mendix-agentic@mendix-agentic"][0].version = process.env.FAKE_TO;
   fs.writeFileSync(f, JSON.stringify(j));
 }
+if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-starter@mendix-agentic" && process.env.FAKE_STARTER_TO) {
+  const f = path.join(process.env.CLAUDE_CONFIG_DIR, "plugins", "installed_plugins.json");
+  const j = JSON.parse(fs.readFileSync(f, "utf8"));
+  if (process.env.FAKE_STARTER_TO === "GONE") delete j.plugins["mendix-starter@mendix-agentic"];
+  else j.plugins["mendix-starter@mendix-agentic"][0].version = process.env.FAKE_STARTER_TO;
+  fs.writeFileSync(f, JSON.stringify(j));
+}
 `);
   const env = {
     ...process.env,
@@ -84,6 +91,7 @@ if (args[0] === "plugin" && args[1] === "update" && args[2] === "mendix-agentic@
     MENDIX_AGENTIC_REPO: remote,
     MENDIX_AGENTIC_CLAUDE: `node "${fake}"`,
     FAKE_TO: "1.1.0",
+    FAKE_STARTER_TO: "9.0.0",
   };
   delete env.CLAUDE_CODE_PLUGIN_CACHE_DIR;
   delete env.MENDIX_AGENTIC_CLAUDE_TIMEOUT_MS;

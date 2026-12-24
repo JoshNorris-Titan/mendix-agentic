@@ -199,11 +199,15 @@ function Get-DialogsShipped($p) {`));
   // usual"; 11.12: no answer in time): neither is a result, so it is asked again.
   // Only a check or a read is asked again: a change that timed out may have landed.
   async raw(name, args, tries = name.includes("check") || (name === "lisp_run_script" && /^\s*\((check-errors|read|find)/.test(args.script)) ? 12 : 1) {
+    const looks = tries > 1 || /read|list|find|schema|glob|query/.test(name);
     if (this.fake(name)) return { text: '("success")', error: false };
     for (;;) {
       let text, error = false;
       try { const r = await this.rpc("tools/call", { name, arguments: args }); text = resultText(r); error = !!r.isError; }
-      catch (e) { if (e.name !== "TimeoutError" || tries <= 1) throw e; }
+      catch (e) {
+        // no answer in time, this side's limit or Studio Pro's own 30 s ("Request timed out"): the check fails, and says what to do
+        if (e.name !== "TimeoutError" || tries <= 1) throw /timed out|timeout/i.test(e.message) ? new Error(`${name}: ${e.message}. ${looks ? "R" : "The change may still have landed; r"}un this part again (--parts ${this.part ?? "<name>"})`, { cause: e }) : e;
+      }
       if (text !== undefined && !/checking is taking longer than usual/i.test(text)) return { text, error };
       if (--tries <= 0) throw new Error(`${name}: no result after waiting two minutes: ${text ?? "timed out"}`);
       await wait(10);
