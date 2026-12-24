@@ -12,6 +12,8 @@
 //     refuses that mx check misses (on 11.17's commit over the connection, where that refusal is unproven: a note)
 //   - there is nothing to commit, or the review or QA was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first)
+// The generated action files Studio Pro rewrote by itself aren't the ticket's: once every check has passed they are put
+// back, copies kept, and named (SET ASIDE, set-aside.mjs, SPB-299). The commit takes everything else in the checkout.
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
@@ -37,6 +39,7 @@ import { fingerprint } from "./gate-result.mjs";
 import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
+import { copiesFor, rewritten, setAside } from "./set-aside.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -112,7 +115,8 @@ if (viaStudioPro) {
 }
 if (!git("status", "--porcelain")) refuse("nothing to commit");
 // The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count
-const now = fingerprint();
+const now = fingerprint(cfg.checkout, (await rewritten(cfg.checkout)).files);
+if (now === git("rev-parse", "HEAD^{tree}")) refuse("nothing to commit: the only changes are generated files Studio Pro rewrote by itself");
 const stale = GATES.filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
@@ -121,6 +125,8 @@ const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
 if (check.error) refuse(`mx check didn't run: ${check.error}`);
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${check.out.split("\n").slice(-8).join("\n")}`);
 console.log(`mx check: ${check.out.split("\n").pop()}`);
+
+try { for (const l of (await setAside(cfg.checkout, copiesFor(cfg, ticket))).lines) console.log(l); } catch (e) { refuse(`${e.message}. Nothing was committed or pushed`); }
 
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {

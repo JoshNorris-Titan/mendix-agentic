@@ -29,7 +29,9 @@
 // mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
 // (SPB-113). One that can't run makes QA red, saying why.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
-// box-commit refuses a result recorded before the app last changed.
+// box-commit refuses a result recorded before the app last changed. The generated action files Studio Pro rewrote by itself
+// count as they are in the last commit (set-aside.mjs, SPB-299): commit.mjs puts them back, so a start between two
+// results, which writes them again, doesn't make the first one stale.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -37,17 +39,20 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES, GATES_VERSION, GATE_NAMES } from "./gates-file.mjs";
+import { rewritten } from "./set-aside.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged)
-export function fingerprint(checkout = cfg.checkout) {
+// the git tree id the checkout's working files would have if added now (a temporary index, so nothing is staged), with
+// the files in asCommitted as the last commit has them
+export function fingerprint(checkout = cfg.checkout, asCommitted = []) {
   const index = path.join(os.tmpdir(), `box-fp-${process.pid}-${Date.now()}`);
   const env = { ...process.env, GIT_INDEX_FILE: index };
   try {
     execFileSync("git", ["-C", checkout, "read-tree", "HEAD"], { env });
     execFileSync("git", ["-C", checkout, "add", "-A"], { env, stdio: "ignore" });
+    if (asCommitted.length) execFileSync("git", ["-C", checkout, "--literal-pathspecs", "restore", "--staged", "--source=HEAD", "--pathspec-from-file=-", "--pathspec-file-nul"], { env, input: asCommitted.join("\0") });
     return execFileSync("git", ["-C", checkout, "write-tree"], { env, encoding: "utf8" }).trim();
   } finally { fs.rmSync(index, { force: true }); }
 }
@@ -105,7 +110,8 @@ if (cli) {
       }
     }
     // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
-    const tree = fingerprint();
+    const own = (await rewritten(cfg.checkout)).files, tree = fingerprint(cfg.checkout, own);
+    if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result; commit.mjs leaves them out`);
     if (gate === "qa-tester" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
       const mx = { mx: cfg.mx, from: cfg.mxFrom, missing: cfg.mxMissing };
@@ -114,7 +120,7 @@ if (cli) {
       const r = mx.missing ? { status: null, error: new Error(mx.missing) } : spawnSync(mx.mx, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
-      else if (fingerprint() !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
+      else if (fingerprint(cfg.checkout, own) !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
       else console.log(`mx check: ${last}`);
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });

@@ -47,6 +47,13 @@ and notes for the ticket.
   finish what you need from it before you end your turn.
 - **Git:** never run git commands that change anything in the checkout. The only commit is
   `node <scripts>/commit.mjs` in Phase C.
+- **Action files Studio Pro rewrote by itself.** Starting the app can make Studio Pro write the generated Java and
+  JavaScript action files again (`javasource/*/actions/`, `javascriptsource/*/actions/`; Marketplace modules, mostly), with
+  the hand-written code in them the same. They aren't the ticket's and nothing has to be decided about them: `commit.mjs`
+  leaves them out by itself, keeps a copy of each, and prints `SET ASIDE <n> generated file(s)` with their names
+  (`node <scripts>/set-aside.mjs` lists them before that). Never park, ask or review over them, and never put them back
+  yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). A file whose own code changed, or
+  whose action the ticket changed in the model, isn't one of them and is committed whole.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
@@ -228,7 +235,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    clean and why.
 5. **Commit:** `node <scripts>/commit.mjs`. It checks every result, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
-   means the build didn't land: park, never go on to the summary.
+   means the build didn't land: park, never go on to the summary. Copy its `SET ASIDE` lines (the count, the names, where
+   the copies are), or its `note:` that none was left out, into the summary.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for
    Josh: write the summary to `work/summaries/<TICKET>.md`, then a manifest
    `work/autonomous/<TICKET>-summary.json` with `ticket`, `title`, `summaryFile`, `recording` (the

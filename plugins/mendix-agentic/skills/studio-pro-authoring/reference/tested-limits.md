@@ -164,6 +164,18 @@ On copies of the throwaway on studio-box-2. The skill is `marketplace-update`.
 | The first build in a new version | Outlasts the connection's 30 s limit on a call: "Request timed out", while the build goes on. |
 | Not tried | Any other pair of versions, Mendix 9 or 10, an app under SVN (refused), going back after the app's database was moved up. |
 
+## Action files a start rewrites (SPB-299, 2026-12-24)
+
+On the test apps of **11.12.6 and 11.17.0** (first made in 11.12.2, some modules older), both alike. In a hands-off run
+`commit.mjs` deals with it (`autonomous/reference/run.md`, *Action files Studio Pro rewrote by itself*).
+
+| What | Result |
+| --- | --- |
+| When | The first Run Locally after Studio Pro is opened: 50 files under `javascriptsource/*/actions` and `javasource/*/actions`. Not opening the app, not a model change, not Studio Pro's own commit (its window on 11.12.6, `vc_commit` on 11.17.0). |
+| What changes | The text around the hand-written code: header, comments, line ends, `export`, a missing empty `EXTRA CODE` block, the imports Studio Pro needs itself. The `USER CODE` and `EXTRA CODE` text was the same in all 50. `GetStraightLineDistance` lost its default unit, which its module had written outside the marks. |
+| Put back **while that Studio Pro is open** | It takes them for up to date and doesn't write them again, so the next start fails: "Compilation of Java actions failed" (the old Java imports `com.mendix.webui.CustomJavaAction`, which is gone). Close it and open it again: the next start writes them and works. |
+| Put back, then committed | They aren't in Studio Pro's commit and it doesn't write them again; the next start does. |
+
 ## mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)
 
 `planning/tools/prove-mf-build-steps.mjs` built five flows with `mf-build.mjs` and sent them over the connection
