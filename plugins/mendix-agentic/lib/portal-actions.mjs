@@ -44,10 +44,10 @@ const given = (...names) => Object.fromEntries(names.map((n) => [n, { required: 
 const ENV = "deploy1:/apps/{sub}/environments/{env}", SNAPSHOTS = "deploy2:/apps/{app}/environments/{envId}/snapshots";
 
 // The project itself (SPB-269): lib/portal-project.mjs
-const PAGE = { offset: { pattern: /^\d{1,5}$/, default: "0" } }, paged = (v) => ({ limit: 100, offset: v.offset }), RIGHTS = Object.keys(project.RIGHTS);
+const PAGE = { offset: { pattern: /^\d{1,5}$/ } }, paged = (v) => ({ limit: 100, offset: v.offset }), RIGHTS = Object.keys(project.RIGHTS);
 const PROJECT = {
-  "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged }),
-  "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged }),
+  "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => x.roleId } }),
+  "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => x.projectId } }),
   "person-find": { title: "Find someone's Mendix number by name", risk: "read", scope: "company", look: findPerson, args: { person: { pattern: project.PERSON, required: true } }, parts: ["my-apps", "person-members"] },
   "person-members": part("The members of one of Josh's projects", "company", "GET", "projects:/projects/{project}/members", { args: { ...given("project"), offset: {} }, query: paged, pages: { rows: "items", key: (x) => x.userId } }),
   "member-add": { title: "Add someone to the team", risk: "change", scope: "app", access: true, prepare: project.prepareAdd, says: project.addSays, steps: project.runAdd,
@@ -100,7 +100,7 @@ export const ACTIONS = {
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
-  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "permissions", key: (x) => x.member?.userId?.toLowerCase() } }),
+  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "permissions", key: (x) => (x.member?.userId ? String(x.member.userId).toLowerCase() : undefined) } }),
   ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
   "certificates": read("Company certificates", "company", "certificates:/certificates", { query: () => ({ limit: 1 }) }),

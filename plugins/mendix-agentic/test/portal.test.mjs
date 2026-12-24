@@ -369,3 +369,30 @@ test("a list that isn't whole says so, and is never taken for one that is", asyn
   reply = pagesOf(1, 20, { stuck: true }); assert.equal((await conn(ws).read("permissions", {}, "Production")).more, undefined);
   reply = pagesOf(250, 100, { fail: 200 }); await assert.rejects(conn(ws).read("team"), /503/);
 });
+
+// one answer per offset, for the team (`members`) or the permissions
+const given = (kind, f) => (q, r, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith(`/${kind}`)) return false; json(f(Number(u.searchParams.get("offset") ?? 0))); return true; };
+const member = (i) => ({ userId: `u${i}`, assignmentSource: "collaborator" }), run = (from, n) => Array.from({ length: n }, (_, i) => member(from + i));
+
+test("a list that changed or repeated while it was read is never taken for whole", async () => {
+  const c = conn(workspace()), team = async (f) => { reply = given("members", f); return c.read("team"); };
+  // 250 members; one of the first page leaves, so member 100 moves to the page that was read already
+  let j = await team((o) => (o === 0 ? { page: { totalElements: 250 }, items: run(0, 100) } : { page: { totalElements: 249 }, items: run(o + 1, 249 - o > 100 ? 100 : 249 - o) }));
+  assert.equal(j.items.length, 249); assert.ok(!j.items.some((x) => x.userId === "u100")); assert.match(j.more, /the list changed while it was read/);
+  for (const totalElements of [45, 40]) { j = await team(() => ({ page: { totalElements }, items: run(0, 20) })); assert.equal(j.items.length, 20); assert.match(j.more, /only the first 20 were given, and there may be more/, String(totalElements)); }
+  j = await team(() => ({ page: { totalElements: 20 }, items: run(0, 20) })); assert.equal(j.more, undefined);
+  j = await team((o) => (o ? { odd: 1 } : { page: { totalElements: 45 }, items: run(0, 20) })); assert.equal(j.items.length, 20); assert.match(j.more, /a later page wasn't a list/);
+  j = await team((o) => ({ page: { totalElements: 45 }, items: o ? [] : run(0, 20) })); assert.match(j.more, /only 20 of the 45/);
+  reply = given("permissions", () => ({ permissions: Array.from({ length: 20 }, (_, i) => ({ member: { userId: `p${i}@x.test` } })) }));   // no count of any kind
+  j = await c.read("permissions", {}, "Production"); assert.equal(j.permissions.length, 20); assert.match(j.more, /there may be more/);
+  reply = given("permissions", (o) => ({ permissions: [{ member: { userId: o ? "b@x.test" : "a@x.test" } }] }));   // past the end it gives the last page again
+  assert.match((await c.read("permissions", {}, "Production")).more, /there may be more/);
+});
+
+test("rows in a form that isn't known are left out and counted; the others stay", async () => {
+  const ws = workspace(), mine = { member: { userId: "me@x.test" }, canDeployApp: "true" };
+  reply = given("permissions", (o) => ({ permissions: o ? [] : [null, "x", { member: null }, { member: { userId: 7 } }, mine] }));
+  const j = await conn(ws).read("permissions", {}, "Production"); assert.equal(j.permissions.length, 3); assert.match(j.more, /2 of its rows had a form this suite doesn't know and were left out/);
+  assert.equal((await access(conn(ws), { actions: ACTS, email: "me@x.test" })).rights[0].mine.deploy, true);
+  reply = given("members", () => ({ page: { totalElements: 3 }, items: [null, { userId: 5 }, member(1)] })); const t = await conn(ws).read("team"); assert.equal(t.items.length, 2); assert.match(t.more, /^1 of its rows.*was left out$/);
+});

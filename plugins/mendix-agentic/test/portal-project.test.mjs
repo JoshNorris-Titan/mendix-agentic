@@ -637,7 +637,7 @@ function elsewhere(teams, { busy = null, broken = [], me = true } = {}) {
     top.most = Math.max(top.most, ++now);
     setTimeout(() => { now--;
       if (busy === g[1]) return json({}, 429); if (broken.includes(g[1])) return json({ message: "SECRET-9 is closed" }, 404);
-      const all = g[1] === APP ? m.members.map((x) => [x.userId, x.fullName]) : teams[g[1]];
+      const all = g[1] === APP ? m.members.map((x) => [x.userId, x.fullName]) : teams[g[1]] ?? [];
       json({ page: { totalElements: all.length }, items: all.slice(from, from + 100).map(([userId, displayName, more]) => ({ userId, displayName, isActive: true, company: { companyName: "SECRET-company" }, ...more })) });
     }, 5);
     return true;
@@ -686,4 +686,49 @@ test("find a person: never without one, never in a hands-off run, and its parts 
   await assert.rejects(conn(ws).read("person-members", { project: pid(1) }), /part of a change/); await assert.rejects(conn(ws).plan("person-find", { person: "Eve D" }), /only looks/);
   await assert.rejects(making(folder()).read("person-find", { person: "Eve D" }), /for a new project only/);
   assert.deepEqual(seen, []); assert.equal((await cli(["access"], ws)).code, 0); assert.ok(!seen.some((x) => x.url.includes(pid(1))), "access doesn't look at other projects");
+});
+
+test("find a person: a list of projects that isn't whole is said", async () => {
+  const lists = async (f, more = /may not be whole/) => { elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }); const was = hook; hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith(`/users/${m.me}/projects`)) return was(q, json); json(f(Number(u.searchParams.get("offset")))); return true; };
+    const r = await find("Eve D"); assert.ok(r.say.some((x) => more.test(x)), r.out); return r; };
+  const some = (n) => Array.from({ length: n }, (_, i) => ({ projectId: i ? pid(i) : APP, name: "SECRET" }));
+  assert.equal((await lists(() => ({ page: { totalElements: 60 }, items: some(20) }))).found.length, 1);   // the offset is ignored: 20 of 60
+  assert.equal((await lists((o) => (o ? { ok: 1 } : { page: { totalElements: 60 }, items: some(20) }))).found.length, 1);
+  let asks = 0; await lists(() => (asks++ ? { ok: 1 } : { page: { totalElements: 1 }, items: some(1) }), /didn't give a list of projects/);   // the first call is who Josh is
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ apps: some(20).map((x) => ({ id: x.projectId })) }), true) : was(q, json));
+  assert.ok((await find("Eve D")).say.some((x) => /may not be whole: only the first 20/.test(x)));
+});
+
+test("find a person: odd rows and numbers don't lose the others; one person twice on a team is one person, and that team is whole", async () => {
+  elsewhere({ [pid(1)]: [[7, "Eve Q"], [EVE, "Eve D"], [EVE, "Eve D"]] });
+  let r = await find("Eve"); assert.deepEqual(r.found.map((x) => x.number), [EVE, "7"]); assert.equal(r.say.length, 1);
+  const was = hook; hook = (q, json) => (q.url.includes(`${pid(1)}/members`) ? (json({ page: { totalElements: 2 }, items: [null, { userId: EVE, displayName: "Eve D" }] }), true) : was(q, json));
+  r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.includes("A team may not have been read whole"));
+});
+
+test("find a person: Josh alone on the project is looked up by his own list of projects, and whoever asks who he is still isn't told", async () => {
+  m.members = m.members.slice(0, 1); elsewhere({ [pid(1)]: [[EVE, "Eve D"]] });
+  let r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.some((x) => /only person on this project was taken to be Josh/.test(x))); assert.ok(!seen.some((x) => x.url.startsWith("/cloud4/apps?")));
+  assert.match((await cli(["people"], workspace())).out, /Which of them you are couldn't be told/);
+  seen = []; elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); r = await find("Eve D"); assert.ok(seen.some((x) => x.url.startsWith("/cloud4/apps?"))); assert.ok(r.say.some((x) => /couldn't tell which member Josh is/.test(x)));
+});
+
+test("find a person: a failure while listing the projects gives the status, never Mendix's words", async () => {
+  elsewhere({}, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ message: "SECRET-7 is closed" }, 403), true) : was(q, json));
+  const r = await find("Eve D"); assert.equal(r.code, 1); assert.match(r.out, /couldn't be listed: Mendix answered 403/);   // find() looks for SECRET
+});
+
+test("find a person: letters that aren't a letter with a mark are found by their plain form, and the other way round", async () => {
+  elsewhere({ [pid(1)]: [[EVE, "Søren Æbelø"], [OTHER, "Łukasz Großœ-Đurić"]] });
+  for (const [who, id] of [["Soren Aebelo", EVE], ["SØREN", EVE], ["Lukasz Grossoe Duric", OTHER], ["łukasz", OTHER]]) assert.deepEqual((await find(who)).found.map((x) => x.number), [id], who);
+});
+
+test("the skill says a hands-off run is refused the lookup", () => {
+  assert.match(fs.readFileSync(path.join(PLUGIN, "skills", "portal-project", "SKILL.md"), "utf8"), /Only for a person Josh named[^.]*; a hands-off run is refused it/);
+});
+
+test("a company with more roles than are read says so, in the list and when a role isn't found", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith("/roles")) return false; const o = Number(u.searchParams.get("offset")); json({ items: Array.from({ length: 100 }, (_, i) => (o + i < 2 ? m.roles[o + i] : { roleId: `r${o + i}`, roleName: `R${o + i}` })) }); return true; };
+  assert.match((await cli(["people"], workspace())).out, /NOT ALL: only the first 2000 were read/);
+  await assert.rejects(plan("member-role", { person: "Bob C", role: "Zed" }), /no role "Zed"[\s\S]*That may not be all: only the first 2000/);
 });

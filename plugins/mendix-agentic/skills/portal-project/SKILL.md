@@ -40,7 +40,7 @@ obvious, and say so. Give Josh what he asked, not the whole list. An invitation 
 <portal> read person-find --person "<their name>"
 ```
 
-Only for a person Josh named in this session, never to see who there is. It looks through the teams of the projects Josh is on (100 at most) and gives only
+Only for a person Josh named in this session, never to see who there is; a hands-off run is refused it, and a subagent doesn't do it. It looks through the teams of the projects Josh is on (100 at most) and gives only
 the people whose name has every word asked for: name, number, and an e-mail address if Mendix gives one. It never says which project they came from; don't go and find out.
 
 - **One:** tell Josh the name and number and ask whether that is the person. **More than one:** show them all and let him pick, also when one looks likely. Then plan `member-add`, which waits for his typed yes as always.
