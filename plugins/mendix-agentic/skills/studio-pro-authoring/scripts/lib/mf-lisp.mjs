@@ -55,7 +55,7 @@ export function actionLisp(a, args = []) {
     case "Microflows$ChangeVariableAction":
       return `(ChangeVariableAction :changeVariableName ${str(a.changeVariableName)} :value ${str(a.value)})`;
     default:
-      throw new Error(`no 11.17 form for ${a.$Type}`);
+      throw new Error(`no script form for ${a.$Type}`);
   }
 }
 
@@ -68,7 +68,7 @@ export function createScript({ spec, objects, flows, returnType, returnEntity })
   objects.forEach((o, i) => {
     if (isParam(o)) return;
     const head = SHORT[o.$Type];
-    if (!head) throw new Error(`no 11.17 form for ${o.$Type}`);
+    if (!head) throw new Error(`no script form for ${o.$Type}`);
     binds.push(` (o${i} (${head}${o.caption ? ` :caption ${str(o.caption)}` : ""}))`);
   });
   const params = objects.filter(isParam).map((p) => `(MicroflowParameterObject ${str(p.name)} ${str(p.type)}${p.entity ? ` :entity ${str(p.entity)}` : ""}${p.enumeration ? ` :enumeration ${str(p.enumeration)}` : ""})`);
@@ -136,17 +136,17 @@ export function updateScript({ spec, sets, follow, ids, root }) {
   for (const s of sets) {
     if (s.path === "/documentation") { ops.push(`(set (id "${root}") :documentation ${str(s.operation.value)})`); continue; }
     const p = at(s.path);
-    if (!p) throw new Error(`no 11.17 form for ${s.path}`);
+    if (!p) throw new Error(`no script form for ${s.path}`);
     const target = `(id "${ids[p.i]}")`;
     if (p.rest === "action") ops.push(`(set ${target} :action ${actionLisp(s.operation.value, logArgs[p.i])})`);
     else if (p.rest === "splitCondition/expression") ops.push(`(set ${target} :splitCondition (ExpressionSplitCondition ${str(s.operation.value)}))`);
     else if (p.rest === "returnValue") ops.push(`(set ${target} :returnValue ${str(s.operation.value)})`);
-    else throw new Error(`no 11.17 form for ${s.path}`);
+    else throw new Error(`no script form for ${s.path}`);
   }
   for (const f of follow) {
     if (f.path === "/allowedModuleRoles") { ops.push(`(insert (into (id "${root}") allowedModuleRoles) ${str(f.operation.value)})`); continue; }
     const p = at(f.path);
-    if (!p || !["action/retrieveSource/range", "action/retrieveSource/sortItemList/items", "action/messageTemplate/arguments"].includes(p.rest)) throw new Error(`no 11.17 form for ${f.path}`);
+    if (!p || !["action/retrieveSource/range", "action/retrieveSource/sortItemList/items", "action/messageTemplate/arguments"].includes(p.rest)) throw new Error(`no script form for ${f.path}`);
   }
   const more = Object.keys(retrieveExtras(follow)).length > 0;
   return { script: `(update Microflows$Microflow ${name}\n${ops.map((o) => `  ${o}`).join("\n")})\n${more ? "" : check(name)}`, more };

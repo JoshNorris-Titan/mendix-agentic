@@ -13,7 +13,7 @@
 // scope(event) → { decision: "deny", reason } or null.
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, docKey, answer, isMain, SHELL_TOOLS } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, docKey, answer, isMain, handlerWrites, SHELL_TOOLS, MCP_PREFIX } from "./lib.mjs";
 
 const BRIEF_MAX_HOURS = 12;
 
@@ -21,7 +21,8 @@ export function scope(event) {
   const agentType = String(event.agent_type || "");
   if (!/(^|:)model-builder$/.test(agentType)) return null;
   const dir = projectDir(event);
-  if (!loadProject(dir)) return null;
+  const project = loadProject(dir);
+  if (!project) return null;
   const deny = (reason) => ({ decision: "deny", reason });
 
   const toolName = String(event.tool_name || "");
@@ -36,6 +37,8 @@ export function scope(event) {
     return null;
   }
 
+  // a job behind execute_handler that doesn't count as a change on this version (lib/handlers.mjs) needs no brief
+  if (toolName === `${MCP_PREFIX}execute_handler` && !handlerWrites(event.tool_input && event.tool_input.name, project.studioProVersion)) return null;
   const docs = documentsWritten(toolName, event.tool_input);
   if (!docs.length) return null; // write_file and other non-document writes: the other parts cover them
 

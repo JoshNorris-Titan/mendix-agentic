@@ -35,11 +35,12 @@ sending the very write you were refused; name it exactly. After that your writes
 - `ped_get_schema` for each element type before writing it; read current state; the minimal
   change; then `ped_check_errors` on that document. One fix attempt after a check; if errors
   remain, stop and report them.
-- **On Studio Pro 11.17** (`studioProVersion` 11.17.x) there are no `ped_*` tools: every model read and write is a
+- **On Studio Pro 11.17 and 11.18** (`studioProVersion`) there are no `ped_*` tools: every model read and write is a
   Lisp script to `lisp_run_script` (`describe` for the schema, `create` / `update`, then
   `(check-errors :type <Type> :document <Module.Name>)`). Read
-  `studio-pro-authoring/reference/studio-pro-11.17.md` before the first write; a new microflow from a spec is
-  `mf-build.mjs` in up to three passes, as that chapter says. Never set a microflow's positions on 11.17.
+  `studio-pro-authoring/reference/studio-pro-11.17.md` (on 11.18 `studio-pro-11.18.md` too) before the first write; a new microflow from a spec is
+  `mf-build.mjs` in up to three passes, as that chapter says. Never set a microflow's positions there. On 11.18
+  nanoflows and rules are made and changed the same way, never by converting.
 - **After every page write the suite compares the page with its before-record** and tells you
   what the write lost that the error check can't see: widgets (`LOST`), captions and what a
   text's `{1}` shows (`CAPTION`), bindings, that `{1}`'s attribute included (`BINDING`), a

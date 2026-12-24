@@ -37,7 +37,7 @@ node <scripts>/json.mjs show Main.JSON_Order
 
 ## Import and export mappings
 
-**On 11.17 mappings go over the connection** (create, then `selectAllElements` and `mapAutomatically` with
+**On 11.17 and 11.18 mappings go over the connection** (create, then `selectAllElements` and `mapAutomatically` with
 `call-method`), and so do JSON structures: `studio-pro-11.17.md`, *JSON structures and mappings*. Automatic
 mapping also creates entities in the domain model. `json.mjs mapping` below is for 11.12 and 11.15.
 

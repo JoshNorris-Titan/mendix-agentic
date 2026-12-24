@@ -145,6 +145,15 @@ _Options A–D for where the work runs (laptop, a box for some jobs, hybrid, a f
 - **Upgrading an app:** `mx convert` from 11.15 to 11.17 on Ameristar Orion X added 14 CE1571 errors (action buttons whose page parameter `Order` had no explicit argument); 11.15 reported 0.
 - Detail: `studio-pro-authoring/reference/studio-pro-11.17.md` and `tested-limits.md` in the suite.
 
+### Studio Pro 11.18: the same connection, with nanoflows and rules (verified, 2026-12-23, SPB-258)
+- Same ten tools and scripts as 11.17. **Nanoflows and rules are now made, read, changed and checked over the connection**, JavaScript actions and calls to other nanoflows included; a whole flow is one script. Converting a microflow is left for changing a flow's kind, and for 11.12 to 11.17.
+- What broke the suite there, all fixed in one place each: a list's owner must be named in `(insert (into (id "…") …))`; reads name their values under another heading; a flow's read has its parameters and objects as two lists; a page's layout and widgets sit under `layoutCall` and its languages are pairs.
+- Its 28 extra jobs are sorted into read and write (`lib/handlers.mjs`); one nobody has sorted counts as a write.
+- Not reached: scheduled events, app authentication, taking a role off an access rule or a user role. A page button that calls a nanoflow needs a script, not `pg_patch_page`.
+- Studio Pro's own terminal pane starts Claude with files in the app's folder and the connection named `mendix-studio-pro`, which the suite's checks don't watch: start Claude from the workspace.
+- The broken client-certificate sign-in is only in our ticket; Mendix's public 11.17 and 11.18 release notes don't list it.
+- Detail: `studio-pro-authoring/reference/studio-pro-11.18.md` and `tested-limits.md` in the suite.
+
 ### Corrections found along the way
 - On 11.12.6, MCP can write `JavaScriptActions$JavaScriptAction`. Java actions are read-only over MCP. Menus, Navigation and Constants are writable. **Tested:** creating the action doesn't create its `.js`; `write_file /jsactions/<module>/actions/<name>.js` writes it and `read_file` returns it unchanged. A new page's layout can be set with the constructor's `layout` string in `ped_create_document` or with `layout` in a `pg_patch_page` root replace.
 - **Updating Marketplace modules (2026-12-22, SPB-191, mendix-agentic 2.43.0).** Studio Pro 11.17.0's "Update from file" keeps a project's changes and stored ids and can be driven by script; `marketplace-update` does it. 11.12.6 has no such item, and 11.17.0's `mx module-import --import-mode update` fails on every real update. An update can end with 0 errors and a user role that lost its access, so the suite compares access with before. Detail: `tested-limits.md`, *Marketplace module updates*.

@@ -44,9 +44,9 @@ function setup(settings = {}) {
   return { ws, app, server, project, other, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
-test("directRoute: only a version it is proven on (11.17.0)", () => {
+test("directRoute: only a version it is proven on (11.17.0, 11.18.0)", () => {
   assert.equal(directRoute({ studioProVersion: "11.17.0" }), true);
-  assert.equal(directRoute({ studioProVersion: "11.18.0" }), false);
+  assert.equal(directRoute({ studioProVersion: "11.18.0" }), true);
   assert.equal(directRoute({ studioProVersion: "11.17.1" }), false);
   assert.equal(directRoute({ studioProVersion: "11.15.0" }), false);
   assert.equal(directRoute({ studioProVersion: "11.12.6" }), false);
@@ -197,7 +197,7 @@ test("guard-handlers: 11.15, 11.12 and no version stay on vc.mjs", () => {
     try {
       const r = run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env);
       assert.equal(r.permissionDecision, "deny", String(v));
-      assert.match(r.permissionDecisionReason, /only on a Studio Pro it is proven on \(11\.17\.0\).*vc\.mjs/);
+      assert.match(r.permissionDecisionReason, /only on a Studio Pro it is proven on \(11\.17\.0 and 11\.18\.0\).*vc\.mjs/);
     } finally { w.done(); }
   }
 });

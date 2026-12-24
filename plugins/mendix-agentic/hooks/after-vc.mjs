@@ -8,7 +8,7 @@ import { readEvent, reply, loadProject, projectDir } from "./lib.mjs";
 import { checkAfter, directRoute, noteFile as noteFor, stepOf } from "../lib/direct-vc.mjs";
 
 const event = readEvent();
-const name = String(event?.tool_input?.name || "").toLowerCase();
+const name = String(event?.tool_input?.name || "").trim().toLowerCase();
 if (!event || !stepOf(name)) process.exit(0);
 const dir = projectDir(event);
 const project = loadProject(dir);

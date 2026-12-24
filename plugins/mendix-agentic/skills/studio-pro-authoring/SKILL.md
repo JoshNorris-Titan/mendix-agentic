@@ -1,13 +1,15 @@
 ---
 name: studio-pro-authoring
-description: How to change a Mendix app through the Studio Pro connection (the mendix MCP server) in a mendix-agentic workspace — the rules before and after every write, the traps, the 11.15 and 11.17 handlers Claude must not use, the 11.17 script tool, and which reference chapter or Studio Pro skill to open for each kind of change. Read this before the first ped_*/pg_*/lisp_run_script write of a session, and whenever a write, an error check or a connection call behaves unexpectedly.
+description: How to change a Mendix app through the Studio Pro connection (the mendix MCP server) in a mendix-agentic workspace — the rules before and after every write, the traps, the 11.15 to 11.18 handlers Claude must not use, the 11.17 and 11.18 script tool, and which reference chapter or Studio Pro skill to open for each kind of change. Read this before the first ped_*/pg_*/lisp_run_script write of a session, and whenever a write, an error check or a connection call behaves unexpectedly.
 ---
 
 # Changing a Mendix app over the Studio Pro connection
 
-**On Studio Pro 11.17 there are no `ped_*` tools.** Every model read and write is a Lisp script sent to
+**On Studio Pro 11.17 and 11.18 there are no `ped_*` tools.** Every model read and write is a Lisp script sent to
 `lisp_run_script` (pages keep `pg_*`). The rules on this page all still hold; for the tool and shape of each job
-(find, read, schema, create, update, delete, error check, microflows) read `reference/studio-pro-11.17.md` first.
+(find, read, schema, create, update, delete, error check, microflows) read `reference/studio-pro-11.17.md` first;
+on 11.18 `reference/studio-pro-11.18.md` after it (what differs, and nanoflows and rules). "11.17" below means both,
+except where 11.17.0 is named.
 
 Front page only. Read it whole; open **one** reference chapter or Studio Pro skill for the
 change in hand, not several. Facts marked with a version were tested on that version; the
@@ -52,7 +54,7 @@ current record is `reference/tested-limits.md`.
   argument depends on the version: on **11.15.0**, `filters.documentNamePrefix` set to the
   document's qualified name (the module name for a domain model); on **11.12.2 and 11.12.6**, which refuse
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
-  name answers `Could not find`, which is not a pass); on **11.17.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
+  name answers `Could not find`, which is not a pass); on **11.17.0 and 11.18.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
   tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
   `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
@@ -65,7 +67,7 @@ current record is `reference/tested-limits.md`.
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
   Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
-- **Page writes are checked for you.** Before each `pg_patch_page` the suite keeps the page as a
+- **Page writes are checked for you.** Before each `pg_patch_page`, and each script that changes a page, the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
   widgets, captions and what their `{1}` shows, bindings, actions and field events (who can see a
   button follows its action's security), editability, order, styling. Each finding must be what
@@ -75,7 +77,7 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.6, 11.15.0 and 11.17.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.6, 11.15.0, 11.17.0 and 11.18.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
 - **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
@@ -90,8 +92,8 @@ current record is `reference/tested-limits.md`.
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
   `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
-- **Commit and push: on 11.17.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
-  On 11.17.0 the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
+- **Commit and push: on 11.17.0 and 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+  There the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
   reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
   commit was made and the push reached the server. Tell Josh that. On any other version a direct call is
@@ -106,7 +108,8 @@ current record is `reference/tested-limits.md`.
   answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).
 - **Never edit model files directly** with `write_file` or anything else; model changes go
   through `ped_*` and `pg_*` only.
-- **Never create snippets, layouts or nanoflows over the connection.** On 11.15.0 snippets and
+- **Never create snippets, layouts or nanoflows over the connection before 11.17** (snippets and layouts work there,
+  nanoflows from 11.18: `studio-pro-11.17.md`, `studio-pro-11.18.md`). On 11.15.0 snippets and
   layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
   none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from),
   on 11.16 too: it does create layouts, but only an empty one is proven (`tested-limits.md`).
@@ -120,7 +123,7 @@ current record is `reference/tested-limits.md`.
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
 | Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
-| `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects`. |
+| `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects` (on 11.18 the read's own `parameters`; `urlSearchParameters` are the URL's). |
 | Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |
 | A popup's × rolls back the form behind it (11.15.0, Ameristar Orion X 2026-12-03) | A popup page that shares an unsaved object with the form behind it: set its close action (`popupCloseAction`) to its Go back or Close button, or the × rolls back the form. The default close cancels changes, and the error check sees nothing. |
 | Mendix's skills assume Atlas, auto-add menu items and rewrite placeholder home pages | The starter overrides all three; see `pages.md`, `navigation.md`, `styling.md`. |
@@ -130,6 +133,8 @@ current record is `reference/tested-limits.md`.
 | Change | Studio Pro skill (`/skills/…`) | Starter chapter (`reference/…`) |
 |---|---|---|
 | Anything, on Studio Pro 11.17 | the one the row below names (on 11.17 the microflow one is `microflow-common-auto-layout`) | `studio-pro-11.17.md` first, then the row below |
+| Anything, on Studio Pro 11.18 | as on 11.17 | `studio-pro-11.17.md`, then `studio-pro-11.18.md`, then the row below |
+| Nanoflows, and rules on 11.18 | on 11.18: `microflow-common`'s `references/nanoflows.md`, `references/rules.md` | the `mendix-nanoflows` skill |
 | Microflow logic | `microflow-common`, `microflow-expressions` | `microflows.md`, `expressions-and-errors.md` |
 | Validation, CRUD, batch jobs | `validation-microflow` | `validation-and-patterns.md` |
 | XPath | `microflow-xpath` | `xpath.md` |

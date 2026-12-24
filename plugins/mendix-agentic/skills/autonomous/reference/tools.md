@@ -54,7 +54,8 @@ before relying on it.
 - **JSON structures and mappings:** `node <scripts>/json.mjs create|update|show <Module.Name> [sample.json]`, and
   `json.mjs mapping <Module.JSON_X> --import <Module.IMM_X> --export <Module.EMM_X>` (entities and mappings), on every
   version: the connection refuses mappings everywhere and JSON structures on 11.12.x. See `integrations.md`.
-- **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
+- **Nanoflows:** on 11.18 the connection makes and changes them, and rules (`studio-pro-authoring/reference/studio-pro-11.18.md`). Before it:
+  `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
 - **Scheduled events** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.2, 11.12.6 and 11.15.0, SPB-052, SPB-055):

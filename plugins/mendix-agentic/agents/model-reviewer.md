@@ -55,7 +55,7 @@ in its checkout (`keepInCheckout`); skip the note then.
 
 The parent's documents list and `changes.json` are claims. So is the parent's change list
 (element, module, new/modified/deleted), handed over on a version where writes aren't known to save
-themselves (any but 11.12.6, 11.15.0 and 11.17.0, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
+themselves (any but 11.12.6, 11.15.0, 11.17.0 and 11.18.0, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
 you need the list, but read each listed element live before trusting its one line.
 `changes.json` lists every uncommitted document, Josh's own in-flight work included, and says
 nothing about committed work. So work out which changes belong to **this** ticket from the checkout's history:
@@ -119,10 +119,10 @@ path that answers the question.
   `documents: [{documentType, documentName}]` on 11.12.x, whichever the tool's input schema asks for on
   any other version (`studioProVersion`; both shapes in
   `studio-pro-authoring/reference/expressions-and-errors.md`). On 11.12.x `Could not find` is a failure.
-  On **11.17.x** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
+  On **11.17.x and 11.18.x** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
   Its document filter is a case-sensitive prefix, and a wrong name answers "No problems found": read the document
   in the same script to prove it exists. Your scripts may only find, list, read, describe and check errors; the
-  suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`).
+  suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`; on 11.18 a nanoflow and a rule read the same way).
 
 **Contract**
 - Every numbered requirement is met. Name the requirement and the evidence.
@@ -146,8 +146,8 @@ path that answers the question.
   and quote its result. Tooling has silently deleted anonymous grants before. Each `LOST` line is
   a **BLOCKER** unless a requirement says to remove that access. Each `ADDED` line is new anonymous
   access: review it under the next rule. It reads the files on disk; on a version where writes
-  aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0), say that it describes the last save.
-- **Reducing access over the connection is proven on 11.12.6 and 11.15.0, on 11.17.0 for all but taking a role off a
+  aren't known to save themselves (any but 11.12.6, 11.15.0, 11.17.0 and 11.18.0), say that it describes the last save.
+- **Reducing access over the connection is proven on 11.12.6 and 11.15.0, on 11.17.0 and 11.18.0 for all but taking a role off a
   rule, and on 11.12.2 only by retiring the rule** (`studioProVersion`; `security.md`, Removing access).
   Elsewhere a reduction (a narrowed or removed rule, a module role taken
   off) is a manual Studio Pro step: one reported as done over the connection is a finding until

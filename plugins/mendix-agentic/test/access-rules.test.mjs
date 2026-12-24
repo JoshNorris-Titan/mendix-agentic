@@ -403,7 +403,7 @@ test("review 6: security.md's per-version table and the helper agree, change by 
   const tableLines = [];
   for (const l of text.slice(at).split("\n").slice(1)) { if (!l.startsWith("|")) break; tableLines.push(l); }
   const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
-  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.17.0", "11.12.2", "Any other version"], "header");
+  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.17.0, 11.18.0", "11.12.2", "Any other version"], "header");
   const rows = tableLines.slice(2).map(cells);
   assert.equal(rows.length, 9, "one row per change, table ends at the first non-table line");
   const flag = { "--new-rule": "new-rule", "--remove-rule": "remove-rule", "--xpath": "xpath", "--create": "create", "--delete": "delete", "--add-role": "add-role", "--remove-role": "remove-role", "--default-rights": "default-rights", "--member": "member-rights" };
@@ -411,7 +411,7 @@ test("review 6: security.md's per-version table and the helper agree, change by 
   for (const [label, full, v17, old, other] of rows) {
     const kind = flag[label.match(/\`(--[a-z-]+)\`/)[1]];
     seen.add(kind);
-    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.17.0", v17], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
+    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.17.0", v17], ["11.18.0", v17], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
       const p = buildPlan(ctx(changeFor(kind), versionCaps(v)));
       assert.equal(p.error, undefined, `${kind} ${v}: ${p.error}`);
       const plain = cell.replace(/\*\*/g, "");

@@ -68,7 +68,7 @@ and notes for the ticket.
   then quotes those `SHOWN RED` lines. If QA still has to change something, have a fresh reviewer check that
   change, then record the review again, then QA.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
-  nanoflows, scheduled events, private values, converting a flow): use the model-service scripts
+  nanoflows (11.18 has one), scheduled events, private values, converting a flow): use the model-service scripts
   in `reference/tools.md`, never a hand-off.
 
 ## A project with its own rules

@@ -256,7 +256,8 @@ test("handler guard: commit and push denied; run/stop follow allowRunApp; status
   try {
     const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
     assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
-    assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), w.env)), "deny");
+    for (const n of ["vc_push", " vc_push", "vc_pull\n", "\tVC_Commit "]) assert.equal(decision(run("guard-handlers.mjs", h(n), w.env)), "deny", JSON.stringify(n));
+    assert.equal(decision(run("guard-handlers.mjs", h(" mendix_app", { action: "run" }), w.env)), "deny");
     for (const payload of [{ action: "run" }, { action: "stop" }, { action: "restart" }, {}]) {
       const out = run("guard-handlers.mjs", h("mendix_app", payload), w.env);
       assert.equal(decision(out), "deny"); assert.match(out.hookSpecificOutput.permissionDecisionReason, /allowRunApp isn't true.*Only Josh decides on that setting/);
@@ -496,7 +497,7 @@ test("reviewer guard on 11.17: a review agent's scripts may read, never write", 
     // a command 11.17 doesn't have counts as a write, and the refusal names it and what lists instead (SPB-234)
     const listing = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(list-documents)\n(list-modules)"), w.env);
     assert.equal(decision(listing), "deny");
-    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands on Studio Pro 11\.17.*find-document.*list-folder.*list_modules tool/);
+    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands over this connection.*find-document.*list-folder.*list_modules tool/);
     const known = run("guard-reviewers.mjs", ev("adjudicator", "(create-module Z)"), w.env);
     assert.equal(decision(known), "deny");
     assert.doesNotMatch(known.hookSpecificOutput.permissionDecisionReason, /not a read command/, "a known write isn't called unknown");
@@ -797,7 +798,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
 test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (lib/studio-pro-versions.mjs); untested versions keep the save note (null).
-  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": true, "11.18.1": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
   for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
   assert.equal(writesSaveThemselves(null), null);
   assert.equal(writesSaveThemselves(undefined), null);
@@ -887,10 +888,51 @@ const answer = (script, strings, extra = {}) => ({
   hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script },
   tool_response: [{ type: "text", text: `(${strings.map((s) => JSON.stringify(s)).join(" ")})` }], ...extra,
 });
-const on1117 = (w) => {
+const onVersion = (w, v) => {
   const f = path.join(w.ws, ".claude", "mendix-project.json");
-  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0" }));
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: v }));
 };
+const on1117 = (w) => onVersion(w, "11.17.0");
+
+test("a handler that changes the app gets a restore point and owes the whole app a check; 11.17.0 stays as it was (SPB-258)", () => {
+  for (const [v, name, owes] of [["11.18.0", "batch_translate", true], ["11.18.0", "a_job_nobody_sorted", true], ["11.18.0", "check_translation_status", false], ["11.18.0", "mendix_app", false], ["11.17.0", "batch_translate", false]]) {
+    const w = workspace(), log = path.join(w.ws, ".claude", "state", "checkpoints.log");
+    try {
+      onVersion(w, v);
+      run("before-write.mjs", write("execute_handler", { name, payload: {} }), w.env);
+      assert.equal(fs.existsSync(log), owes, `${v} ${name}`);
+      assert.deepEqual(Object.keys(fs.existsSync(path.join(w.ws, ".claude", "state", "ledger.json")) ? ledger(w.ws).pending : {}), owes ? ["(whole app)"] : [], `${v} ${name}`);
+      if (!owes) continue;
+      assert.match(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason, /\(check-errors\)/);
+      run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env);
+      assert.deepEqual(ledger(w.ws).pending, {});
+    } finally { w.done(); }
+  }
+});
+
+test("a handler job in a builder: refused outside its brief where it counts as a change, let through on 11.15.0 and 11.17.0 as before (SPB-258)", () => {
+  for (const [v, name, refused] of [["11.18.0", "batch_translate", true], ["11.18.0", "find_text_usages", false], ["11.17.0", "batch_translate", false], ["11.15.0", "a_job_nobody_sorted", false]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
+      fs.writeFileSync(path.join(w.ws, ".claude", "state", "build-brief.json"), JSON.stringify({ at: new Date().toISOString(), documents: ["Main.ACT_Save"] }));
+      assert.equal(decision(run("builder-scope.mjs", write("execute_handler", { name, payload: {} }, { agent_type: "mendix-agentic:model-builder" }), w.env)) === "deny", refused, `${v} ${name}`);
+    } finally { w.done(); }
+  }
+});
+
+test("after a handler that changes the app, the note names the error check this Studio Pro has (SPB-258)", () => {
+  for (const [v, want] of [["11.18.0", /Unchecked until check-errors runs/], ["11.12.6", /Unchecked until ped_check_errors runs/]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      const e = write("execute_handler", { name: "batch_translate", payload: {} });
+      run("before-write.mjs", e, w.env);
+      assert.match(run("after-tool.mjs", { ...e, hook_event_name: "PostToolUse", tool_response: "done" }, w.env).hookSpecificOutput.additionalContext, want, v);
+    } finally { w.done(); }
+  }
+});
 
 test("11.17: a writing script gets a restore point and owes a check; a read-only one gets neither", () => {
   const w = workspace();
