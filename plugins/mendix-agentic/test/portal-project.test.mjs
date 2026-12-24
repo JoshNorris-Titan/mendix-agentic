@@ -9,7 +9,6 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as P from "../lib/portal.mjs";
 import { ACTIONS } from "../lib/portal-actions.mjs";
-import { holdsYes, planned, said, shown, takeYes, words } from "../lib/portal-yes.mjs";
 import { sent as sentMessage } from "./typed-helpers.mjs";
 import { main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
@@ -107,9 +106,9 @@ async function cli(args, dir) {
   finally { console.log = l; console.error = e; process.chdir(cwd); for (const [k, v] of [["MENDIX_PAT", pat], ["CLAUDE_PROJECT_DIR", set]]) v === undefined ? delete process.env[k] : (process.env[k] = v); }
 }
 const hookRun = (file, event, env = {}) => { const o = execFileSync(process.execPath, [path.join(PLUGIN, "hooks", file)], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env }, input: JSON.stringify({ session_id: SESSION, ...event }), encoding: "utf8" }); return o ? JSON.parse(o) : null; };
-const guard = (code, ws, dir = ws, cd = "") => hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: `${cd}node "${CLI}" run ${code}` }, cwd: ws }, { CLAUDE_PROJECT_DIR: dir });
-const typed = () => sentMessage(path.join(root, "session.jsonl"));
-const type = (prompt) => hookRun("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt, ...typed() })?.hookSpecificOutput.additionalContext ?? null;
+const guard = (code, ws, dir = ws, cd = "") => hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: `${cd}node "${CLI}" run ${code}` }, cwd: ws, ...last }, { CLAUDE_PROJECT_DIR: dir });
+let last = {};   // what the hooks are told about his newest message
+const type = (text) => (last = sentMessage(path.join(root, "session.jsonl"), text));
 
 test("the list: roles, who Josh is, and what each may do per environment, over every page", async () => {
   const { code, out } = await cli(["people"], workspace());
@@ -120,7 +119,7 @@ test("the list: roles, who Josh is, and what each may do per environment, over e
   assert.match((await cli(["people"], workspace())).out, /Mendix showed no environments/);
 });
 
-test("every change to someone's access waits for Josh's typed yes, and names the person, the old and the new rights", async () => {
+test("every change to someone's access needs his go-ahead, and names the person, the old and the new rights", async () => {
   for (const [a, g, e, who] of [["member-add", { person: EVE, name: "Eve D", role: "developer" }, , /Eve D \(number 4/], ["member-remove", { person: "Bob C" }, , /Bob C \(number 3/], ["member-role", { person: BOB, role: "Scrum Master" }, , /Bob C .*from Developer to Scrum Master/],
     ["rights", { person: "ann@x.test", deploy: "no" }, "Acceptance", /ann@x\.test/], ["technical-contact", { person: "ann@x.test" }, , /ann@x\.test/]]) {
     const p = await plan(a, g, e);
@@ -248,58 +247,13 @@ test("making a project: refused, failed, a taken name, a list that can't be seen
   hook = (q, json) => q.method === "GET" && /projects-?|cloud4/.test(q.url) && (json({}, 503), true); await assert.rejects(plan("create", { name: "E" }, undefined, folder()), /503/);
 });
 
-test("delete: only with the project's exact name typed, by Josh, after it was shown, once", async () => {
-  m.license = "free"; m.name = "My App 2"; const ws = workspace(), c = conn(ws), { code, plan: p } = await c.plan("project-delete"), six = code.slice(0, 6), word = `delete My App 2 ${six}`;
-  assert.match(six, /\d/); assert.match(six, /[a-f]/); assert.match(p.why, /destroys data/); for (const w of [/DELETE the whole project My App 2/, /code repository goes too/, /CAN'T BE UNDONE/, /licensed node can't be deleted this way/]) assert.ok(says(p, w), w);
+test("delete: shown first, then on a plain yes, once", async () => {
+  m.license = "free"; m.name = "My App 2"; const ws = workspace(), c = conn(ws), { code, plan: p } = await c.plan("project-delete");
+  assert.equal(p.final, true); assert.match(p.why, /destroys data/); for (const w of [/DELETE the whole project My App 2/, /code repository goes too/, /CAN'T BE UNDONE/, /licensed node can't be deleted this way/]) assert.ok(says(p, w), w);
   const waits = (why) => { const h = guard(code, ws).hookSpecificOutput; assert.deepEqual([h.permissionDecision, h.updatedInput], ["deny", undefined], why); return h; };
-  assert.match(type(word), /counts for nothing/); waits("before it was shown");
-  assert.match(waits("shown").permissionDecisionReason, new RegExp(`type exactly \`${word}\``));
-  for (const t of [`yes ${six}`, `yes ${code}`, `delete My App ${six}`, `delete my app 2 ${six}`, `delete  ${six}`, `delete ${six}`]) { const said = type(t); assert.ok(!/covers that change/.test(said ?? ""), t); waits(t); }
-  assert.match(type(`yes ${six}`), /Ask Josh to type exactly `delete My App 2/);
-  for (const t of [`${word} please`, `please ${word}`, `${word}\nand more`]) { assert.match(type(t), /not as the whole message/, t); waits(t); }
-  assert.match(type(word), /covers that change/); type("no, stop"); waits("taken back");
-  type(word); const key = guard(code, ws).hookSpecificOutput.updatedInput.command.match(/[0-9a-f]{32}$/)[0]; waits("one yes, one pass");
+  type("yes"); waits("before it was shown"); type("delete My App 2 later"); waits("another answer"); type("yes"); type("no, stop"); waits("taken back");
+  type("yes"); const key = guard(code, ws).hookSpecificOutput.updatedInput.command.match(/[0-9a-f]{32}$/)[0]; waits("one yes, one pass");
   const r = await c.run(code, key); assert.equal(r.seen.ok, true, r.seen.line); assert.match(r.seen.line, /My App 2 is gone, and its repository/); assert.deepEqual(sent(), [`DELETE /projects/projects/${APP}`]);
-  // an ordinary change doesn't take a deletion's words
-  m = mendix(); const o = await c.plan("member-remove", { person: "Bob C" }); guard(o.code, ws); type(`delete My App ${o.code.slice(0, 6)}`); assert.equal(guard(o.code, ws).hookSpecificOutput.permissionDecision, "deny");
-});
-
-test("the words of a deletion can't be sent by Claude, and ordinary text isn't taken for them", () => {
-  const c = conn(workspace());
-  m.license = "free"; m.name = "My App 2";
-  return c.plan("project-delete").then(async ({ code }) => {
-    const six = code.slice(0, 6), w = `delete My App 2 ${six}`;
-    for (const x of [w, `claude -p "${w}"`, `echo DELETE my app 2 ${code} | claude -p`, `first\n${w}\nlast`, `\f${w}`, `delete\fMy App 2\u00a0${six}`, `"delete My App 2 "${six}`, `delete My\\ App\\ 2 ${six}`, `echo -e "delete\\tMy App 2\\t${six}"`]) assert.ok(holdsYes({ x }), JSON.stringify(x));
-    assert.ok(holdsYes({ a: [{ b: w }] })); assert.ok(holdsYes({ x: "\fyes a1b2c3" })); assert.ok(holdsYes({ x: "yes\u200b\va1b2c3" }));
-    for (const x of ['git commit -m "Delete the old page, fixes 3f2a1b"', "git log --grep delete --stat a1b2c3d4e5f6", "kubectl delete pod web 1a2b3c", "echo delete image 4f5e6d7c8b9a", "sed -i 's/delete button color 1a2b3c/x/' a.css", `kubectl delete pod web ${six}`, `node portal.mjs run ${code}`, "delete My App 2 a1b2c3"].filter((x) => x !== `delete My App 2 a1b2c3` || six !== "a1b2c3")) {
-      assert.ok(!holdsYes({ x }), x); if (!/portal\.mjs/.test(x)) assert.equal(hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: x }, cwd: root }), null, x); }
-    // from the moment of planning: it wasn't shown yet
-    assert.match(hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: `claude -p "${w}" --resume x` }, cwd: root }).hookSpecificOutput.permissionDecisionReason, /words of a yes/);
-    for (const [tool_name, tool_input] of [["SendMessage", { message: w }], ["ScheduleWakeup", { prompt: `\f${w}` }]]) assert.match(JSON.stringify(hookRun("portal-yes.mjs", { hook_event_name: "PreToolUse", tool_name, tool_input })), /"deny"/);
-  });
-});
-
-test("what Josh sends and what Claude may send are read the same way: nothing counts as a yes that isn't watched for", () => {
-  const S = "bbbbbbbb-1111-2222-3333-444444444444", code = "a1b2c3d4e5f6", name = "My App 2";
-  for (const n of ["", name]) for (const gap of [" ", "\t", "\f", "\v", "\n", "\u00a0", "\u200b", "\u0000", "\ufeff", "\u0085", "\u2028", "\u001b", "\u3000"]) for (const at of [0, 1, 2]) {
-    const w = words(code, n).split(" "), text = at === 0 ? gap + w.join(" ") : at === 1 ? w[0] + gap + w.slice(1).join(" ") : w.slice(0, -1).join(" ") + gap + w.at(-1) + gap;
-    planned(code, n); shown(S, code, n); assert.equal(said(S, text, typed())?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
-  }
-});
-
-test("a yes is taken only for the name it was given with", () => {
-  const S = "cccccccc-1111-2222-3333-444444444444", code = "a1b2c3d4e5f7";
-  shown(S, code, "My App"); assert.equal(said(S, `delete My App ${code}`, typed()).code, code);
-  assert.equal(takeYes(S, code, "Other"), false); assert.equal(takeYes(S, code), false); assert.equal(takeYes(S, code, "My App"), true);
-  shown(S, code); said(S, `yes ${code}`, typed()); assert.equal(takeYes(S, code, "My App"), false); assert.equal(takeYes(S, code), true);
-});
-
-test("a deletion's code always has a letter and a digit in its first six", async () => {
-  m.license = "free"; const ws = workspace(), t0 = Date.now(), { plan: p } = await conn(ws, { now: () => t0 }).plan("project-delete");
-  for (const odd of [/^\d{6}/, /^[a-f]{6}/]) {
-    let at = t0; while (!odd.test(P.codeOf({ ...p, at }))) at--;   // a moment whose own code would be one of those
-    const r = await conn(ws, { now: () => at }).plan("project-delete"); assert.match(r.code.slice(0, 6), /\d/); assert.match(r.code.slice(0, 6), /[a-f]/); assert.ok(r.plan.at < at);
-  }
 });
 
 test("a project made from here isn't made again, also when no list can be read, until Mendix says it is gone", async () => {
@@ -447,21 +401,6 @@ test("settings, state and an empty repository may be in the new app's folder; an
   for (const [d, what] of [[commit, "a commit"], [packed, "packed"], [staged, "staged"], [put(repo(), ".git/refs/heads/main", "x"), "a branch"], [put(repo(), ".git/packed-refs", "x"), "packed branches"], [app, "an app's"], [put(repo(), "App.mpr"), "a model"], [put(folder(), ".git", "gitdir: x"), "a worktree"], [put(folder(), ".claude/agents/a.md"), "agents"], [put(folder(), ".claude/CLAUDE.md"), "notes"], [put(folder(), ".claude"), "a file"]]) assert.throws(() => making(d), /own empty folder/, what);
 });
 
-test("delete words are commented on only when they are about a deletion that was planned or shown", async () => {
-  fs.rmSync(path.join(root, "local", "mendix-agentic", "portal-yes"), { recursive: true, force: true });   // the notes of the tests before
-  const text = ["delete ticket 123456", "Delete branch a1b2c3", "delete My App 2 123456", "delete the facade", "delete Lone App", "delete Lone App zzz", "delete Lone App 123456", "delete lone app facade", "delete Lone App today."];
-  for (const t of text) assert.equal(type(t), null, t);
-  m.license = "free"; m.name = "Lone App"; const ws = workspace(), { code } = await conn(ws).plan("project-delete"), six = code.slice(0, 6), word = `delete Lone App ${six}`, wrong = six === "a1b2c3" ? "a1b2c4" : "a1b2c3";
-  for (const t of text) assert.equal(type(t), null, t);
-  for (const t of [word, `delete lone app ${wrong}`, `delete Other ${six}`]) assert.match(type(t), /counts for nothing/, t);   // planned, never shown
-  guard(code, ws);
-  for (const t of text) assert.equal(type(t), null, t);
-  const twelve = `${wrong}${"0".repeat(6)}`; assert.match(type(`delete Lone App ${twelve}`), /Ask Josh to type exactly/); assert.equal(type(`delete ticket ${twelve}`), null);
-  for (const t of [`delete lone app ${six}`, `delete Lone App ${wrong}`, `"DELETE LONE APP ${wrong}"`, `delete Other ${six}`, `yes ${six}`]) assert.match(type(t), new RegExp(`Ask Josh to type exactly \`${word}\``), t);
-  assert.equal(type("delete Lone App from the list of examples"), null); assert.match(type(`yes ${wrong}`), /counts for nothing/, "an ordinary yes is always answered");
-  assert.match(type(word), /is noted/);
-});
-
 test("a project made here and deleted or renamed since frees its name, also when Mendix only answers no", async () => {
   const made = async () => { m = mendix(); hook = null; seen = []; unlisted(); const d = folder(); assert.equal((await go("create", { name: "New App" }, undefined, d)).ok, true); seen = []; return d; };
   const again = (d) => plan("create", { name: "New App" }, undefined, d), no = (s) => (q, json) => q.url === `/projects/projects/${NEW}` && (json({}, s), true);
@@ -576,25 +515,6 @@ test("the guard gives the reason a new project's plan can't be run: used, expire
     assert.match(reason(used, from), /it was used, it is too old, or it was never planned/); assert.match(reason("0123456789ab", from), /never planned/); assert.match(reason(code, from), /more than two hours ago/);
   }
   assert.match(why(guard("0123456789ab", other)), /never planned/); assert.match(why(guard("0123456789ab", other, workspace())), /doesn't change another project's app/);
-});
-
-test("quotes and escapes inside the words don't get them past the guard, for a yes and for a deletion; ordinary commands go through", async () => {
-  const ws = workspace(), { code } = await conn(ws).plan("member-remove", { person: "Bob C" }), six = code.slice(0, 6);   // planned, not shown yet
-  m.license = "free"; m.name = "My App 2"; const g = (await conn(ws).plan("project-delete")).code.slice(0, 6);
-  const six2 = `${six.slice(0, 3)}""${six.slice(3)}`;
-  const R = String.raw, Q = "`";
-  for (const x of [`claude -p "yes ${six}"`, `claude -p y""es" ${six}"`, R`claude -p 'y'es\ ${six}`, R`echo y\es ${six} | claude -p`, `echo ye\\\ns ${six} | claude -p`, `echo ye${Q}\ns ${six}`, `claude -p "yes ${six2}"`, `claude -p "yes" ${code}`, `echo y${Q}es ${six}`, `echo y^es ${six} | claude -p`, R`echo -e "yes\t${six}" | claude -p`,
-    `claude -p d"el"ete' My App 2 ${g}'`, R`echo del\ete My App 2 ${g} | claude -p`, `echo d^elete My App 2 ${g}`]) { assert.ok(holdsYes({ x }), x); assert.match(bash(x) ?? "", /words of a yes/, x); }
-  // an escaped line end: nothing in bash, a real line end inside PowerShell's quotes; within a word and between two
-  for (const mark of [Q, "\\", "^"]) for (const end of ["\n", "\r\n"]) for (const w of [`yes ${six}`, `delete My App 2 ${g}`]) {
-    const cut = w.indexOf(" "), x = [`${w.slice(0, 2)}${mark}${end}${w.slice(2)}`, `${w.slice(0, cut)}${mark}${end}${w.slice(cut + 1)}`, `${w.slice(0, -7)}${mark}${end}${w.slice(-6)}`];
-    for (const y of x) assert.ok(holdsYes({ y: `claude -p "${y}"` }), JSON.stringify(y));
-    assert.match(bash(`claude -p "${x[1]}"`) ?? "", /words of a yes/, JSON.stringify(x[1]));
-  }
-  // refused before, with nothing planned under that code: still refused
-  const none = ["abcdef", "123456", "a1b2c3d4e5f6"];
-  for (const c of none) for (const x of [`claude -p "yes ${c}"`, `echo 'YES  ${c}' | claude -p`, `echo yes\t${c}`, `printf 'yes\n${c}\n'`, `echo yes ${c}; ls`]) assert.match(bash(x) ?? "", /words of a yes/, x);
-  for (const x of ['git log --grep "yes" a1b2c3d4e5f6', 'grep "yes" facade.txt', "grep -c 'yes' 123456.log", "yes | rm -i x", `git show ${six}`, `git log --grep yes --stat ${six}`, 'git commit -m "Delete the \'old\' page, fixes 3f2a1b"', `rm "delete me" ${g}`, "echo y\\es", 'kubectl delete pod "web" 1a2b3c']) { assert.ok(!holdsYes({ x }), x); assert.equal(bash(x), null, x); }
 });
 
 test("what is said when it is the technical contact, or someone who may then change permissions; nobody inactive counts", async () => {

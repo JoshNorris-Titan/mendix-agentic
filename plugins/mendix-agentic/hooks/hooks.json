@@ -1,12 +1,5 @@
 {
   "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/portal-yes.mjs\"", "timeout": 30 }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "*",
@@ -21,12 +14,6 @@
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-vc.mjs\"", "onFailure": "block", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-discard.mjs\"", "onFailure": "block", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-portal.mjs\"", "onFailure": "block", "timeout": 30 }
-        ]
-      },
-      {
-        "matcher": "^(ScheduleWakeup|CronCreate|SendMessage|RemoteTrigger|Monitor|mcp__.*(send_message|scheduled_task|trigger).*)$",
-        "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/portal-yes.mjs\"", "onFailure": "block", "timeout": 30 }
         ]
       },
       {

@@ -1,9 +1,13 @@
-// How a message reached this session, from Claude Code's own record of the session (the transcript, one JSON entry a line):
-// only one Josh typed counts as his yes (SPB-283). Pressing Enter on a suggestion Claude Code offers sends it as if he had written it.
+// What Josh himself sent in this session, from Claude Code's own record of it (the transcript, one JSON entry a line). His request or
+// his plain yes is what lets a guarded command go (lib/portal-yes.mjs, SPB-298).
 //
-// Seen on Claude Code 2.1.357: the message's `user` entry has the prompt_id the hooks get, as promptId, and a promptSource: typed,
-// suggestion_accepted (with acceptedSuggestion: true), sdk, system, queued. Its origin.kind is "human" for a suggestion too, so
-// it isn't looked at. The entry isn't on disk yet when UserPromptSubmit runs, so it is looked for when the yes is used.
+// Seen on Claude Code 2.1.357. A message he sent is
+//   * a `user` entry with origin.kind "human" and a promptSource: "typed" in a terminal, "sdk" in the desktop app; or
+//   * sent while Claude worked: an `attachment` entry of type queued_command, commandMode "prompt", origin.kind "human".
+// Not his: promptSource "suggestion_accepted" (one Enter on words Claude Code offered: a stray key press can do that, SPB-280, SPB-283),
+// an entry of a program's own session (entrypoint sdk-..., claude -p, also --resume), and notices, timers and other agents, whose
+// origin is another kind or missing. What a tool returned or a message quoted is text inside an entry, never an entry.
+// The entry carries the prompt_id hooks get, as promptId; it may not be on disk yet when a message has only just come in.
 //
 // Limit: input another program types into the terminal looks typed.
 import fs from "node:fs";
@@ -11,44 +15,52 @@ import fs from "node:fs";
 const WINDOWS = [1, 4, 16, 64].map((mb) => mb * 1024 * 1024);   // read from the end, and no further back than the last
 const WAIT_MS = 2000, PAUSE_MS = 100;
 
-// The entries of the message itself: whole lines, their own top-level fields. What a tool returned or a message quoted is text
-// inside an entry, never an entry; a tool's result is a `user` entry of its own and isn't the message. Nor is the summary a
-// compaction writes: a `user` entry with the same promptId and no promptSource.
-function entriesOf(file, id, windows) {
-  let fd;
-  try { fd = fs.openSync(file, "r"); } catch { return []; }
-  try {
-    const size = fs.fstatSync(fd).size;
-    for (const [i, w] of windows.entries()) {
-      if (i && windows[i - 1] >= size) break;   // all of it was read
-      const from = Math.max(0, size - w), buf = Buffer.alloc(size - from);
-      const lines = buf.toString("utf8", 0, fs.readSync(fd, buf, 0, buf.length, from)).split("\n");
-      if (from) lines.shift();   // cut off at the front
-      const found = lines.filter((l) => l.includes(id)).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } })
-        .filter((e) => e?.type === "user" && e.promptId === id && !e.isMeta && !e.isSidechain && !e.isCompactSummary && e.toolUseResult === undefined
-          && !(Array.isArray(e.message?.content) && e.message.content.some((c) => c?.type === "tool_result")));
-      if (found.length) return found;
-    }
-  } catch { /* not readable: not found */ } finally { fs.closeSync(fd); }
-  return [];
+const parse = (l) => { try { return JSON.parse(l); } catch { return null; } };
+const textOf = (c) => (typeof c === "string" ? c : Array.isArray(c) ? c.filter((x) => x?.type === "text").map((x) => x.text).join("\n") : "");
+const timeOf = (e) => { const t = Date.parse(e?.timestamp ?? ""); return Number.isFinite(t) ? t : null; };
+
+// One entry as { id, at, text } when he sent it, { odd } when it nearly is and why it doesn't count, else null.
+function read(e) {
+  if (!e || e.isMeta || e.isSidechain || e.isCompactSummary) return null;
+  const a = e.type === "attachment" ? e.attachment : null, queued = a?.type === "queued_command" && a.commandMode === "prompt";
+  if (e.type !== "user" && !queued) return null;
+  const origin = queued ? a.origin : e.origin, source = queued ? "queued" : e.promptSource;
+  if (origin?.kind !== "human" || /^sdk-/.test(e.entrypoint ?? "")) return null;
+  const at = timeOf(e), text = textOf(queued ? a.prompt : e.message?.content), id = queued ? a.source_uuid ?? e.uuid : e.promptId;
+  if (at === null || typeof id !== "string") return null;
+  if (e.acceptedSuggestion || source === "suggestion_accepted") return { at, odd: "suggestion" };
+  if (source === undefined) return { at, odd: "version" };
+  if (!["typed", "queued"].includes(source) && !(source === "sdk" && e.entrypoint && e.entrypoint !== "cli")) return { at, odd: "other" };
+  return { id, at, text };
 }
 
-/** Whether Josh typed this message: null when he did, else why it doesn't count, as text for him and Claude. Waits up to two seconds for the entry. */
-export function notTyped(promptId, files, entrypoint = process.env.CLAUDE_CODE_ENTRYPOINT) {
-  const again = "He has to type the words himself; a suggestion he accepts doesn't count.";
-  if (typeof promptId !== "string" || !/^[\w-]{8,80}$/.test(promptId)) return `Claude Code didn't say which message the yes came in, so it can't be checked and doesn't count. ${again}`;
-  const at = [...new Set(files.filter((f) => typeof f === "string" && f))], end = Date.now() + WAIT_MS;
-  let found = [];
-  for (let windows = WINDOWS; ; windows = WINDOWS.slice(0, 1)) {   // after the first look only the newest part can hold it
-    for (const f of at) if ((found = entriesOf(f, promptId, windows)).length) break;
-    if (found.length || !at.length || Date.now() >= end) break;
+/** What Josh sent since `since` (ms), oldest first: { messages: [{ id, at, text }], odd: [{ at, odd }], known }. `known` is false when the
+ *  message this turn began with (promptId) isn't in the record within two seconds, or there is no record: then what he sent last isn't known. */
+export function fromJosh(transcript, since, promptId) {
+  const none = { messages: [], odd: [], known: false }, end = Date.now() + WAIT_MS;
+  if (typeof transcript !== "string" || !transcript || typeof promptId !== "string" || !/^[\w-]{8,80}$/.test(promptId)) return none;
+  for (;;) {
+    let lines = [];
+    try {
+      const fd = fs.openSync(transcript, "r");
+      try {
+        const size = fs.fstatSync(fd).size;
+        for (const w of WINDOWS) {
+          const from = Math.max(0, size - w), buf = Buffer.alloc(size - from);
+          lines = buf.toString("utf8", 0, fs.readSync(fd, buf, 0, buf.length, from)).split("\n");
+          if (!from) break;
+          lines.shift();   // cut off at the front
+          let first = null;
+          for (const l of lines) if (l.includes('"timestamp"') && (first = timeOf(parse(l))) !== null) break;
+          if (first !== null && first < since && lines.some((l) => l.includes(promptId))) break;
+        }
+      } finally { fs.closeSync(fd); }
+    } catch { /* not there yet, or not readable */ }
+    const known = lines.some((l) => l.includes(promptId) && parse(l)?.promptId === promptId);
+    if (known || Date.now() >= end) {
+      const all = lines.filter((l) => l.includes('"human"')).map((l) => read(parse(l))).filter((m) => m && m.at >= since).sort((a, b) => a.at - b.at);
+      return { messages: all.filter((m) => !m.odd), odd: all.filter((m) => m.odd), known };
+    }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, PAUSE_MS);
   }
-  if (!found.length) return `The message the yes came in isn't in Claude Code's record of this session, so it can't be checked and doesn't count. ${again}`;
-  if (found.every((e) => e.promptSource === undefined && !e.acceptedSuggestion)) return "This Claude Code version doesn't record how a message was sent, so a yes he typed can't be told from an accepted suggestion, and none counts. That isn't Josh's fault: it needs a Claude Code version that records it (2.1.357 does).";
-  if (found.every((e) => e.promptSource === "typed" && !e.acceptedSuggestion)) return null;
-  const odd = found.find((e) => e.promptSource !== "typed" || e.acceptedSuggestion), how = String(odd.promptSource ?? "");
-  // the desktop app records what Josh types there as "sdk", like a message a program sent: they can't be told apart
-  if (how === "sdk" && !odd.acceptedSuggestion && entrypoint && entrypoint !== "cli") return "This app doesn't record that he typed the message with the yes: it marks every message as sent by a program. So no yes counts here, and typing it again won't help. Do this from a session in a terminal instead.";
-  return `${odd.acceptedSuggestion || how === "suggestion_accepted" ? "The yes was a suggestion that was accepted, not typed" : `Claude Code recorded the message with the yes as "${/^[\w-]{1,30}$/.test(how) ? how : "something else"}", not as typed`}, so it doesn't count. ${again}`;
 }

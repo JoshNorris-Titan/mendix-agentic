@@ -1,4 +1,4 @@
-// SPB-281: git commands that can throw away uncommitted work wait for a yes Josh types (hooks/guard-discard.mjs, hooks/git-discard.mjs).
+// SPB-281: git commands that can throw away uncommitted work wait for Josh's yes (hooks/guard-discard.mjs, hooks/git-discard.mjs).
 // The commands are only read, never run, but for the harmless ones in a temporary repository; the notes of a yes go to a temporary folder.
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { discards } from "../hooks/git-discard.mjs";
-import { sent } from "./typed-helpers.mjs";
+import { queued, sent, SUGGESTED } from "./typed-helpers.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "mx-discard-"));
@@ -22,10 +22,10 @@ const run = (hook, event, env = {}) => {
   assert.equal(r.status, 0, r.stderr);
   return r.stdout ? JSON.parse(r.stdout) : null;
 };
-const guard = (command, more = {}, env) => run("guard-discard.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, ...more }, env);
-const type = (prompt, more = {}, env) => run("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt, ...sent(LOG), ...more }, env)?.hookSpecificOutput.additionalContext ?? null;
+const guard = (command, more = {}, env) => run("guard-discard.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, ...last, ...more }, env);
+let last = {};   // what the hooks are told about his newest message
+const type = (prompt, entry) => (last = sent(LOG, prompt, entry));
 const why = (o) => o?.hookSpecificOutput.permissionDecisionReason ?? null;
-const wordOf = (o) => why(o).match(/exactly `(yes [0-9a-f]{6})`/)?.[1];
 
 const Q = "`", R = String.raw;
 const BOTH = ["git reset --hard", "git checkout -- a.txt", "git checkout main", "git checkout .", "git restore .", "git clean -fd", "git clean -nf", "git clean -n -f", "git clean -d", "git clean -n $x", "git clean -d .", "git clean -d -- -n", "git clean -n -e x", "git switch --create x --discard-changes", "git stash list -n 5 6", "cmd=$(cat <<'EOF'\ngit reset --hard\nEOF\n)\nssh box \"$cmd\"", "cmd=$(cat <<'EOF'\ngit reset --hard\nEOF\n)\nbash -c \"$cmd\"", "cmd=$(cat <<'EOF'\ngit reset --hard\nEOF\n)\neval $cmd", "cmd=$(cat <<'EOF'\ngit stash\nEOF\n)\nbash <<< \"$cmd\"", "git clean -n --force", "git stash -h x", "git stash list --format=%h --output=x", "git stash", "git stash push -u", "git stash pop", "git stash drop", "git stash clear",
@@ -69,43 +69,36 @@ test("forms that can't lose anything, other git, and commands that only mention 
   assert.deepEqual(stopped, []);
 });
 
-test("the words come after what would run is shown; then the same command goes once", () => {
-  const cmd = 'cd app && git reset --hard "a b"', first = guard(cmd), word = wordOf(first);
+test("the command is shown, and after a plain yes the same command goes once", () => {
+  const cmd = "git reset --hard", first = guard(cmd);
   assert.equal(first.hookSpecificOutput.permissionDecision, "deny"); assert.match(why(first), /^WAITING FOR JOSH: nothing was run/);
-  for (const t of [cmd, root, word]) assert.ok(first.systemMessage.includes(t) && why(first).includes(t), t);
-  assert.equal(wordOf(guard(cmd)), word, "the same words until it is used");
-  assert.match(type(word), /yes to the git command [0-9a-f]{12} is noted.*that command only, once/);
+  for (const t of [cmd, root]) assert.ok(first.systemMessage.includes(t) && why(first).includes(t), t);
+  assert.doesNotMatch(first.systemMessage + why(first), /exactly `yes|yes [0-9a-f]{6}/, "no code to type back");
+  type("yes");
   // something else isn't covered by it
   for (const [c, more] of [[`${cmd} `], ["cd app && git reset --hard a b"], [cmd, { cwd: os.tmpdir() }], [cmd, { tool_name: "PowerShell" }], [cmd, { session_id: "ffffffff-1111-2222-3333-444444444444" }]]) assert.notEqual(why(guard(c, more)), null, c);
   assert.equal(guard(cmd), null, "no decision of its own: the project's ask rules still apply");
   assert.match(why(guard(cmd)), /WAITING FOR JOSH/, "once");
 });
 
-test("what isn't a yes: other words, a program's, an agent's, one taken back, an old one", () => {
+test("what isn't a yes: another answer, a suggestion, a program's or an agent's message, one from before it was shown", () => {
   const cmd = "git checkout -- notes.txt", waits = (m) => assert.match(why(guard(cmd)) ?? "", /WAITING FOR JOSH/, m);
-  const word = wordOf(guard(cmd));
-  for (const t of ["yes", "go ahead", "yes, reset it", `ok ${word}`, `${word} please`, "yes 0a0a0a"]) { type(t); waits(t); }
-  type(word, {}, { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }); waits("a program"); type(word, {}, { MENDIX_AUTONOMOUS_RUN: "T-1" }); waits("hands-off"); type(word, { agent_id: "a" }); waits("an agent");
-  type(word); type("wait, no"); waits("taken back");
-  type(word); const notes = path.join(root, "local", "mendix-agentic", "portal-yes"), yes = fs.readdirSync(notes).find((f) => f.endsWith(".yes")), old = new Date(Date.now() - 11 * 60 * 1000);
-  for (const f of [yes, yes.replace(/yes$/, "shown")]) fs.utimesSync(path.join(notes, f), old, old);
-  assert.match(guard(cmd).systemMessage, /^Josh's yes ran out/); waits("over ten minutes old");
-  // and Claude can't send it: by a command (also with quotes inside the words), a timer or another session
-  const sent = word.replace("yes ", 'y"e"s '), send = (c) => run("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: c } });
-  for (const w of [word, sent]) assert.match(why(send(`claude -p ${w} --resume ${S}`)), /words of a yes/);
-  assert.match(why(run("portal-yes.mjs", { hook_event_name: "PreToolUse", tool_name: "SendMessage", tool_input: { message: word } })), /words of a yes/);
+  type("yes"); waits("before it was shown");
+  for (const t of ["no", "what would it throw away?", "yes, but first commit", "carry on with the page"]) { type(t); waits(t); }
+  type("yes", SUGGESTED); assert.match(guard(cmd).systemMessage, /suggestion that was accepted with one key press/);
+  type("yes", { entrypoint: "sdk-cli", promptSource: "sdk", origin: undefined }); waits("claude -p --resume");
+  type("yes", { promptSource: "system", origin: { kind: "peer" } }); waits("another session"); type("yes", { promptSource: "system", origin: { kind: "task-notification" } }); waits("a notice");
+  type("yes"); type("wait, no"); waits("taken back");
+  type("yes"); assert.match(guard(cmd, { transcript_path: undefined }).systemMessage, /can't be read from Claude Code's record/);
+  // sent while Claude was still working, or in the desktop app: both count
+  queued(LOG, "yes"); assert.equal(guard(cmd), null);
+  waits("again"); queued(LOG, "yes", { kind: "task-notification" }, "task-notification"); waits("a queued notice");
+  type("Yes, go ahead.", { promptSource: "sdk", entrypoint: "claude-desktop" }); assert.equal(guard(cmd), null);
 });
 
-test("a yes typed before the command was shown counts for nothing", async () => {
-  process.env.LOCALAPPDATA = ENV.LOCALAPPDATA;
-  const { codeFor, words } = await import("../lib/portal-yes.mjs"), cmd = "git stash drop";
-  assert.match(type(words(codeFor("git", "Bash", cmd, root))), /counts for nothing/);
-  assert.match(why(guard(cmd)), /WAITING FOR JOSH/);
-});
-
-test("refused outright, with no words to type: a hands-off run, a session a program started, a subagent, no session", () => {
+test("refused outright: a hands-off run, a session a program started, a subagent, no session", () => {
   for (const [re, more, env] of [[/hands-off run never/, {}, { MENDIX_AUTONOMOUS_RUN: "T-1" }], [/started by a program/, {}, { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }], [/subagent never.*main session/, { agent_id: "a1" }], [/which session/, { session_id: undefined }]]) {
-    const o = guard("git stash", more, env); assert.equal(o.hookSpecificOutput.permissionDecision, "deny"); assert.match(why(o), re); assert.equal(wordOf(o), undefined);
+    const o = guard("git stash", more, env); assert.equal(o.hookSpecificOutput.permissionDecision, "deny"); assert.match(why(o), re);
     assert.equal(guard("git stash list", more, env), null, "a form that can't lose anything stays as it was");
   }
 });
@@ -116,12 +109,12 @@ test("a character that can't be seen is written out", () => {
 
 test("of several calls at once only one gets the yes", async () => {
   process.env.LOCALAPPDATA = ENV.LOCALAPPDATA;
-  const { codeFor, said, shown, takeYes, words } = await import("../lib/portal-yes.mjs"), code = codeFor("x");
-  assert.match(code.slice(0, 6), /^(?=.*\d)(?=.*[a-f])/); assert.equal(codeFor("x"), code); assert.notEqual(codeFor("x", ""), code);
-  shown(S, code); said(S, words(code), sent(LOG));
-  const taker = `import { takeYes } from ${JSON.stringify(new URL("../lib/portal-yes.mjs", import.meta.url).href)}; process.stdout.write(String(takeYes("${S}", "${code}")));`;
+  const { agreed, codeFor } = await import("../lib/portal-yes.mjs"), code = codeFor("x");
+  assert.equal(codeFor("x"), code); assert.notEqual(codeFor("x", ""), code);
+  assert.equal(agreed({ session_id: S }, code).ok, false); const event = { session_id: S, ...type("yes") };
+  const taker = `import { agreed } from ${JSON.stringify(new URL("../lib/portal-yes.mjs", import.meta.url).href)}; process.stdout.write(String(agreed(${JSON.stringify(event)}, "${code}").ok));`;
   const got = await Promise.all([1, 2, 3, 4].map(() => new Promise((r) => { let o = ""; const p = spawn(process.execPath, ["--input-type=module", "-e", taker], { env: ENV }); p.stdout.on("data", (d) => (o += d)); p.on("close", () => r(o)); })));
-  assert.equal(got.filter((x) => x === "true").length, 1, got.join()); assert.equal(takeYes(S, code), false);
+  assert.equal(got.filter((x) => x === "true").length, 1, got.join());
 });
 
 test("the harmless forms really keep uncommitted work", () => {
@@ -155,21 +148,20 @@ test("a very long line is read well within the hook's time", () => {
 test("a long command is shown by its start and its end, with how much is left out; the yes is for all of it", () => {
   const cmd = (x) => `echo ${"a".repeat(3000)}${x}${"b".repeat(3000)}; git reset --hard`, one = guard(cmd("1")), two = guard(cmd("2"));
   for (const t of [one.systemMessage, why(one)]) { assert.ok(t.length < 4000, String(t.length)); assert.match(t, /\[\.\.\. 4024 characters in the middle aren't shown here; the yes covers them too \.\.\.\][^]*git reset --hard/); }
-  assert.notEqual(wordOf(one), wordOf(two), "a difference in the part that isn't shown is another command");
+  type("yes"); assert.match(why(guard(cmd("3"))), /WAITING/, "a difference in the part that isn't shown is another command"); assert.equal(guard(cmd("1")), null);
 });
 
 test("in the background and outside the sandbox are shown, and a yes to one isn't a yes to the other", () => {
   const cmd = "git stash clear", g = (more) => guard(cmd, { tool_input: { command: cmd, ...more } });
   const plainOne = g({}), back = g({ run_in_background: true }), open = g({ dangerouslyDisableSandbox: true });
   assert.doesNotMatch(plainOne.systemMessage, /background|sandbox/); assert.match(back.systemMessage, /runs in the background/); assert.match(open.systemMessage, /runs outside Claude Code's sandbox/);
-  assert.equal(new Set([plainOne, back, open].map(wordOf)).size, 3);
-  type(wordOf(plainOne)); assert.match(why(g({ run_in_background: true })), /WAITING/); assert.equal(g({}), null);
+  const alone = "git stash drop", h = (more) => guard(alone, { tool_input: { command: alone, ...more } }); h({}); type("yes"); assert.match(why(h({ run_in_background: true })), /WAITING/); assert.equal(h({}), null);
 });
 
 test("notes that can't be written: refused with a sentence, not a crash", () => {
   const blocked = path.join(root, "blocked"); fs.writeFileSync(blocked, "a file where the folder should be");
   const o = guard("git stash", {}, { LOCALAPPDATA: blocked });
-  assert.equal(o.hookSpecificOutput.permissionDecision, "deny"); assert.match(why(o), /can't be written .*portal-yes.*Nothing was run\. Tell Josh/); assert.equal(wordOf(o), undefined);
+  assert.equal(o.hookSpecificOutput.permissionDecision, "deny"); assert.match(why(o), /can't be written .*portal-yes.*Nothing was run\. Tell Josh/);
 });
 
 test("hooks.json runs it for Bash and PowerShell and blocks when it fails; an ordinary command loads nothing", () => {

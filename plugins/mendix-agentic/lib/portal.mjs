@@ -9,7 +9,7 @@
 //   * A change is planned first (plan): the exact request is worked out, shown and kept under a code. run(code) works it
 //     out again and refuses unless it is the same. A plan is used once and lasts two hours.
 //   * run needs a one-time key that hooks/guard-portal.mjs writes into the command itself, once Josh has
-//     typed his yes where one is needed (lib/portal-yes.mjs). Only a fingerprint of the key is on disk. A command that
+//     asked for the change, or said yes to one that can't be undone (lib/portal-yes.mjs). Only a fingerprint of the key is on disk. A command that
 //     never starts leaves nobody holding its key; a command the guard never saw has none.
 //   * A hands-off run (MENDIX_AUTONOMOUS_RUN) only looks.
 // These stop mistakes. They are not a wall: the token itself works on every app Josh can open, and a program written to get
@@ -28,7 +28,6 @@ import { ACTIONS, SERVICES } from "./portal-actions.mjs";
 import { checkoutApp, settingsAppId } from "./mendix-cloud.mjs";
 import { NO_TOKEN_MESSAGE, readToken } from "./mendix-token.mjs";
 import { bare } from "./portal-hide.mjs";
-import { planned } from "./portal-yes.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 
 const MAX_FILE = 20e6;
@@ -318,27 +317,25 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
       const args = facts.args ?? {}, about = env ?? facts.env ?? null;
       Object.assign(v, args);
       const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: Object.fromEntries(Object.keys(a.args ?? {}).filter((k) => v[k] !== undefined).map((k) => [k, v[k]])), env: envName ?? null, title: facts.title ?? a.title,
-        ...(creating ? { creating } : {}), ...(a.typed ? { typed: facts.name } : {}),
+        ...(creating ? { creating } : {}), ...(a.final || facts.final ? { final: true } : {}),
         where: `${(a.named ? facts.name : null) ?? (await appName()) ?? app.id}${about ? `, ${about.name}` : ""}`, says: a.says(v, facts), why: needsYes(a, about) ?? facts.yes ?? null, facts };
       return { a, v, env, p, facts };
     }
     const name = (await appName()) ?? app.id;
     const p = { v: 1, at, workspace: samePlace(workspace), action: id, args: given ?? {}, env: envName ?? null, title: a.title,
+      ...(a.final ? { final: true } : {}),
       where: `${name}${env ? `, ${env.name}` : ""}`, says: a.says(v), why: needsYes(a, env), request: request(a, v) };
     return { a, v, env, p };
   }
   async function plan(id, given = {}, envName) {
     mayChange();
     const { p } = await work(id, given, envName, now());
-    // the words he types end in the code's first six: with a letter and a digit in them, no ordinary word or number is one
-    if (p.typed) while (!/^(?=[a-f]*\d)(?=\d*[a-f])/.test(codeOf(p).slice(0, 6))) p.at--;
     const code = codeOf(p);
     fs.mkdirSync(portalDir(workspace), { recursive: true });
     for (const f of fs.readdirSync(portalDir(workspace))) {   // plans nobody ran, and their keys
       const full = path.join(portalDir(workspace), f);
       try { if (/^(plan|key)-/.test(f) && now() - fs.statSync(full).mtimeMs > PLAN_TTL_MS) fs.unlinkSync(full); } catch { /* another session's */ }
     }
-    if (p.why) planned(code, p.typed);   // before anyone can know the words
     fs.writeFileSync(planFile(workspace, code), JSON.stringify(p));
     return { code, plan: p };
   }

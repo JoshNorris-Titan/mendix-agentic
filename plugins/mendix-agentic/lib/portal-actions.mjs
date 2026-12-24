@@ -25,7 +25,8 @@
 //   steps     (t, values, env, facts) => { ok, line }; parts: the ids of the "part" entries it may send
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
-//   typed     true when Josh types the project's exact name with the code, not just yes (lib/portal-yes.mjs)
+//   final     true when it can't be undone: Josh is shown it and says yes first. His request alone isn't enough (lib/portal-yes.mjs).
+//             `final` in the facts of prepare does the same
 //   named     true when the `name` in its facts is the project's own, for the plan's "Where" (all of PROJECT)
 //   whole     on a part: its answer comes as { status, json }
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"
@@ -65,7 +66,7 @@ const PROJECT = {
   "create": { title: "Make a new project", risk: "change", scope: "new", prepare: project.prepareCreate, says: project.createSays, steps: project.runCreate,
     args: { name: { pattern: project.NAME, required: true }, description: { pattern: project.ABOUT }, free: { pattern: project.YES_NO, default: "no" } },
     parts: ["company", "company-projects", "my-apps", "create-start", "create-job", "new-project", "new-hosting", "free-app"] },
-  "project-delete": { title: "Delete the project", risk: "change", scope: "app", destroys: true, typed: true, prepare: project.prepareGone, says: project.goneSays, steps: project.runGone, parts: ["project-gone"] },
+  "project-delete": { title: "Delete the project", risk: "change", scope: "app", destroys: true, final: true, prepare: project.prepareGone, says: project.goneSays, steps: project.runGone, parts: ["project-gone"] },
 
   "member-new": part("Add to the team", "app", "POST", "projects:/projects/{app}/members", { args: given("person", "role"), body: (v) => ({ memberId: v.person, roleId: v.role }), whole: true }),
   "member-gone": part("Remove from the team", "app", "DELETE", "projects:/projects/{app}/members/{person}", { args: given("person") }),
@@ -122,9 +123,9 @@ export const ACTIONS = {
   "backup-restore": { title: "Restore a backup", risk: "change", scope: "env", destroys: true, prepare: prepareRestore, says: restoreSays, steps: runRestore,
     args: { backup: { pattern: WHICH, required: true }, from: { pattern: /^[^\r\n]{1,100}$/ }, content: { pattern: /^(all|database)$/, default: "all" } },
     parts: ["backup-before-restore", "backup", "stop", "restore-start", "start", "start-status", "status"] },
-  "backup-delete": { title: "Delete a backup", risk: "change", scope: "env", destroys: true, prepare: prepareDelete, says: deleteSays, steps: runDelete,
+  "backup-delete": { title: "Delete a backup", risk: "change", scope: "env", destroys: true, final: true, prepare: prepareDelete, says: deleteSays, steps: runDelete,
     args: { backup: { pattern: SNAPSHOT, required: true } }, parts: ["backup-remove"] },
-  "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
+  "empty": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, final: true, prepare: prepareEmpty, says: emptySays, steps: runEmpty,
     parts: ["backup-before-empty", "backup", "stop", "clean", "start", "start-status", "status"] },
   ...PROJECT,
 
@@ -142,7 +143,7 @@ export const ACTIONS = {
     args: { ...E.HOOK_ARGS, name: { pattern: E.HOOK_NAME, required: true }, events: { pattern: E.EVENTS, required: true } } },
   "webhook-change": { title: "Change a webhook", risk: "change", scope: "app", prepare: E.prepareHookChange, says: E.hookChangeSays, steps: E.runHookChange, parts: ["webhook", "webhook-write"],
     args: { webhook: { pattern: E.HOOK, required: true }, ...E.HOOK_ARGS } },
-  "webhook-delete": { title: "Delete a webhook", risk: "change", scope: "app", prepare: E.prepareHookDelete, says: E.hookDeleteSays, steps: E.runHookDelete, parts: ["webhook-remove"],
+  "webhook-delete": { title: "Delete a webhook", risk: "change", scope: "app", final: true, prepare: E.prepareHookDelete, says: E.hookDeleteSays, steps: E.runHookDelete, parts: ["webhook-remove"],
     args: { webhook: { pattern: E.HOOK, required: true } } },
   "settings-write": part("Change the settings", "env", "POST", `${ENV}/settings`, { args: given("body"), body: (v) => JSON.parse(v.body), minutes: 3 }),
   "scale-write": part("Scale", "env", "POST", `${ENV}/scale`, { args: given("instances", "memory"), body: (v) => ({ Instances: Number(v.instances), MemoryPerInstance: Number(v.memory) }), minutes: 5 }),

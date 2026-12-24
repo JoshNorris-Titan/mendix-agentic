@@ -7,7 +7,7 @@
 //      app-identity.mjs). Another app is refused.
 //    - the checkout must be the current version of the app (lib/checkout.mjs). Behind the
 //      server: refused.
-//      Server unreachable: refused until Josh types a yes (lib/portal-yes.mjs, SPB-282). It covers the
+//      Server unreachable: refused until Josh says yes (lib/portal-yes.mjs, SPB-282). It covers the
 //      rest of this session's writes, a builder's too, while this same Studio Pro is open. In a hands-off
 //      run and in a session a program started there is nobody to type it, so it stays refused.
 // 2. Before every page write (pg_patch_page): read the page and keep it as the before-value
@@ -25,7 +25,7 @@ import path from "node:path";
 import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
-import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
+import { codeFor, stands, typedIn } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
@@ -49,7 +49,7 @@ export const unchecked = (what) => ({ decision: "deny", reason: `BLOCKED: ${what
 //     too slowly, the proof says so and that the app isn't proven ("unknown", which only notes, never refuses), never
 //     that nothing is listening.
 //   - the checkout check (checkoutCurrent's `deadline`) cuts each git call to the time left and skips one with under a
-//     second left; that counts as "couldn't ask the server", so the write waits for Josh's typed yes.
+//     second left; that counts as "couldn't ask the server", so the write waits for Josh's yes.
 // worstCaseMs(e) is the longest the blocking steps can run for a read that starts e ms in.
 export const HARD_MARGIN_MS = 5000;
 export const HARD_MS = 85000;
@@ -128,8 +128,9 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
     const lockPid = lockOwner(project.checkoutDir, project.mpr);
     // Josh's yes to writing while the server can't be asked belongs to this session and this Studio Pro, and he can end it: asked every time
     const scope = `${session}|${lockPid ?? "none"}`, code = codeFor("checkout not current", path.resolve(project.checkoutDir), scope);
-    let odd = "";   // why a yes that came in doesn't count
-    const allowed = () => stands(event.session_id, code, { transcript: event.transcript_path, refused: (m) => (odd = `${m}\n`) });
+    const canAnswer = !process.env.MENDIX_AUTONOMOUS_RUN && typedIn();
+    let answer = null;   // asked once a check: a yes is used up as it is read
+    const allowed = () => (canAnswer ? (answer ??= stands(event, code)).ok : false);
     // an answer to the old box, or another scope's yes, doesn't carry over
     const covered = state.current !== "unreachable" || (state.unreachableAllowed === scope && allowed());
     let checked = null;   // what this check found, saved once it is known to have finished in time
@@ -165,7 +166,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         decide("deny", `${describe(cur)}\nStop and tell Josh (# Next Steps): he updates from Studio Pro, then the write is retried.`);
         return;
       } else if (cur.status === "unreachable") {
-        if (!allowed()) { finish(waitForYes(event, code, project, cur.detail || "the server couldn't be asked", odd)); return; }
+        if (!allowed()) { finish(waitForYes(event, project, cur.detail || "the server couldn't be asked", answer)); return; }
         notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
       }
       // A checkout on another branch than the project's only warns: the write may be meant.
@@ -231,20 +232,19 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   return result;
 }
 
-// The checkout can't be proven current: refused, with the words that let this session's writes go ahead.
-function waitForYes(event, code, project, detail, odd) {
+// The checkout can't be proven current: refused, until Josh says yes to this session's writes.
+function waitForYes(event, project, detail, answer) {
   const what = `the checkout isn't proven current (${detail}), so nothing was written`;
   if (process.env.MENDIX_AUTONOMOUS_RUN) return { decision: "deny", reason: `BLOCKED: ${what}. In a hands-off run nobody can say yes to writing anyway: stop and report it.` };
   if (!typedIn()) return { decision: "deny", reason: `BLOCKED: ${what}. This session was started by a program, so Josh can't say yes in it.` };
-  const about = { what: "writing to a checkout that isn't proven current", then: "It covers this session's writes, a builder's too, while this Studio Pro stays open, until he sends only `no` or `stop` (after Esc when you are working). Send the write again, or have the builder go on; say in the build report that the checkout wasn't proven current.", stands: true };
-  if (!shown(event.session_id, code, undefined, about)) return { decision: "deny", reason: `BLOCKED: ${what}. Claude Code didn't say which session this is, so Josh's yes can't be tied to it.` };
-  planned(code);
+  if (answer.lost) return { decision: "deny", reason: `BLOCKED: ${what}. ${answer.why}` };
+  const odd = answer.why ? `${answer.why}\n` : "";
   const told = `${project.name || "This app"}: the checkout ${project.checkoutDir} can't be proven current, because ${detail}. Work on the server may be missing here, and writing now can lead to a conflict later.`;
   const next = event.agent_id
-    ? `You are a subagent: stop and report this reason to your parent. The parent then sends only the very write you were refused, unchanged: that is refused too, with the words Josh has to type in the main session (they can't be passed on in a message). Once he has, your writes go through.`
-    : `Check the connection first (scripts/checkout-current.mjs). To write anyway, show Josh the reason and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Send the write again only after he has; any other answer isn't a yes.`;
+    ? "You are a subagent: stop and report this reason to your parent. Once Josh has said yes in the main session, your writes go through."
+    : "Check the connection first (scripts/checkout-current.mjs). To write anyway, tell Josh the reason, ask for a yes in plain words, then end your turn. After his yes send the write again, or have the builder go on: it covers this session's writes, a builder's too, while this Studio Pro stays open. Say in the build report that the checkout wasn't proven current.";
   return { decision: "deny", waiting: true, reason: `WAITING FOR JOSH: ${what}. ${next}\n${odd}${told}`,
-    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}\nTo end it later, press Esc if Claude is working, then send only: no (or: stop). One sent while it works may not count.` };
+    show: `${odd}${told}\nSay yes to let this session write anyway, for as long as this Studio Pro stays open. To end it later, send only: no (or: stop).` };
 }
 
 if (isMain(import.meta.url)) {

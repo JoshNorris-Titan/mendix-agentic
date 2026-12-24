@@ -10,7 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { sent } from "./typed-helpers.mjs";
+import { sent, SUGGESTED } from "./typed-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(ROOT, "hooks");
@@ -33,7 +33,6 @@ function hook(name, event, env = {}) {
 }
 
 // the words a refusal shows for Josh to type
-const wordOf = (out) => out.hookSpecificOutput.permissionDecisionReason.match(/exactly `(yes [0-9a-f]{6})`/)?.[1];
 
 function repo(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -73,8 +72,9 @@ function workspace(project = {}) {
   fs.mkdirSync(cfg);
   // the notes of a yes go to this workspace's own folder, never this user's; and Josh types in this session
   const env = { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg, LOCALAPPDATA: path.join(ws, "local"), CLAUDE_CODE_ENTRYPOINT: "cli", MENDIX_AUTONOMOUS_RUN: "" };
-  const says = (prompt, session, entry) => hook("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", session_id: session, prompt, ...sent(path.join(ws, "session.jsonl"), entry) }, env)?.hookSpecificOutput.additionalContext ?? null;
-  return { ws, app, server, cfg, advanceServer, env, says, done: () => fs.rmSync(box, { recursive: true, force: true }) };
+  let last = {};   // what the hooks are told about the newest message
+  const says = (text, entry) => (last = sent(path.join(ws, "session.jsonl"), text, entry)), told = () => last;
+  return { ws, app, server, cfg, advanceServer, env, says, told, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 
 test("which app: the listener table and netstat name the process on the connection port", async () => {
@@ -167,10 +167,10 @@ test("checkout current: current, ahead, behind, unreachable; read-only", async (
   }
 });
 
-test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable waits for a typed yes, a refused write leaves the error gate alone", () => {
+test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable waits for Josh's yes, a refused write leaves the error gate alone", () => {
   const w = workspace();
   try {
-    const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws });
+    const ev = (id, session = "s1") => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, cwd: w.ws, ...w.told() });
     // current: no decision
     let out = hook("model-preflight.mjs", ev("t1"), w.env);
     assert.ok(!out || !out.hookSpecificOutput.permissionDecision);
@@ -186,18 +186,18 @@ test("preflight hook: behind stops (a retired whenBehind: warn too), unreachable
     fs.writeFileSync(pj, JSON.stringify({ ...JSON.parse(fs.readFileSync(pj, "utf8")), preflight: { whenBehind: "warn" } }));
     out = hook("model-preflight.mjs", ev("t3", "s3"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
-    // unreachable: refused on every write until Josh types the words
+    // unreachable: refused on every write until Josh says yes
     git(w.app, "remote", "set-url", "origin", path.join(w.ws, "missing.git"));
     hook("before-write.mjs", ev("t4", "session-4"), w.env);
     out = hook("model-preflight.mjs", ev("t4", "session-4"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny");
     assert.match(out.hookSpecificOutput.permissionDecisionReason, /WAITING FOR JOSH: the checkout isn't proven current/);
     assert.equal(hook("error-gate.mjs", { hook_event_name: "Stop", cwd: w.ws }, w.env), null, "a refused write owes no error check");
-    w.says("go ahead", "session-4");
+    w.says("carry on with the page");
     out = hook("model-preflight.mjs", ev("t5", "session-4"), w.env);
     assert.equal(out.hookSpecificOutput.permissionDecision, "deny", "anything else is not a yes");
     assert.ok(!fs.existsSync(path.join(w.ws, ".claude", "state", "failures.json")) || !/WAITING|proven current/i.test(fs.readFileSync(path.join(w.ws, ".claude", "state", "failures.json"), "utf8")), "waiting for a yes is no failure");
-    w.says(wordOf(out), "session-4");
+    w.says("yes");
     hook("before-write.mjs", ev("t6", "session-4"), w.env);
     out = hook("model-preflight.mjs", ev("t6", "session-4"), w.env);
     assert.ok(!out.hookSpecificOutput.permissionDecision);
@@ -801,30 +801,25 @@ const unreachable = () => { const w = workspace(); git(w.app, "remote", "set-url
 const writeEv = (session, id, extra = {}) => ({ hook_event_name: "PreToolUse", session_id: session, tool_use_id: id, tool_name: "mcp__mendix__ped_update_document", tool_input: { documentType: "Microflows$Microflow", documentName: "Demo.ACT_A" }, ...extra });
 const deniedFor = (out) => (out?.hookSpecificOutput.permissionDecision === "deny" ? out.hookSpecificOutput.permissionDecisionReason : null);
 
-test("a typed yes covers the rest of that session, a builder's writes too, but no other session and no other Studio Pro", () => {
+test("a yes covers the rest of that session, a builder's writes too, but no other session and no other Studio Pro", () => {
   const w = unreachable();
   try {
     execFileSync("node", [path.join(ROOT, "skills", "developer", "scripts", "build-brief.mjs"), "set", "Demo.ACT_A"], { cwd: w.ws, env: { ...process.env, ...w.env } });
-    const pre = (session, id, extra, env) => hook("pre-write.mjs", { ...writeEv(session, id, extra), cwd: w.ws }, { ...w.env, ...env });
+    const pre = (session, id, extra, env) => hook("pre-write.mjs", { ...writeEv(session, id, extra), cwd: w.ws, ...w.told() }, { ...w.env, ...env });
     const builder = { agent_id: "b1", agent_type: "mendix-agentic:model-builder" };
-    const first = pre("session-1", "t1", builder);
-    assert.match(deniedFor(first), /You are a subagent: stop and report this reason to your parent.*sends only the very write you were refused, unchanged/); assert.equal(wordOf(first), undefined, "no words in what it passes on");
-    assert.doesNotMatch(deniedFor(first), /yes [0-9a-f]{6}/);
-    const main = pre("session-1", "t2"), word = wordOf(main); assert.ok(word && first.systemMessage.includes(word) && main.systemMessage.includes(word)); assert.match(main.systemMessage, /To end it later, press Esc if Claude is working, then send only: no/); assert.doesNotMatch(deniedFor(main), /subagent/);
-    w.says(word, "session-1", { promptSource: "suggestion_accepted", acceptedSuggestion: true });
-    const accepted = pre("session-1", "t2b", builder); for (const t of [deniedFor(accepted), accepted.systemMessage]) assert.match(t, /was a suggestion that was accepted, not typed/);
-    assert.match(w.says(word, "session-1"), /isn't proven current is noted.*a builder's too/);
-    w.says("carry on with the build", "session-1");   // an ordinary message later doesn't end it
-    assert.equal(deniedFor(pre("session-1", "t3", builder)), null); assert.equal(deniedFor(pre("session-1", "t4")), null);
-    const other = pre("session-2", "t5"); assert.match(deniedFor(other), /WAITING FOR JOSH/); assert.notEqual(wordOf(other), word);
-    w.says(word, "session-2"); assert.match(deniedFor(pre("session-2", "t6")), /WAITING/, "the words of another session");
-    // back to the first session: its own no ends it, his words start it again
-    assert.equal(deniedFor(pre("session-1", "t6a")), null); assert.match(w.says("no", "session-1"), /ended his yes.*refused again/);
-    assert.match(deniedFor(pre("session-1", "t6b", builder)), /WAITING/); assert.equal(wordOf(pre("session-1", "t6c")), word);
-    w.says(word, "session-1"); assert.equal(deniedFor(pre("session-1", "t6d")), null);
+    assert.match(deniedFor(pre("session-1", "t1", builder)), /You are a subagent: stop and report this reason to your parent/);
+    const main = pre("session-1", "t2"); assert.match(main.systemMessage, /Say yes to let this session write anyway[^]*To end it later, send only: no/); assert.doesNotMatch(deniedFor(main), /subagent/);
+    w.says("yes", SUGGESTED); assert.match(pre("session-1", "t2b", builder).systemMessage, /suggestion that was accepted with one key press/);
+    w.says("yes"); assert.equal(deniedFor(pre("session-1", "t3", builder)), null);
+    for (const t of ["carry on with the build", "no, use the other page", "stop the app"]) { w.says(t); assert.equal(deniedFor(pre("session-1", `t4${t.length}`)), null, t); }
+    assert.match(deniedFor(pre("session-2", "t5")), /WAITING FOR JOSH/, "another session");
+    // only his own no ends it, and his yes starts it again
+    w.says("no", { promptSource: "system", origin: { kind: "peer" } }); assert.equal(deniedFor(pre("session-1", "t6a")), null);
+    w.says("no"); assert.match(deniedFor(pre("session-1", "t6b", builder)), /WAITING/);
+    w.says("yes"); assert.equal(deniedFor(pre("session-1", "t6d")), null);
     // another Studio Pro holds the app now: asked for anew
     fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
-    const again = pre("session-1", "t7"); assert.match(deniedFor(again), /WAITING FOR JOSH/); assert.notEqual(wordOf(again), word);
+    assert.match(deniedFor(pre("session-1", "t7")), /WAITING FOR JOSH/);
   } finally { w.done(); }
 });
 
@@ -885,12 +880,12 @@ test("pre-write: an event that can't be read, and settings that can't be, refuse
   } finally { w.done(); }
 });
 
-test("nobody to type it: a hands-off run, a session a program started and one without an id are refused with no words", () => {
+test("nobody to say yes: a hands-off run, a session a program started and one without an id are refused", () => {
   const w = unreachable();
   try {
     for (const [re, session, env] of [[/hands-off run nobody can say yes/, "session-1", { MENDIX_AUTONOMOUS_RUN: "T-1" }], [/started by a program/, "session-1", { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }], [/which session this is/, undefined, {}]]) {
       const out = hook("model-preflight.mjs", { ...writeEv(session, "t1"), cwd: w.ws }, { ...w.env, ...env });
-      assert.match(deniedFor(out), re); assert.equal(wordOf(out), undefined);
+      assert.match(deniedFor(out), re);
     }
   } finally { w.done(); }
 });
@@ -898,10 +893,10 @@ test("nobody to type it: a hands-off run, a session a program started and one wi
 test("a page write that goes through after the yes has its before-record; a refused one leaves none", () => {
   const w = unreachable();
   try {
-    const ev = (id) => ({ hook_event_name: "PreToolUse", session_id: "session-1", tool_use_id: id, tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P", patches: [] }, cwd: w.ws });
+    const ev = (id) => ({ hook_event_name: "PreToolUse", session_id: "session-1", tool_use_id: id, tool_name: "mcp__mendix__pg_patch_page", tool_input: { moduleName: "Demo", pageName: "P", patches: [] }, cwd: w.ws, ...w.told() });
     const pages = path.join(w.ws, ".claude", "state", "pages", "Demo.P"), out = hook("model-preflight.mjs", ev("p1"), w.env);
     assert.match(deniedFor(out), /WAITING/); assert.equal(fs.existsSync(pages), false);
-    w.says(wordOf(out), "session-1");
+    w.says("yes");
     assert.equal(deniedFor(hook("model-preflight.mjs", ev("p2"), w.env)), null);
     const recs = fs.readdirSync(pages); assert.equal(recs.length, 1, "a record is kept (here with the read error, as nothing serves port 1)");
     assert.equal(JSON.parse(fs.readFileSync(path.join(pages, recs[0]), "utf8")).toolUseId, "p2");

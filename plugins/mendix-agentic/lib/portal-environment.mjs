@@ -147,6 +147,7 @@ export async function prepareSettings(t, v, env, production) {
   const given = changes.some((c) => c.kind === "event" && c.will === "on") ? realData(t, env) : null;
   const of = (k) => others.filter((x) => x.startsWith(`${k} `)).length;
   const facts = { args, production, state, changes, already, given, empty, others: { constants: of("constant"), events: of("event"), settings: of("setting") },
+    ...(changes.some((c) => c.deletes) ? { final: true } : {}),
     yes: [changes.some((c) => c.deletes) && "it deletes a setting's value", given && REAL].filter(Boolean).join(", and ") || null };
   kept.set(facts, { now, next, raw });
   return facts;

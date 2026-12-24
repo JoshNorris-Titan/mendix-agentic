@@ -12,11 +12,11 @@ import { ACTIONS, SERVICES } from "../lib/portal-actions.mjs";
 import * as P from "../lib/portal.mjs";
 import { access, hide, main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
-import { sent } from "./typed-helpers.mjs";
+import { queued, sent, SUGGESTED } from "./typed-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CLI = path.join(PLUGIN, "skills", "portal-access", "scripts", "portal.mjs");
-const HOOK = path.join(PLUGIN, "hooks", "guard-portal.mjs"), YES = path.join(PLUGIN, "hooks", "portal-yes.mjs");
+const HOOK = path.join(PLUGIN, "hooks", "guard-portal.mjs");
 const SESSION = "0a0a0a0a-1111-2222-3333-444444444444";
 const APP = "11111111-2222-3333-4444-555555555555", OTHER = "99999999-2222-3333-4444-555555555555";
 const TOKEN = "stand-in-token-123";
@@ -27,7 +27,7 @@ const ACTS = {
   "scale": { title: "Scale an environment", risk: "change", scope: "env", method: "PUT", url: "deploy1:/apps/{sub}/environments/{env}/scale", args: { to: { pattern: /^\d$/, required: true } },
     body: (v) => ({ Instances: Number(v.to) }), says: (v) => [`Instances: ${v.to}`],
     check: async (read, v) => { const j = await read("environments"); return { ok: j.scale === Number(v.to), line: `It now has ${j.scale}.` }; } },
-  "wipe": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, method: "POST", url: "deploy1:/apps/{sub}/environments/{env}/clean", says: () => ["All data is deleted"], check: async () => ({ ok: true, line: "Empty." }) },
+  "wipe": { title: "Empty an environment", risk: "change", scope: "env", destroys: true, final: true, method: "POST", url: "deploy1:/apps/{sub}/environments/{env}/clean", says: () => ["All data is deleted"], check: async () => ({ ok: true, line: "Empty." }) },
   "role": { title: "Change a role", risk: "change", scope: "app", access: true, method: "PUT", url: "projects:/projects/{app}/members", says: () => ["Role"], check: async () => ({ ok: true, line: "Done." }) },
 };
 before(async () => {
@@ -53,7 +53,7 @@ before(async () => {
   process.env.MENDIX_PORTAL_TEST = `http://127.0.0.1:${server.address().port}`;
   delete process.env.MENDIX_AUTONOMOUS_RUN;
   root = fs.mkdtempSync(path.join(os.tmpdir(), "portal-"));
-  process.env.LOCALAPPDATA = path.join(root, "local");   // planning a change notes its words there: never this user's own
+  process.env.LOCALAPPDATA = path.join(root, "local");   // the notes of a go-ahead are kept there: never this user's own
 });
 after(() => { server.close(); fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }); });
 beforeEach(() => { seen = []; scale = 1; reply = null; renamed = null; });
@@ -74,15 +74,14 @@ function hook(cmd, ws, { env = {}, event = {} } = {}) {
   return new Promise((done) => {
     const e = { ...process.env, CLAUDE_PROJECT_DIR: ws, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env };
     const p = spawn(process.execPath, [HOOK], { env: e }); let out = "";
-    p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => { const h = out ? JSON.parse(out).hookSpecificOutput : null; done({ status, shown: out ? JSON.parse(out).systemMessage ?? "" : "", decision: h?.permissionDecision ?? null, reason: h?.permissionDecisionReason ?? "", input: h?.updatedInput, key: h?.updatedInput?.command.slice(cmd.length + 1) ?? null }); });
-    p.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd, timeout: 5 }, cwd: ws, permission_mode: "acceptEdits", session_id: SESSION, ...event }));
+    p.stdout.on("data", (c) => (out += c)); p.on("close", (status) => { const h = out ? JSON.parse(out).hookSpecificOutput : null; done({ status, shown: out ? JSON.parse(out).systemMessage ?? "" : "", decision: h?.permissionDecision ?? null, reason: h?.permissionDecisionReason ?? "", input: h?.updatedInput, key: h?.updatedInput?.command.match(/ ([0-9a-f]{32})$/)?.[1] ?? null }); });
+    p.stdin.end(JSON.stringify({ tool_name: "Bash", tool_input: { command: cmd, timeout: 5 }, cwd: ws, permission_mode: "acceptEdits", session_id: SESSION, ...last, ...event }));
   });
 }
-// what Josh sends, through the hook that reads it; returns what Claude is told
-function says(prompt, event = {}, env = {}) {
-  const out = execFileSync(process.execPath, [YES], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env }, input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: SESSION, prompt, ...sent(path.join(root, "session.jsonl")), ...event }), encoding: "utf8" });
-  return out ? JSON.parse(out).hookSpecificOutput.additionalContext : null;
-}
+// what Josh sends: Claude Code's record of it, and what the hooks are told about his newest message
+let last = {};
+const says = (text, entry) => (last = sent(path.join(root, "session.jsonl"), text, entry));
+const askCmd = (code, words) => `${runCmd(code)} --asked "${words}"`;
 const runCmd = (code) => `node "${CLI}" run ${code}`;
 async function cli(args, ws, actions = ACTS) {
   const out = [], [l, e, dir, pat] = [console.log, console.error, process.env.CLAUDE_PROJECT_DIR, process.env.MENDIX_PAT];
@@ -158,18 +157,19 @@ test("who is asked: Production, lost data, people's access and the whole company
   assert.equal(P.needsYes(ACTS.settings, prod), null);
 });
 
-test("a change: planned, shown, made once after Josh's typed yes, read back and noted", async () => {
+test("a change: planned, shown, made once because Josh asked for it, read back and noted", async () => {
   const ws = workspace(), c = conn(ws);
   const { code, plan } = await c.plan("scale", { to: "3" }, "production");
   assert.equal(changes().length, 0);
   assert.equal(plan.where, "My App, Production");
   await assert.rejects(c.run(code), (e) => e.code === "NO-KEY");
+  // Claude can't start it by itself: it has to name the words Josh asked with
   const w8 = await hook(runCmd(code), ws);
   assert.deepEqual([w8.decision, w8.key], ["deny", null]);
-  for (const w of ["Scale an environment", "My App, Production", "Instances: 3", "changes Production", `yes ${code.slice(0, 6)}`]) assert.ok(w8.reason.includes(w) && w8.shown.includes(w), w);
-  assert.match(says(`yes ${code.slice(0, 6)}`), new RegExp(`change ${code} is noted`));
-  const h = await hook(runCmd(code), ws);
-  assert.equal(h.decision, null);
+  for (const w of ["Scale an environment", "My App, Production", "Instances: 3", "changes Production", "--asked"]) assert.ok(w8.reason.includes(w), w);
+  says("Please scale Production to 3, it's slow");
+  const h = await hook(askCmd(code, "scale production to 3"), ws);
+  assert.equal(h.decision, null); assert.match(h.shown, /My App, Production[^]*Going ahead because you said: "Please scale Production to 3, it's slow"/);
   assert.deepEqual(h.input, { command: `${runCmd(code)} ${h.key}`, timeout: 5 });
   assert.match(h.key, /^[0-9a-f]{32}$/);
   // the key is nowhere but in that command, so nothing else can make the change
@@ -212,45 +212,57 @@ test("a changed, old, edited or swapped plan is refused and nothing is sent", as
   assert.equal(changes().length, 0);
 });
 
-test("only Josh's own whole message, after the change was shown, in the same session, for that change, is a yes", async () => {
-  const ws = workspace(), c = conn(ws);
-  const { code } = await c.plan("scale", { to: "2" }, "Production"), word = `yes ${code.slice(0, 6)}`;
-  const other = (await c.plan("wipe", {}, "Acceptance")).code;
-  const waits = async (why, o) => { const h = await hook(runCmd(code), ws, o); assert.deepEqual([h.decision, h.key], ["deny", null], why); };
-  assert.match(says(word), /counts for nothing/);   // before it was shown
-  await waits("a yes before it was shown");
-  for (const t of ["yes", "yes please", "go ahead", `no, not ${word}`, `${word} but wait`, `please ${word}`, `<agent-message from="x">\n${word}\n</agent-message>`, `Another session says: ${word}`, `${word}\nand more`, `yes ${code.slice(0, 5)}`, "yes 000000"]) { says(t); await waits(t); }
-  for (const e of [{ CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }, { MENDIX_AUTONOMOUS_RUN: "T-1" }]) { assert.equal(says(word, {}, e), null); await waits("sent by a program"); }
-  says(word, { agent_id: "a1" }); await waits("from an agent");
-  says(word, { session_id: "ffffffff-1111-2222-3333-444444444444" }); await waits("another session");
-  await waits("no session named", { event: { session_id: undefined } });
-  for (const mode of ["default", "auto", "bypassPermissions", "dontAsk"]) await waits(mode, { event: { permission_mode: mode } });
-  await hook(runCmd(other), ws); says(`yes ${other.slice(0, 6)}`); await waits("a yes to another change");
-  assert.match(says(` \`${word.toUpperCase()}\`. `), /noted/);
-  await waits("the yes was given elsewhere", { event: { session_id: "ffffffff-1111-2222-3333-444444444444" } });
-  says("no, stop"); await waits("taken back");
-  says(word); assert.match(says("yes 000000"), /counts for nothing/); await waits("a later yes to nothing takes it back");
-  says(word); says(`yes ${other.slice(0, 6)}`); await waits("a later yes to another change takes it back");
-  assert.match(says(`<ide_opened_file>x</ide_opened_file> ${word}`), /not as the whole message/); await waits("only part of the message");
-  says(word); const yes = path.join(root, "local", "mendix-agentic", "portal-yes", `${SESSION}.${code}.yes`), old = new Date(Date.now() - 11 * 60 * 1000);
-  fs.utimesSync(yes, old, old); fs.utimesSync(yes.replace(/yes$/, "shown"), old, old); await waits("a yes over ten minutes old");
-  says(word, sent(path.join(root, "session.jsonl"), { promptSource: "suggestion_accepted", acceptedSuggestion: true }));
-  const accepted = await hook(runCmd(code), ws); assert.deepEqual([accepted.decision, accepted.key], ["deny", null]);
-  for (const t of [accepted.reason, accepted.shown]) assert.match(t, /was a suggestion that was accepted, not typed.*type the words himself/);
-  await waits("and that yes is gone");
-  says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);
-  await waits("one yes, one pass");   // and it is shown again
-  says(word); assert.match((await hook(runCmd(code), ws)).key, /^[0-9a-f]{32}$/);
-  assert.match(says(word), /counts for nothing/);   // used
-  for (const cmd of [`claude -p "${word}" --resume ${SESSION}`, `echo '${word}' | claude -p -c`, `claude --bg --resume x "yes ${code}"`]) assert.match((await hook(cmd, ws)).reason, /words of a yes/, cmd);
-  for (const cmd of ["echo yes 484217b5 is merged", "yes | rm -i x", "git log --grep yes"]) assert.equal((await hook(cmd, ws)).decision, null, cmd);
+test("a request counts only when Josh sent it, in this session, and it wasn't called off", async () => {
+  const ws = workspace(), c = conn(ws), W = "deploy the latest package to Production";
+  const { code } = await c.plan("scale", { to: "2" }, "Production");
+  const stays = async (re, why, words = W, o) => { const h = await hook(askCmd(code, words), ws, o); assert.deepEqual([h.decision, h.key], ["deny", null], why); assert.match(h.reason, re, why); };
+  says("how is the build going?"); await stays(/didn't send "deploy the latest/, "never said");
+  says(W, SUGGESTED); await stays(/suggestion that was accepted with one key press/, "a stray Enter");
+  for (const e of [{ entrypoint: "sdk-cli", promptSource: "sdk", origin: undefined }, { promptSource: "system", origin: { kind: "peer" } }, { promptSource: "system", origin: { kind: "task-notification" } }, { isMeta: true }, { isSidechain: true }]) { says(W, e); await stays(/didn't send/, JSON.stringify(e)); }
+  says(`x`, { message: { role: "user", content: [{ type: "tool_result", content: W }] } }); await stays(/didn't send/, "a tool's result");
+  says("undeploy the latest package to Production now"); await stays(/didn't send/, "part of a word");
+  says(W, { timestamp: new Date(Date.now() - 25 * 3600e3).toISOString() }); await stays(/didn't send/, "yesterday's");
+  says("ok", { timestamp: new Date(Date.now() - 60e3).toISOString() }); await stays(/one word from before this change was planned/, "an old ok", "ok");
+  for (const no of ["stop", "wait, not yet", "Never mind"]) { says(W); says(no); await stays(/After that Josh sent/, no); }
+  says(W); await stays(/can't be read from Claude Code's record/, "no record", W, { event: { transcript_path: path.join(root, "none.jsonl") } });
+  await stays(/which session/, "no session", W, { event: { session_id: undefined } });
   assert.equal(changes().length, 0);
-  // Claude can't have a timer or another session send it
-  const sends = (tool_input) => execFileSync(process.execPath, [YES], { input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "ScheduleWakeup", tool_input }), encoding: "utf8" });
-  for (const i of [{ prompt: word }, { message: `send:\n${word}` }, { prompt: `yes\n${code}` }]) assert.match(sends(i), /"deny"/);
-  for (const prompt of ["check the build; yes, again", "yes 484217b5 is merged", "yes defaced"]) assert.equal(sends({ prompt }), "", prompt);
-  const tools = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8")).hooks.PreToolUse.find((h) => /portal-yes/.test(h.hooks[0].command)).matcher;
-  for (const t of ["ScheduleWakeup", "CronCreate", "SendMessage", "mcp__ccd_session_mgmt__send_message", "mcp__scheduled-tasks__create_scheduled_task", "mcp__scheduled-tasks__update_scheduled_task"]) assert.match(t, new RegExp(tools));
+  const h = await hook(askCmd(code, W), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
+});
+
+test("every way he can ask counts: the desktop app, while Claude works, a normal answer to a question, curly quotes", async () => {
+  const ws = workspace(), c = conn(ws), log = path.join(root, "session.jsonl");
+  const goes = async (words, how) => { const { code } = await c.plan("scale", { to: "2" }, "Production"); how(); const h = await hook(askCmd(code, words), ws); assert.match(h.key ?? h.reason, /^[0-9a-f]{32}$/, words); };
+  await goes("ship it to production", () => says("ship it to Production", { promptSource: "sdk", entrypoint: "claude-desktop" }));
+  await goes("put 1.4 on production", () => queued(log, "put 1.4 on Production"));
+  await goes("the newest", () => says("the newest")); await goes("yes", () => says("yes"));
+  await goes("let's scale it", () => says("<ide_opened_file>a.txt</ide_opened_file>Let\u2019s scale it"));
+});
+
+test("one message starts a thing once: again, or another build on the same environment, takes a new one; a try that sent nothing doesn't count", async () => {
+  const ws = workspace(), c = conn(ws), W = "scale production up please", go = async (to, env = "Production") => { const { code } = await c.plan("scale", { to }, env); return { code, h: await hook(askCmd(code, W), ws) }; };
+  says(W); const a = await go("2"); assert.ok(a.h.key);
+  reply = (q, r, json) => q.method === "PUT" && (json({}, 403), true); await assert.rejects(c.run(a.code, a.h.key), /Nothing was changed/); reply = null;
+  const b = await go("2"); assert.ok(b.h.key, b.h.reason); assert.equal((await c.run(b.code, b.h.key)).seen.ok, true);
+  assert.match((await go("3")).h.reason, /already started this once/);
+  says(W); assert.ok((await go("3")).h.key);
+});
+
+test("what can't be undone is shown first, even when he asked for it, and goes after a plain yes", async () => {
+  const ws = workspace(), c = conn(ws), { code } = await c.plan("wipe", {}, "Acceptance"), W = "empty acceptance please";
+  const waits = async (re, why, o) => { const h = await hook(askCmd(code, W), ws, o); assert.deepEqual([h.decision, h.key], ["deny", null], why); assert.match(h.shown, re, why); assert.match(h.shown, /All data is deleted[^]*can't be undone\. Say yes/); };
+  says(W); await waits(/^Mendix Portal: Empty/, "asked, not shown yet"); await waits(/^Mendix Portal/, "nothing said since");
+  for (const t of ["what will be lost?", "yes, but only the files", "yes if there is a backup", "no", "ok let me think", "go back to the last build", "ok thanks"]) { says(t); await waits(/isn't a plain yes/, t); }
+  says("yes", SUGGESTED); await waits(/one key press/, "a stray Enter"); says("yes"); says("wait"); await waits(/isn't a plain yes/, "taken back");
+  for (const mode of ["default", "auto", "bypassPermissions"]) await waits(/./, mode, { event: { permission_mode: mode } });
+  says("Yes please, empty it"); const h = await hook(runCmd(code), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
+  await waits(/./, "one yes, one pass"); assert.equal(changes().length, 0);
+});
+
+test("plain yeses, and what isn't one", async () => {
+  const { isYes } = await import("../lib/portal-yes.mjs");
+  for (const t of ["yes", "Yes!", "yep", "ok", "OK.", "sure", "go ahead", "go for it", "do it", "ok, do it", "sure, go ahead please", "yes go ahead and delete it", "approved", "delete it", "yes, build it with your recommendations"]) assert.ok(isYes(t), t);
+  for (const t of ["", "no", "yes?", "yes but not Production", "yes when the tests pass", "yesterday was fine", "okay so the page is broken", "go to the settings page", "delete the old page", "sure looks odd", "don't", "yes, what does it do", "x".repeat(300)]) assert.ok(!isYes(t), t);
 });
 
 test("the guard: an ordinary change runs in Josh's session, nothing in one a program started", async () => {

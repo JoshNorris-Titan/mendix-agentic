@@ -7,7 +7,7 @@
 //     that is asked for each member. When that gives nothing, the plan says Claude can't tell.
 //   * Mendix knows a team member by a number and an environment's rights by an e-mail address, and links the two nowhere.
 //   * Making a project has no app to be locked to. Its connection has none either (lib/portal.mjs, creating), so it can't reach one.
-//   * Deleting one needs its exact name typed (lib/portal-yes.mjs), and is refused for an app on a licensed node.
+//   * Deleting one is shown to Josh and waits for his yes (lib/portal-yes.mjs), and is refused for an app on a licensed node.
 import { UUID, errorCode, day, final, is, no, unsure, until } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
 import { flat } from "./portal-yes.mjs";
@@ -432,7 +432,6 @@ export async function runCreate(t, v, env, f) {
 // ---- delete the project ----
 export async function prepareGone(t) {
   const team = await teamOf(t);
-  if (!team.name || team.name !== flat(team.name) || team.name.includes("\\")) no("this project's name can't be typed exactly, so it is deleted in the Portal.");
   let app = null;
   try { app = await t.app(); } catch (e) { if (![400, 404].includes(e.status)) throw e; }   // not hosted
   if (app && !is(app.licenseType, "free")) no(is(app.licenseType, "licensed") ? "this app is on a licensed node, and Mendix doesn't let such a project be deleted this way. Its licence has to come off it first." : "Mendix didn't say whether this app is on a licensed node, so it isn't deleted from here.");
