@@ -29,6 +29,7 @@ const has = (n) => argv.includes(n) && !!argv.splice(argv.indexOf(n), 1);
 const opt = (n) => { const i = argv.indexOf(n); return i < 0 ? null : argv.splice(i, 2)[1] ?? ""; };
 const stop = (m) => { console.error(m); process.exit(2); };
 if (has("--list")) { for (const p of PARTS) console.log(`${p.id}${p.screen ? " [screen]" : ""}: ${p.title}\n${Object.entries(p.checks).map(([k, v]) => `    ${k}: ${v}`).join("\n")}`); process.exit(0); }
+if (argv.some((a, i) => a === "--out" && (argv[i + 1] ?? "--").startsWith("--"))) stop("--out needs a folder");
 const only = opt("--parts")?.split(","), outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), broke = opt("--break");
 const resume = has("--resume"), restoreOnly = has("--restore"), noScreen = has("--no-screen"), screenOnly = has("--screen-only"), [version] = argv;
 if (!version || argv.length > 1 || broke === "") stop("usage: node planning/tools/prove-version.mjs <version> [--parts a,b] [--no-screen | --screen-only] [--resume | --restore] [--break <name>] [--out <dir>]   (or --list)");

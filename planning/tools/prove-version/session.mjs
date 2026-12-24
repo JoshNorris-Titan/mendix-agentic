@@ -15,16 +15,22 @@ export const TOOLS = path.join(import.meta.dirname, "..");
 export const SUITE = path.resolve(TOOLS, "../../plugins/mendix-agentic");
 export const AUTO = path.join(SUITE, "skills/autonomous/scripts"), AUTHOR = path.join(SUITE, "skills/studio-pro-authoring/scripts");
 export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
-const same = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+const same = (a, b) => samePath(a, b);
+export const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+
+// where a path really is, junctions and short names followed; one that isn't there, as given
+export const realPath = (p) => { try { return fs.realpathSync.native(path.resolve(p)); } catch { return path.resolve(p); } };
 
 // Why this app may not be tested, or null. home and the git answers are passed in by the test.
-export function refusal(version, entry, { home = homeDir(), remote, push, exists = fs.existsSync } = {}) {
+export function refusal(version, entry, { home = homeDir(), remote, push, exists = fs.existsSync, real = realPath } = {}) {
   if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) return `'${version}' isn't a Studio Pro version such as 11.12.6`;
   if (!entry) return `there is no test app for ${version}: node planning/tools/make-version-app.mjs ${version}`;
   if (entry.workspace) return `apps.json says throwaway-${version} is a project's checkout (it names a workspace); only a test app is proven on`;
   const dir = path.join(home, "Mendix", `throwaway-${version}`);
   if (!same(path.dirname(entry.mpr), dir)) return `throwaway-${version} points at ${path.dirname(entry.mpr)}, not ${dir}; only the version's own test app is proven on`;
   if (!exists(entry.mpr)) return `${entry.mpr} isn't there: node planning/tools/make-version-app.mjs ${version}`;
+  // by where it really is too: a junction under that name would lead to a project's own files
+  for (const p of [dir, entry.mpr, `${dir}-remote.git`]) { const at = path.join(real(home), "Mendix", path.relative(path.join(home, "Mendix"), p)); if (!same(real(p), at)) return `${p} is a link to ${real(p)}, not the version's own test app`; }
   if (entry.version !== version || !path.normalize(entry.studioPro ?? "").includes(`${path.sep}${version}${path.sep}`)) return `apps.json opens throwaway-${version} in Studio Pro ${entry.version ?? "(no version)"} (${entry.studioPro ?? "no studioPro"}), so its results wouldn't be ${version}'s`;
   // where it sends can be set apart from where it fetches
   for (const r of [remote ?? gitOut(dir, ["remote", "get-url", "--all", "origin"]), push ?? remote ?? gitOut(dir, ["remote", "get-url", "--push", "--all", "origin"])])

@@ -15,10 +15,13 @@ export function takeTurn(s, stop) {
   }
   process.on("exit", () => fs.rmSync(mine, { force: true }));
 }
+export const handsOffFile = (s) => path.join(s.ws, "hands-off.json");   // there while a hands-off run is under way, or was left
 export const baselineFile = (s) => path.join(s.ws, "baseline.json");
 // The baseline is kept from before the first open until the app is back: a run that is killed leaves it, and the next one
 // starts by putting the app back, so a half-done part is never taken for the app's own content. Says whether there was one.
-export function putBackLeft(s) {
+export function putBackLeft(s, { handsOff = false } = {}) {
+  // its sessions may still be going, and only its own command knows which processes are its
+  if (!handsOff && fs.existsSync(handsOffFile(s))) throw new Error(`REFUSED: a hands-off run on ${s.version} was left as it was; put it back first: node planning/tools/prove-hands-off.mjs ${s.version} --restore`);
   let left; try { left = JSON.parse(fs.readFileSync(baselineFile(s), "utf8")); } catch { return false; }
   s.close(); console.log(`put back after an earlier run: ${s.restore(left)}`); s.portBack(); fs.rmSync(baselineFile(s)); return true;
 }
