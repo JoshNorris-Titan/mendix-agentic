@@ -51,7 +51,7 @@ async function harness(kase, args = [], file = undefined) {
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(list(r.functions).length, 18, "the script's own functions were run");
+    assert.equal(list(r.functions).length, 23, "the script's own functions were run");
     assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
     return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
@@ -182,10 +182,32 @@ test("11.17's web App Explorer: a row half off the page is brought on screen bef
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
 });
-test("11.17's Find Results: each usage is read from its web table, and a list that isn't whole says so (SPB-292 review)", WIN, async () => {
-  const rows = ["1 | MyFirstModule | ACT_One | Call microflow activity 'MF_Export' | Microflow", "2 | MyFirstModule | ACT_Two | Call microflow activity 'MF_Export' | Microflow"];
-  assert.deepEqual(list((await harness("web-usages", ["-Usages", "2"], WEB)).usages), rows);
-  assert.deepEqual(list((await harness("web-usages", ["-Usages", "7"], WEB)).usages), [...rows, "(and 5 more; open Find Results in Studio Pro)"]);
+test("11.17's Find Results: each usage is read from its web table; a list that isn't whole, isn't this flow's or hasn't changed is never passed off as it (SPB-292 reviews)", WIN, async () => {
+  const rows = ["1 | Reporting | ACT_One | Call microflow activity 'MF_Export' | Microflow", "2 | Reporting | MF_Export | Call microflow activity 'MF_Export' | Microflow"];
+  const u = async (kase, ...args) => list((await harness(kase, args, WEB)).usages), cant = ["(Studio Pro's list of what uses Reporting.MF_Export couldn't be read; open Find Results in Studio Pro)"];
+  assert.deepEqual(await u("web-usages", "-Usages", "2"), rows);
+  assert.deepEqual(await u("web-usages", "-Usages", "1,234"), [...rows, "(and 1232 more; open Find Results in Studio Pro)"], "a thousands separator");
+  assert.deepEqual(await u("web-usages", "-Usages", "2", "-For", "Other.MF_Export"), cant, "another flow's");
+  const late = await u("web-new-usages", "-Usages", "2", "-For", "Other.MF_Old", "-RowsAfter", "4");
+  assert.deepEqual(late.map((l) => l.split(" | ")[2]), ["ACT_New", "ACT_Newer"], "the text names this flow 3 s before the rows are its own");
+  assert.deepEqual(await u("web-new-usages", "-Usages", "2", "-For", "Other.MF_Old"), cant, "the rows never change");
+});
+test("the older versions' usage list: an earlier search's rows aren't printed as this flow's (SPB-292 second review)", WIN, async () => {
+  const r = await harness("old-usages");
+  assert.deepEqual(list(r.new), ["new"]); assert.match(list(r.never).join(), /^\(Studio Pro's list didn't change, so it may be an earlier search's/);
+});
+test("11.17: Find Results, with cells named as a module and the flow, is never taken for the App Explorer (SPB-292 second review)", WIN, async () => {
+  const r = await harness("web-pane", ["-Many", "-Open", "app,group,aaa", "-Slice", "-Usages", "2"], WEB);
+  assert.equal(r.grid, "tree"); assert.ok(list(r.before).every((n) => /^MF_Export_/.test(n)), JSON.stringify(r.before));
+  assert.deepEqual([r.root.doc, r.root.route], ["root-doc", "search"], JSON.stringify(r.root));
+  assert.equal(r.strange.doc, null); assert.match(r.strange.error, /not found|^No row named/);
+  assert.match(r.still, /another 'MF_Export' now/);
+  const g = await harness("web-gone", ["-Many", "-NoExplorer", "-Usages", "2"], WEB);
+  for (const k of ["known", "unknown"]) assert.match(g[k], /no App Explorer rows in Studio Pro's window/, k);
+});
+test("a filter that lands while the rows are paged through starts the paging again (SPB-292 second review)", WIN, async () => {
+  const r = await harness("web-late", ["-Many", "-Open", "app,group,aaa"], WEB);
+  assert.deepEqual([r.late.doc, r.late.error], ["other", undefined], JSON.stringify(r)); assert.ok(r.looks >= 4);
 });
 test("convert-flow.mjs hands convert-ui.ps1 the flow's own id and its module's (SPB-292 review)", () => {
   const p = { module: "Main", name: "MF_X", src: { id: "doc-id" } };

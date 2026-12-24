@@ -37,24 +37,38 @@ $allModules = $Modules -split ','
 # every search goes through Find-Uia, and the rows' names are read with Read-Uia (SPB-118). The rows are the App
 # Explorer grid's only (Get-ExplorerRows), never another pane's rows that happen to share a name.
 $rows = { Get-ExplorerRows $main $allModules }
-# The App Explorer's grid: the nearest element that scrolls above its App row (or, with the App's row hidden, a module's
-# row), found once and kept. $null while none of its rows is in the tree. In 11.17's web page ($script:axWeb) it is the
-# nearest grid instead: that one scrolls only while its rows don't fit, and the page around it says it scrolls and doesn't.
+# The App Explorer's grid, found once and kept; $null while it isn't in the tree. On 11.16 and later it is the grid in the
+# App Explorer's own web page. Before that, the nearest element that scrolls above its App row (or, with the App's row
+# hidden, a module's row), never one inside a web page: another pane's cell can be named as a module (Find Results' are).
+# $script:axWeb, whether it is a web page, comes from Studio Pro's version or from the page itself, never from a row, and
+# once true stays so: a page that isn't there then means no App Explorer, not an older one.
 $script:axGrid = $null; $script:axWeb = $false
+if ($p.ProcessName -eq 'studiopro') { try { $script:axWeb = [version]$p.MainModule.FileVersionInfo.FileVersion -ge [version]'11.16' } catch {} }
+# a pane that is a web page, by its address (".../component/app-explorer/?...", ".../component/find-results/?...")
+function Get-WebPage($main, [string]$component) {
+  Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Document) "the $component page" { (Read-Uia $_ ([Windows.Automation.ValuePattern]::ValueProperty)) -like "*/component/$component/*" } -First
+}
 function Get-RowName($r) { Get-RowLabel (Read-Uia $r Name) }
 # the document's id a web row's automation id ends in ("react-aria123-:rr:-<id>"), '' for any other row
 function Get-RowDocId($r) { if ((Read-Uia $r AutomationId) -match '-([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$') { $Matches[1] } else { '' } }
 function Get-ExplorerGrid($main, [string[]]$allModules) {
   if ($script:axGrid -and (Get-UiaId $script:axGrid)) { return $script:axGrid }
+  $script:axGrid = $null
+  $page = Get-WebPage $main 'app-explorer'
+  if ($page) { $script:axWeb = $true }
+  if ($script:axWeb) {
+    if ($page) { $script:axGrid = Find-Uia $page $Desc $Any "the App Explorer's grid" { (Read-Uia $_ ControlType) -in $CT::DataGrid, $CT::Tree } -First }
+    return $script:axGrid
+  }
   $all = @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "the rows in Studio Pro's main window")
-  $row = $all | Where-Object { (Get-RowName $_) -like "App '*'" } | Select-Object -First 1
-  if (-not $row) { $row = $all | Where-Object { $allModules -contains (Get-RowName $_) -and (Test-ModuleRow $_) } | Select-Object -First 1 }
-  if (-not $row) { return $null }
-  $top = Get-UiaId $main; $up = Get-UiaParent $row
-  $script:axWeb = (Read-Uia $up ControlType) -eq $CT::TreeItem -or (Read-Uia $row Name) -cne (Get-RowName $row)
-  for (; $up -and (Get-UiaId $up) -ne $top; $up = Get-UiaParent $up) {
-    if ($script:axWeb -and (Read-Uia $up ControlType) -in $CT::DataGrid, $CT::Tree) { $script:axGrid = $up; return $up }
-    if (-not $script:axWeb -and (Read-Uia $up IsScrollPatternAvailable)) { $script:axGrid = $up; return $up }
+  $top = Get-UiaId $main
+  foreach ($row in @($all | Where-Object { (Get-RowName $_) -like "App '*'" }) + @($all | Where-Object { $allModules -contains (Get-RowName $_) -and (Test-ModuleRow $_) })) {
+    $grid = $null
+    for ($up = Get-UiaParent $row; $up -and (Get-UiaId $up) -ne $top; $up = Get-UiaParent $up) {
+      if ((Read-Uia $up ControlType) -eq $CT::Document) { $grid = $null; break }
+      if (-not $grid -and (Read-Uia $up IsScrollPatternAvailable)) { $grid = $up }
+    }
+    if ($grid) { $script:axGrid = $grid; return $grid }
   }
   $null
 }
@@ -70,6 +84,11 @@ function Get-ExplorerScroll($main, [string[]]$allModules) {
   $sp = $null; try { $sp = (Get-ExplorerGrid $main $allModules).GetCurrentPattern([Windows.Automation.ScrollPattern]::Pattern) } catch {}
   if ($sp -and $sp.Current.VerticallyScrollable) { $sp }
 }
+# Runs $look, which pages through the grid. A filter that lands meanwhile can leave rows that all fit, and a grid that no
+# longer scrolls refuses the next page: then it looks again from the top, three times at most.
+function Invoke-Paged([scriptblock]$look) {
+  for ($try = 1; ; $try++) { try { return (& $look) } catch { if ($try -ge 3 -or (Test-UiaTimeout $_)) { throw }; Start-Sleep -Milliseconds 500 } }
+}
 # The App Explorer only has rows for what's on screen, so a big app's document can be out of view (Titan Time,
 # seen in testing), and so can a module's row below a page of search results: both are looked for from the top of the
 # grid a page at a time. Find-Doc keeps track of whether it's between $Module's row and the next module's row. A name is
@@ -77,7 +96,7 @@ function Get-ExplorerScroll($main, [string[]]$allModules) {
 # shows the folders on the way down) is passed over. A row counts as a module's only by its icon too (Test-ModuleRow): a
 # folder named after a module, which a search opens, is neither the start nor the end. In the web page the row is the one
 # with the document's own id ($id), wherever it is.
-function Find-Doc($main, $rows, [string]$Module, [string]$Name, [string[]]$allModules, [string]$id = '') {
+function Find-Doc($main, $rows, [string]$Module, [string]$Name, [string[]]$allModules, [string]$id = '') { Invoke-Paged {
   $sp = Get-ExplorerScroll $main $allModules
   if ($sp) { $sp.SetScrollPercent(-1, 0); Start-Sleep -Milliseconds 400 }
   $inside = $false
@@ -97,10 +116,10 @@ function Find-Doc($main, $rows, [string]$Module, [string]$Name, [string[]]$allMo
     $sp.ScrollVertical([Windows.Automation.ScrollAmount]::LargeIncrement); Start-Sleep -Milliseconds 400
   }
   $null
-}
+} }
 # $Module's own row (by its name and Test-ModuleRow), on screen: the grid is paged from the top until it shows. In the web
 # page a folder of the module's name passes Test-ModuleRow, so there the row must have the module's own id when it's given.
-function Find-ModuleRow($main, $rows, [string]$Module, [string[]]$allModules, [string]$modId = '') {
+function Find-ModuleRow($main, $rows, [string]$Module, [string[]]$allModules, [string]$modId = '') { Invoke-Paged {
   $here = { & $rows | Where-Object { (Get-RowName $_) -eq $Module -and -not (Read-Uia $_ IsOffscreen) -and (Test-ModuleRow $_) -and (-not $script:axWeb -or -not $modId -or (Get-RowDocId $_) -eq $modId) } | Select-Object -First 1 }
   $m = & $here
   $sp = Get-ExplorerScroll $main $allModules
@@ -112,7 +131,7 @@ function Find-ModuleRow($main, $rows, [string]$Module, [string[]]$allModules, [s
     $sp.ScrollVertical([Windows.Automation.ScrollAmount]::LargeIncrement); Start-Sleep -Milliseconds 400
   }
   $null
-}
+} }
 # The automation ids of an App Explorer row's icons. On 11.12.6 each row has its kind's icon (8-row-icons-11.12.6.txt and
 # 12-row-icons-deeper-11.12.6.txt in SPB-034's evidence): 'Project' (the App), 'Module' (an app's own module),
 # 'ModuleNotEditable' (System), 'ModuleImported' (the Marketplace group, Administration), 'ModuleResource' (another
@@ -212,7 +231,8 @@ function Find-DocRow($p, $main, $rows, [string]$Module, [string]$Name, [string[]
   if (-not (Get-ExplorerGrid $main $allModules)) { throw "Module row '$Module' not found (no App Explorer rows in Studio Pro's window); is the App Explorer showing?" }
   if ($script:axWeb) {
     if (-not $id) { throw "This Studio Pro's App Explorer doesn't say which rows are folders, so '$Name' can only be found by its id: run convert-flow.mjs or convert.mjs, which pass it" }
-    if (-not @(& $rows | Where-Object { Get-RowDocId $_ }).Count) { throw "This Studio Pro's App Explorer rows don't carry the documents' ids, so a row that only looks like '$Name' can't be ruled out; not converting" }
+    $have = @(& $rows)   # none: the box holds text that matches nothing
+    if ($have.Count -and -not @($have | Where-Object { Get-RowDocId $_ }).Count) { throw "This Studio Pro's App Explorer rows don't carry the documents' ids, so a row that only looks like '$Name' can't be ruled out; not converting" }
   }
   $st.Box = Get-ExplorerSearch $main $allModules
   if ($st.Box) {
@@ -251,7 +271,7 @@ function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$a
   if (-not $id) { return "the row '$Name' is gone" }
   $n = Get-RowName $doc
   if ($n -ne $Name) { return "the row clicked is now '$n'" }
-  if ($script:axWeb -and (-not $docId -or (Get-RowDocId $doc) -ne $docId)) { return "the row clicked is another '$n' now" }
+  if (($script:axWeb -or (Get-RowDocId $doc)) -and (-not $docId -or (Get-RowDocId $doc) -ne $docId)) { return "the row clicked is another '$n' now" }
   $isSel = [Windows.Automation.SelectionItemPattern]::IsSelectedProperty
   if ((Read-Uia $doc $isSel "whether the row '$Name' is selected") -ne $true) { return "the row '$Name' isn't the selected one" }
   $found = $false; $above = $null
@@ -268,24 +288,56 @@ function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$a
 }
 # the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
 # view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
-# selected Find Results tab's rows are in the UI tree. On 11.17 the tab is a web page: a grid "Find results table" whose
-# rows are named by their number, each holding its cells, under a text "Found <n> usage(s) of ..." (seen on 11.17.0). It
-# may hold only the rows near the screen, so when there are fewer than it found, a last line says how many are missing.
+# selected Find Results tab's rows are in the UI tree.
 function Get-UsageRows($p) {
   $m = $AE::FromHandle($p.MainWindowHandle)
-  $web = Find-Uia $m $Desc (Both (Cond $AE::ControlTypeProperty $CT::DataGrid) (Cond $AE::NameProperty 'Find results table')) 'the Find Results table' -First
-  if ($web) {
-    $isItem = Cond $AE::ControlTypeProperty $CT::DataItem
-    $list = @(Find-Uia $web $Kids $isItem 'the Find Results rows' { (Read-Uia $_ Name) -match '^\d[\d.,]*$' } | ForEach-Object {
-      @(Find-Uia $_ $Desc $isItem 'the cells of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { "$_".Trim() }) -join ' | ' })
-    $said = Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'how many usages Find Results found' { (Read-Uia $_ Name) -match '^Found \d+ usage' } -First
-    $total = if ($said -and (Read-Uia $said Name) -match '^Found (\d+)') { [int]$Matches[1] } else { 0 }
-    if ($list.Count -and $total -gt $list.Count) { $list += "(and $($total - $list.Count) more; open Find Results in Studio Pro)" }
-    return $list
-  }
   @(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the Find Results rows' { (Read-Uia $_ Name) -like '*FindResultViewModel' } | ForEach-Object {
     (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | '
   } | Where-Object { $_ })
+}
+# The same from 11.17's Find Results, a web page: { For; Total; Rows }, $null when the page isn't there. A grid "Find results
+# table" has a row named by its number for each usage, holding its cells, under a text "Found <n> usage(s) of microflow
+# '<Module.Name>'" (seen on 11.17.0). The grid may hold only the rows near the screen.
+function Get-WebUsages($p) {
+  $page = Get-WebPage $AE::FromHandle($p.MainWindowHandle) 'find-results'
+  if (-not $page) { return $null }
+  $u = @{ For = ''; Total = 0; Rows = @() }
+  foreach ($t in @(Find-Uia $page $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'what Find Results found' | ForEach-Object { Read-Uia $_ Name })) {
+    if ($t -match "^Found (\d[^a-z]*) usage.* '([^']+)'") { $u.For = $Matches[2]; $u.Total = [int]($Matches[1] -replace '\D'); break }
+  }
+  $isItem = Cond $AE::ControlTypeProperty $CT::DataItem
+  $grid = Find-Uia $page $Desc (Both (Cond $AE::ControlTypeProperty $CT::DataGrid) (Cond $AE::NameProperty 'Find results table')) 'the Find Results table' -First
+  if ($grid) {
+    $u.Rows = @(Find-Uia $grid $Kids $isItem 'the Find Results rows' { (Read-Uia $_ Name) -match '^\d[^a-z]*$' } | ForEach-Object {
+      @(Find-Uia $_ $Desc $isItem 'the cells of a Find Results row' | ForEach-Object { Read-Uia $_ Name } | Where-Object { "$_".Trim() }) -join ' | ' })
+  }
+  $u
+}
+# What Find Results showed before Show usages was pressed, for Wait-Usages
+function Read-Usages($p) { if ($script:axWeb) { Get-WebUsages $p } else { @(Get-UsageRows $p) } }
+# The usages of $flow (Module.Name) to print, once Find Results shows them; $was is what it showed before. An earlier
+# search's rows are never given: when the list doesn't change, or in the web page doesn't say it is $flow's, in time, one
+# line says so instead. The web page's text can change before its rows, so there the rows must have changed too and be the
+# same on several looks; after an earlier search for this same flow, whose rows may well be the same, on more of them.
+function Wait-Usages($p, [string]$flow, $was, [int]$seconds = $(if ($script:axWeb) { 20 } else { 10 })) {
+  $until = (Get-Date).AddSeconds($seconds)
+  if (-not $script:axWeb) {
+    do { Start-Sleep -Milliseconds 500; $now = @(Get-UsageRows $p) } until (($now.Count -and (Compare-Object $now @($was))) -or (Get-Date) -gt $until)
+    if (-not $now.Count) { return '(Studio Pro showed no list; open Find Results in Studio Pro)' }
+    if (-not (Compare-Object $now @($was))) { return "(Studio Pro's list didn't change, so it may be an earlier search's; open Find Results in Studio Pro)" }
+    return $now
+  }
+  $again = $was -and $was.For -eq $flow; $need = if ($again) { 6 } else { 3 }; $old = if ($was) { $was.Rows -join "`n" }; $last = $null; $steady = 0
+  do {
+    Start-Sleep -Milliseconds 500
+    $u = Get-WebUsages $p
+    $key = if ($u -and $u.For -eq $flow -and $u.Rows.Count -and $u.Rows.Count -le $u.Total -and ($again -or ($u.Rows -join "`n") -ne $old)) { "$($u.Total)`n$($u.Rows -join "`n")" }
+    if ($key -and $key -eq $last) { $steady++ } else { $steady = [int][bool]$key }
+    $last = $key
+  } until ($steady -ge $need -or (Get-Date) -gt $until)
+  if ($steady -lt $need) { return "(Studio Pro's list of what uses $flow couldn't be read; open Find Results in Studio Pro)" }
+  $u.Rows
+  if ($u.Total -gt $u.Rows.Count) { "(and $($u.Total - $u.Rows.Count) more; open Find Results in Studio Pro)" }
 }
 $st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }
 try {   # the search box is given back in this try's finally, however the script ends
@@ -322,14 +374,12 @@ foreach ($d in Get-Dialogs $p) {
   $show = Find-In $d 'Show usages' $CT::Button
   if ($show) {
     # usages that can't be re-pointed: never Convert. Show usages lists them and converts nothing.
-    $shownBefore = @(Get-UsageRows $p)
+    $shownBefore = Read-Usages $p
     Press $show
     "usages warning '$((Read-Uia $d Name))': $msg"
-    $until = (Get-Date).AddSeconds(10)
-    do { Start-Sleep -Milliseconds 500; $rowsNow = @(Get-UsageRows $p) } until (($rowsNow.Count -and (Compare-Object $rowsNow $shownBefore)) -or (Get-Date) -gt $until)
-    if ($script:axWeb -and $rowsNow.Count) { Start-Sleep -Seconds 1; $rowsNow = @(Get-UsageRows $p) }   # the web page may still have been drawing them
+    $usages = @(Wait-Usages $p "$Module.$Name" $shownBefore)
     foreach ($d2 in Get-Dialogs $p) { if ($before -notcontains (Read-Uia $d2 NativeWindowHandle) -and (Read-Uia $d2 Name) -ne 'Progress') { $c = Find-In $d2 'Cancel' $CT::Button; if ($c) { Press $c } } }
-    if ($rowsNow.Count) { $rowsNow | ForEach-Object { "USAGE: $_" } } else { "USAGE: (Studio Pro showed no list; open Find Results in Studio Pro)" }
+    $usages | ForEach-Object { "USAGE: $_" }
     exit 3   # the finally below still releases the lock
   }
   if ($yes -and "$((Read-Uia $d Name)) $msg" -match 'onvert') { Press $yes; "answered '$((Read-Uia $d Name))': $msg"; continue }

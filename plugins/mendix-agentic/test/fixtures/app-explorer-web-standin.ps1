@@ -10,21 +10,27 @@
 # -Many: another tree: the Marketplace module Aaa with 30 flows MF_Export_<n>, and after it an MF_Export in the Marketplace
 # module Market (in the closed group), in Reporting's folder Exports, and at the root of Other: none is on the first screen
 # of a search, and no row there has the flow's exact name.
-# -Usages: a second page, Find Results, saying it found this many and holding two rows, as read on 11.17.0.
+# -Usages <n>: a second page, Find Results, after the App Explorer, saying it found this many usages of Reporting.MF_Export
+# (-For: of another flow) and holding two rows whose cells are named as a module and as that flow. Putting '!usages' in the
+# App Explorer's box is a new search for Reporting.MF_Export that finds two others: the text changes after 1 s, the rows
+# after -RowsAfter s (0: never).
+# -Slice: only some of Aaa's flows have rows until there is a search, as in a page scrolled down inside a big module.
+# -NoExplorer: the App Explorer's page isn't there (another tab in front of it).
 # -NoIds: rows whose automation ids don't end in a document's id. -Life/-Info as app-explorer-standin.ps1.
 # A row's HelpText is a short name for the test. Nothing is activated.
-param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [int]$Usages = 0, [string[]]$Open = @())
+param([Parameter(Mandatory)][string]$Info, [int]$LifeSec = 120, [switch]$Many, [switch]$NoIds, [string]$Usages = '', [string]$For = 'Reporting.MF_Export', [int]$RowsAfter = 0, [switch]$Slice, [switch]$NoExplorer, [string[]]$Open = @())
 $Open = @($Open | ForEach-Object { $_ -split "," })   # -File passes a list as one text
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes
 Add-Type -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, UIAutomationProvider, UIAutomationTypes, System.Xaml -TypeDefinition @'
 using System.Collections.Generic; using System.Windows; using System.Windows.Automation; using System.Windows.Automation.Peers; using System.Windows.Automation.Provider; using System.Windows.Controls;
 public class WebRow { public string Name, Cell, Id, Help, Parent; public bool Opens, IsOpen; public override string ToString() { return Name; } }
-public class WebPage : DockPanel { protected override AutomationPeer OnCreateAutomationPeer() { return new PagePeer(this); } }
-public class PagePeer : FrameworkElementAutomationPeer, IScrollProvider {
+public class WebPage : DockPanel { public string Component; protected override AutomationPeer OnCreateAutomationPeer() { return new PagePeer(this); } }
+public class PagePeer : FrameworkElementAutomationPeer, IScrollProvider, IValueProvider {
   public PagePeer(WebPage p) : base(p) { }
   protected override AutomationControlType GetAutomationControlTypeCore() { return AutomationControlType.Document; }
   protected override string GetNameCore() { return "Component Host"; }
-  public override object GetPattern(PatternInterface i) { return i == PatternInterface.Scroll ? this : base.GetPattern(i); }
+  public override object GetPattern(PatternInterface i) { return i == PatternInterface.Scroll || i == PatternInterface.Value ? this : base.GetPattern(i); }
+  public string Value { get { return "http://127.0.0.1:8833/component/" + ((WebPage)Owner).Component + "/?theme=Light"; } } public bool IsReadOnly { get { return true; } } public void SetValue(string v) { }
   public bool HorizontallyScrollable { get { return false; } } public bool VerticallyScrollable { get { return false; } }
   public double HorizontalScrollPercent { get { return -1; } } public double VerticalScrollPercent { get { return -1; } }
   public double HorizontalViewSize { get { return 100; } } public double VerticalViewSize { get { return 100; } }
@@ -101,15 +107,21 @@ $by = @{}; foreach ($n in $nodes) { $by[$n.Help] = $n }
 $w = [Windows.Markup.XamlReader]::Parse(@'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Title="Stand-in Studio Pro 11.17" Width="420" Height="420" Left="20" Top="20" WindowStartupLocation="Manual" ShowActivated="False" />
 '@)
-$page = New-Object WebPage; $all = New-Object Windows.Controls.DockPanel; $w.Content = $all
+$page = New-Object WebPage -Property @{ Component = 'app-explorer' }; $all = New-Object Windows.Controls.DockPanel; $w.Content = $all
 function New-Node([string]$kind, [string]$label, $kids = @()) { $n = New-Object WebNode -Property @{ Label = $label; Kind = $kind; MinHeight = 4 }; foreach ($k in $kids) { [void]$n.Children.Add($k) }; $n }
+if (-not $NoExplorer) { [void]$all.Children.Add($page) }
 if ($Usages) {
-  $row = { param($i, $doc) New-Node 'DataItem' "$i" @(@('', "$i", 'MyFirstModule', $doc, "Call microflow activity 'MF_Export'", 'Microflow') | ForEach-Object { New-Node 'DataItem' $_ }) }
-  $found = New-Node 'Document' 'Component Host' @((New-Node 'Text' "Found $Usages usage(s) of microflow 'Reporting.MF_Export'"),
-    (New-Node 'DataGrid' 'Find results table' @((New-Node 'DataItem' 'Module 100 pixels Document 100 pixels' @(New-Node 'DataItem' 'Module 100 pixels')), (& $row 1 'ACT_One'), (& $row 2 'ACT_Two'))))
-  [Windows.Controls.DockPanel]::SetDock($found, 'Bottom'); [void]$all.Children.Add($found)
+  $page.Height = 230; [Windows.Controls.DockPanel]::SetDock($page, 'Top')
+  $row = { param($i, $doc) New-Node 'DataItem' "$i" @(@('', "$i", 'Reporting', $doc, "Call microflow activity 'MF_Export'", 'Microflow') | ForEach-Object { New-Node 'DataItem' $_ }) }
+  $said = New-Node 'Text' "Found $Usages usage(s) of microflow '$For'"
+  $table = New-Node 'DataGrid' 'Find results table' @((New-Node 'DataItem' 'Module 100 pixels Document 100 pixels' @(New-Node 'DataItem' 'Module 100 pixels')), (& $row 1 'ACT_One'), (& $row 2 'MF_Export'))
+  $found = New-Object WebPage -Property @{ Component = 'find-results' }; [void]$found.Children.Add((New-Node 'Group' '' @($said, $table))); [void]$all.Children.Add($found)
 }
-[void]$all.Children.Add($page)
+function Start-After([int]$s, [scriptblock]$do) { $t = New-Object Windows.Threading.DispatcherTimer; $t.Interval = [TimeSpan]::FromSeconds($s); $t.Tag = $do; $t.Add_Tick({ param($me, $e) $me.Stop(); & $me.Tag }); $t.Start() }
+function Start-NewUsages {
+  Start-After 1 { $n = New-Node 'Text' "Found 2 usage(s) of microflow 'Reporting.MF_Export'"; $g = $said.Parent; $g.Children.RemoveAt(0); $g.Children.Insert(0, $n) }
+  if ($RowsAfter) { Start-After $RowsAfter { $table.Children.RemoveAt(2); $table.Children.RemoveAt(1); [void]$table.Children.Add((& $row 1 'ACT_New')); [void]$table.Children.Add((& $row 2 'ACT_Newer')) } }
+}
 $search = New-Object Windows.Controls.TextBox
 [Windows.Automation.AutomationProperties]::SetName($search, 'Search.'); [Windows.Automation.AutomationProperties]::SetAutomationId($search, 'react-aria8431644209-:rf:'); [Windows.Automation.AutomationProperties]::SetHelpText($search, 'explorer')
 [Windows.Controls.DockPanel]::SetDock($search, 'Top'); [void]$page.Children.Add($search)
@@ -126,9 +138,10 @@ function Update-Rows {
   }
   $l = New-Object 'System.Collections.Generic.List[WebRow]'
   foreach ($n in $nodes) { if ($show[$n.Help]) { if ($n.Opens) { $n.Cell = $n.Cell -creplace '^(Expand|Collapse) ', $(if ($n.IsOpen -or $under[$n.Help]) { 'Collapse ' } else { 'Expand ' }) }; $l.Add($n) } }
+  if ($Slice -and -not $text) { $l = [WebRow[]]@($l | Where-Object { $_.Help -match '^aaa-' }) }
   $tree.ItemsSource = $l
 }
-$search.Add_TextChanged({ Update-Rows })
+$search.Add_TextChanged({ if ($search.Text -eq '!usages') { Start-NewUsages } else { Update-Rows } })
 $tree.Toggle = { param($row, $to) $row.IsOpen = $to; Update-Rows }
 Update-Rows
 $w.Add_ContentRendered({ $h = (New-Object Windows.Interop.WindowInteropHelper($w)).Handle; "$PID $h" | Set-Content $Info })

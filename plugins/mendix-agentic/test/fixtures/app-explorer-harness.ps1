@@ -11,7 +11,7 @@
 #   -Case many              -Tree many: the module's row is below the first screen of search results
 #   -Case prefix            the box already holds 'MF_Prob', which shows the same rows as 'MF_Probe'
 #   -Case other-pane        another pane's grid, after the App Explorer, has a row named as the flow (Main open)
-#   -Case web, web-many, web-no-search, web-edge, web-usages, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
+#   -Case web, web-many, web-no-search, web-edge, web-usages, web-new-usages, old-usages, web-pane, web-gone, web-late, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
 #   -Case still             Test-DocStill: the row found, selected, is still the document; after a refresh or with
 #                           another row selected, it isn't
 param([Parameter(Mandatory)][string]$Scripts, [Parameter(Mandatory)][int]$StandIn, [Parameter(Mandatory)][string]$Case)
@@ -19,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $Scripts 'uia.ps1')
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts 'convert-ui.ps1'), [ref]$null, [ref]$null)
 $want = 'Find-DocRow', 'Get-ExplorerGrid', 'Get-ExplorerRows', 'Get-ExplorerScroll', 'Test-DocStill', 'Get-ExplorerSearch', 'Set-ExplorerSearch', 'Restore-ExplorerSearch', 'Reset-ExplorerScroll', 'Find-Doc',
-  'Find-ModuleRow', 'Show-WebRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId', 'Get-UsageRows'
+  'Find-ModuleRow', 'Show-WebRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId', 'Get-UsageRows', 'Get-WebUsages', 'Read-Usages', 'Wait-Usages', 'Get-WebPage', 'Invoke-Paged'
 $fns = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | Where-Object Name -in $want)
 foreach ($f in $fns) { . ([scriptblock]::Create($f.Extent.Text)) }
 # the script's own finally that gives the box back (the try around everything after the lock is taken)
@@ -163,7 +163,36 @@ try {
       $page = Read-Uia $script:axGrid BoundingRectangle
       $row = & $rows | Where-Object { -not $page.Contains((& $mid $_)) } | Select-Object -First 1
       $out.before = $page.Contains((& $mid $row)); Show-WebRow $row; $out.after = $page.Contains((& $mid $row)) }
-    'web-usages' { $out.usages = @(Get-UsageRows $p) }
+    'web-usages' { $script:axWeb = $true; $out.usages = @(Wait-Usages $p 'Reporting.MF_Export' $null) }
+    # a new search while an earlier one's rows still show: never those
+    'web-new-usages' { $script:axWeb = $true; $was = Read-Usages $p; $out.was = $was.For; (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('!usages'); $out.usages = @(Wait-Usages $p 'Reporting.MF_Export' $was 9) }
+    # the older versions' list, by time: an earlier search's rows, then (or never) the new ones
+    'old-usages' {
+      function Get-UsageRows($p) { if ($script:t0 -and ((Get-Date) - $script:t0).TotalSeconds -gt $script:lands) { 'new' } else { 'old' } }
+      $script:t0 = Get-Date; $script:lands = 1; $out.new = @(Wait-Usages $p 'A.B' @('old') 4)
+      $script:t0 = Get-Date; $script:lands = 99; $out.never = @(Wait-Usages $p 'A.B' @('old') 2) }
+    # the App Explorer scrolled down inside a big module, so none of its rows is the App's or a module's, and Find Results
+    # after it, with cells named as a module and as the flow
+    'web-pane' {
+      $mods = 'Aaa', 'Market', 'Reporting', 'Other'; $script:mods = $mods
+      $out.grid = Read-Uia (Get-ExplorerGrid $main $mods) Name; $out.before = & $shown
+      $out.root = Invoke-Find 'Other' 'MF_Export' $mods '00000028-1111-4222-8333-444455556666'
+      $out.strange = Invoke-Find 'Reporting' 'MF_Export' $mods 'ffffffff-1111-4222-8333-444455556666'
+      # a row of another flow, were one ever handed on, is refused by its id whatever the script takes the page for
+      $script:axGrid = $null; (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('MF_'); Start-Sleep -Milliseconds 800
+      $doc = & $rows | Where-Object { (Get-RowName $_) -eq 'MF_Export' } | Select-Object -First 1; & $select $doc
+      $script:axWeb = $false; $out.still = "$(Test-DocStill $rows $doc 'Reporting' 'MF_Export' $mods 'ffffffff-1111-4222-8333-444455556666')" }
+    # its page isn't there: refused, whether or not the version says it should be; Find Results is never taken for it
+    'web-gone' {
+      $find = { param($web) $script:axGrid = $null; $script:axWeb = $web; $st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }; $script:mods = 'Reporting', 'Other'
+        try { Find-DocRow $p $main $rows 'Reporting' 'MF_Export' $script:mods $st '00000028-1111-4222-8333-444455556666'; 'found' } catch { "$($_.Exception.Message)" } }
+      $out.known = & $find $true; $out.unknown = & $find $false }
+    # the filter lands while the rows are paged through: they all fit then, and the page asked for next is refused
+    'web-late' {
+      function Set-ExplorerSearch($box, [string]$text, $rows, [int]$seconds = 10) { $true }
+      $script:looks = 0
+      $rows = { $r = @(Get-ExplorerRows $main $script:mods); $script:looks++; if ($script:looks -eq 3) { (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue('Oth'); Start-Sleep -Milliseconds 800 }; $r }
+      $out.late = Invoke-Find 'Other' 'Other' @('Aaa', 'Market', 'Reporting', 'Other') '00000027-1111-4222-8333-444455556666'; $out.looks = $script:looks }
     'web-no-ids' { $out.reporting = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') '00000008-1111-4222-8333-444455556666' }
     'fallback' { $out.main = Invoke-Find 'Main' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
     'fallback-missing' { $out.mfm = Invoke-Find 'MyFirstModule' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
