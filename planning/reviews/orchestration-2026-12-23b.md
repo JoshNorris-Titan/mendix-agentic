@@ -149,3 +149,8 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
   The 16 runs wait for SPB-293 and SPB-299, since both change what a run uses. About $3 each, 10 to 15 min.
 - Full 11.18.0 run queued from `spb-257-version-runs` (f335b975); log `full-11.18.0.log` in the scratchpad.
 - **Full 11.18.0 run on merged code (f335b975): 73 pass, 1 fail, 1 not possible.** Both clash checks, commit and push, hot parts pass. Fail: `nanoflows/back`, "No 'Convert to microflow' in the context menu". An agent looks at it live (SPB-258c). Then: hands-off on 11.18.0 and a proof copy of a real project.
+
+## 2026-12-24, about 13:25
+- **11.13.0 and 11.14.0: every screen check passes** (16 pass, 1 not possible: no compile tool), on f335b975. With the no-screen runs, both have every fact but handsOff. Results `<version>-screen.md` on `spb-257-version-runs`.
+- Queued one at a time, on the same code: `--screen-only` for 11.16.1, 11.17.1, 11.12.9, .8, .7, .5, .4, .3 (`screen-<version>.log`, results in `screen-out/` in the scratchpad). 11.17.1 may fail nanoflows/back as 11.18.0 did.
+- The eight older worktrees and their branches removed with Josh's yes. Left, not looked at: folder `agent-a8b1916abde17d2e6`, branches release-portal-3.4.0, spb-281-hooks, spb-281-safer-yes, spb-288-portal-small, worktree-agent-a287a0a17a49f4272, worktree-agent-ab98973cb60a6b03f.
