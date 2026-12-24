@@ -22,7 +22,7 @@
 // preflight(event) → { decision?, reason?, context?, show?, waiting? } or null (lib.mjs, answer).
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, answer, isMain, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, answer, isMain, handlerWrites, connectionPort, MCP_PREFIX, SCRIPTS } from "./lib.mjs";
 import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/studio-pro-authoring/scripts/lib/app-identity.mjs";
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
@@ -90,9 +90,9 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   if (!project) return null;
   const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
   const input = event.tool_input || {};
-  // execute_handler is matched for a Marketplace install only; other handlers change nothing.
+  // execute_handler counts only when the handler changes the app (lib/handlers.mjs).
   // (install_marketplace_module, the direct tool on older versions, always counts.)
-  if (tool === "execute_handler" && String(input.name || "").toLowerCase() !== "install_marketplace_module") return null;
+  if (tool === "execute_handler" && !handlerWrites(input.name, project.studioProVersion)) return null;
   const session = event.session_id || "none";
 
   let answered = false;

@@ -11,8 +11,9 @@
 //   * Any other vc_* handler: denied; pull, combine and branch changes go through version-control (vc.mjs).
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
 //     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise refused, not asked (SPB-284). status passes.
-//   * Anything else (translation, knowledge base, Marketplace search/install) passes;
-//     before-write takes a restore point before a Marketplace install.
+//   * Anything else (translation, knowledge base, Marketplace search/install) passes here; one that changes the app, or
+//     that lib/handlers.mjs doesn't know, gets the restore point, the which-app check and the error check from the
+//     write hooks (pre-write.mjs, after-tool.mjs).
 // Fails closed: an execute_handler call this hook cannot read is denied.
 import fs from "node:fs";
 import { readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";

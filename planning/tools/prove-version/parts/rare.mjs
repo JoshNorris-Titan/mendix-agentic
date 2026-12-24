@@ -69,7 +69,7 @@ export const design = {
     const page = await check("page", async () => {
       const read = async () => { const t = await s.call("pg_read_page", { ...P, depth: 30 }); return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); };
       const before = await read(), title = before.title; assert.ok(title, `no title in the read: ${JSON.stringify(before).slice(0, 300)}`);
-      const next = typeof title === "string" ? "Orders, changed" : JSON.parse(JSON.stringify(title).replace(/("text":)"[^"]*"/, '$1"Orders, changed"'));
+      const T = "Orders, changed", next = typeof title === "string" ? T : { ...title, translations: title.translations.map((t) => (Array.isArray(t) ? [t[0], T] : { ...t, text: T })) }; // 11.18 gives [language, text] pairs
       const said = await s.call("pg_patch_page", { ...P, patches: [{ op: "replace", path: "/title", value: next }] }), after = await read();
       assert.match(JSON.stringify(after.title), /Orders, changed/, `it said "${said.slice(0, 200)}", but the title is ${JSON.stringify(after.title)}`);
       assert.deepEqual({ ...after, title: 0 }, { ...before, title: 0 }, "more than the title changed"); done.push(`Page:${M}.Order_Page`); return { said };

@@ -495,7 +495,7 @@ test("reviewer guard on 11.17: a review agent's scripts may read, never write", 
     // a command 11.17 doesn't have counts as a write, and the refusal names it and what lists instead (SPB-234)
     const listing = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(list-documents)\n(list-modules)"), w.env);
     assert.equal(decision(listing), "deny");
-    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands on Studio Pro 11\.17.*find-document.*list-folder.*list_modules tool/);
+    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands over this connection.*find-document.*list-folder.*list_modules tool/);
     const known = run("guard-reviewers.mjs", ev("adjudicator", "(create-module Z)"), w.env);
     assert.equal(decision(known), "deny");
     assert.doesNotMatch(known.hookSpecificOutput.permissionDecisionReason, /not a read command/, "a known write isn't called unknown");
@@ -886,10 +886,27 @@ const answer = (script, strings, extra = {}) => ({
   hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script },
   tool_response: [{ type: "text", text: `(${strings.map((s) => JSON.stringify(s)).join(" ")})` }], ...extra,
 });
-const on1117 = (w) => {
+const onVersion = (w, v) => {
   const f = path.join(w.ws, ".claude", "mendix-project.json");
-  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0" }));
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: v }));
 };
+const on1117 = (w) => onVersion(w, "11.17.0");
+
+test("a handler that changes the app gets a restore point and owes the whole app a check; 11.17.0 stays as it was (SPB-258)", () => {
+  for (const [v, name, owes] of [["11.18.0", "batch_translate", true], ["11.18.0", "a_job_nobody_sorted", true], ["11.18.0", "check_translation_status", false], ["11.18.0", "mendix_app", false], ["11.17.0", "batch_translate", false]]) {
+    const w = workspace(), log = path.join(w.ws, ".claude", "state", "checkpoints.log");
+    try {
+      onVersion(w, v);
+      run("before-write.mjs", write("execute_handler", { name, payload: {} }), w.env);
+      assert.equal(fs.existsSync(log), owes, `${v} ${name}`);
+      assert.deepEqual(Object.keys(fs.existsSync(path.join(w.ws, ".claude", "state", "ledger.json")) ? ledger(w.ws).pending : {}), owes ? ["(whole app)"] : [], `${v} ${name}`);
+      if (!owes) continue;
+      assert.match(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason, /\(check-errors\)/);
+      run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env);
+      assert.deepEqual(ledger(w.ws).pending, {});
+    } finally { w.done(); }
+  }
+});
 
 test("11.17: a writing script gets a restore point and owes a check; a read-only one gets neither", () => {
   const w = workspace();

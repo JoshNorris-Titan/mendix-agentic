@@ -41,7 +41,8 @@ export function revertPatches(before, now, { max = 40 } = {}) {
         const local = [];
         for (let i = 0; i < b.length; i++) {
           const mark = ops.length;
-          if (!diff(b[i], a[i], `${ptr}/${i}`, inGrid)) { ops.length = mark; local.push(i); }
+          // a list inside a list is one value (11.18's [language, text] pair): replaced whole
+          if ((Array.isArray(b[i]) && stable(b[i]) !== stable(a[i])) || !diff(b[i], a[i], `${ptr}/${i}`, inGrid)) { ops.length = mark; local.push(i); }
         }
         for (const i of local) ops.push({ op: "replace", path: `${ptr}/${i}`, value: b[i] });
         return true;

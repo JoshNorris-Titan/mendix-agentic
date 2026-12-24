@@ -1,4 +1,4 @@
-// Studio Pro 11.17's model scripts (the connection's lisp_run_script tool), read the way the suite needs them: which
+// The model scripts of Studio Pro 11.17 and 11.18 (the connection's lisp_run_script tool), read the way the suite needs them: which
 // top-level commands a script runs, whether any of them writes, which documents each write touches, what each error
 // check covers, and what Studio Pro answered to each command. The language is described by the connection's own
 // resource mendix://studio-pro/system-prompt; this reads only the parts the hooks and scripts act on.
@@ -9,7 +9,7 @@
 //   writes  (create Type Module "folder" root) (update Type Name op ...) (delete-document Type Module.Name)
 //           (create-module Module)
 // Anything else counts as a write, so a command this file doesn't know is never let through as a read. The five reads
-// are the whole of 11.17.0's read vocabulary (its system prompt, checked over tools/list and resources/read in SPB-234):
+// are the whole read vocabulary of 11.17.0 and 11.18.0 (their system prompts, checked over tools/list and resources/read in SPB-234 and SPB-258):
 // there is no (list-documents) or (list-modules), and Studio Pro answers "unknown form" to both. Documents are listed
 // with find-document or list-folder; modules with the connection's list_modules tool, which isn't a script.
 
@@ -60,7 +60,7 @@ export function writeReason(script) {
   if (forms.some((f) => !(f.t === "list" && f.items.length && f.items[0].t === "sym"))) return "The script has a form with no command name, so it counts as a write.";
   const unknown = unknownCommands(t);
   if (!unknown.length) return "";
-  let why = `${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} on Studio Pro 11.17, so the script counts as a write.`;
+  let why = `${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} over this connection, so the script counts as a write.`;
   if (unknown.some((u) => u === "list-documents" || u === "list-modules")) why += ' List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool.';
   return why;
 }
@@ -242,11 +242,12 @@ export function checkCommands(docs) {
 
 // ---- reading what a read command answered ----
 // A read answer is `(read-result <query> <element>)` per query, then `(element-shapes ((signature Ns$Type (prop ...))
-// ...))`. An element is `(Type (id "ab12") value ...)`, its values in its signature's order; a type without a namespace
+// ...))` (11.18 heads it `stored-element-shapes`). An element is `(Type (id "ab12") value ...)`, its values in its signature's order; a type without a namespace
 // is in the read document's namespace; `(stub Type (id "..."))` is an element below the read's depth. readObjects turns
 // that into the plain objects the 11.15 JSON reads gave: { $Type, $id, <prop>: value }, a stub as { $Type, $id, $stub:
 // true }, true/false/nil as booleans and null, a point or size as [x, y], a by-id reference `(id "ab12")` as { $ref: "ab12" }. Names follow the signature, which uses the
 // model's property names.
+const SHAPES = new Set(["element-shapes", "stored-element-shapes"]); // the signatures' heading: 11.17's, 11.18's
 const isIdForm = (n) => n && n.t === "list" && headOf(n) === "id";
 const isElementNode = (n) => n && n.t === "list" && n.items.length >= 2 && n.items[0].t === "sym" && (headOf(n) === "stub" || isIdForm(n.items[1]));
 
@@ -277,11 +278,13 @@ export function readObjects(answer) {
   const forms = parse(text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ""));
   const shapes = {};
   for (const f of forms) {
-    if (headOf(f) !== "element-shapes") continue;
+    if (!SHAPES.has(headOf(f))) continue;
     for (const sig of (f.items[1] && f.items[1].items) || []) {
       if (headOf(sig) === "signature") shapes[atom(sig.items[1])] = (sig.items[2].items || []).map(atom);
     }
   }
+  // values with no names would read as an empty document, so a heading this file doesn't know is an error, never nothing
+  if (!Object.keys(shapes).length && forms.some((f) => headOf(f) === "read-result" && (f.items[2]?.items?.length ?? 0) > 2)) throw new Error(`Studio Pro's read came without the property names this suite knows how to find (it has ${[...new Set(forms.map(headOf))].join(", ")}); this version's read form isn't supported yet`);
   return forms.filter((f) => headOf(f) === "read-result").map((f) => {
     const q = f.items[1];
     const type = atom(q.items[0]) || "";

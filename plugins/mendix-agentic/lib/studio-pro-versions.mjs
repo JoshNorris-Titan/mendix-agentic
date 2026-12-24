@@ -48,6 +48,10 @@ export const VERSIONS = {
   },
 };
 
+// Versions whose rule for the connection's extra jobs (execute_handler) stays as it was proven: only a Marketplace install
+// counts as a change to the app. Everywhere else lib/handlers.mjs's list decides (SPB-258).
+export const LOOSE_HANDLERS = new Set(["11.15.0", "11.17.0"]);
+
 // "11.12.6", "11.12.6.12345" and "11.12.6+sha" are 11.12.6; "11.12", "Mendix 11.12.6" and nothing are no version
 export function release(version) {
   const m = String(version ?? "").trim().match(/^(\d+\.\d+\.\d+)(?=$|[.+])/);

@@ -7,9 +7,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings, SETTINGS_FILE } from "../lib/settings.mjs";
-import { readScript, checkCommands } from "../lib/lisp.mjs";
+import { readScript, checkCommands, WHOLE_APP } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
+import { handlerKind } from "../lib/handlers.mjs";
+export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 
@@ -225,6 +227,9 @@ export function documentsWritten(toolName, input) {
     out.push({ name: `${input.moduleName}.${input.pageName}`, type: "Pages$Page" });
   } else if (tool === "ped_create_module") {
     out.push({ name: input.moduleName || input.name, type: "Projects$Module" });
+  } else if (tool === "execute_handler") {
+    // it names no documents, so the whole app owes a check; a module's own documents aren't checked one by one
+    if (!["read", "run", "vc", "module"].includes(handlerKind(input.name))) out.push({ name: WHOLE_APP, type: "" });
   } else if (tool === "lisp_run_script") {
     // a create whose name is a binding, not a literal, is named after the call from Studio Pro's answer (after-tool.mjs);
     // until then it stands as "<Module>.(new <Type>)", which no brief lists, so a builder must spell its names out
@@ -295,7 +300,7 @@ export function errorCheckCalls(docs) {
   const documents = docs.map(entry).filter((e) => !seen.has(e.documentName.toLowerCase()) && seen.add(e.documentName.toLowerCase()));
   return {
     documents: JSON.stringify({ documents }),
-    filters: docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
+    filters: docs.some((d) => d.name === WHOLE_APP) ? ["{}"] : docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
     script: checkCommands(docs),
   };
 }

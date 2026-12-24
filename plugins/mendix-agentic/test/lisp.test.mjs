@@ -193,11 +193,11 @@ test("writeReason: a known write, a comment, a headless form, unknown commands; 
   }
   // a top-level let: named, with no document-listing advice
   const letWhy = L.writeReason("(let ((m 1)) (read (A B)))");
-  assert.match(letWhy, /^let is not a read command on Studio Pro 11\.17/);
+  assert.match(letWhy, /^let is not a read command over this connection/);
   assert.doesNotMatch(letWhy, ADVICE);
   assert.doesNotMatch(L.writeReason("(frob x)"), ADVICE);
   // list-documents / list-modules: named, with where to list instead
-  assert.match(L.writeReason("(list-documents) (list-modules)"), /^list-documents, list-modules are not read commands on Studio Pro 11\.17/);
+  assert.match(L.writeReason("(list-documents) (list-modules)"), /^list-documents, list-modules are not read commands over this connection/);
   assert.match(L.writeReason("(list-modules)"), ADVICE);
   assert.equal(L.writeReason("(update A B"), "", "a script that doesn't parse gets the generic reason");
 });

@@ -22,12 +22,14 @@ const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 //   "plain"                                     (as sent on create)
 //   { $Type: Pages$ClientTemplate, "t:template": { $Type: Texts$Text, translations: [{ text }] } }
 //   { $Type: Texts$Text, translations: [{ languageCode, text }] }
+//   { $Type: Texts$Text, translations: [["en_US", "text"]] }           (11.18)
 // plus { template } / { text } forms. A translation with no text counts as "".
 function textOf(v) {
   if (v == null) return null;
   if (typeof v === "string") return v;
   if (!isObj(v)) return null;
-  if (Array.isArray(v.translations)) return v.translations.map((t) => (t && typeof t.text === "string" ? t.text : "")).join(" | ");
+  const said = (t) => (Array.isArray(t) ? t[1] : t && t.text);
+  if (Array.isArray(v.translations)) return v.translations.map((t) => (typeof said(t) === "string" ? said(t) : "")).join(" | ");
   if (Array.isArray(v.items)) return v.items.map((t) => (t && typeof t.text === "string" ? t.text : "")).join(" | ");
   for (const k of ["t:template", "template", "t:text", "text", "caption"]) {
     if (k in v) { const t = textOf(v[k]); if (t != null) return t; }
@@ -186,12 +188,12 @@ export function extractFacts(page) {
     }
   };
   walk(page, "page", "", false);
-  // The page itself: its title, layout and parameters.
+  // The page itself: its title, layout (inside layoutCall on 11.18) and parameters.
   if (isObj(page)) {
-    const t = textOf(page.title);
+    const t = textOf(page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
-      binds: [...new Set([...(typeof page.layout === "string" && page.layout ? [page.layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
+      binds: [...new Set([...(typeof layout === "string" && layout ? [layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
       action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: [], visibleIf: "", inDataGrid: false,
     };
   }

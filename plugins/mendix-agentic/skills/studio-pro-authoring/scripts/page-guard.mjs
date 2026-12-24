@@ -71,24 +71,32 @@ const SAMPLE = {
   ] }],
 };
 
-function selfTest() {
-  const base = extractFacts(SAMPLE);
+// The same page as 11.18 reads it: the layout and the widgets under a layout call, a text's languages as pairs.
+const pairs = (v) => (Array.isArray(v) ? v.map(pairs) : v && typeof v === "object"
+  ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "translations" ? x.map((t) => [t.languageCode, t.text]) : pairs(x)])) : v);
+const asOn1118 = ({ title, layout, widgets, ...rest }) => ({ $Type: "Pages$Page", ...rest, title: { $Type: "Texts$Text", translations: [["en_US", title]] },
+  layoutCall: { $Type: "Pages$LayoutCall", layout, arguments: widgets.map((c) => ({ $Type: "Pages$LayoutCallArgument", parameter: `${layout}.${c.slot}`, widgets: pairs(c.widgets) })) } });
+
+function selfTest(SAMPLE, form) {
+  const base = extractFacts(SAMPLE), main = (p) => (p.layoutCall ? p.layoutCall.arguments[0] : p.widgets[0]).widgets;
+  const setTitle = (p) => { if (p.layoutCall) p.title.translations[0][1] = "Other"; else p.title = "Other"; };
   const fails = [];
+  console.log(`  ${form}`);
   const cases = [
-    ["a lost widget", (p) => p.widgets[0].widgets[0].widgets.splice(1, 1), "LOST"],
-    ["a lost caption", (p) => { p.widgets[0].widgets[0].widgets[1]["ct:caption"] = ""; }, "CAPTION"],
-    ["an emptied text (as Studio Pro stores it)", (p) => { p.widgets[0].widgets[0].widgets[0]["ct:content"]["t:template"].translations[0].text = ""; }, "CAPTION"],
-    ["a lost binding", (p) => { delete p.widgets[0].widgets[1].attributeRef; }, "BINDING"],
-    ["a changed action", (p) => { p.widgets[0].widgets[0].widgets[1].action.microflowSettings.microflow = "Orders.ACT_Other"; }, "ACTION"],
-    ["a changed page title", (p) => { p.title = "Other"; }, "CAPTION"],
-    ["reordered sections", (p) => { const w = p.widgets[0].widgets; [w[0], w[1]] = [w[1], w[0]]; }, "ORDER"],
-    ["lost styling", (p) => { p.widgets[0].widgets[1].appearance.designProperties = {}; }, "STYLE"],
-    ["styling stripped inside a data grid", (p) => { p.widgets[0].widgets[3].object.columns[0].content[0].appearance.designProperties = {}; }, "GRID-STYLE"],
-    ["a lost attribute inside a text's {1}", (p) => { p.widgets[0].widgets[2]["ct:content"].parameters = []; }, "BINDING"],
-    ["a lost on-change action on a field", (p) => { delete p.widgets[0].widgets[1].onChangeAction; }, "ACTION"],
-    ["an on-change action set to do nothing", (p) => { p.widgets[0].widgets[1].onChangeAction = { $Type: "Pages$NoClientAction" }; }, "ACTION"],
-    ["a changed editability condition", (p) => { p.widgets[0].widgets[1].conditionalEditabilitySettings.expression = "true"; }, "EDITABLE"],
-    ["a field made always editable", (p) => { p.widgets[0].widgets[1].editable = "Always"; delete p.widgets[0].widgets[1].conditionalEditabilitySettings; }, "EDITABLE"],
+    ["a lost widget", (p) => main(p)[0].widgets.splice(1, 1), "LOST"],
+    ["a lost caption", (p) => { main(p)[0].widgets[1]["ct:caption"] = ""; }, "CAPTION"],
+    ["an emptied text (as Studio Pro stores it)", (p) => { const t = main(p)[0].widgets[0]["ct:content"]["t:template"].translations; if (Array.isArray(t[0])) t[0][1] = ""; else t[0].text = ""; }, "CAPTION"],
+    ["a lost binding", (p) => { delete main(p)[1].attributeRef; }, "BINDING"],
+    ["a changed action", (p) => { main(p)[0].widgets[1].action.microflowSettings.microflow = "Orders.ACT_Other"; }, "ACTION"],
+    ["a changed page title", setTitle, "CAPTION"],
+    ["reordered sections", (p) => { const w = main(p); [w[0], w[1]] = [w[1], w[0]]; }, "ORDER"],
+    ["lost styling", (p) => { main(p)[1].appearance.designProperties = {}; }, "STYLE"],
+    ["styling stripped inside a data grid", (p) => { main(p)[3].object.columns[0].content[0].appearance.designProperties = {}; }, "GRID-STYLE"],
+    ["a lost attribute inside a text's {1}", (p) => { main(p)[2]["ct:content"].parameters = []; }, "BINDING"],
+    ["a lost on-change action on a field", (p) => { delete main(p)[1].onChangeAction; }, "ACTION"],
+    ["an on-change action set to do nothing", (p) => { main(p)[1].onChangeAction = { $Type: "Pages$NoClientAction" }; }, "ACTION"],
+    ["a changed editability condition", (p) => { main(p)[1].conditionalEditabilitySettings.expression = "true"; }, "EDITABLE"],
+    ["a field made always editable", (p) => { main(p)[1].editable = "Always"; delete main(p)[1].conditionalEditabilitySettings; }, "EDITABLE"],
   ];
   for (const [label, mutate, kind] of cases) {
     const p = structuredClone(SAMPLE);
@@ -105,9 +113,9 @@ function selfTest() {
   else { console.log(`  SELF-TEST FAIL grid styling listed ${JSON.stringify(grid)}`); fails.push("grid"); }
   // A targeted undo puts the page back exactly, touching only what changed.
   const after = structuredClone(SAMPLE);
-  after.title = "Other";
-  after.widgets[0].widgets[0].widgets.push({ $Type: "Pages$DynamicText", name: "txtNew", appearance: { class: "", designProperties: {} } });
-  delete after.widgets[0].widgets[1].onChangeAction;
+  setTitle(after);
+  main(after)[0].widgets.push({ $Type: "Pages$DynamicText", name: "txtNew", appearance: { class: "", designProperties: {} } });
+  delete main(after)[1].onChangeAction;
   const r = revertPatches(SAMPLE, after);
   const applied = applyPatches(after, r.ops);
   if (!r.root && r.ops.every((o) => o.path) && stable(applied) === stable(SAMPLE)) console.log(`  SELF-TEST OK   a targeted undo puts the page back with ${r.ops.length} operation(s), none on the whole page`);
@@ -116,7 +124,7 @@ function selfTest() {
 }
 
 try {
-  if (cmd === "self-test") process.exit(selfTest());
+  if (cmd === "self-test") process.exit(selfTest(SAMPLE, "as 11.12 to 11.17 read a page") | selfTest(asOn1118(SAMPLE), "as 11.18 reads it"));
   if (!root) { console.error("No .claude/mendix-project.json found from here up."); process.exit(2); }
 
   if (cmd === "list") {

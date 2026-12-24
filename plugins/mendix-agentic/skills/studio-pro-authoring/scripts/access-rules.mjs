@@ -170,7 +170,7 @@ if (cmd === "plan") {
   }
   if (caps.script && (plan.calls.length || plan.fallback.length)) {
     let text;
-    try { text = scriptFor(plan.calls, { module, ids: live.ids }); } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+    try { text = scriptFor(plan.calls, { module, ids: live.ids }); } catch (e) { stop(2, `CAN'T BUILD the script: ${e.message}`); }
     console.log(`\nSCRIPT (Studio Pro ${caps.version}): send it as one lisp_run_script call; its update saves only when every operation succeeds, and its last form is the error check:\n${text}`);
     console.log(`Then: node access-rules.mjs check --snapshot "${outFile}"${opts.port ? ` --port ${port}` : ""}`);
     process.exit(0);

@@ -7,7 +7,7 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -159,7 +159,7 @@ if (tool === "ped_check_errors") {
 }
 
 // A write tool.
-if (tool === "execute_handler" && String((event.tool_input && event.tool_input.name) || "").toLowerCase() !== "install_marketplace_module") process.exit(0);
+if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name, loadProject(dir)?.studioProVersion)) process.exit(0);
 const parts = [...scriptNotes];
 // A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,
 // "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a
