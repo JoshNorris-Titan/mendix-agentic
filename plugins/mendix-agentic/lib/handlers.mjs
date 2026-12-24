@@ -12,7 +12,7 @@
 import { LOOSE_HANDLERS, release } from "./studio-pro-versions.mjs";
 
 const KIND = {
-  check_translation_status: "read", find_text_usages: "read", list_text_containers: "read", find_marketplace_modules: "read", search_mendix_knowledge_base: "read",
+  check_translation_status: "read", find_text_usages: "read", list_text_containers: "read", find_marketplace_modules: "read", "mcp_mendix-marketplace_component_getcomponentidsbycriteria": "read" /* 11.17: the same search */, search_mendix_knowledge_base: "read",
   mendix_app: "run", playwright_status: "run",
   vc_commit: "vc", vc_push: "vc",
   install_marketplace_module: "module",
