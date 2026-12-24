@@ -24,7 +24,8 @@
 
 Both are document types now: `find-document`, `read`, `create`, `update`, `delete-document` and `check-errors` take
 `Microflows$Nanoflow` and `Microflows$Rule`. Read Studio Pro's own `/skills/microflow-common/references/nanoflows.md` or
-`rules.md` for what each may hold. Convert only to turn an existing flow into the other kind (`mendix-nanoflows`).
+`rules.md` for what each may hold. Convert only to turn an existing flow into the other kind (`mendix-nanoflows`);
+it works both ways, but Studio Pro doesn't offer it in an imported (Marketplace) module.
 
 An activity, a decision, a loop and an end event carry their content in the constructor, so a flow is **one script**:
 

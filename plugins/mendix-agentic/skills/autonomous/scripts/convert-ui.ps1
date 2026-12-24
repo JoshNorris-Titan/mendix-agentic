@@ -15,7 +15,7 @@
 # groups and folders the search opened stay open (on 11.17 they close again, all but the ones around the selected flow). Without a search box, or when the search doesn't show the document,
 # this falls back to opening the module's row, as before SPB-034. Only the App Explorer grid's own rows are used, paged
 # from the top. Before Convert is pressed, the right-clicked row must still be the document found (Test-DocStill), or the
-# menu is closed and nothing is converted.
+# menu is closed and nothing is converted. A menu that another program's window closed is opened again (Open-ConvertItem).
 # 11.17's App Explorer is a web page (SPB-292; its rows as seen: SPB-292's evidence). Each row is a TreeItem named by its
 # label, with a DataItem inside named "Expand X X" (Get-RowLabel), and its automation id ends in the document's own id in
 # the model. Its icons have no ids, so a folder can't be told from a module or a flow by them: there the document is the row
@@ -288,6 +288,67 @@ function Test-DocStill($rows, $doc, [string]$Module, [string]$Name, [string[]]$a
   if (-not $found) { return "the row '$Name' isn't in the App Explorer any more" }
   $null
 }
+# The menu items in Studio Pro's windows: the menu bar's, and an open context menu's (a window of its own)
+function Get-MenuItems($p, $main) {
+  @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' }) +
+  @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Menu) "the menus in Studio Pro's main window" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' })
+}
+# Closes the context menu with Esc, only while Studio Pro is in front: else the key would go to another program
+function Close-FlowMenu($p) { if ((Get-ForegroundPid) -eq $p.Id) { [Windows.Forms.SendKeys]::SendWait('{ESC}') } }
+# the program in front when it isn't Studio Pro, '' when it is
+function Get-OtherInFront($p) {
+  $id = Get-ForegroundPid
+  if (-not $id -or $id -eq $p.Id) { return '' }
+  "$(try { (Get-Process -Id $id -ErrorAction Stop).ProcessName } catch { 'process' }) (pid $id)"
+}
+# Right-clicks the document's row and gives { Item; Name }, the menu's Convert command, enabled, once the row is known to be
+# the document still (Test-DocStill). Another program's window coming to the front closes the menu, and nothing has been
+# pressed by then (SPB-258: seen on 11.18.0; a look at the empty menu then read as "no Convert"). So a menu that isn't open
+# (any more) is opened again, three times in all. One that is open without the command isn't: what it offers is printed.
+# Everything here ends before Convert is pressed. $st.Said: what to print.
+function Open-ConvertItem($p, $main, $rows, $doc, $st, [int]$seconds = 5, [int]$tries = 3, [int]$between = 3) {
+  $st.Said = @(); $other = ''
+  for ($try = 1; $try -le $tries; $try++) {
+    if ($try -gt 1) { Start-Sleep -Seconds $between }
+    $bar = @{}; foreach ($i in @(Get-MenuItems $p $main)) { $bar["$(Get-UiaId $i)"] = $true }   # the menu bar's own, always there
+    Click-At $p $doc
+    Start-Sleep -Milliseconds 500
+    Click-At $p $doc -Right
+    $until = (Get-Date).AddSeconds($seconds); $shown = $false; $want = $null
+    do {
+      Start-Sleep -Milliseconds 500
+      $items = @(Get-MenuItems $p $main | Where-Object { ($i = Get-UiaId $_) -and -not $bar["$i"] })
+      $want = $items | Where-Object { (Read-Uia $_ Name) -like "Convert to $To*" } | Select-Object -First 1
+      $now = Get-OtherInFront $p; if ($now) { $other = $now }
+      $closed = $shown -and -not $items.Count; if ($items.Count) { $shown = $true }
+    } until ($want -or $closed -or (Get-Date) -gt $until)
+    if ($want) {
+      # the row under the menu must still be the document found (Test-DocStill); otherwise close the menu and convert nothing
+      $moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId
+      if ($moved) { Close-FlowMenu $p; throw "Not converting: $moved (the App Explorer changed under the pointer)" }
+      $wantName = Read-Uia $want Name "the context menu's Convert to $To"
+      $on = Read-Uia $want IsEnabled "whether Convert to $To is enabled"
+      if ($wantName -and $null -ne $on) {   # else the menu has closed meanwhile
+        if (-not $on) { Close-FlowMenu $p; throw "'$wantName' is disabled" }
+        $st.Said += "right-clicked the App Explorer row '$(Read-Uia $doc Name)' under '$Module' (found by $($st.Route); still selected)"
+        return @{ Item = $want; Name = $wantName }
+      }
+    } else {
+      $names = @($items | ForEach-Object { $n = Read-Uia $_ Name; if ($n) { if (Read-Uia $_ IsEnabled) { $n } else { "$n (disabled)" } } } | Select-Object -Unique)
+      if ($names.Count) {
+        Close-FlowMenu $p
+        "the context menu of $Module.$Name offered: $($names -join ' | ')" | Out-Host
+        # an imported (Marketplace) module's flow on 11.18.0: Open, Find usages, Show history and the like, and nothing that changes it
+        $fixed = if (-not ($names -like 'Rename*') -and -not ($names -like 'Delete*')) { ", nor anything else that changes it: its module looks read-only" }
+        throw "No 'Convert to $To' in the context menu$fixed"
+      }
+    }
+    Close-FlowMenu $p
+    $st.Said += "the context menu closed, or didn't open, before 'Convert to $To' could be pressed$(if ($other) { " ($other was in front)" })"
+  }
+  $st.Said | Out-Host
+  throw "The context menu didn't stay open, $tries times$(if ($other) { ": $other came in front of Studio Pro" })"
+}
 # the rows of Studio Pro's Find Results tab, where Show usages lists them: each row is a DataItem named after its
 # view model (FindResultViewModel), with the document and the element as its texts (seen on 11.12.6). Only the
 # selected Find Results tab's rows are in the UI tree.
@@ -341,29 +402,15 @@ function Wait-Usages($p, [string]$flow, $was, [int]$seconds = $(if ($script:axWe
   $u.Rows
   if ($u.Total -gt $u.Rows.Count) { "(and $($u.Total - $u.Rows.Count) more; open Find Results in Studio Pro)" }
 }
-$st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }
+$st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null; Said = @() }
 try {   # the search box is given back in this try's finally, however the script ends
 try { Find-DocRow $p $main $rows $Module $Name $allModules $st $DocId $ModuleId } finally { $st.Notes }
 $doc = $st.Doc
 Show-WebRow $doc
 $before = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ NativeWindowHandle) })
-Click-At $p $doc
-Start-Sleep -Milliseconds 500
-Click-At $p $doc -Right
-$until = (Get-Date).AddSeconds(5)
-do {
-  Start-Sleep -Milliseconds 500
-  $items = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' }) +
-           @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Menu) "the menus in Studio Pro's main window" | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'the context menu''s items' })
-  $want = $items | Where-Object { (Read-Uia $_ Name) -like "Convert to $To*" } | Select-Object -First 1
-} until ($want -or (Get-Date) -gt $until)
-if (-not $want) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "No 'Convert to $To' in the context menu" }
-# the row under the menu must still be the document found (Test-DocStill); otherwise close the menu and convert nothing
-$moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId
-if ($moved) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "Not converting: $moved (the App Explorer changed under the pointer)" }
-"right-clicked the App Explorer row '$(Read-Uia $doc Name)' under '$Module' (found by $($st.Route); still selected)"
-$wantName = Read-Uia $want Name "the context menu's Convert to $To"
-if (-not (Read-Uia $want IsEnabled "whether Convert to $To is enabled")) { [Windows.Forms.SendKeys]::SendWait('{ESC}'); throw "'$wantName' is disabled" }
+$want = Open-ConvertItem $p $main $rows $doc $st
+$st.Said
+$wantName = $want.Name; $want = $want.Item
 Press $want "the context menu's $wantName"
 "invoked '$wantName' on $Module.$Name"
 # 11.12.6 asks nothing. Only windows that appeared since the click are looked at: one about converting with a
