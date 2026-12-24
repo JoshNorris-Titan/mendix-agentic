@@ -1,0 +1,34 @@
+2026-12-24T13:12:01.372Z screen SPB-293 waiting for 19628 SPB-294
+2026-12-24T13:58:59.500Z screen SPB-293 start: node planning/tools/prove-first-check.mjs 11.12.6 3
+11.12.6 open 1 (62 s)
+  check-all, 24.7 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double (Studio Pro answered clean; these are from mx check of the saved app) [CE0109] Undefined variable '
+  ok   check-all reports the error: not clean, not stale
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
+  ok   change 3: 0.7 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   change 4: 0.8 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  a domain model's errors in mx check: [["CE1613","The selected attribute 'MyFirstModule.Customer.Name' no long","MyFirstModule | Domain model | Property 'Attribute' of access rule of entity 'MyFirstModule.Customer'"],["CE1613","The selected attribute 'MyFirstModule.Customer.Name' no long","MyFirstModule | Domain model | Property 'Attribute' of access rule of entity 'MyFirstModule.Customer'"]]
+  ok   found by the module's name
+11.12.6 open 2 (67 s)
+  the connection, 20.8 s after the change: No errors found.
+    hook: This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Its command-line check (mx check) is still running on the saved app: run the same error check again in half a minute. Still unchecked after this error ch
+  the connection, 24.1 s after the change: 'MyFirstModule.SUB_Number_Double': - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) <system-reminder>CAREFULLY ANALY
+    hook: Still unchecked after this error check: MyFirstModule.SUB_Number_Double.
+  ok   the hook never cleared the broken microflow (2 answer(s))
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
+  ok   change 3: 0.8 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   change 4: 0.8 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+11.12.6 open 3 (125 s)
+  check-all, 0.8 s after the change: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+  ok   check-all reports the error: not clean, not stale
+  ok   put right, check-all: CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   and the hook clears it at the first ask, mx check or the checker itself having covered it
+  ok   change 3: 0.7 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double (asked again) {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"
+  ok   change 4: 1.0 s, CLEAN Microflow:MyFirstModule.SUB_Number_Double {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflo
+  ok   broken again: ERRORS 1 Microflow:MyFirstModule.SUB_Number_Double - Undefined variable 'NoSuchVariable'. (at locations: /objectCollection/objects/1) {"checked":1,"cl
+checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite
+11.12.6: all as it should be
+2026-12-24T14:06:59.214Z screen SPB-293 end, exit 0
