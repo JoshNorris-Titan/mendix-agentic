@@ -211,3 +211,26 @@ test("readScript: a write that names no document owes the whole app (review, SPB
   assert.equal(L.readScript("(check-errors :severities (warning))").forms[0].check.severities, true);
   assert.deepEqual(L.checkCommands([{ name: "Main.(new Microflows$Microflow)", type: "Microflows$Microflow" }]), ["(check-errors :type Microflows$Microflow :document Main)"]);
 });
+
+// ---- Studio Pro 11.18, answers saved from the live connection (SPB-258) ----
+const at1118 = (f) => L.readObjects(L.results(fs.readFileSync(new URL(`./fixtures/studio-pro-11.18/${f}`, import.meta.url), "utf8"))[0]);
+test("11.18's flow reads: its own lists of parameters and objects read as the one collection the suite knows, parameters first", () => {
+  const kinds = (f) => at1118(f)[0].value.objectCollection.objects.map((o) => (o.action?.$Type ?? o.$Type).replace("Microflows$", ""));
+  assert.equal(kinds("mf-all.read.txt")[0], "MicroflowParameterObject");
+  assert.equal(kinds("mf-all.read.txt").length, 11);
+  assert.ok(kinds("nanoflow.read.txt").includes("JavaScriptActionCallAction"), kinds("nanoflow.read.txt").join());
+  assert.ok(kinds("rule.read.txt").includes("EndEvent"));
+  const rule = at1118("rule.read.txt")[0].value;
+  assert.equal(rule.objects, undefined); assert.equal(rule.parameters, undefined);
+  // a loop's body is a collection in both versions, and stays as it is
+  const loop = at1118("mf-loop.read.txt")[0].value.objectCollection.objects.find((o) => o.$Type === "Microflows$LoopedActivity");
+  assert.deepEqual(loop.objectCollection.objects.map((o) => o.action.$Type), ["Microflows$LogMessageAction"]);
+  const split = at1118("mf-rule-split.read.txt")[0].value.objectCollection.objects.find((o) => o.$Type === "Microflows$ExclusiveSplit");
+  assert.equal(split.splitCondition.$Type, "Microflows$RuleSplitCondition");
+});
+test("11.18's domain model reads by name, and a document that isn't there is an error", () => {
+  const dm = at1118("domain-model.read.txt")[0].value;
+  assert.deepEqual(dm.entities.map((e) => e.name), ["Customer", "Order"]);
+  assert.deepEqual(dm.entities[1].accessRules[0].moduleRoles, ["MyFirstModule.User"]);
+  assert.throws(() => L.readObjects(fs.readFileSync(new URL("./fixtures/studio-pro-11.18/not-found.read.txt", import.meta.url), "utf8")), /there is no Microflows\$Nanoflow/);
+});

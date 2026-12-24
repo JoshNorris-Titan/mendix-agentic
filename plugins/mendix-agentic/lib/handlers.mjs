@@ -12,7 +12,7 @@
 import { LOOSE_HANDLERS, release } from "./studio-pro-versions.mjs";
 
 const KIND = {
-  check_translation_status: "read", find_text_usages: "read", list_text_containers: "read", search_mendix_knowledge_base: "read",
+  check_translation_status: "read", find_text_usages: "read", list_text_containers: "read", find_marketplace_modules: "read", search_mendix_knowledge_base: "read",
   mendix_app: "run", playwright_status: "run",
   vc_commit: "vc", vc_push: "vc",
   install_marketplace_module: "module",
@@ -23,7 +23,8 @@ const key = (name) => String(name ?? "").trim().toLowerCase();
 export function handlerKind(name) {
   const k = key(name);
   if (Object.hasOwn(KIND, k)) return KIND[k];
-  return /^browser_[a-z_]+$/.test(k) ? "run" : /^vc_/.test(k) ? "vc" : null;
+  // the Playwright browser's: browser_click, on 11.18 mcp_studio-pro-playwright_browser_click
+  return /^(mcp_studio-pro-playwright_)?browser_[a-z_]+$/.test(k) ? "run" : /^vc_/.test(k) ? "vc" : null;
 }
 // Does this call change the app's files? On the versions proven before the list was made (LOOSE_HANDLERS) only a module
 // install counts, as it always did there.

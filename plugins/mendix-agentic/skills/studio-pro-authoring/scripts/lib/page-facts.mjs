@@ -143,7 +143,8 @@ export function extractFacts(page) {
         if (!isObj(v) || (typeof v.name === "string" && v.name && "appearance" in v)) return;
         for (const [k, x] of Object.entries(v)) {
           const here = `${at}${at ? "." : ""}${k.replace(/^c?t:/, "")}`;
-          if (/^c?t:/.test(k) && /caption|label|header|placeholder|title|text|tooltip|exportValue/i.test(k)) {
+          // 11.18 leaves the ct: and t: marks out of its keys; there the value says it is a text
+          if ((/^c?t:/.test(k) || (isObj(x) && /^(Pages\$ClientTemplate|Texts\$Text)$/.test(x.$Type))) && /caption|label|header|placeholder|title|text|tooltip|exportValue/i.test(k)) {
             const t = textOf(x);
             if (t) texts[here] = t;
             const p = paramsOf(x);

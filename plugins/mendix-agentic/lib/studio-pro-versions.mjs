@@ -52,6 +52,18 @@ export const VERSIONS = {
 // counts as a change to the app. Everywhere else lib/handlers.mjs's list decides (SPB-258).
 export const LOOSE_HANDLERS = new Set(["11.15.0", "11.17.0"]);
 
+// What an app should know before it moves to a version (upgrade.mjs ready says it). Kept apart from the rows, since a
+// version can have a warning before it is proven. The certificate one is from SPB-258's ticket; Mendix's public release
+// notes for 11.17 and 11.18 didn't list it on 2026-12-23, so it says to ask Mendix.
+const CERTIFICATES = "signing in with a client certificate is reported broken on this version: if the app uses one (for users signing in, or for a service it calls), ask Mendix whether it is fixed before moving";
+const WARNINGS = {
+  "11.17.0": [CERTIFICATES],
+  "11.17.1": [CERTIFICATES],
+  "11.18.0": [CERTIFICATES,
+    "every Send email activity that uses STARTTLS or SSL/TLS gets Check server identity switched on, even where it was off: a mail server with a self-signed or private certificate then refuses, until its authority is in the CACertificates runtime setting or the option is switched off again (11.18 release notes)"],
+};
+export const warningsFor = (version) => { const r = release(version); return r && Object.hasOwn(WARNINGS, r) ? WARNINGS[r] : []; };
+
 // "11.12.6", "11.12.6.12345" and "11.12.6+sha" are 11.12.6; "11.12", "Mendix 11.12.6" and nothing are no version
 export function release(version) {
   const m = String(version ?? "").trim().match(/^(\d+\.\d+\.\d+)(?=$|[.+])/);

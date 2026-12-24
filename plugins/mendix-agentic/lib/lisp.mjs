@@ -271,6 +271,14 @@ function convert(node, ns, shapes) {
   return node.items.map((v) => convert(v, ns, shapes));
 }
 
+// 11.18 reads a flow's parameters and objects as two lists of the flow's own; every earlier version has them in one
+// object collection, the parameters first, and so does the rest of the suite (a loop's body still is one on 11.18).
+function oneShape(v) {
+  if (!v || !Array.isArray(v.objects) || v.objectCollection !== undefined || !/^Microflows\$(Microflow|Nanoflow|Rule)$/.test(v.$Type)) return v;
+  const { parameters, objects, ...rest } = v;
+  return { ...rest, objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [...(parameters ?? []), ...objects] } };
+}
+
 // One read command's answer → [{ query: "Type Name", value }]. Throws with Studio Pro's own words on an error answer.
 export function readObjects(answer) {
   const text = String(answer ?? "");
@@ -288,7 +296,7 @@ export function readObjects(answer) {
   return forms.filter((f) => headOf(f) === "read-result").map((f) => {
     const q = f.items[1];
     const type = atom(q.items[0]) || "";
-    return { query: `${type} ${atom(q.items[1]) ?? ""}`.trim(), value: convert(f.items[2], type.split("$")[0], shapes) };
+    return { query: `${type} ${atom(q.items[1]) ?? ""}`.trim(), value: oneShape(convert(f.items[2], type.split("$")[0], shapes)) };
   });
 }
 
