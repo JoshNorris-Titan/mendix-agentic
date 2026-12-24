@@ -396,3 +396,17 @@ test("rows in a form that isn't known are left out and counted; the others stay"
   assert.equal((await access(conn(ws), { actions: ACTS, email: "me@x.test" })).rights[0].mine.deploy, true);
   reply = given("members", () => ({ page: { totalElements: 3 }, items: [null, { userId: 5 }, member(1)] })); const t = await conn(ws).read("team"); assert.equal(t.items.length, 2); assert.match(t.more, /^1 of its rows.*was left out$/);
 });
+
+test("pages that overlap are said; the same row twice on one page isn't an overlap", async () => {
+  const c = conn(workspace()), team = async (f) => { reply = given("members", f); return c.read("team"); };
+  let j = await team((o) => ({ page: { totalElements: 150 }, items: o ? run(70, 50) : run(0, 100) })); assert.equal(j.items.length, 120); assert.match(j.more, /^some rows came twice, so others may be missing$/);
+  j = await team((o) => ({ page: { totalElements: 150 }, items: o ? run(99, 50) : run(0, 100) })); assert.match(j.more, /came twice/);   // one joined and one left
+  j = await team((o) => ({ items: o === 0 ? run(0, 100) : o === 100 ? run(70, 50) : [] })); assert.match(j.more, /came twice/);   // no total
+  j = await team((o) => ({ page: { totalElements: 103 }, items: o ? run(100, 2) : [...run(0, 100), member(3)] })); assert.equal(j.items.length, 102); assert.equal(j.more, undefined);
+});
+
+test("the same page again is a whole list when it is shorter than the page Mendix says it gives, unless a total says otherwise", async () => {
+  const c = conn(workspace()), read = async (rows, more) => { reply = given("permissions", () => ({ permissions: Array.from({ length: rows }, (_, i) => ({ member: { userId: `p${i}@x.test` } })), ...more })); return (await c.read("permissions", {}, "Production")).more; };
+  assert.equal(await read(8, { pagination: { limit: 100, offset: 0, size: 8 } }), undefined);
+  assert.match(await read(20, { pagination: { limit: 20 } }), /may be more/); assert.match(await read(8, {}), /may be more/); assert.match(await read(8, { pagination: { limit: 100 }, page: { totalElements: 45 } }), /may be more/);
+});

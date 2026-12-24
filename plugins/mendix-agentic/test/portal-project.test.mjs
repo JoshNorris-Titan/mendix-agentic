@@ -732,3 +732,32 @@ test("a company with more roles than are read says so, in the list and when a ro
   assert.match((await cli(["people"], workspace())).out, /NOT ALL: only the first 2000 were read/);
   await assert.rejects(plan("member-role", { person: "Bob C", role: "Zed" }), /no role "Zed"[\s\S]*That may not be all: only the first 2000/);
 });
+
+test("find a person: projects and people without a usable number are counted and said", async () => {
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"], [null, "SECRET one"], [{ a: 1 }, "Eve D"], [{ a: 1 }, "Eve D"], [true, "Eve D"]] }); const was = hook;
+  hook = (q, json) => (q.url.includes(`/users/${m.me}/projects`) ? (json({ page: { totalElements: 5 }, items: [{ projectId: APP }, { projectId: pid(1) }, { name: "SECRET" }, { name: "SECRET" }, { projectId: {} }] }), true) : was(q, json));
+  let r = await find("Eve D"); assert.deepEqual(r.found.map((x) => x.number), [EVE]);
+  assert.ok(r.say.includes("3 of the projects came without a number, so they weren't looked at"), r.out); assert.ok(r.say.includes("4 of the people on the teams came without a number that can be read and were left out"), r.out);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); const then = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json({ apps: q.url.includes("offset=0") ? [{ id: pid(1) }, { name: "SECRET" }] : [] }), true) : then(q, json));
+  r = await find("Eve D"); assert.equal(r.found.length, 1); assert.ok(r.say.includes("1 of the projects came without a number, so it wasn't looked at"));
+});
+
+test("find a person: a page instead of the list of projects is said as that", async () => {
+  elsewhere({}, { me: false }); const was = hook; hook = (q, json) => (q.url.startsWith("/cloud4/apps?") ? (json(null), true) : was(q, json));
+  const r = await find("Eve D"); assert.equal(r.code, 1); assert.match(r.out, /couldn't be listed: Mendix answered, but not with data/);
+});
+
+test("roles that aren't a list stop a plan that needs them, and `people` says they weren't shown", async () => {
+  hook = (q, json) => /\/roles\?/.test(q.url) && (json({ ok: 1 }), true);
+  await assert.rejects(plan("member-role", { person: "Bob C", role: "Scrum Master" }), (e) => /^Mendix didn't give a list of roles\.$/.test(e.message));
+  await assert.rejects(plan("member-add", { person: EVE, name: "Eve D", role: "Developer" }), /didn't give a list of roles/);
+  assert.match((await cli(["people"], workspace())).out, /The roles:\n  Mendix didn't show them/);
+  assert.ok(says(await plan("member-remove", { person: "Bob C" }), /Mendix didn't say what this role may do/));
+});
+
+test("a plan to remove someone or change a role says when the list of roles may not be whole", async () => {
+  hook = (q, json) => { const u = new URL(q.url, "http://x"); if (!u.pathname.endsWith("/roles")) return false; const o = Number(u.searchParams.get("offset")); json({ items: Array.from({ length: 100 }, (_, i) => m.roles[o + i] ?? { roleId: `r${o + i}`, roleName: `R${o + i}` }) }); return true; };
+  assert.ok(says(await plan("member-remove", { person: "Bob C" }), /list of roles may not be whole: only the first 2000/));
+  assert.ok(says(await plan("member-role", { person: "Bob C", role: "Scrum Master" }), /list of roles may not be whole/));
+  hook = null; assert.ok(!says(await plan("member-remove", { person: "Bob C" }), /may not be whole/));
+});

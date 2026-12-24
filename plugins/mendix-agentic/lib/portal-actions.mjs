@@ -9,7 +9,7 @@
 //             {day} are filled by the connection or from `args`; every value is checked, then URL-encoded
 //   args      { name: { pattern, required, default } } the caller may give; anything else is refused
 //   pages     { rows, key }, a read only: its answer comes in pages. Without an offset every page is read and given as one answer: `rows` is the
-//             list in it, `key` what tells two of its rows apart. A list that is too long says so in `more` (lib/portal.mjs, everyPage)
+//             list in it, `key` what tells two of its rows apart, undefined for one without a number. A list that is too long says so in `more` (lib/portal.mjs, everyPage)
 //   look      (t, values) => the answer, for a read of several requests: it has `parts` instead of method and url, and those may only look
 //   query     (values) => object, optional; body: (values) => object, a change's only
 // A change also has:
@@ -44,12 +44,13 @@ const given = (...names) => Object.fromEntries(names.map((n) => [n, { required: 
 const ENV = "deploy1:/apps/{sub}/environments/{env}", SNAPSHOTS = "deploy2:/apps/{app}/environments/{envId}/snapshots";
 
 // The project itself (SPB-269): lib/portal-project.mjs
+const id = (x) => ((typeof x === "string" && x) || typeof x === "number" ? String(x) : undefined);   // what may be a number at Mendix
 const PAGE = { offset: { pattern: /^\d{1,5}$/ } }, paged = (v) => ({ limit: 100, offset: v.offset }), RIGHTS = Object.keys(project.RIGHTS);
 const PROJECT = {
-  "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => x.roleId } }),
-  "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => x.projectId } }),
+  "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => id(x.roleId) } }),
+  "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged, pages: { rows: "items", key: (x) => id(x.projectId) } }),
   "person-find": { title: "Find someone's Mendix number by name", risk: "read", scope: "company", look: findPerson, args: { person: { pattern: project.PERSON, required: true } }, parts: ["my-apps", "person-members"] },
-  "person-members": part("The members of one of Josh's projects", "company", "GET", "projects:/projects/{project}/members", { args: { ...given("project"), offset: {} }, query: paged, pages: { rows: "items", key: (x) => x.userId } }),
+  "person-members": part("The members of one of Josh's projects", "company", "GET", "projects:/projects/{project}/members", { args: { ...given("project"), offset: {} }, query: paged, pages: { rows: "items", key: (x) => id(x.userId) } }),
   "member-add": { title: "Add someone to the team", risk: "change", scope: "app", access: true, prepare: project.prepareAdd, says: project.addSays, steps: project.runAdd,
     args: { person: { pattern: SNAPSHOT, required: true }, name: { pattern: project.PERSON, required: true }, role: { pattern: project.ROLE, required: true } }, parts: ["member-new"] },
   "member-remove": { title: "Remove someone from the team", risk: "change", scope: "app", access: true, prepare: project.prepareRemove, says: project.removeSays, steps: project.runRemove,
@@ -75,7 +76,7 @@ const PROJECT = {
   // making a project: none of these has the app's number in it, and {project} is only ever the one just made
   "company": part("The company", "company", "GET", "projects:/projects"),
   "company-projects": part("The company's projects", "company", "GET", "projects:/accounts/{account}/projects", { args: given("account", "offset"), query: paged }),
-  "my-apps": part("Apps in Mendix's cloud", "company", "GET", "cloud4:/apps", { args: { offset: {} }, query: paged, pages: { rows: "apps", key: (x) => x.id } }),
+  "my-apps": part("Apps in Mendix's cloud", "company", "GET", "cloud4:/apps", { args: { offset: {} }, query: paged, pages: { rows: "apps", key: (x) => id(x.id) } }),
   "create-start": part("Ask for the project", "company", "POST", "projects:/projects", { args: { ...given("name"), description: {} }, body: (v) => ({ name: v.name, summary: v.description }), minutes: 4 }),
   "create-job": part("How making it is going", "company", "GET", "projects:/projects/jobs/{job}", { args: given("job") }),
   "new-project": part("The new project", "company", "GET", "projects:/projects/{project}", { args: given("project") }),
@@ -86,7 +87,7 @@ for (const a of Object.values(PROJECT)) if (a.risk === "change") a.named = true;
 
 export const ACTIONS = {
   "project": read("Project details and roles", "app", "projects:/projects/{app}"),
-  "team": read("Team members", "app", "projects:/projects/{app}/members", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "items", key: (x) => x.userId && `${x.userId} ${x.assignmentSource}` } }),
+  "team": read("Team members", "app", "projects:/projects/{app}/members", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "items", key: (x) => id(x.userId) && `${x.userId} ${x.assignmentSource}` } }),
   "cloud-app": read("The app's hosting", "app", "cloud4:/apps/{app}"),
   "environments": read("Environments and what each runs", "app", "cloud4:/apps/{app}/environments", { query: () => ({ expand: "package" }) }),
   "repository": read("Code repository", "app", "repository:/repositories/{app}/info"),
@@ -100,7 +101,7 @@ export const ACTIONS = {
   "tags": read("Environment tags", "env", "deploy1:/apps/{sub}/environments/{env}/tags"),
   "logs": read("Logs", "env", "deploy1:/apps/{sub}/environments/{env}/logs/{day}", { args: { day: { pattern: DAY, default: yesterday } } }),
   "backups": read("Backup list", "env", "deploy2:/apps/{app}/environments/{envId}/snapshots", { args: { offset: { pattern: /^\d{1,5}$/, default: "0" } }, query: (v) => ({ limit: 100, offset: v.offset }) }),
-  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "permissions", key: (x) => (x.member?.userId ? String(x.member.userId).toLowerCase() : undefined) } }),
+  "permissions": read("Who may do what", "env", "cloud4:/apps/{app}/environments/{envId}/permissions", { args: { offset: { pattern: /^\d{1,5}$/ } }, query: (v) => ({ limit: 100, offset: v.offset }), pages: { rows: "permissions", key: (x) => id(x.member?.userId)?.toLowerCase() } }),
   ...COMPANY_READS,   // the Catalog, project categories and the audit log
   "marketplace": read("Marketplace", "company", "marketplace:/content", { query: () => ({ limit: 1 }) }),
   "certificates": read("Company certificates", "company", "certificates:/certificates", { query: () => ({ limit: 1 }) }),

@@ -207,25 +207,32 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   // One answer with the rows of every page. When it isn't sure that these are all, `more` says so; a page that fails fails the whole read.
   async function everyPage(a, v) {
     const { rows, key } = a.pages, all = new Map(), pages = new Set(), more = [];
-    let whole = null, told = null, odd = 0, changed = false;
+    let whole = null, told = null, odd = 0, changed = false, twice = false;
     for (let i = 0, offset = 0; ; i++) {
       if (i === MAX_PAGES || all.size >= MAX_ROWS) { more.push(`only the first ${all.size} were read, and there may be more`); break; }
-      const j = await send(request(a, { ...v, offset: String(offset) }), a.title), page = j?.[rows], had = all.size;
+      const j = await send(request(a, { ...v, offset: String(offset) }), a.title), page = j?.[rows], had = all.size, earlier = new Set(all.keys()), names = [];
       if (!Array.isArray(page)) { if (!whole) return j; more.push(`only the first ${all.size} were given, because a later page wasn't a list`); break; }
       whole = whole ? { ...j, ...Object.fromEntries(Object.entries(whole).filter(([, x]) => x !== null)) } : j;
-      const names = page.map((x) => { if (x === null || typeof x !== "object" || Array.isArray(x)) { odd++; return "?"; } const k = String(key(x) ?? JSON.stringify(x)); all.set(k, x); return k; });
+      for (const x of page) {
+        if (x === null || typeof x !== "object" || Array.isArray(x)) { odd++; names.push("?"); continue; }
+        let k = key(x);
+        if (k === undefined) { const s = JSON.stringify(x); k = s; for (let c = 2; names.includes(k); c++) k = `${s} ${c}`; }   // without a number: two of them stay two
+        all.set(k, x); names.push(k);
+      }
       offset += page.length;
       const n = j.page?.totalElements, total = n === undefined || n === null || !(Number(n) >= 0) ? null : Number(n);
       // rows that move to another page while it is read are missed
       if (total !== null) { changed ||= told !== null && told !== total; told = total; }
-      // The same page again: the offset is ignored, so the next pages can't be reached, whatever the count says. One row that comes again
-      // without a total is a whole list. The same person twice in one list isn't this: only a page's rows are compared, never the count of people.
+      // The same page again: the offset is ignored, so the next pages can't be reached, whatever the count says. Without a total it is a whole
+      // list when it is one row, or shorter than the page Mendix says it gives. The same person twice in one list isn't this: only a page's rows are compared, never the count of people.
       const same = JSON.stringify(names.sort()), again = page.length > 0 && pages.has(same); pages.add(same);
-      if (again || (total === null && page.length && all.size === had && i)) { if (all.size > 1 || total !== null) more.push(`only the first ${all.size} were given, and there may be more`); break; }
+      if (again || (total === null && page.length && all.size === had && i)) { const short = again && page.length < Number(j.pagination?.limit); if (total !== null || (all.size > 1 && !short)) more.push(`only the first ${all.size} were given, and there may be more`); break; }
+      twice ||= names.some((k) => earlier.has(k));   // pages that overlap: as many rows as people are missing, perhaps
       if (total && offset >= total) break;
       if (!page.length) { if (told > offset) more.push(`only ${offset} of the ${told} were given`); break; }
     }
     if (changed) more.push("the list changed while it was read, so some may be missing");
+    if (twice) more.push("some rows came twice, so others may be missing");
     if (odd) more.push(`${odd} of its rows had a form this suite doesn't know and ${odd === 1 ? "was" : "were"} left out`);
     const { page: _, pagination: __, ...rest } = whole;   // each about one page
     return { ...rest, [rows]: [...all.values()], ...(more.length ? { more: more.join("; ") } : {}) };

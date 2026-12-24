@@ -16,10 +16,11 @@ const LETTERS = { ø: "o", æ: "ae", œ: "oe", ł: "l", đ: "d", ð: "d", þ: "t
 const words = (s) => String(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[øæœłđðþßıħŋŧĸ]/g, (c) => LETTERS[c]).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const mailOf = (m) => [m.email, m.emailAddress].find((x) => typeof x === "string" && EMAIL.test(x)) ?? null;
 
+const usable = (x) => (typeof x === "string" && x.trim() !== "") || typeof x === "number";   // a number at Mendix; anything else can't be read
 // Mendix's own words about a failure could name another project, so only the status is passed on
 const quietly = async (f) => { try { return await f(); } catch (e) {
   if (e.code === "NO-TOKEN" || e.refuse) throw e;
-  const x = new Error(`The projects Josh is on couldn't be listed: ${e.status ? `Mendix answered ${e.status}` : "no answer from Mendix"}`); x.status = e.status; throw x;
+  const x = new Error(`The projects Josh is on couldn't be listed: ${e.odd ? "Mendix answered, but not with data" : e.status ? `Mendix answered ${e.status}` : "no answer from Mendix"}`); x.status = e.status; throw x;
 } };
 // The numbers of the projects Josh is on, and in `why` what may be missing. When which member he is can't be told: of the apps Mendix hosts that he may see.
 // The only member's list opens for that member and for a Mendix Admin; either way it holds only projects Josh's token may see.
@@ -30,7 +31,9 @@ async function projectsOf(t, me, team) {
   const j = await quietly(() => (user ? t.read("person-projects", { user }) : t.part("my-apps", {}))), list = user ? j?.items : j?.apps;
   if (!Array.isArray(list)) why.push("Mendix didn't give a list of projects, so only this project was looked at");
   else if (j.more) why.push(`The list of projects may not be whole: ${j.more}`);
-  return { ids: new Set((Array.isArray(list) ? list : []).map((x) => (user ? x.projectId : x.id)).filter(Boolean).map(String)), why };
+  const all = (Array.isArray(list) ? list : []).map((x) => (user ? x.projectId : x.id)), ids = all.filter(usable).map(String), lost = all.length - ids.length;
+  if (lost) why.push(`${lost} of the projects came without a number, so ${lost === 1 ? "it wasn't" : "they weren't"} looked at`);
+  return { ids: new Set(ids), why };
 }
 
 export async function findPerson(t, v) {
@@ -39,7 +42,7 @@ export async function findPerson(t, v) {
   if (!mail && asked.join("").length < 2) no("give the person's name.");
   const team = await teamOf(t), me = await whoAmI(t, team), { ids, why } = await projectsOf(t, me, team);
   const others = [...ids].filter((x) => !is(x, team.id)), all = [team.id, ...others.slice(0, PROJECTS - 1)];
-  const found = new Map(); let read = 0, failed = 0, cut = false, rows = 0, mails = 0, stopped = null;
+  const found = new Map(); let read = 0, failed = 0, cut = false, rows = 0, mails = 0, lost = 0, stopped = null;
   const look = async (project) => {
     let j;
     try { j = await t.part("person-members", { project }); } catch (e) {
@@ -52,7 +55,8 @@ export async function findPerson(t, v) {
     for (const m of j.items) {
       const name = one(m.displayName ?? m.fullName), email = mailOf(m), has = words(name);
       rows++; if (email) mails++;
-      if (!m.userId || !(mail ? is(email, mail) : asked.every((w) => has.includes(w)))) continue;
+      if (!usable(m.userId)) { lost++; continue; }
+      if (!(mail ? is(email, mail) : asked.every((w) => has.includes(w)))) continue;
       const number = String(m.userId), key = number.toLowerCase(), had = found.get(key);
       found.set(key, { name: name || had?.name || "(no name)", ...(email ?? had?.email ? { email: email ?? had.email } : {}), number, ...(team.members.some((x) => is(x.id, number)) ? { here: "on this project's team already" } : {}),
         ...(m.isActive === false ? { inactive: "not active at Mendix, so they can't be added" } : {}) });
@@ -64,6 +68,7 @@ export async function findPerson(t, v) {
   }
   const people = [...found.values()].sort((a, b) => a.name.localeCompare(b.name)), many = people.length > SHOWN;
   const part = [...(stopped ? [`Not everything was looked at: ${stopped}`] : []), ...(failed ? [`${failed} of the projects couldn't be read`] : []), ...(cut ? ["A team may not have been read whole"] : []),
+    ...(lost ? [`${lost} of the people on the teams came without a number that can be read and ${lost === 1 ? "was" : "were"} left out`] : []),
     ...(others.length > PROJECTS - 1 ? [`There are more projects than the ${PROJECTS} that were looked at`] : []), ...why];
   return { found: many ? [] : people, lookedAt: `${read} project${read === 1 ? "" : "s"}`, say: [
     !read ? "No team could be read, so this says nothing about whether the person is there"

@@ -31,7 +31,8 @@ export async function teamOf(t) {
 async function rolesOf(t, account) {
   if (!account) no("Mendix didn't say which company this project is of, so its roles can't be listed.");
   const j = await t.read("roles", { account });
-  return Object.assign([...(j?.items ?? [])], j?.more ? { more: j.more } : {});   // `more`: these may not be all
+  if (!Array.isArray(j?.items)) { const e = new Error("Mendix didn't give a list of roles."); e.refuse = e.noList = true; throw e; }
+  return Object.assign([...j.items], j.more ? { more: j.more } : {});   // `more`: these may not be all
 }
 // Whether Mendix lists this project among someone's: true, false once the whole list was seen, null when it couldn't all be seen.
 async function listed(t, user, project) {
@@ -103,6 +104,7 @@ const whoCan = (xs) => list([...xs, "a Mendix Admin of the company"]);
 // what is said about Josh himself and the last one with full rights
 const warnings = (f, what) => [
   ...(f.self ? [`THIS IS YOU, Josh: ${what}`] : f.self === null ? [`Claude can't tell which member you are. If ${f.person.name} is you: ${what}`] : []),
+  ...(f.rolesMore ? [`The list of roles may not be whole: ${f.rolesMore}. So what a role lets someone do, and who has full rights, may be missing here`] : []),
   ...(f.last ? [`${f.person.name} is the LAST person with full rights over this project; after this nobody on the team has them`] : f.last === null ? ["Claude couldn't see whether anyone else has full rights over this project"] : []),
 ];
 const isMe = (me, m) => (me.id ? is(me.id, m.id) : null);
@@ -111,7 +113,7 @@ async function look(t, person, needRoles = true) {
   let roles = null;
   try { roles = await rolesOf(t, team.account); } catch (e) {
     // a company shows its roles to its own people only
-    if (e.code === "NO-TOKEN" || (!e.refuse && unsure(e))) throw e;
+    if (e.code === "NO-TOKEN" || (!e.refuse && unsure(e)) || (e.noList && needRoles)) throw e;
     if (needRoles) no(`Mendix doesn't show you the roles of ${team.company}, the company this project is of (${e.message}), so Claude can't say what a role would let someone do. Who can do this: someone from ${team.company} with full rights over the project, or a Mendix Admin there, in the Portal under Access Management.`);
   }
   const me = await whoAmI(t, team);
@@ -169,7 +171,7 @@ export async function runAdd(t, v, env, f) {
 export async function prepareRemove(t, v) {
   const { team, roles, me, m } = await look(t, v.person, false); byTeam(m);
   if (team.members.length === 1) no(`${m.name} is the only person on this project. Mendix keeps the last one; a project nobody needs is deleted instead.`);
-  return { args: { person: m.id }, id: team.id, name: team.name, person: { id: m.id, name: m.name, company: m.company }, role: m.role ?? "no role", rights: rightsOf(roleOf(roles, m)), self: isMe(me, m), last: lastFull(team, roles, m),
+  return { args: { person: m.id }, id: team.id, name: team.name, person: { id: m.id, name: m.name, company: m.company }, role: m.role ?? "no role", rights: rightsOf(roleOf(roles, m)), self: isMe(me, m), last: lastFull(team, roles, m), ...(roles?.more ? { rolesMore: roles.more } : {}),
     contact: is(team.contact?.userId, m.id), can: whoCan(names(team, roles)) };
 }
 export const removeSays = (v, f) => [
@@ -192,7 +194,7 @@ export async function prepareRole(t, v) {
   if (is(m.roleId, role.roleId)) no(`${m.name} is ${role.roleName} already.`);
   if (my && !me.admin && !yes(my.isAdministrator)) no(`your role here (${my.roleName}) may not change someone's role. Who can: ${whoCan(names(team, roles))}.`);
   return { args: { person: m.id, role: role.roleId }, name: team.name, person: { id: m.id, name: m.name }, old: { name: m.role ?? "no role", rights: rightsOf(roleOf(roles, m)) }, role: { name: role.roleName, rights: rightsOf(role) },
-    self: isMe(me, m), last: yes(role.isAdministrator) ? false : lastFull(team, roles, m), can: whoCan(names(team, roles)) };
+    self: isMe(me, m), last: yes(role.isAdministrator) ? false : lastFull(team, roles, m), ...(roles.more ? { rolesMore: roles.more } : {}), can: whoCan(names(team, roles)) };
 }
 export const roleSays = (v, f) => [
   `Change the role of ${named(f.person)} from ${f.old.name} to ${f.role.name}`,
