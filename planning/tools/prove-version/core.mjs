@@ -69,15 +69,8 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // (an entry holds only for what it was written about: a fail whose words, or a fact whose value, match)
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
-// The same bare calls gave the same result, 4 Sign In boxes declined by this command, on 11.15.0, 11.16.0, 11.16.1, 11.17.0,
-// 11.17.1 and 11.18.0, so the box doesn't tell the versions apart: it is about the sign-in this Windows user has saved for
-// that Studio Pro (SPB-074, SPB-203). What does is whether the suite's own direct route was seen to commit.
-const BARE = "this run's calls to vc_commit and vc_push worked once it had declined the version-control Sign In boxes, as on every version with those calls. The table says true only where the suite's own direct commit was seen to work (11.17.0: SPB-069 and SPB-153; 11.18.0: SPB-258)";
-const direct = (why) => ({ directCommit: { value: true, why: `${BARE}; ${why}` } });
 export const EXPLAINED = {
   "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
-  "11.15.0": direct("on 11.15.0 it was tried once and got no answer within 30 s behind a box nobody answered. SPB-079 is the retry"),
-  "11.16.0": direct("it hasn't been on this version"), "11.16.1": direct("it hasn't been on this version"), "11.17.1": direct("it hasn't been on this version yet, so the table says unknown"),
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));
@@ -86,6 +79,9 @@ export const explain = (run) => {
 };
 export function suggestRow(run) {
   const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
+  // Yes only from the suite's own commit over the connection (parts/screen.mjs says so in directBy). The bare vc_commit and
+  // vc_push calls that runs before SPB-261 went by land on every version that has them, once their Sign In boxes are declined.
+  if (facts.directCommit === true && facts.directBy !== "suite") delete facts.directCommit;
   const names = Object.keys(VERSIONS["11.17.0"]).filter((n) => n !== "evidence");
   const row = Object.fromEntries(names.map((n) => [n, facts[n] ?? null]));
   const have = VERSIONS[run.version];

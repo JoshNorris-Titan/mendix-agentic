@@ -182,17 +182,21 @@ export const together = {
       if (Object.values(got.first).some((v) => v !== text) || Object.values(got.second).some((v) => v === text)) throw no(`a change made only in the first app reads as ${JSON.stringify(got)}`);
       for (const o of [s.first, b]) {
         const r = s.whichApp(o); if (r.status === 0 && /^PROVEN$/m.test(r.out)) continue;
-        throw r.status === 1 ? no(`${o.app} on port ${o.port}: ${r.out}`) : new NotRun(`which app is on port ${o.port} couldn't be told: ${r.out.slice(-600)}`);
+        // only its own words are a no: it also ends with 1 when it breaks off, and that says nothing about the app
+        if (/^WRONG APP/m.test(r.out)) throw no(`${o.app} on port ${o.port}: ${r.out}`);
+        if (r.status === 0) throw new Error(`which-app.mjs ended well without saying PROVEN for ${o.app} on port ${o.port}: ${r.out.slice(-600)}`);
+        throw new NotRun(`which app is on port ${o.port} couldn't be told: ${r.out.slice(-600)}`);
       }
     };
+    // ended from here, or no answer in time, may only be slow; Windows not saying whose port it is says nothing either
+    const unsure = (out) => /ETIMEDOUT|GB of memory is free|MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port|Timed out after \d+ s \(lock wait|held its launch lock/.test(out);
     try {
       const [b, c] = s.makeOthers();
       const beside = await check("beside", async () => {
         const r = await s.openAsProject(b), said = r.out.slice(-1200);
+        if (r.status === 0 && !s.heldOpen(b)) throw new Error(`the launcher ended well, but no Studio Pro has ${b.app} open: ${said}`);
         if (r.status === 0) return { said: `the suite's launcher${s.turnedOn ? ", from a copy whose only change is that this version may run side by side," : ""} opened ${b.app} on port ${b.port}` };
-        if (/GB of memory is free/.test(r.out)) throw new NotRun(said);
-        // no answer in time may only be slow, and Windows not saying whose port it is says nothing either
-        if (/MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port|Timed out after \d+ s \(lock wait/.test(r.out)) throw new NotRun(said);
+        if (unsure(r.out)) throw new NotRun(said);
         // it opened, and its port turned out to be another's: that is the answer, not a failure of the test
         if (/isn't served by the Studio Pro that opened/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
         throw new Error(said);
@@ -201,9 +205,14 @@ export const together = {
       const taken = await check("taken", async () => {
         need(own, "two apps, each its own"); const was = s.portNow(), r = await s.openAsProject(c), said = r.out.slice(-1200);
         assert.notEqual(r.status, 0, `it was opened though port ${c.port} is ${s.app}'s: ${said}`);
+        if (/ETIMEDOUT|held its launch lock/.test(r.out)) throw new NotRun(said);
         const why = r.out.match(new RegExp(`REFUSE\\s+(port ${c.port} is already listening[^\\r\\n]*)`))?.[1]; assert.ok(why, `it wasn't refused over its port: ${said}`);
-        assert.equal(s.heldOpen(c), false, `${c.app} is open all the same`); assert.equal(s.portNow(), was, "the refused launch changed Studio Pro's port setting");
-        await themselves(b); return { said: `refused: ${why.slice(0, 200)}; both apps still answer as themselves` };
+        assert.equal(s.heldOpen(c), false, `${c.app} is open all the same`);
+        // the setting is one for every Studio Pro of the version, so another that is open (Titan Time's) may write its own port
+        // there meanwhile; the refused launch could only have written the port of the app it was opening
+        const now = s.portNow(), other = now !== was && now !== c.port ? `; the version's port setting went from ${was} to ${now} meanwhile, which isn't ${c.app}'s port, so another Studio Pro of the version wrote it` : "";
+        if (!other) assert.equal(s.portNow(), was, "the refused launch changed Studio Pro's port setting");
+        await themselves(b); return { said: `refused: ${why.slice(0, 200)}; both apps still answer as themselves${other}` };
       });
       await check("after", async () => { need(own, "two apps, each its own"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1), ...(taken && { facts: { sideBySide: true } }) }; });
     } finally { s.dropOthers(); }

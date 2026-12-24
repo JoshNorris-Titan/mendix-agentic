@@ -46,7 +46,7 @@ const stateFile = baselineFile(s);
 takeTurn(s, stop);
 
 // what an earlier run left in the run's own folder
-for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|suite$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
+for (const n of fs.readdirSync(s.ws)) if (/^(mf-|stop-|other-|access-|suite(-\w+)?$)/.test(n)) fs.rmSync(path.join(s.ws, n), { recursive: true, force: true });
 let left; try { left = await putBackLeft(s); } catch (e) { stop(e.message); }
 if (restoreOnly) { console.log(left ? "done" : "nothing to put back"); process.exit(0); }
 let base; try { base = s.baseline(); } catch (e) { stop(e.message); }
