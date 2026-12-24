@@ -3,16 +3,17 @@
 
 # Backlog
 
-_290 tickets, 25 open._
+_293 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 12 |
-| in-progress | 10 |
+| backlog | 11 |
+| ready | 4 |
+| in-progress | 9 |
 | blocked | 3 |
-| done | 226 |
+| done | 227 |
 | cancelled | 39 |
 
 ## Now
@@ -20,7 +21,6 @@ _290 tickets, 25 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
-| [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
 | [SPB-281](SPB-281-git-commands-that-discard-work-wait-for-a-yes-jo.md) | Git commands that discard work wait for a yes Josh types | story | in-progress | P1 |  |
 | [SPB-282](SPB-282-pre-write-and-builder-scope-checks-that-time-out.md) | Pre-write and builder-scope checks that time out or crash should refuse, not ask | bug | in-progress | P1 |  |
 | [SPB-283](SPB-283-check-whether-an-accepted-prompt-suggestion-coun.md) | Check whether an accepted prompt suggestion counts as a typed Portal yes | bug | in-progress | P2 |  |
@@ -40,7 +40,12 @@ _290 tickets, 25 open._
 
 ## Ready to pick up
 
-_Nothing marked ready._
+| ID | Title | Type | Status | P | Est |
+| --- | --- | --- | --- | --- | --- |
+| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | ready | P2 | L |
+| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | ready | P2 | M |
+| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | ready | P2 | S |
+| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | ready | P2 | M |
 
 ## By epic
 
@@ -138,20 +143,23 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 2/10 done_
+_backlog · 3/13 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
-| [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | in-progress | P2 | L |
+| [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | done | P2 | L |
 | [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | backlog | P2 | L |
 | [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | backlog | P2 | L |
 | [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | backlog | P2 | M |
 | [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | backlog | P2 | M |
 | [SPB-261](SPB-261-close-the-gaps-on-11-15-0-and-11-12-2-hands-off.md) | Close the gaps on 11.15.0 and 11.12.2 — hands-off runs and side by side | task | backlog | P2 | M |
 | [SPB-262](SPB-262-prove-each-new-studio-pro-release-as-it-comes-ou.md) | Prove each new Studio Pro release as it comes out | task | backlog | P2 | M |
-| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | backlog | P2 | L |
+| [SPB-278](SPB-278-prove-a-hands-off-ticket-run-on-a-studio-pro-ver.md) | Prove a hands-off ticket run on a Studio Pro version | story | ready | P2 | L |
+| [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | ready | P2 | M |
+| [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | ready | P2 | S |
+| [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | ready | P2 | M |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
@@ -642,6 +650,7 @@ _backlog · 10/19 done_
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
+| [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | done | P2 | L |
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |

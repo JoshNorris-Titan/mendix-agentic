@@ -1,0 +1,45 @@
+11.15.0 access: opened in 74 s
+  pass         access/member-rights
+  pass         access/default-rights
+  pass         access/create
+  pass         access/delete
+  pass         access/xpath
+  pass         access/add-role
+  pass         access/remove-role
+  pass         access/new-rule
+  pass         access/remove-rule
+  pass         access/level
+11.15.0 microflows: opened in 51 s
+  pass         microflows/returns
+  pass         microflows/places
+  pass         microflows/range
+  pass         microflows/steps
+  pass         microflows/clean
+  pass         microflows/queued
+11.15.0 background: opened in 40 s
+  pass         background/queue
+  pass         background/use
+  pass         background/event
+  pass         background/remove
+  pass         background/clean
+11.15.0 json: opened in 52 s
+  pass         json/structure
+  pass         json/mappings
+  pass         json/clean
+11.15.0 design: opened in 54 s
+  pass         design/page
+  not possible design/snippet: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/layout: ped_create_document: Creating documents failed (1 of 1):
+  not possible design/java: ped_create_document: Creating documents failed (1 of 1):
+  pass         design/clean
+11.15.0 session: opened in 39 s
+  pass         session/start
+  pass         session/owed
+  pass         session/paid
+  pass         session/other
+  pass         session/commit
+
+11.15.0: 52 pass, 0 fail, 3 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.15.0.md
+exit 0

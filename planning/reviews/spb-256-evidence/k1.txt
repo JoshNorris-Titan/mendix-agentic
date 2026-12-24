@@ -1,0 +1,20 @@
+11.15.0 writes: opened in 78 s
+  pass         writes/module
+  fail         writes/entity: the call was accepted, but entity ZZ_PV1.Tag isn't in the model 20 s later
+  fail         writes/role: the call was accepted, but module role ZZ_PV1.Tester isn't in the model 20 s later
+  not run      writes/association: needs two entities, which didn't work
+  fail         writes/update: the call was accepted, but the new documentation of MyFirstModule.SUB_Order_Target isn't in the model 20 s later
+  fail         writes/saves: the call was accepted, but the new documentation of MyFirstModule.SUB_Order_Target isn't in the model 20 s later
+  fail         writes/refused: the call was accepted, but entity MyFirstModule.Bad Name! isn't in the model 20 s later
+  pass         writes/remove
+  fail         writes/clean: the call was accepted, but the new documentation of MyFirstModule.SUB_Order_Target isn't in the model 20 s later
+11.15.0 errors: opened in 39 s
+  pass         errors/found
+  pass         errors/outside
+  pass         errors/fixed
+
+11.15.0: 5 pass, 6 fail, 0 not possible, 1 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\runs9\11.15.0-broken-ped_update_document.md
+the break was noticed: ped_update_document was used 6 time(s); failed over it: writes/entity, writes/role, writes/update, writes/saves, writes/refused, writes/clean
+exit 1

@@ -1,0 +1,31 @@
+11.15.0 reads: opened in 62 s
+  pass         reads/open
+  pass         reads/kind
+  pass         reads/modules
+  pass         reads/find
+  pass         reads/domain
+  pass         reads/microflow
+  pass         reads/page
+  pass         reads/shape
+  pass         reads/outside
+11.15.0 writes: opened in 58 s
+  pass         writes/module
+  pass         writes/entity
+  pass         writes/role
+  pass         writes/association
+  pass         writes/update
+  pass         writes/saves
+  pass         writes/refused
+  pass         writes/remove
+  pass         writes/clean
+11.15.0 errors: opened in 58 s
+  pass         errors/found
+  pass         errors/outside
+  pass         errors/fixed
+11.15.0 access: opened in 52 s
+  pass         access/member-rights
+  pass         access/default-rights
+  pass         access/create
+  pass         access/delete
+  pass         access/xpath
+  pass         access/add-role

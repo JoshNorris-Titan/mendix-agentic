@@ -1,0 +1,69 @@
+11.17.0 reads: opened in 49 s
+  pass         reads/open
+  pass         reads/kind
+  pass         reads/modules
+  pass         reads/find
+  pass         reads/domain
+  pass         reads/microflow
+  pass         reads/page
+  pass         reads/shape
+  pass         reads/outside
+11.17.0 writes: opened in 49 s
+  pass         writes/module
+  pass         writes/entity
+  pass         writes/role
+  pass         writes/association
+  pass         writes/update
+  pass         writes/saves
+  pass         writes/refused
+  pass         writes/remove
+  pass         writes/clean
+11.17.0 errors: opened in 51 s
+  pass         errors/found
+  pass         errors/outside
+  pass         errors/fixed
+11.17.0 access: opened in 48 s
+  pass         access/member-rights
+  pass         access/default-rights
+  pass         access/create
+  pass         access/delete
+  pass         access/xpath
+  pass         access/add-role
+  not possible access/remove-role: the suite has no call for it on 11.17.0's kind of connection: l\prove-version\11.17.0\access-remove-role.json (every rule, every member)
+  pass         access/new-rule
+  pass         access/remove-rule
+  pass         access/level
+11.17.0 microflows: opened in 41 s
+  pass         microflows/returns
+  pass         microflows/places
+  pass         microflows/range
+  pass         microflows/steps
+  pass         microflows/clean
+  pass         microflows/queued
+11.17.0 background: opened in 39 s
+  pass         background/queue
+  pass         background/use
+  pass         background/event
+  pass         background/remove
+  pass         background/clean
+11.17.0 json: opened in 37 s
+  pass         json/structure
+  pass         json/mappings
+  pass         json/clean
+11.17.0 design: opened in 39 s
+  pass         design/page
+  pass         design/snippet
+  pass         design/layout
+  pass         design/java
+  pass         design/clean
+11.17.0 session: opened in 43 s
+  pass         session/start
+  pass         session/owed
+  pass         session/paid
+  pass         session/other
+  pass         session/commit
+
+11.17.0: 54 pass, 0 fail, 1 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\final\11.17.0.md
+exit 0
