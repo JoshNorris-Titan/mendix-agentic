@@ -225,8 +225,9 @@ Evidence: `planning/reviews/SPB-034-evidence/`.
 | Which row is converted | The one with the flow's own id, which `convert-flow.mjs` and `convert.mjs` pass on (`-DocId`). An id no row has, no id, or rows that carry no ids: refused, nothing converted. |
 | `convert-flow.mjs`, there and back | Works for `MyFirstModule` and for the Marketplace module `Administration`, with 33 flows of like names in the app: `MF_Twin` in both modules, `MF_Twin2`, and 30 `MF_Twin_<n>` in `Administration`, which put `MyFirstModule`'s below the first screen of results. Each time only the flow asked for changed. About 80 to 105 s a convert (`live-11.17.0.txt`). |
 | When the search shows nothing | Opening the module's row and finding the flow under it works too (tried live by making the search show nothing). |
-| A flow that something else calls | The same warning as on 11.12.6. Nothing is converted and the exit is 3, but the list of usages isn't read on 11.17: it prints "Studio Pro showed no list; open Find Results in Studio Pro" (`usages-11.17.0.txt`). The warning itself says how many there are. |
-| Not tried | A folder with a module's or the flow's name on a real Studio Pro (proven on a stand-in, `test/convert-ui-search.test.mjs`); a hands-off `convert.mjs` run. |
+| A flow in a folder, or in a Marketplace module, below the first screen of results | Works, there and back: `MF_Twin` in `MyFirstModule`'s folder `Exports` and in `FeedbackModule`, with 30 flows `MF_Twin_<n>` in `Administration` ahead of them, a folder `MF_Twin` in `MyFirstModule` and a folder `MyFirstModule` in `Administration`. The results are paged through by the flow's id (`live-review-11.17.0.txt`). |
+| A flow that something else calls | The same warning as on 11.12.6: nothing is converted, exit 3, and each usage is printed (`USAGE: 1 \| MyFirstModule \| ACT_Order_Caller \| ...`). Find Results is a web page too, with a grid `Find results table` (`find-results-11.17.0.txt`). It may hold only the rows near the screen; then a last line says how many more there are (stand-in only). |
+| Not tried | A hands-off `convert.mjs` run; more than one usage on a real Studio Pro. |
 
 ## Copied checkouts need a git remote (SPB-023, 2026-11-16)
 
