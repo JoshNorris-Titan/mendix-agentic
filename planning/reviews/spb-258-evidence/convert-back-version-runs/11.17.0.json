@@ -424,19 +424,24 @@
   "nanoflows": {
    "id": "nanoflows",
    "title": "Turning a microflow into a nanoflow and back",
-   "facts": {},
+   "started": "2026-12-24T21:42:02.083Z",
    "checks": {
     "there": {
      "what": "A microflow becomes a nanoflow",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (51319d69-d2fe-45cc-bde4-6d1fb2cc887c); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 79.3
     },
     "back": {
      "what": "And a microflow again, with its steps",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new microflow (7a1bd4b3-1f3d-4658-98f5-d979e20da4ae); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 78.9
     }
-   }
+   },
+   "facts": {},
+   "finished": "2026-12-24T21:44:48.543Z",
+   "seconds": 280
   },
   "clash": {
    "id": "clash",
@@ -477,5 +482,6 @@
     }
    }
   }
- }
+ },
+ "restored": "checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite"
 }
