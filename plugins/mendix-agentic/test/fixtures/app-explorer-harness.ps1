@@ -11,6 +11,7 @@
 #   -Case many              -Tree many: the module's row is below the first screen of search results
 #   -Case prefix            the box already holds 'MF_Prob', which shows the same rows as 'MF_Probe'
 #   -Case other-pane        another pane's grid, after the App Explorer, has a row named as the flow (Main open)
+#   -Case web, web-many, web-no-ids   11.17's web page (app-explorer-web-standin.ps1, SPB-292)
 #   -Case still             Test-DocStill: the row found, selected, is still the document; after a refresh or with
 #                           another row selected, it isn't
 param([Parameter(Mandatory)][string]$Scripts, [Parameter(Mandatory)][int]$StandIn, [Parameter(Mandatory)][string]$Case)
@@ -18,7 +19,7 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $Scripts 'uia.ps1')
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts 'convert-ui.ps1'), [ref]$null, [ref]$null)
 $want = 'Find-DocRow', 'Get-ExplorerGrid', 'Get-ExplorerRows', 'Get-ExplorerScroll', 'Test-DocStill', 'Get-ExplorerSearch', 'Set-ExplorerSearch', 'Restore-ExplorerSearch', 'Reset-ExplorerScroll', 'Find-Doc',
-  'Find-ModuleRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons'
+  'Find-ModuleRow', 'Test-ModuleRow', 'Test-FolderRow', 'Get-RowIcons', 'Get-RowName', 'Get-RowDocId'
 $fns = @($ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) | Where-Object Name -in $want)
 foreach ($f in $fns) { . ([scriptblock]::Create($f.Extent.Text)) }
 # the script's own finally that gives the box back (the try around everything after the lock is taken)
@@ -34,17 +35,17 @@ $main = $AE::FromHandle($p.MainWindowHandle)
 $script:mods = @()
 $rows = { Get-ExplorerRows $main $script:mods }
 $shown = { @(& $rows | Where-Object { -not (Read-Uia $_ IsOffscreen) } | ForEach-Object { Read-Uia $_ Name }) }
-$boxes = { @(Find-Uia $main $Desc (Cond $AE::AutomationIdProperty 'SearchBox') 'the search boxes') }
+$boxes = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::Edit) 'the search boxes') }
 $boxOf = { param($help) & $boxes | Where-Object { (Read-Uia $_ HelpText) -eq $help } | Select-Object -First 1 }
 $valueOf = { param($b) "$($b.GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).Current.Value)" }
 # one Find-DocRow as the script runs it, then the script's own finally; what it found, how, and the box afterwards
-function Invoke-Find([string]$Module, [string]$Name, [string[]]$allModules) {
-  $script:axGrid = $null; $script:mods = $allModules   # each run of the script starts with no grid found
+function Invoke-Find([string]$Module, [string]$Name, [string[]]$allModules, [string]$id = '') {
+  $script:axGrid = $null; $script:axWeb = $false; $script:mods = $allModules   # each run of the script starts with no grid found
   $st = @{ Box = $null; Was = $null; Restored = $false; Notes = @(); Doc = $null; Route = $null }
   $r = [ordered]@{}
   $script:opened = @()
   try {
-    try { Find-DocRow $p $main $rows $Module $Name $allModules $st } catch { $r.error = "$($_.Exception.Message)" }
+    try { Find-DocRow $p $main $rows $Module $Name $allModules $st $id } catch { $r.error = "$($_.Exception.Message)" }
     $r.doc = if ($st.Doc) { Read-Uia $st.Doc HelpText }; $r.route = $st.Route
     $r.shownWhileFound = & $shown
   } finally { . $fin }
@@ -119,6 +120,31 @@ try {
       $out.afterRefresh = "$(Test-DocStill $rows $st.Doc 'Administration' 'MF_Probe' $mods)"
       $st.Restored = $false; . $fin
     }
+    'web' {
+      $mods = 'Admin', 'Reporting'; $script:mods = $mods
+      $tree = { param($help) & $rows | Where-Object { (Read-Uia $_ HelpText) -eq $help } | Select-Object -First 1 }
+      $out.before = & $shown; $out.web = $script:axWeb; $out.grid = Read-Uia $script:axGrid Name; $out.gridScrolls = Read-Uia $script:axGrid IsScrollPatternAvailable
+      $out.cells = @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) 'the cells' | ForEach-Object { Read-Uia $_ Name })
+      $out.labels = @($out.cells | ForEach-Object { Get-RowLabel $_ })
+      $set = { param($t) (& $boxOf 'explorer').GetCurrentPattern([Windows.Automation.ValuePattern]::Pattern).SetValue($t); Start-Sleep -Milliseconds 800 }
+      & $set 'MF_'; $idOf = @{}; foreach ($h in 'admin-doc', 'reporting-doc', 'reporting-folder', 'reporting-2') { $idOf[$h] = Get-RowDocId (& $tree $h) }; & $set ''
+      $out.reporting = Invoke-Find 'Reporting' 'MF_Export' $mods $idOf['reporting-doc']
+      $out.admin = Invoke-Find 'Admin' 'MF_Export' $mods $idOf['admin-doc']
+      $out.noId = Invoke-Find 'Reporting' 'MF_Export' $mods
+      $out.strangeId = Invoke-Find 'Reporting' 'MF_Export' $mods 'ffffffff-1111-4222-8333-444455556666'
+      $out.otherName = Invoke-Find 'Reporting' 'MF_Export' $mods $idOf['reporting-2']   # that id's row has another name
+      # the check before Convert is pressed
+      $script:axGrid = $null; & $set 'MF_'; $null = & $rows
+      $doc = & $tree 'reporting-doc'; & $select $doc
+      $still = { param($id) "$(Test-DocStill $rows $doc 'Reporting' 'MF_Export' $mods $id)" }
+      $out.still = & $still $idOf['reporting-doc']; $out.stillOther = & $still $idOf['admin-doc']; $out.stillNoId = & $still ''
+      & $select (& $tree 'reporting-folder'); $out.stillFolder = & $still $idOf['reporting-doc']
+      & $set 'MF_Export2'; $out.stillGone = & $still $idOf['reporting-doc']
+    }
+    'web-many' {
+      $mods = 'Admin', 'Reporting'; $id = '{0:x8}-1111-4222-8333-444455556666' -f 38   # reporting-doc is the 38th row made
+      $out.reporting = Invoke-Find 'Reporting' 'MF_Export' $mods $id; $out.gridScrolls = Read-Uia $script:axGrid IsScrollPatternAvailable }
+    'web-no-ids' { $out.reporting = Invoke-Find 'Reporting' 'MF_Export' @('Admin', 'Reporting') '00000008-1111-4222-8333-444455556666' }
     'fallback' { $out.main = Invoke-Find 'Main' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
     'fallback-missing' { $out.mfm = Invoke-Find 'MyFirstModule' 'MF_Probe' @('Administration', 'System', 'MyFirstModule', 'Main') }
   }

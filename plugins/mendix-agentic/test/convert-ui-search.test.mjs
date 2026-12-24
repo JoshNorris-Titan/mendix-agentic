@@ -26,11 +26,11 @@ const FIX = path.join(PLUGIN, "test", "fixtures");
 const win = process.platform === "win32";
 const list = (v) => (v == null ? [] : [].concat(v)); // ConvertTo-Json writes a one-item array as the item
 
-async function standIn(args = []) {
+async function standIn(args = [], file = "app-explorer-standin.ps1") {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-explorer-"));
   const info = path.join(dir, "w.info");
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
-    path.join(FIX, "app-explorer-standin.ps1"), "-Info", info, "-LifeSec", "150", ...args], { stdio: "ignore", windowsHide: true });
+    path.join(FIX, file), "-Info", info, "-LifeSec", "150", ...args], { stdio: "ignore", windowsHide: true });
   const deadline = Date.now() + 60000;
   for (;;) {
     try { const t = fs.readFileSync(info, "utf8"); if (/^\d+ \d+\s*\n$/.test(t)) return { child, pid: Number(t.split(" ")[0]), dir }; } catch { /* not yet */ }
@@ -39,8 +39,8 @@ async function standIn(args = []) {
   }
 }
 // one harness case against a fresh stand-in (args: the stand-in's switches)
-async function harness(kase, args = []) {
-  const w = await standIn(args);
+async function harness(kase, args = [], file = undefined) {
+  const w = await standIn(args, file);
   try {
     let r;
     for (let i = 0; i < 10; i++) {   // a moment more for UI Automation to see the rows
@@ -51,7 +51,7 @@ async function harness(kase, args = []) {
       await new Promise((res) => setTimeout(res, 500));
     }
     assert.equal(r.error, undefined, JSON.stringify(r));
-    assert.equal(list(r.functions).length, 14, "the script's own functions were run");
+    assert.equal(list(r.functions).length, 16, "the script's own functions were run");
     assert.equal(r.finallies, 1, "the script's own finally that gives the box back was found and run");
     return r;
   } finally { await stopChild(w.child); removeTemp(w.dir); }
@@ -146,6 +146,43 @@ test("Test-DocStill: the row found and selected is still the document; selected 
   assert.notEqual(r.afterRefresh, "", "after a refresh that drops it, not converted");
 });
 
+const WEB = "app-explorer-web-standin.ps1";
+test("11.17's web App Explorer: the flow is the row with its own id, never one that only looks like it (SPB-292)", WIN, async () => {
+  const r = await harness("web", [], WEB);
+  assert.deepEqual(list(r.cells), ["Expand App 'Stand-in' App 'Stand-in'", "Expand Admin Admin [mp 4.3.2]", "Expand Reporting Reporting [1.0.0]"], "the names 11.17 gives its rows");
+  assert.deepEqual(list(r.labels), ["App 'Stand-in'", "Admin", "Reporting"]);
+  assert.deepEqual(list(r.before), ["App 'Stand-in'", "Admin", "Reporting"]);
+  assert.deepEqual([r.web, r.grid, r.gridScrolls], [true, "tree", false], "the grid, not the page around it, though nothing scrolls yet");
+  // both searches also show the other module's flow, a folder of the flow's name, a longer name, and a folder named as the module
+  assert.deepEqual(list(r.reporting.shownWhileFound), ["App 'Stand-in'", "Admin", "Reporting", "MF_Export", "Reporting", "MF_Export2", "MF_Export", "MF_Export"].slice(1));
+  assert.deepEqual([r.reporting.doc, r.reporting.route, r.reporting.boxAfter], ["reporting-doc", "search", ""], JSON.stringify(r.reporting));
+  assert.deepEqual([r.admin.doc, r.admin.route], ["admin-doc", "search"]);
+  assert.deepEqual(list(r.reporting.opened), []);
+  assert.match(r.noId.error, /can only be found by its id: run convert-flow\.mjs or convert\.mjs/); assert.equal(r.noId.doc, null);
+  for (const k of ["strangeId", "otherName"]) { assert.match(r[k].error, /^No row named 'MF_Export' under 'Reporting'/); assert.equal(r[k].doc, null); assert.equal(r[k].boxAfter, ""); }
+  assert.equal(r.still, "");
+  assert.match(r.stillOther, /another 'MF_Export' now/); assert.match(r.stillNoId, /another 'MF_Export' now/);
+  assert.match(r.stillFolder, /isn't the selected one|is selected too/); assert.notEqual(r.stillGone, "");
+});
+test("11.17's web App Explorer: a flow below the first screen is paged to; rows with no document ids are refused (SPB-292)", WIN, async () => {
+  const r = await harness("web-many", ["-Many"], WEB);
+  assert.deepEqual([r.reporting.doc, r.reporting.route, r.gridScrolls], ["reporting-doc", "search", true], JSON.stringify(r));
+  assert.ok(!list(r.reporting.shownWhileFound).includes("Admin"), "the grid was paged down to it");
+  const n = await harness("web-no-ids", ["-NoIds"], WEB);
+  assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
+});
+
+test("Get-RowLabel: a row's label from its name, only when the whole name reads that way (SPB-292)", { skip: !win && "Windows only", timeout: 60000 }, () => {
+  const cases = { "Expand App 'Throwaway' App 'Throwaway'": "App 'Throwaway'", "App 'Throwaway'": "App 'Throwaway'", "Expand System System": "System", "Collapse MyFirstModule MyFirstModule [1.0.0]": "MyFirstModule",
+    "Collapse Administration Administration [mp 4.3.2]": "Administration", "Collapse User Management User Management": "User Management", "Expand Main Main Main Main": "Main Main", MF_Export: "MF_Export",
+    "Expand Main Main2": "Expand Main Main2", "Expand Main Main 2": "Expand Main Main 2", "Expand All": "Expand All", "expand Main Main": "expand Main Main" };
+  const uia = path.join(SCRIPTS, "uia.ps1").replace(/'/g, "''"), names = Object.keys(cases).map((n) => `'${n.replace(/'/g, "''")}'`).join(",");
+  const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `. '${uia}'; ConvertTo-Json @(${names} | ForEach-Object { Get-RowLabel $_ })`], { encoding: "utf8", windowsHide: true });
+  assert.deepEqual(JSON.parse(r.stdout), Object.values(cases), r.stderr);
+  // one reader of those names, not one a script
+  for (const f of ["private-value.ps1", "probe-background.ps1"]) assert.match(fs.readFileSync(path.join(SCRIPTS, f), "utf8"), /function Label\(\$r\) \{ Get-RowLabel \(Read-Uia \$r Name\) \}/, f);
+});
+
 test("convert-ui.ps1: the box is given back in the try's finally, inside the input lock's own (still the last line); the drive is only in Open-ModuleRow", () => {
   const s = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8").replace(/\r\n/g, "\n");
   assert.match(s, /\} finally \{\n  # the search box's text back as it was[^\n]*\n  Restore-ExplorerSearch \$st\n\}\n\} finally \{ Exit-UiInputLock \}[^\n]*\n?$/);
@@ -156,7 +193,7 @@ test("convert-ui.ps1: the box is given back in the try's finally, inside the inp
   const getBox = s.slice(s.indexOf("function Get-ExplorerSearch("), s.indexOf("\n}\n", s.indexOf("function Get-ExplorerSearch(")));
   assert.doesNotMatch(getBox, /Find-Uia \$main /);
   // the row under the menu is checked before the menu item is pressed; when it moved, Esc and a throw, nothing pressed
-  const want = s.indexOf("if (-not $want)"), check = s.indexOf("$moved = Test-DocStill $rows $doc $Module $Name $allModules"), press = s.indexOf("Press $want");
+  const want = s.indexOf("if (-not $want)"), check = s.indexOf("$moved = Test-DocStill $rows $doc $Module $Name $allModules $DocId"), press = s.indexOf("Press $want");
   assert.ok(want > 0 && want < check && check < press, "Test-DocStill between finding the menu item and pressing it");
   assert.match(s.slice(check, press), /if \(\$moved\) \{ \[Windows\.Forms\.SendKeys\]::SendWait\('\{ESC\}'\); throw "Not converting: \$moved/);
   assert.match(s.slice(check, press), /"right-clicked the App Explorer row '\$\(Read-Uia \$doc Name\)' under '\$Module'/);
@@ -236,7 +273,7 @@ test("convert.mjs prints the Marketplace warning before converting and after its
     assert.match(lines[0], warn, "before the convert");
     assert.match(lines.at(-2), /^read back: Administration\.NF_Probe is a new nanoflow \(n-m1\); the microflow Administration\.MF_Probe is gone; no other flow changed$/);
     assert.match(lines.at(-1), warn, "after the read-back");
-    assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow/);
+    assert.match(fs.readFileSync(mark, "utf8"), /convert-ui\.ps1 -App conv -Module Administration -Name MF_Probe -To nanoflow -Modules Administration,Main -DocId m1$/, "the flow's own id goes along (SPB-292)");
     fs.rmSync(mark);
     const b = await run("Main.MF_Plain");
     assert.equal(b.status, 0, b.out + b.err);

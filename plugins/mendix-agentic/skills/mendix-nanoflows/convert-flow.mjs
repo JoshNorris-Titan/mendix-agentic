@@ -150,7 +150,7 @@ async function main() {
   if (warning) console.log(warning);
   const before = new Set(flows.map((f) => f.id));
   const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
-    "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(",")], { encoding: "utf8" });
+    "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(","), "-DocId", p.src.id], { encoding: "utf8" });
   const out = (ui.stdout || "").trim();
   if (out) console.log(out);
   if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
