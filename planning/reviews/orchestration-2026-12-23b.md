@@ -111,3 +111,8 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - **SPB-258 fixes reported** (dd1c7906, 875b276f, fcd08433, main merged in at 41fc1b46). Pages changed by a script are kept, compared and can be put back; live on 11.18.0 and 11.17.0. `reads` on 11.17.0 passes. Second fresh review running, mainly on the script reading.
   Add to its changelog fragment: Pages changed by a script on 11.17 and 11.18 are kept, compared and can be put back, as with `pg_patch_page`. A script whose page can't be told is refused. A change to who may open a page is reported.
   Ticket to file: does `ped_update_document` change a page on 11.12 or 11.15? The page guard doesn't watch it.
+
+## 2026-12-24, about 07:50
+- **SPB-292 merged locally** (0b507098): each last fix taken out in a scratch copy makes its test fail; whole suite running on main before the push.
+  Changelog fragment (replaces the earlier ones): **Turning a microflow into a nanoflow, and back, works on Studio Pro 11.16 and 11.17 (SPB-292).** It used to stop with "no App Explorer rows". There the flow is found by its own id in the model, wherever it sits, so a folder or another flow of the same name is never converted. When something else uses the flow, each place is listed; if the list can't be read for that flow, it says so instead of showing an earlier search's. A project has nothing to do.
+- **SPB-278 second fixes reported** (8a07b975, d63eb1f6): a Windows job object holds a run's programs; 11.12.6 passes (12.9 min); kill with a leftover Git Bash script, then `--restore`: script stopped, app and remote as found. Narrow third review of that commit running. After merging: `prove-version.mjs`'s `running` part once live.
