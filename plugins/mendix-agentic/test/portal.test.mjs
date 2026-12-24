@@ -224,15 +224,17 @@ test("a request counts only when Josh sent it, in this session, and it wasn't ca
   says("undeploy the latest package to Production now"); await stays(/didn't send/, "part of a word");
   says(W, { timestamp: new Date(Date.now() - 25 * 3600e3).toISOString() }); await stays(/didn't send/, "yesterday's");
   says("ok", { timestamp: new Date(Date.now() - 60e3).toISOString() }); await stays(/one word from before this change was planned/, "an old ok", "ok");
-  for (const no of ["stop", "wait, not yet", "Never mind", "no, don't deploy that", "don't deploy it after all", "not yet please", "cancel the deploy", "please stop", "actually, don't deploy", "stop everything", "stop the production deploy", "cancel the update", "stop the rollout", "I changed my mind, please don't deploy it", "hmm I think we should hold off on that", "actually keep it as it is"]) { says(W); says(no); await stays(/After that Josh sent/, no); }
-  for (const t of [`please do not ${W}`, `please stop: ${W}`, `don't build and ${W}`, `do not, under any circumstances, ${W}`, `Run the tests without this: ${W}`, `${W}? no wait, don't`, `${W}, not yet though`]) { says(t); await stays(/also has a no in it/, t); } for (const w of [". .", "? !"]) await stays(/didn't send/, "no words", w);
+  for (const no of ["stop", "wait, not yet", "Never mind", "no, don't deploy that", "don't deploy it after all", "not yet please", "cancel the deploy", "please stop", "actually, don't deploy", "stop everything", "stop the production deploy", "cancel the update", "stop the rollout", "I changed my mind, please don't deploy it", "hmm I think we should hold off on that", "actually keep it as it is", "nevermind", "nvm", "scratch that", "drop it", "no need to deploy, Mark did it", "no worries, I'll do it myself", "don`t deploy", "Production isnt ready", "that's the wrong environment", "hmm, let me check with Mark first"]) { says(W); says(no); await stays(/After that Josh sent/, no); }
+  for (const t of [`please do not ${W}`, `please stop: ${W}`, `don't build and ${W}`, `do not, under any circumstances, ${W}`, `Run the tests without this: ${W}`, `${W}? no wait, don't`, `${W}, not yet though`, `No need to ${W}`, `${W} unless the tests fail`]) { says(t); await stays(/also has a no in it/, t); } for (const w of [". .", "? !"]) await stays(/didn't send/, "no words", w);
   says(W); await stays(/can't be read from Claude Code's record/, "no record", W, { event: { transcript_path: path.join(root, "none.jsonl") } });
   await stays(/which session/, "no session", W, { event: { session_id: undefined } });
   const queue = (content) => fs.appendFileSync(path.join(root, "session.jsonl"), `${JSON.stringify({ type: "queue-operation", operation: "enqueue", content, timestamp: new Date().toISOString() })}\n`);
   queue("stop"); await stays(/After that Josh sent "stop"/, "a stop that still waits");
   says(`don't ${W}`); await stays(/also has a no in it/, "quoted whole", `don't ${W}`);
   assert.equal(changes().length, 0); says(`stop the app and ${W}`); await stays(/also has a no in it/, "about something else: he is asked");
-  says(`Don't worry, no problem, ${W}`); says("the logo looks better now");
+  says(W); says("no, stop that", SUGGESTED); await stays(/After that Josh sent/, "a no by suggestion");
+  says(W); queue("the demo is at three"); await stays(/hasn't been read|After that Josh sent/, "not read yet"); says("the demo is at three");
+  says(`Hi, please ${W}`); says("the logo looks better now");
   const h = await hook(askCmd(code, W), ws); assert.match(h.key, /^[0-9a-f]{32}$/);
 });
 

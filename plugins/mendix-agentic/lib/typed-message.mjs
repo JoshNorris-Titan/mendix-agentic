@@ -32,9 +32,9 @@ function read(e) {
   if (origin?.kind !== "human" || /^sdk-/.test(e.entrypoint ?? "")) return null;
   const at = timeOf(e), text = textOf(queued ? a.prompt : e.message?.content), id = queued ? a.source_uuid ?? e.uuid : e.promptId;
   if (at === null || typeof id !== "string") return null;
-  if (e.acceptedSuggestion || a?.acceptedSuggestion || a?.inputSource === "suggestion_accepted" || source === "suggestion_accepted") return { at, odd: "suggestion" };
-  if (source === undefined) return { at, odd: "version" };
-  if (!["typed", "queued"].includes(source) && !(source === "sdk" && e.entrypoint && e.entrypoint !== "cli")) return { at, odd: "other" };
+  if (e.acceptedSuggestion || a?.acceptedSuggestion || a?.inputSource === "suggestion_accepted" || source === "suggestion_accepted") return { at, text, odd: "suggestion" };
+  if (source === undefined) return { at, text, odd: "version" };
+  if (!["typed", "queued"].includes(source) && !(source === "sdk" && e.entrypoint && e.entrypoint !== "cli")) return { at, text, odd: "other" };
   return { id, at, text };
 }
 
@@ -47,7 +47,7 @@ function messagesOf(lines) {
     if (e?.type === "queue-operation") {
       const text = typeof e.content === "string" ? e.content.trim() : null, i = waiting.findIndex((w) => w.text === text);
       if (e.operation === "enqueue" && text && !NOTICE.test(text) && timeOf(e) !== null) waiting.push({ text, at: timeOf(e) });
-      else if (e.operation === "remove" && i >= 0 && !out.some((m) => m.text?.trim() === text)) waiting.splice(i, 1);
+      else if (e.operation === "remove" && i >= 0) waiting.splice(i, 1);
       continue;
     }
     const m = read(e);
@@ -59,7 +59,7 @@ function messagesOf(lines) {
   return { out, waiting };
 }
 
-/** What Josh sent since `since` (ms), oldest first: { messages: [{ id, at, text }], odd: [{ at, odd }], waiting: [{ at, text }], known }. `waiting`
+/** What Josh sent since `since` (ms), oldest first: { messages: [{ id, at, text }], odd: [{ at, text, odd }], waiting: [{ at, text }], known }. `waiting`
  *  hasn't reached Claude yet and may be anyone's: it can take something back, never allow it. `known` is false when the
  *  message this turn began with (promptId) isn't in the record within two seconds, or there is no record: then what he sent last isn't known. */
 export function fromJosh(transcript, since, promptId) {

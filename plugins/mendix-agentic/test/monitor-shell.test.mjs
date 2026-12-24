@@ -54,19 +54,18 @@ const REFUSED = [
   ["guard-vc.mjs", "powershell -File sp-commit.ps1 -Message m"],
   ["guard-discard.mjs", "git reset --hard"],
   ["guard-discard.mjs", "until git stash; do sleep 1; done"],
-  ["guard-portal.mjs", `claude -p "yes 1a2b3c" --resume ${S}`],
   ["pre-write.mjs", "node scripts/build-brief.mjs add Main.X", { event: { agent_type: "mendix-agentic:model-builder" } }],
   ["pre-write.mjs", "node mcp-call.mjs ped_update_document", { event: { agent_type: "model-builder" } }],
   ["require-approval.mjs", "echo x >> work/plans/T-1.md", { ws: AUTO }],
   ["require-approval.mjs", "cd work/plans && ls", { ws: AUTO, env: { MENDIX_AUTONOMOUS_RUN: "1" } }],
 ];
 
-test("hooks.json runs every hook it runs for Bash for Monitor too, and portal-yes.mjs still sees Monitor", () => {
+test("hooks.json runs every hook it runs for Bash for Monitor too", () => {
   assert.deepEqual([...SHELL_TOOLS], ["Bash", "PowerShell", "Monitor"]);
   const bash = hooksFor("Bash"), monitor = hooksFor("Monitor");
   assert.deepEqual(bash.sort(), ["guard-discard.mjs", "guard-exec.mjs", "guard-portal.mjs", "guard-vc.mjs", "pre-write.mjs", "require-approval.mjs"]);
   assert.deepEqual(hooksFor("PowerShell").sort(), bash);
-  assert.deepEqual(monitor.sort(), [...bash, "portal-yes.mjs"].sort());
+  assert.deepEqual(monitor.sort(), bash);
 });
 
 test("each check refuses a command from Monitor as it does from Bash", () => {
@@ -80,13 +79,10 @@ test("each check refuses a command from Monitor as it does from Bash", () => {
 });
 
 test("a yes to a git command run through Monitor covers that Monitor call once, and not the same command through Bash", () => {
-  const cmd = "git stash", word = ask("guard-discard.mjs", "Monitor", cmd).why.match(/exactly `(yes [0-9a-f]{6})`/)[1];
-  const yes = () => spawnSync(process.execPath, [path.join(PLUGIN, "hooks", "portal-yes.mjs")], { encoding: "utf8", env: { ...base, CLAUDE_PROJECT_DIR: WS },
-    input: JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: S, cwd: WS, prompt: word, ...sent(LOG) }) });
-  assert.match(yes().stdout, /is noted/);
-  assert.equal(ask("guard-discard.mjs", "Bash", cmd).d, "deny");
-  assert.equal(ask("guard-discard.mjs", "Monitor", cmd).d, null);
-  assert.equal(ask("guard-discard.mjs", "Monitor", cmd).d, "deny", "used up");
+  const cmd = "git stash"; let event = sent(LOG, "tidy up");
+  const go = (tool) => ask("guard-discard.mjs", tool, cmd, { event }).d;
+  assert.equal(go("Monitor"), "deny"); event = sent(LOG, "yes");
+  assert.equal(go("Bash"), "deny"); assert.equal(go("Monitor"), null); assert.equal(go("Monitor"), "deny", "used up");
 });
 
 test("a write Monitor's time limit could cut off is refused there, with no pass or key, and points to Bash", () => {

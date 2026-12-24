@@ -28,21 +28,29 @@ function writeNote(f, x) {
   fs.writeFileSync(own, JSON.stringify(x)); fs.renameSync(own, f);
 }
 
+// Makes the note, unless it is there: of several calls at once only one gets true.
+function claim(f, x) {
+  fs.mkdirSync(dir(), { recursive: true });
+  try { fs.writeFileSync(f, JSON.stringify(x), { flag: "wx" }); return true; } catch (e) { if (e.code === "EEXIST") return false; throw e; }
+}
+
 /** Text with every run of spaces, line ends, control and invisible characters as one space, and none around it. */
 export const flat = (s) => String(s ?? "").replace(/[\s\p{Z}\p{Cc}\p{Cf}]+/gu, " ").trim();
-const plain = (s) => flat(String(s ?? "").replace(/<(ide_\w+|system-reminder)>[^]*?<\/\1>/g, " ")).replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase();
+const plain = (s) => flat(String(s ?? "").replace(/<(ide_\w+|system-reminder)>[^]*?<\/\1>/g, " ")).replace(/[\u2018\u2019\u00b4\u0060\u02bc\uff07]/g, "'").replace(/[\u201c\u201d]/g, '"').toLowerCase();
 /** Whether Josh can be the one writing in this session: not one a program started (claude -p), not a hands-off run. */
 export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_ENTRYPOINT || "") && !env.MENDIX_AUTONOMOUS_RUN;
 /** The code of something that isn't a Portal plan: a fingerprint of these parts. */
 export const codeFor = (...parts) => crypto.createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 12);
 
 // Any sign of a no counts as one, wherever it is in the message and whatever it is about: a wrong guess then costs one short question,
-// where guessing which no is meant started a deploy he had stopped (three reviews of SPB-298 found such messages).
-const NOT_A_NO = /\b(?:no problem|no worries|no need|don't worry|dont worry|don't forget|dont forget|don't need to ask|why not)\b/g;
-const NO = /\b(?:no|nope|nah|not|never|cannot|\p{L}+n't|dont|cant|wont|shouldnt|stop|cancel|abort|halt|pause|wait|without|hold|hang on|later|forget (?:it|that|about)|my mind|second thoughts?)\b/u;
-const saysNo = (text) => NO.test(plain(text).replace(NOT_A_NO, " "));
+// where guessing which no is meant started a deploy he had stopped (SPB-298's reviews). No list has every way to call something off,
+// so this only backs up Claude, who has read these messages. One he hasn't read yet stops the change whatever it says (unread).
+const NO = /\b(?:no|nope|nah|not|never|never ?mind|nvm|neither|nor|none|nothing|cannot|\p{L}+n't|(?:do|ca|wo|is|are|was|did|does|have|has|should|would|could)nt|stop|cancel|abort|halt|quit|kill|pause|wait|without|unless|until|hold|hang on|later|postpone|delay|forget (?:it|that|about)|my mind|second thoughts?|let me)\b/u;
+const saysNo = (text) => NO.test(plain(text));
 /** Whether a message sent after his request may take it back. */
-export const takesBack = (text) => saysNo(text) || /\b(?:undo|revert|keep|leave|instead|skip|scrap)\b/.test(plain(text));
+export const takesBack = (text) => saysNo(text) || /\b(?:undo|revert|keep|leave|instead|skip|scrap|scratch|drop|back out|wrong|actually|too (?:early|soon)|first|tomorrow|mistake)\b/.test(plain(text));
+/** The first message since `at` that Claude hasn't read yet and that isn't a plain yes. */
+const unread = (got, at) => got.waiting.find((x) => x.at >= at && !isYes(x.text));
 const bareWords = (s) => ` ${s.replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
 const LEAD = "yes|yep|yeah|yup|yea|y|confirm|confirmed|approve|approved|absolutely|definitely|proceed|go ahead|go for it", FILL = "ok|okay|sure|please|and|now|thanks|thank you";
 const DOES = "(?:do|delete|empty|remove|discard|throw) (?:it|that|this|them)(?: all| both)?(?: away)?", NAMES = "(?:delete|empty|remove|discard) (?:the|my) (?:backup|project|environment|webhook|setting|value|changes)";
@@ -68,11 +76,12 @@ export function asked(event, { words, once, code, planned, began = () => true })
   const m = said.at(-1);   // the last time he said it
   if (saysNo(m.text)) return no(`Josh's message ("${flat(m.text).slice(0, 80)}") also has a no in it, so it may not mean this.`);
   if (want.trim().split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
-  const ended = got.messages.slice(got.messages.indexOf(m) + 1).concat(got.waiting.filter((x) => x.at >= m.at)).find((x) => takesBack(x.text));
+  const ended = got.messages.slice(got.messages.indexOf(m) + 1).concat(got.odd.filter((x) => x.at >= m.at)).find((x) => takesBack(x.text)) ?? unread(got, m.at);   // an accepted suggestion can't allow it, but can stop it
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
   const used = file(event.session_id, codeFor(once, m.id), "used"), before = readNote(used);
   if (before && before.code !== code && (began(before.code) ?? Date.now() - before.at < 60000)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
-  writeNote(used, { code, at: Date.now() });   // a run that has only just started has noted nothing yet
+  if (before) writeNote(used, { code, at: Date.now() });
+  else if (!claim(used, { code, at: Date.now() })) return no("That message is starting this in another call right now.");   // a run that has only just started has noted nothing yet
   return { ok: true, text: flat(m.text) };
 }
 
@@ -82,7 +91,7 @@ function unanswered(event, at) {
   const got = heard(event, at);
   if (!got.known) return UNKNOWN;
   if (!got.messages.length) return got.odd.length ? ODD[got.odd.at(-1).odd] : "";
-  const other = got.messages.find((m) => !isYes(m.text)) ?? got.waiting.find((m) => !isYes(m.text));
+  const other = got.messages.find((m) => !isYes(m.text)) ?? got.odd.find((m) => takesBack(m.text)) ?? unread(got, at);
   return other ? `What Josh sent since ("${flat(other.text).slice(0, 80)}") isn't a plain yes to this.` : null;
 }
 /** Whether Josh said yes after this was shown to him: { ok } or { ok: false, why }. Not yet, or something else: it counts as shown now,
@@ -91,7 +100,7 @@ export function agreed(event, code) {
   if (!safe(event.session_id)) return { ok: false, lost: true, why: "Claude Code didn't say which session this is, so Josh's yes can't be tied to it." };
   const f = file(event.session_id, code, "shown"), n = readNote(f);
   const why = n && Date.now() - n.at < KEEP_MS ? unanswered(event, n.at) : "";
-  if (why === null) { try { fs.unlinkSync(f); return { ok: true }; } catch { /* another call took it */ } }
+  if (why === null && claim(file(event.session_id, `${code}-${n.at}`, "used"), {})) { drop(f); return { ok: true }; }   // else another call took it
   show(event, code);
   return { ok: false, why: why ?? "" };
 }

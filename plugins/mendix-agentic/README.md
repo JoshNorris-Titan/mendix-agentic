@@ -248,7 +248,7 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
 - **A Portal change to Production or the whole company, one that destroys data and one to people's access goes because he asked for
   it.** Claude runs it with a few of his own words (`run <code> --asked "deploy the latest to Production"`), and the guard looks
   them up in Claude Code's record of the session. Words he didn't send there in the last day don't count, nor do words he took back
-  since. Any no in the message he asked with, or in one after it, makes Claude ask first ("don't", "stop", "without", "later"), also when it was
+  since. Any no in the message he asked with, or in one after it, makes Claude ask first ("don't", "stop", "without", "later"), and so does any message Claude hasn't read yet; also when it was
   about something else: that costs one question, and his yes is then the words. One message starts one deploy or restore on an environment, and any
   other change once for each value; trying again takes a new word from him, unless nothing was sent the first time. He is shown the change and the words it went by.
 - **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
@@ -258,7 +258,7 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
 - His messages count from a terminal, from the desktop app, and when sent while Claude works. Not counted: a suggestion
   he accepted (one stray Enter does that), a message a program, a timer or another agent sent, and any on a Claude Code version that doesn't record
   how a message was sent (2.1.357 does).
-- Limits: whether his words really ask for this change is Claude's to judge. Input another program types into the terminal looks like his.
+- Limits: whether his words really ask for this change, and now, is Claude's to judge, and so is a message that calls it off in words the guard doesn't know. Input another program types into the terminal looks like his.
 
 - It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
   `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
