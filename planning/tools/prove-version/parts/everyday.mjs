@@ -229,7 +229,7 @@ export const microflows = {
       for (const [k, n] of Object.entries(want)) assert.equal(kinds[k], n, `${k}: ${kinds[k] ?? 0} landed, ${n} asked for (${JSON.stringify(kinds)})`);
       // what was asked for, looked up in what is there now, whichever connection took it
       const has = new Set(); (function walk(v) { if (v && typeof v === "object") Object.values(v).forEach(walk); else has.add(String(v)); })(last);
-      const asked = ["$Start", "'zz'", "$Label", "$Counter", "$Counter + 2", "'t'", "[Qty > 0]", "Descending", "Warning", "toString($ItemCount)", "toString($Counter)", "$ItemCount", "$Plus", "MyFirstModule.Order_Queue", "$Counter > 0", "'Counter was not positive'", "$Counter > 100", "false", "$Counter > 1", "Too big?", `${M}.ZZ_Helper`, `${M}.ZZ_Void`, `${M}.Tag_Item`, ...(form !== "11.12.2" ? ["10"] : [])];
+      const asked = ["$Start", "'zz'", "$Label", "$Counter", "$Counter + 2", "'t'", "[Qty > 0]", "Descending", "Warning", "toString($ItemCount)", "toString($Counter)", "$ItemCount", "$Plus", "MyFirstModule.Order_Queue", "$Counter > 0", "'Counter was not positive'", "$Counter > 100", "false", "$Counter > 1", "Too big?", `${M}.ZZ_Helper`, `${M}.ZZ_Void`, `${M}.Tag_Item`, ...(canRange ? ["10"] : [])];
       const lost = asked.filter((x) => !has.has(x)); assert.deepEqual(lost, [], `asked for and not there: ${lost.join(" | ")}`);
       return { said: `${JSON.stringify(kinds)}; all ${asked.length} expressions, names and settings looked for are there` };
     });
