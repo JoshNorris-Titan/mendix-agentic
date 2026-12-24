@@ -65,7 +65,7 @@ export const FLOOR = [
   { id: "version-control", rule: "Claude commits, pushes, pulls or changes branch in the Mendix checkout only through version-control (vc.mjs). A commit (with its push), a push or a pull needs no ask; a switch or new branch runs only when Josh asks in his latest message, and that message is the go-ahead.", hooks: ["guard-vc.mjs"], exceptions: [] },
   { id: "portal", rule: "Claude changes the Mendix Portal only through the suite's fixed list of actions (portal-access's portal.mjs), only for this project's own app, and only as shown first. Every change to Production or the whole company, every one that destroys data and every one to people's access waits for a yes Josh types himself; a permission box isn't enough. A hands-off run only looks.", hooks: ["guard-portal.mjs", "portal-yes.mjs"], exceptions: [] },
   {
-    id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current.",
+    id: "first-write", rule: "Before the first model write, the connection is proven to be this checkout's app and the checkout is proven current. When the server can't be asked, writes wait for a yes Josh types, for this session and this Studio Pro.",
     hooks: ["model-preflight.mjs", "after-page-write.mjs"], exceptions: [],
   },
 ];

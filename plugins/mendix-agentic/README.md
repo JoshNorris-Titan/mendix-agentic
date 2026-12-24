@@ -29,7 +29,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
   - a gate that holds the end of a turn until every written document passes `ped_check_errors`;
   - before a session's first model write, proof of which app the connection serves (from outside
     the app) and that the checkout isn't behind the server (`which-app.mjs`,
-    `checkout-current.mjs`); `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
+    `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
+    that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
   - before every page write a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
