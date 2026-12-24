@@ -59,3 +59,9 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 - 11.17.1 re-run: 54 pass, 0 fail. 11.13.0: the proof's own check asked for a retrieve range the version can't set; fixed on `spb-257-version-runs` (46588cb0), re-run queued on the screen lane. It needs a row with `retrieveRange: false`.
 - SPB-278's hands-off run passed on 11.12.6 (15.9 min, about $4 at list price); one more run queued after b70f3553.
 - **SPB-294 review 1:** 0 high, 1 medium (says "not pushed" when the push landed late or its box wasn't seen; a regression), 6 low. All sent back to the same agent; one more live clash run after the fixes.
+
+## 2026-12-24, about 02:35
+- **SPB-278 reported** (7a9525ab, a2b41350, b70f3553, 0a7202ef, 1fcbc478; evidence `spb-278-evidence/`). Hands-off run passes on 11.12.2 (12.7 min), 11.12.6 (15.9), 11.17.0 (14.6); $4 to $4.50 list price each. Fresh review running. After merging, run `prove-version.mjs`'s `running` part once live (shared code moved). No changelog line: planning tools only.
+  After a killed run: `prove-hands-off.mjs <version> --restore`. Not yet tried on a version without a row.
+  Tickets to file: `run.mjs` and the review page say Josh approved whoever pressed the button; `unprovenNote` tells an `--unproven` proof run that no hands-off run is allowed.
+- **For Josh: replace the Mendix access token (`MENDIX_PAT`).** SPB-278's agent printed it into its own transcript while listing environment variables. Searched by value: only that local transcript holds it; not in this repo, its git history since 12-20, the evidence, the scratchpad or the served pages.
