@@ -68,6 +68,8 @@ export const running = {
 // a session would, and the answer says so.
 export function vc(s, step, message) {
   const r = vcOnce(s, step, message); if (r.status === 0 || !/Nothing was committed: .*run the commit again/.test(r.out)) return r;
+  // Studio Pro asked about unsaved changes instead (SPB-294): saved first, as the refusal says to
+  if (/UNSAVED:/.test(r.out)) s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]);
   const again = vcOnce(s, step, message); return { ...again, out: `${again.out}\n(the first try did nothing: ${r.out.match(/REFUSED: [^\n]*/)?.[0]})` };
 }
 function vcOnce(s, step, message) {

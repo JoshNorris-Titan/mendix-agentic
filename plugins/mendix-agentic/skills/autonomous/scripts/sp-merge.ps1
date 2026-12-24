@@ -26,7 +26,8 @@ param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', '
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '', [switch]$Local)
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
-function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg"); exit 1 }
+$script:FailNote = ''   # what any failure from here on also has to say (Push-Combined)
+function Fail($msg) { [Console]::Error.WriteLine("FAILED: $msg$script:FailNote"); exit 1 }
 # -Mpr is vc.mjs's route, which runs only after the guard-vc hook's check; vc.mjs marks its calls with MENDIX_VC_RUN
 if ($Mpr -and $env:MENDIX_VC_RUN -ne '1') { Fail '-Mpr is only for vc.mjs (mendix-agentic:version-control), which runs when Josh asks' }
 if ($Combine -and -not $Mpr) { Fail '-Combine is only for vc.mjs (-Mpr)' }
@@ -105,10 +106,11 @@ function Find-CommitLocally($d, $main) {
 # Commit window: answered No and the step fails naming why (ui.ps1's Get-CommitWarningRefusal, shared with sp-commit.ps1)
 function Refuse-CommitWarning($w) { Fail (Get-CommitWarningRefusal $p $w) }
 function Commit-Window([string]$msg, [string]$combine = '', [switch]$local) {
-  $d = Expect @('Commit', 'Warning') 90
+  $d = Expect @('Commit', 'Warning', 'Question') 90
   # a name read that times out is a failure in the Commit window like any other below (SPB-200)
   $dName = try { Read-Uia $d Name 'the commit dialog''s name' } catch { Fail (Close-CommitUnpressed $p $d "$($_.Exception.Message)") }
   if ($dName -eq 'Warning') { Refuse-CommitWarning $d }
+  if ($dName -eq 'Question') { Fail (Get-QuestionRefusal $p $d) }   # SPB-294: unsaved changes
   # SPB-200: from the window's arrival to the button press everything is in one try, and any failure there cancels the
   # window first and says whether it closed (ui.ps1 Close-CommitUnpressed): it is never left open with Commit and Push
   # waiting. The ids the spike mapped can be missing (11.12.6): then the window's one message box, and the button by
@@ -170,6 +172,7 @@ $checkout = if ($Mpr) { Split-Path -Parent $Mpr }
 # git in the checkout, read-only. ui.ps1 sets ErrorActionPreference Stop, under which Windows PowerShell 5.1 turns any
 # stderr line from a native command (a warning, "no upstream") into a terminating error: here it's just no answer
 function G { $ErrorActionPreference = 'Continue'; try { & git -C $checkout @args 2>$null } catch { $null } }
+$branch0 = if ($checkout) { G rev-parse --abbrev-ref HEAD }   # the branch the step was asked for on
 function Clashing { (@(G diff --name-only --diff-filter=U 2>$null) | Where-Object { $_ }) -join ', ' }
 # a combine is still open while git has a rebase or a merge in progress
 function Combine-Open {
@@ -185,17 +188,76 @@ function Level {
   $r = (G ls-remote origin "refs/heads/$b" 2>$null) -split '\s' | Select-Object -First 1
   [bool]($h -and $r -and $h -eq $r)
 }
+# Version Control > Push (n commit(s)) and its result: 'pushed', or the step fails. Studio Pro counts the commits to push
+# a little after they're made, and Push is greyed out while it cleans its git store: tried for a minute, every $every s.
+function Push-Here([int]$every = 10) {
+  $until = (Get-Date).AddSeconds(60)
+  while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds $every } }
+  $d = Expect @('Information', 'Question') 180
+  if ((Read-Uia $d Name) -eq 'Question') { Fail (Get-QuestionRefusal $p $d 'push') }
+  $m = Get-Message $d; Close-Message $d
+  if ($m -like '*pushed to the server successfully*') { 'pushed' } else { Fail "unexpected: $m" }
+}
+# SPB-294: Studio Pro cleans its git store every 10th commit (mendix.commits-since-gc). When Rebase complete comes up
+# while that runs, Push without testing closes the window and pushes nothing (11.12.6, 3 times in 4). The combined
+# commits are here and the server has none of them. Pushed with Studio Pro's own Push, so with its own sign-in and never
+# forced, and only when that sends just this: the branch the combine ran on, on top of everything the server has now.
+function Push-Combined([string]$how) {
+  $script:FailNote = ". The work is combined here by $how, not pushed"
+  $b = G rev-parse --abbrev-ref HEAD
+  if ($b -ne $branch0) { Fail "Rebase complete closed without pushing, and the checkout is on $b now, not $branch0, so nothing more was sent" }
+  $h = G rev-parse HEAD
+  $tip = (G ls-remote origin "refs/heads/$b") -split '\s' | Select-Object -First 1
+  if (-not $tip) { Fail "Rebase complete closed, and the server couldn't be asked what it has on $b, so nothing more was sent" }
+  if ($tip -eq $h) { $script:FailNote = ''; return "combined by $how and pushed" }
+  $null = G merge-base --is-ancestor $tip $h
+  if ($LASTEXITCODE -ne 0) { Fail "Rebase complete closed without pushing, and the server's $b has newer work again, so nothing more was sent" }
+  $null = Push-Here 3
+  $script:FailNote = ''
+  "combined by $how and pushed (with Studio Pro's Push: Rebase complete had closed without pushing)"
+}
+# SPB-294: Studio Pro's abort is git's own, and fails while another git process holds .git/index.lock ("Unable to create
+# index.lock: File exists"). Studio Pro says nothing then: its Rebase window goes away and the rebase stays open, with
+# "Abort Rebase" in the bar across its main window (11.12.6; the merge bar has Abort Merge). This presses that, and the
+# same confirmation as the first time. False when there was nothing to press.
+function Abort-Again([string]$how) {
+  if ($how -eq 'merge') {
+    $bar = Merge-Bar; if (-not $bar) { return $false }
+    Press $bar.Abort; $ask = 'Warning'; $yes = 'Yes'
+  } else {
+    $b = Find-Uia ($AE::FromHandle($p.MainWindowHandle)) $Desc (Cond $AE::ControlTypeProperty $CT::Button) "the rebase bar's Abort Rebase button" { (Read-Uia $_ Name) -eq 'Abort Rebase' } -First
+    if (-not $b) { return $false }
+    Press $b; $ask = 'Abort rebase'; $yes = 'Discard changes and abort rebase'
+  }
+  $d = Wait-Dialog $p { (Read-Uia $_ Name) -eq $ask } 15
+  if (-not $d) { return $false }
+  Press (Find-Button $d $yes)
+  $true
+}
+# after the combine's Abort was confirmed: waits until git has nothing open. An abort that failed is one that is still
+# open with no Studio Pro window for 5 s (one that is going keeps its Rebase or Merge window); it is pressed again, 3
+# times at most.
 function Backed-Out([string]$files, [string]$how) {
   if (-not $files) { $files = 'the same files' }
-  $until = (Get-Date).AddSeconds(90)
-  while ((Combine-Open) -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
-  if (Combine-Open) { Fail "CLASH: you and the server both changed $files, and backing the $how out didn't finish: it is still open in Studio Pro for Josh to settle or abort." }
+  $until = (Get-Date).AddSeconds(90); $calm = 0; $tries = 0; $again = 0; $why = ''
+  while ((Combine-Open) -and (Get-Date) -lt $until) {
+    Start-Sleep -Seconds 1
+    $busy = try { [bool]@(Get-Dialogs $p).Count } catch { $true }
+    if ($busy) { $calm = 0; continue }
+    if (++$calm -lt 5 -or $tries -ge 3 -or -not (Combine-Open)) { continue }
+    $calm = 0; $tries++
+    try { if (Abort-Again $how) { $again++; $until = (Get-Date).AddSeconds(90) } } catch { $why = "; pressing it again failed: $($_.Exception.Message)" }
+  }
+  if (Combine-Open) {
+    $tried = if ($again -or $why) { " (its Abort was pressed $($again + 1) times$why)" } else { '' }
+    Fail "CLASH: you and the server both changed $files, and backing the $how out didn't finish$($tried): it is still open in Studio Pro for Josh to settle or abort"
+  }
   Fail "CLASH: you and the server both changed $files, so Studio Pro couldn't combine them by $how. Backed out: the files are as they were before the $how."
 }
 # after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
 # own, e.g. a portal look-up failing) is left alone.
 function Finish-Combine([string]$how, [switch]$local) {
-  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false
+  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false; $shut = 0
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
@@ -203,9 +265,10 @@ function Finish-Combine([string]$how, [switch]$local) {
     # a box during the combine: only the box is cancelled (never Pushing, Rebase complete...), and the combine may
     # still finish (unsettled); what is left open is named
     if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
-    # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit. The merge clash's own Warning
+    # SPB-050: the errors Warning, if Studio Pro asks it during the combine's commit; SPB-294: "The commit has been made,
+    # but updating the app has failed", which ends the combine before it began. The merge clash's own Warning
     # (abort the merge?) only comes after this loop presses Abort, and is answered there.
-    $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -like '*contains errors*' } | Select-Object -First 1
+    $ew = $all | Where-Object { (Read-Uia $_ Name) -eq 'Warning' -and $(try { Get-Message $_ } catch { '' }) -match 'contains errors|updating the app has failed' } | Select-Object -First 1
     if ($ew) { Refuse-CommitWarning $ew }
     $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
     if ($err) {
@@ -229,6 +292,10 @@ function Finish-Combine([string]$how, [switch]$local) {
       $done = $all | Where-Object { (Read-Uia $_ Name) -eq 'Rebase complete' } | Select-Object -First 1
       # pushed, but the window closed without its message: the server's branch is the result
       if ($pushed -and -not $done -and -not (Combine-Open) -and (Level)) { return 'combined by rebase and pushed' }
+      # SPB-294: closed and not pushed. A push that is going keeps its window (Rebase complete, Push changes) until its
+      # message, so five looks with neither, about 4 s, means there is none
+      if ($pushed -and -not (Combine-Open) -and -not ($all | Where-Object { (Read-Uia $_ Name) -in 'Rebase complete', 'Push changes', 'Pushing', 'Rebase', 'Information' })) { $shut++ } else { $shut = 0 }
+      if ($shut -ge 5) { return (Push-Combined 'rebase') }
       # a pull's combine stays here (SPB-047): Finish, not Push without testing
       if ($done -and $local) {
         $f = Find-Button $done 'Finish'
@@ -289,7 +356,10 @@ function Finish-Combine([string]$how, [switch]$local) {
   } until ((Get-Date) -gt $until)
   $open = if (Combine-Open) { " The $($how.ToLower()) is still open in Studio Pro for Josh to settle or abort." } else { '' }
   $said = if ($errSeen) { " Studio Pro said: $errSeen" } else { '' }
-  Fail "the $($how.ToLower()) didn't finish in time; look at Studio Pro.$open$said"
+  # the windows still showing, so nobody has to guess which one it waited on (SPB-294)
+  $left = try { @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Select-Object -Unique) -join ', ' } catch { '' }
+  $showing = if ($left) { " Open in Studio Pro: $left." } else { '' }
+  Fail "the $($how.ToLower()) didn't finish in time; look at Studio Pro.$open$showing$said"
 }
 
 switch ($Step) {
@@ -309,6 +379,8 @@ switch ($Step) {
       if ($s) { Fail (Get-SignInRefusal (Close-AfterSignIn $p -only 'Sign In') -Started) }
       $err = $all | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
       if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
+      $uq = $all | Where-Object { (Read-Uia $_ Name) -eq 'Question' } | Select-Object -First 1
+      if ($uq) { Fail (Get-QuestionRefusal $p $uq 'pull') }   # SPB-294: unsaved changes
       $q = $all | Where-Object { (Read-Uia $_ Name) -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
       # a pull never pushes (SPB-047): the combined result stays here
       if ($q -and $Combine) { Select-Radio $q $Combine; Press (Find-Button $q 'Pull'); Finish-Combine $Combine -local; return }
@@ -389,12 +461,7 @@ switch ($Step) {
     if ($m) { "after revert: $((Read-Uia $m Name)): $(Get-Message $m)"; Close-Message $m } else { 'reverted (uncommitted)' }
   }
   'push' {
-    # Studio Pro counts the commits to push a little after they're made: try for a minute
-    $until = (Get-Date).AddSeconds(60)
-    while ($true) { try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds 10 } }
-    $d = Expect @('Information') 180
-    $m = Get-Message $d; Close-Message $d
-    if ($m -like '*pushed to the server successfully*') { 'pushed' } else { Fail "unexpected: $m" }
+    Push-Here
   }
   'commit' {
     Invoke-Menu $p 'Version Control' 'Commit*'

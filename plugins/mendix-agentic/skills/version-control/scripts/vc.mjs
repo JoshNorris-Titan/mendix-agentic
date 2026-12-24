@@ -41,6 +41,7 @@ import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
+const SAVE_APP = path.join(path.dirname(SP_MERGE), "save-app.ps1");
 // Josh's message is spent for this step as soon as the pass is taken, so a second run started while this one
 // is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
 // git call that throws) gives it back; after announce() it stays, unless Studio Pro's step failed having changed
@@ -147,7 +148,7 @@ function checkPushed(what) {
   const remote = (tryGit("ls-remote", "origin", `refs/heads/${branchNow()}`) ?? "").split(/\s/)[0];
   const note = tryGit("notes", "--ref=mx_metadata", "show", local) ?? "";
   console.log(`${what}; ${branchNow()} at ${local.slice(0, 10)}; ${remote === local ? "level with the server" : `NOT level with the server (server has ${remote.slice(0, 10) || "nothing"})`}; Studio Pro note: ${note ? "yes" : "MISSING"}`);
-  if (remote !== local) process.exit(1);
+  if (remote !== local) { console.log("the work is combined here, not pushed: never commit it again. Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push"); process.exit(1); }
 }
 // after a pull: everything the server had is here, the server's branch is where it was (a pull pushes nothing), and
 // HEAD carries Studio Pro's note
@@ -184,6 +185,8 @@ async function afterSignIn(kind, before, branch, failed, opts = {}) {
 // next step waits for Josh to close it (SPB-243 review)
 const landedOpen = (a, extra = "") => { console.log(`${a.text}.${extra}\n${a.note}`); process.exit(1); };
 const SIGNED_OUT = "Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be open";
+// SPB-294: what to run when Studio Pro stopped a step to ask about unsaved changes (ui.ps1 Get-QuestionRefusal), else ""
+const saveFirst = (failed) => /\bUNSAVED:/.test(failed) ? ` Save the app first: powershell -NoProfile -File "${SAVE_APP}" -Mpr "${mpr}"` : "";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
@@ -193,7 +196,7 @@ const clash = (failed, extra = "") => /CLASH:/.test(failed)
 function stillOpen(failed) {
   const p = (x) => tryGit("rev-parse", "--path-format=absolute", "--git-path", x);
   const open = [p("rebase-merge"), p("rebase-apply")].some((d) => d && fs.existsSync(d)) ? "rebase" : tryGit("rev-parse", "-q", "--verify", "MERGE_HEAD") ? "merge" : null;
-  return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "conflict window's Abort"}).` : null;
+  return open ? `${failed.replace(/^FAILED:\s*/, "")}. A ${open} is STILL OPEN in Studio Pro: nothing was pushed; do nothing else in the checkout. Josh settles or aborts it in Studio Pro (the ${open === "merge" ? "merge bar's Abort Merge" : "Abort Rebase in the bar across its window, or the conflict window's Abort"}).` : null;
 }
 
 // every change on disk, which Studio Pro's Commit takes. -z: paths unquoted, NUL-separated; a rename's entry is
@@ -283,8 +286,10 @@ if (step === "commit") {
     // nothing committed AND nothing (say, older unpushed commits) reached the server
     if (untouched({ before, after: now, open: !!open, clash: !!clashed, failed: r.failed }) && untouched({ before: serverBefore, after: serverNow() })) {
       acting = false;
-      refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again`);
+      refuse(`${r.failed}. Nothing was committed: put right what stopped it, then run the commit again.${saveFirst(r.failed)}`);
     }
+    // SPB-294: the commit is made and its combine never began, so the server is still ahead: a pull comes before the push
+    if (made && !open && /\bNOT-COMBINED:/.test(r.failed)) refuse(`${r.failed}.${kept} Combine it with vc.mjs pull (which doesn't push), then send it with vc.mjs push`);
     refuse(open ?? clashed ?? (made ? `${r.failed}.${kept} Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push` : /didn't finish/.test(r.failed) ? `${r.failed}. No commit yet, but Studio Pro may still make it: a box in Studio Pro (a sign-in, say) holds it until someone answers. Never run the commit again; tell Josh, and check git log after he has dealt with Studio Pro` : `${r.failed}. Nothing was committed`));
   }
   console.log(r);
@@ -320,7 +325,7 @@ if (step === "commit") {
     giveBack(false, r.failed);
     refuse(`${SIGNED_OUT}: ${a.text}. ${a.note}`);
   }
-  if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? r.failed); }
+  if (r.failed) { const open = stillOpen(r.failed); giveBack(!!open, r.failed); refuse(open ?? `${r.failed}${saveFirst(r.failed) && `.${saveFirst(r.failed)}`}`); }
   console.log(r);
   const remote = serverAt();
   if (remote !== git("rev-parse", "HEAD")) giveBack();
@@ -380,7 +385,7 @@ if (step === "commit") {
     const said = (f) => /nothing was committed|may be still open|may still go through/i.test(f) ? "The pull didn't run" : "Nothing was committed and the pull didn't run";
     if (c.failed) refuse(/NO-LOCAL:/.test(c.failed)
       ? `${c.failed.replace(/^FAILED:\s*(NO-LOCAL:\s*)?/, "")}. ${said(c.failed)}: tell Josh; he commits or sets the changes aside himself, then pulls`
-      : `${c.failed}. ${said(c.failed)}`);
+      : `${c.failed}. ${said(c.failed)}.${saveFirst(c.failed)}`);
     if (now === before) refuse("Studio Pro's Commit window closed but no commit was made, so the pull didn't run (if Josh cancelled it, leave it)");
     if (serverNow() !== serverBefore) refuse(`your changes were committed (${now.slice(0, 10)}), but the server's ${branchNow()} moved while that ran; the pull didn't run. Tell Josh before doing anything else`);
     saved = now;
@@ -405,7 +410,7 @@ if (step === "commit") {
   }
   // nothing pulled, nothing left open, not a clash Studio Pro backed out: his ask still stands
   if (r.failed && untouched({ before: headBefore, after: tryGit("rev-parse", "HEAD"), open: !!stillOpen(r.failed), clash: /CLASH:/.test(r.failed), failed: r.failed })) acting = false;
-  if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.${kept}`) ?? `${r.failed}.${kept}`);
+  if (r.failed) refuse(stillOpen(r.failed) ?? clash(r.failed, ` Your ${mine} commit(s) are still here, not pushed.${kept}`) ?? `${r.failed}.${kept}${saveFirst(r.failed)}`);
   console.log(r);
   checkPulled(theirs, serverBefore, both ? `combined with your ${mine} commit(s) by ${pass.combine}` : "");
 } else {

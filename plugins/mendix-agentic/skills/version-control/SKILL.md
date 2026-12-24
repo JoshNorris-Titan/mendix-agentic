@@ -85,6 +85,15 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
 - **His "don't push" still counts.** The guard no longer stops a push or pull, so if Josh says to hold off, or
   declines the prompt for one, don't run it until he says otherwise.
   If a refusal says a rebase or merge is STILL OPEN, do nothing else in the checkout; Josh settles it in Studio Pro.
+- **A commit-and-combine that stops short** (SPB-294) says which of these it was, within seconds or, where it tries
+  again itself, a few minutes at most. Each leaves the work safe:
+  - "The work is combined here ..., not pushed": Studio Pro closed its window without pushing (it does that while it
+    cleans its git store) and pushing with its own Push wasn't safe or didn't work. Run `push`; if the server is ahead,
+    `pull` first. Never commit again. When the second push works, the step simply succeeds and says so.
+  - "NOT-COMBINED": the commit is here; nothing was combined or pushed. Run `pull`, then `push`.
+  - "UNSAVED": Studio Pro asked to save changes first and was answered Cancel; nothing was committed (or pulled, or
+    pushed). Run the save command it gives, then the step again.
+  - An abort after a clash that failed on git's lock is pressed again, three times at most, before it says STILL OPEN.
 - **Only through `vc.mjs`.** Running Studio Pro's scripts (`sp-merge.ps1`, `sp-commit.ps1`) yourself is
   refused outside a hands-off run.
 - **Studio Pro open or closed:** ask Josh to open or close it (`open-studio-pro` opens it). Don't kill

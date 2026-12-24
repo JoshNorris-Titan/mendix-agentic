@@ -26,7 +26,7 @@ function Stop-OnSignIn([switch]$Started) {
 # SPB-050: an app with errors gets a Warning first ("The project contains errors. Do you still want to commit?"), or
 # after the button: answered No, never Yes, and the step fails naming why (ui.ps1 Get-CommitWarningRefusal)
 # (names read with Read-Uia, SPB-095: a .Current getter that times out reads as $null in PowerShell 5.1)
-$dlg = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning' } 90
+$dlg = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 90
 if (-not $dlg) { throw 'No Commit window within 90 s' }
 # From the window's arrival to the button press, every failure cancels the window first and says whether it closed,
 # so it is never left open with Commit and Push waiting (SPB-200; ui.ps1 Close-CommitUnpressed): a UI Automation
@@ -40,6 +40,7 @@ function Get-CommitButton($dlg, [string]$Message) {
     $dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
     if ($dlgName -eq 'Error') { $as = "Studio Pro: $(Get-Message $dlg)"; throw $as }
     if ($dlgName -eq 'Warning') { $as = Get-CommitWarningRefusal $p $dlg; throw $as }
+    if ($dlgName -eq 'Question') { $as = "$(Get-QuestionRefusal $p $dlg). Nothing was committed: save the app (save-app.ps1), then commit again"; throw $as }   # SPB-294
     $changes = (Find-Uia $dlg $Desc $Any "the Commit window's change counts" { (Read-Uia $_ Name) -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { Read-Uia $_ Name }) -join ', '
     "commit window: $changes"
     Set-CommitMessage $dlg $Message

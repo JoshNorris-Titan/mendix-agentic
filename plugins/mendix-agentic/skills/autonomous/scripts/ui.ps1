@@ -208,6 +208,14 @@ function Get-CommitWarningRefusal($p, $w) {
   if ($null -eq $m) {
     return "the step didn't finish: Studio Pro showed a Warning before committing that closed before it could be read or answered here, so whether anything was committed is unknown. Look at Studio Pro and git log before committing again; if it is still open, answer it No"
   }
+  # SPB-294: told after the button, not asked before it: the commit is made, its combine isn't. OK is its only button
+  if ($m -like '*updating the app has failed*') {
+    try { Press (Find-Button $w 'OK') 'the Warning''s OK' } catch {}
+    $until = (Get-Date).AddSeconds(15)
+    while ((& $openNow) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+    $left = if (& $openNow) { '. Its Warning is still open in Studio Pro: press OK there' } else { '' }
+    return "NOT-COMBINED: Studio Pro made the commit but couldn't update the app with the server's newer work, so nothing was combined or pushed (it said: '$($m -replace '\s+', ' ')')$left"
+  }
   $b = try { Find-Button $w 'No' } catch { $null }; if (-not $b) { $b = try { Find-Button $w 'Cancel' } catch { $null } }
   $pressed = $false
   if ($b) { try { Press $b 'the Warning''s No'; $pressed = $true } catch {} }
@@ -224,6 +232,29 @@ function Get-CommitWarningRefusal($p, $w) {
           else { "the step didn't finish: it was NOT answered here (no No or Cancel button could be pressed) and closed on its own, so whether anything was committed is unknown: check git log before committing again" }
   if ($errors) { return "ERRORS: the app has errors and Studio Pro asks whether to commit anyway; $what." }
   "Studio Pro asked before committing: '$m'; $what."
+}
+
+# SPB-294: Studio Pro's Question "The following documents contain unsaved changes. Do you want to save these changes and
+# continue?" (Save and continue / Cancel), seen on 11.12.6 in place of the Commit window. Answered Cancel, so the step it
+# was asked for ($what: commit, pull, push) goes no further; returns the failure to report, on one line (vc.mjs reads
+# one). Any other Question is named and left as it is. Shared by sp-merge.ps1 and sp-commit.ps1.
+function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
+  $raw = try { "$(Get-Message $q)" } catch { '' }; $m = ($raw -replace '\s+', ' ').Trim()
+  if ($m -notlike '*contain unsaved changes*') { return "Studio Pro asks a Question this can't answer: '$m'. It is still open in Studio Pro: answer it there first" }
+  $docs = (($raw -replace '(?s)^.*\?\s*', '').Trim() -split '\s*[\r\n]+\s*') -join ', '
+  $pressed = $false
+  try { Press (Find-Button $q 'Cancel') 'the Question''s Cancel'; $pressed = $true } catch {}
+  # a look that times out counts as still open; a window of the step opening after the Cancel is named too
+  $open = $null; $calm = 0; $until = (Get-Date).AddSeconds(15)
+  do {
+    Start-Sleep -Milliseconds 500
+    $open = try { @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -in 'Question', 'Prepare commit', 'Commit', 'Pull' }) -join ', ' } catch { 'Question' }
+    if ($open) { $calm = 0 } else { $calm++ }
+  } until ($calm -ge 4 -or (Get-Date) -gt $until)
+  $named = if ($docs) { " in $docs" } else { '' }
+  if ($pressed -and -not $open) { return "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. It was answered Cancel, so the $what didn't start" }
+  if (-not $open) { $open = 'Question' }
+  "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. Its $open window is still open in Studio Pro: press Cancel there"
 }
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.
