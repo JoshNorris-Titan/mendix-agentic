@@ -44,3 +44,10 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
 
 ## Follow-ups to file
 - screen-demo's "OLD LIBRARY" warning ignores suffixed version folders. Session start doesn't say when only the starter is behind.
+
+## 2026-12-24, about 01:00
+- No-screen runs on the 12 new versions are done (unchanged code a3c72c4a; results committed on `spb-257-version-runs`, f60d190c).
+  No failures: 11.12.3, .4, .5, .7, .8, .9 and 11.14.0. Failures: 11.13.0 (1), 11.16.0 (4), 11.16.1 (1), 11.17.1 (2), 11.18.0 (11).
+- 11.16.0 and 11.16.1 both fail design/clean: "No placeholder with the name 'Main' found". Sent to SPB-259's agent. 11.16.1 had none of 11.16.0's timeouts.
+- 11.17.1 is being re-run (log `quiet-11.17.1-b.log`).
+- Worktrees removed after merging: SPB-262, SPB-296/274, SPB-256. Asked Josh whether to remove eight older merged ones (five agent-* from 2026-12-18, spb-265, spb-266, spb-279); no answer yet.
