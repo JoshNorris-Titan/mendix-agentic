@@ -28,6 +28,7 @@ try {
     must(path.join(import.meta.dirname, "approve.mjs"), [pathToFileURL(path.join(AUTO, "approvals.mjs")).href, T], "");
     s.env.MENDIX_AUTONOMOUS_RUN = T;
     await reopen(); app("start"); assert.equal(source(), 50); app("stop");
+    const all = must("set-aside.mjs", []).out; assert.match(all, /^NOT THE TICKET'S 50 generated/); assert.match(all, /LOST OUTSIDE THE MARKS in 1 of them.*\n.*GetStraightLineDistance\.js: unit = "KILOMETER"/);
     // the ticket: code in one of the 50, the definition of another
     const f = path.join(s.dir, WAIT), was = fs.readFileSync(f, "utf8"); fs.writeFileSync(f, was.replace("if (delay == null) {", "if (delay == null || Number(delay) < 0) { // SPB-299 ticket")); assert.notEqual(fs.readFileSync(f, "utf8"), was);
     await set("JavaScriptActions$JavaScriptAction", "NanoflowCommons.GetStraightLineDistance", (d) => [[d.$ID, "documentation", "SPB-299: the ticket's new description"]]); await wait(8);
