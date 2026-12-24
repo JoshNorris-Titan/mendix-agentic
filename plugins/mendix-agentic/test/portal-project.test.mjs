@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import * as P from "../lib/portal.mjs";
 import { ACTIONS } from "../lib/portal-actions.mjs";
 import { holdsYes, planned, said, shown, takeYes, words } from "../lib/portal-yes.mjs";
+import { sent as sentMessage } from "./typed-helpers.mjs";
 import { main } from "../skills/portal-access/scripts/portal.mjs";
 import { readSettings } from "../lib/settings.mjs";
 
@@ -107,7 +108,8 @@ async function cli(args, dir) {
 }
 const hookRun = (file, event, env = {}) => { const o = execFileSync(process.execPath, [path.join(PLUGIN, "hooks", file)], { env: { ...process.env, CLAUDE_CODE_ENTRYPOINT: "cli", LOCALAPPDATA: path.join(root, "local"), ...env }, input: JSON.stringify({ session_id: SESSION, ...event }), encoding: "utf8" }); return o ? JSON.parse(o) : null; };
 const guard = (code, ws, dir = ws, cd = "") => hookRun("guard-portal.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command: `${cd}node "${CLI}" run ${code}` }, cwd: ws }, { CLAUDE_PROJECT_DIR: dir });
-const type = (prompt) => hookRun("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt })?.hookSpecificOutput.additionalContext ?? null;
+const typed = () => sentMessage(path.join(root, "session.jsonl"));
+const type = (prompt) => hookRun("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt, ...typed() })?.hookSpecificOutput.additionalContext ?? null;
 
 test("the list: roles, who Josh is, and what each may do per environment, over every page", async () => {
   const { code, out } = await cli(["people"], workspace());
@@ -282,15 +284,15 @@ test("what Josh sends and what Claude may send are read the same way: nothing co
   planned(code, name);
   for (const n of ["", name]) for (const gap of [" ", "\t", "\f", "\v", "\n", "\u00a0", "\u200b", "\u0000", "\ufeff", "\u0085", "\u2028", "\u001b", "\u3000"]) for (const at of [0, 1, 2]) {
     const w = words(code, n).split(" "), text = at === 0 ? gap + w.join(" ") : at === 1 ? w[0] + gap + w.slice(1).join(" ") : w.slice(0, -1).join(" ") + gap + w.at(-1) + gap;
-    shown(S, code, n); assert.equal(said(S, text)?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
+    shown(S, code, n); assert.equal(said(S, text, typed())?.code, code, JSON.stringify(text)); assert.ok(holdsYes({ x: text }), JSON.stringify(text)); assert.ok(takeYes(S, code, n));
   }
 });
 
 test("a yes is taken only for the name it was given with", () => {
   const S = "cccccccc-1111-2222-3333-444444444444", code = "a1b2c3d4e5f7";
-  shown(S, code, "My App"); assert.equal(said(S, `delete My App ${code}`).code, code);
+  shown(S, code, "My App"); assert.equal(said(S, `delete My App ${code}`, typed()).code, code);
   assert.equal(takeYes(S, code, "Other"), false); assert.equal(takeYes(S, code), false); assert.equal(takeYes(S, code, "My App"), true);
-  shown(S, code); said(S, `yes ${code}`); assert.equal(takeYes(S, code, "My App"), false); assert.equal(takeYes(S, code), true);
+  shown(S, code); said(S, `yes ${code}`, typed()); assert.equal(takeYes(S, code, "My App"), false); assert.equal(takeYes(S, code), true);
 });
 
 test("a deletion's code always has a letter and a digit in its first six", async () => {

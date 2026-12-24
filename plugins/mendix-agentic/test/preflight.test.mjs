@@ -9,6 +9,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { sent } from "./typed-helpers.mjs";
+
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOKS = path.join(ROOT, "hooks");
 const SCRIPTS = path.join(ROOT, "skills", "studio-pro-authoring", "scripts");
@@ -70,7 +72,7 @@ function workspace(project = {}) {
   fs.mkdirSync(cfg);
   // the notes of a yes go to this workspace's own folder, never this user's; and Josh types in this session
   const env = { CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: cfg, LOCALAPPDATA: path.join(ws, "local"), CLAUDE_CODE_ENTRYPOINT: "cli", MENDIX_AUTONOMOUS_RUN: "" };
-  const says = (prompt, session) => hook("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", session_id: session, prompt }, env)?.hookSpecificOutput.additionalContext ?? null;
+  const says = (prompt, session, entry) => hook("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", session_id: session, prompt, ...sent(path.join(ws, "session.jsonl"), entry) }, env)?.hookSpecificOutput.additionalContext ?? null;
   return { ws, app, server, cfg, advanceServer, env, says, done: () => fs.rmSync(box, { recursive: true, force: true }) };
 }
 
@@ -807,6 +809,8 @@ test("a typed yes covers the rest of that session, a builder's writes too, but n
     const first = pre("session-1", "t1", builder);
     assert.match(deniedFor(first), /You are a subagent: stop and report this to your parent/); assert.ok(first.systemMessage.includes(wordOf(first)));
     const main = pre("session-1", "t2"); assert.equal(wordOf(main), wordOf(first), "the main session shows the same words"); assert.doesNotMatch(deniedFor(main), /subagent/);
+    w.says(wordOf(first), "session-1", { promptSource: "suggestion_accepted", acceptedSuggestion: true });
+    const accepted = pre("session-1", "t2b", builder); for (const t of [deniedFor(accepted), accepted.systemMessage]) assert.match(t, /was a suggestion that was accepted, not typed/);
     assert.match(w.says(wordOf(first), "session-1"), /isn't proven current is noted.*a builder's too/);
     w.says("carry on with the build", "session-1");   // an ordinary message later doesn't end it
     assert.equal(deniedFor(pre("session-1", "t3", builder)), null); assert.equal(deniedFor(pre("session-1", "t4")), null);

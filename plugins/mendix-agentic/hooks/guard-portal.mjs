@@ -47,12 +47,13 @@ try { plan = readPlan(ws, code); } catch (e) { unread = e.message; }
 if (!found && !plan?.creating) deny(unread ? `${unread} (And this folder isn't a suite project: only a new project is planned and made in one like it.)` : "this isn't run in a suite project.");
 if (!plan?.creating && session && samePlace(session) !== samePlace(ws)) deny(`this session is in ${session}; it doesn't change another project's app.`);
 if (unread) deny(unread);
-if (plan.why && !takeYes(event.session_id, code, plan.typed)) {
+let odd = "";   // why a yes that came in doesn't count
+if (plan.why && !takeYes(event.session_id, code, plan.typed, { transcript: event.transcript_path, refused: (m) => (odd = `${m}\n`) })) {
   if (!shown(event.session_id, code, plan.typed)) deny("Claude Code didn't say which session this is, so Josh's yes can't be tied to it.");
   const change = [`Mendix Portal: ${plan.title}`, `Where: ${plan.where}`, ...plan.says.map((s) => `- ${s}`), `Your yes is needed because ${plan.why}.`].join("\n");
   // not lib.mjs's reply(): waiting for a yes isn't a refusal to log
-  process.stdout.write(JSON.stringify({ systemMessage: `${change}\nTo go ahead, type this once Claude has stopped: ${words(code, plan.typed)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
-    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code, plan.typed)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${change}` } }));
+  process.stdout.write(JSON.stringify({ systemMessage: `${odd}${change}\nTo go ahead, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code, plan.typed)}`, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny",
+    permissionDecisionReason: `WAITING FOR JOSH: nothing was sent. Show him this change and ask him to type exactly \`${words(code, plan.typed)}\` as his whole message, then end your turn. Run the same command again only after he has; any other answer isn't a yes. If he sent it while you were still working, it didn't count: ask him to send it once more.\n${odd}${change}` } }));
   process.exit(0);
 }
 answer({ updatedInput: { ...event.tool_input, command: `${cmd.trimEnd()} ${giveKey(ws, code)}` } });

@@ -148,7 +148,8 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         // his yes belongs to this session and this Studio Pro
         const scope = `${session}|${lockPid ?? "none"}`, code = codeFor("checkout not current", path.resolve(project.checkoutDir), scope);
         if (state.unreachableAllowed !== scope) {
-          if (!stands(event.session_id, code)) { finish(waitForYes(event, code, project, cur.detail || "the server couldn't be asked")); return; }
+          let odd = "";   // why a yes that came in doesn't count
+          if (!stands(event.session_id, code, { transcript: event.transcript_path, refused: (m) => (odd = `${m}\n`) })) { finish(waitForYes(event, code, project, cur.detail || "the server couldn't be asked", odd)); return; }
           state = { ...state, unreachableAllowed: scope };
         }
         notes.push(`Josh allowed writing to a checkout not proven current (${cur.detail}). Say so in the build report.`);
@@ -214,7 +215,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
 }
 
 // The checkout can't be proven current: refused, with the words that let this session's writes go ahead.
-function waitForYes(event, code, project, detail) {
+function waitForYes(event, code, project, detail, odd) {
   const what = `the checkout isn't proven current (${detail}), so nothing was written`;
   if (process.env.MENDIX_AUTONOMOUS_RUN) return { decision: "deny", reason: `BLOCKED: ${what}. In a hands-off run nobody can say yes to writing anyway: stop and report it.` };
   if (!typedIn()) return { decision: "deny", reason: `BLOCKED: ${what}. This session was started by a program, so Josh can't say yes in it.` };
@@ -225,8 +226,8 @@ function waitForYes(event, code, project, detail) {
   const next = event.agent_id
     ? `You are a subagent: stop and report this to your parent word for word. The parent shows Josh the reason and asks him to type exactly \`${words(code)}\` as his whole message in the main session; after that your writes go through.`
     : `Check the connection first (scripts/checkout-current.mjs). To write anyway, show Josh the reason and ask him to type exactly \`${words(code)}\` as his whole message, then end your turn. Send the write again only after he has; any other answer isn't a yes.`;
-  return { decision: "deny", waiting: true, reason: `WAITING FOR JOSH: ${what}. ${next}\n${told}`,
-    show: `${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this once Claude has stopped: ${words(code)}` };
+  return { decision: "deny", waiting: true, reason: `WAITING FOR JOSH: ${what}. ${next}\n${odd}${told}`,
+    show: `${odd}${told}\nTo let this session write anyway, for as long as this Studio Pro stays open, type this yourself once Claude has stopped (a suggestion you accept doesn't count): ${words(code)}` };
 }
 
 if (isMain(import.meta.url)) {

@@ -3,6 +3,10 @@
 // Claude Code's permission box isn't enough on its own: on 2026-12-23 a real restore started though he had pressed nothing;
 // stray input had answered the box (SPB-280).
 //
+// Only a message Josh typed counts (lib/typed-message.mjs, SPB-283): the yes is noted with the message it came in, and when it is
+// about to be used Claude Code's record must say that message was typed, not an accepted suggestion or sent by a program. Input
+// another program types into the terminal looks typed: that can't be told apart.
+//
 // The Portal's change is described here; the other two work the same way, each with a code of its own (codeFor) and a few
 // words saying what the yes is about (about). The one difference: a yes to writes covers the rest of the session (stands).
 //
@@ -11,13 +15,14 @@
 // that order, in the same session, and the guard uses the yes up as it lets the change through (takeYes). The next
 // message the session gets takes it back, and it runs out after ten minutes: one sent while Claude works may not reach the hook. The notes are files outside every project, named <session>.<code>.<shown|yes>.
 // Deleting a project (SPB-269) needs more than a yes: `delete <the project's exact name> <first six of the code>`. Its notes hold that name; others are empty.
-// <session>.<code>.about holds what a yes that isn't the Portal's is about; <session>.<code>.stands is one that covers the session.
+// <session>.<code>.sent holds the message his yes came in. <session>.<code>.about holds what a yes that isn't the Portal's is about; <session>.<code>.stands is one that covers the session.
 // planned.<code>.name is there from the moment a change that needs his words is planned: Claude may not send those words anywhere.
 // Like the keys in lib/portal.mjs they stop mistakes, not a program written to get round them.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { localDir } from "./mendix-token.mjs";
+import { notTyped } from "./typed-message.mjs";
 
 const KEEP_MS = 2 * 60 * 60 * 1000;   // as long as a plan lasts
 const YES_MS = 10 * 60 * 1000;
@@ -73,8 +78,9 @@ export function shown(session, code, name, about) {
   return true;
 }
 /** What Josh sent: null (nothing about a yes), or { word, code }: code null when no shown change has that word, both null when the words
- *  are only part of the message; `needs` the words that change does take, when these were others; `about` as it was shown. Whatever it is, a yes from before is taken back. */
-export function said(session, prompt) {
+ *  are only part of the message; `needs` the words that change does take, when these were others; `about` as it was shown. Whatever it is, a yes from before is taken back.
+ *  `from`: the hook's prompt_id and transcript_path, kept with the yes until it is used. */
+export function said(session, prompt, from = {}) {
   if (!safe(session)) return null;
   const text = flat(prompt), m = text.match(/^["'`]?(?:yes|delete (?<name>\S.*?)) (?<word>[0-9a-f]{6}|[0-9a-f]{12})["'`]?[.!]?$/i);
   const all = notes(), mine = all.filter((n) => n.session === session);
@@ -95,11 +101,19 @@ export function said(session, prompt) {
   const name = nameIn(hits[0].full);
   if (name !== (m.groups.name ?? "")) return { word, code: null, needs: name === null ? null : words(hits[0].code, name) };   // letter for letter
   const about = aboutOf(session, hits[0].code);
+  note(session, hits[0].code, "sent", JSON.stringify({ id: from.prompt_id ?? null, transcript: from.transcript_path ?? null }));
   note(session, hits[0].code, about?.stands ? "stands" : "yes", name);
   return { word, code: hits[0].code, ...(about ? { about } : {}) };
 }
-/** Josh said yes to this change, in this session, after it was shown: true once, and the yes is used up. */
-export function takeYes(session, code, name) {
+// null when Josh typed the message his yes came in, else why it doesn't count
+const untyped = (session, code, transcript) => {
+  let from = {};
+  try { from = JSON.parse(fs.readFileSync(file(session, code, "sent"), "utf8")); } catch { /* no note of it: it can't be checked */ }
+  return notTyped(from.id, [from.transcript, transcript]);
+};
+/** Josh typed yes to this change, in this session, after it was shown: true once, and the yes is used up. One he didn't type is dropped,
+ *  and `refused` gets the reason. `transcript`: the hook's transcript_path. */
+export function takeYes(session, code, name, { transcript, refused } = {}) {
   if (!safe(session)) return false;
   const s = at(file(session, code, "shown")), y = at(file(session, code, "yes"));
   if (s === null || y === null || y < s || Date.now() - y > YES_MS) return false;
@@ -107,12 +121,19 @@ export function takeYes(session, code, name) {
   // taken by renaming it: of two calls at once only one can
   const mine = file(session, code, `used-${process.pid}`);
   try { fs.renameSync(file(session, code, "yes"), mine); } catch { return false; }
-  drop(mine); drop(file(session, code, "shown"));
+  drop(mine);
+  const odd = untyped(session, code, transcript);
+  drop(file(session, code, "sent"));
+  if (odd) { refused?.(odd); return false; }
+  drop(file(session, code, "shown"));
   return at(file(session, code, "yes")) === null;
 }
-/** Josh said a yes that covers the session (about.stands), after it was shown. Not used up and not taken back; like every note it goes after two hours. */
-export function stands(session, code) {
+/** Josh typed a yes that covers the session (about.stands), after it was shown. Not used up and not taken back; like every note it goes after two hours. */
+export function stands(session, code, { transcript, refused } = {}) {
   if (!safe(session)) return false;
   const s = at(file(session, code, "shown")), y = at(file(session, code, "stands"));
-  return s !== null && y !== null && y >= s;
+  if (s === null || y === null || y < s) return false;
+  const odd = untyped(session, code, transcript);
+  if (odd) { drop(file(session, code, "stands")); drop(file(session, code, "sent")); refused?.(odd); }
+  return !odd;
 }

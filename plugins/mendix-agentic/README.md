@@ -240,6 +240,12 @@ PowerShell is refused, and Josh is shown the exact command, its folder and the w
 When he sends them as his whole message, the same command, unchanged, goes through once. The rules are the Portal's: the
 same session, within ten minutes, and his next message takes the yes back.
 
+**Only a message he typed counts** (`lib/typed-message.mjs`, SPB-283), for git, the Portal and writes to an unproven checkout
+alike. Before a yes is used, the guard looks its message up in Claude Code's own record of the session: a suggestion he
+accepted, or a message a program sent, is refused, and he is told to type the words himself. So is a yes whose message can't be found, or one on a
+Claude Code version that doesn't record how a message was sent (2.1.357 does). Limit: input another program types into the
+terminal looks typed.
+
 - It also sees `git -C <path> reset`, `git -c x=y ...`, `git.exe`, a full path, and a command inside `&&`, `;`, `|`,
   `cmd /c`, `bash -c`, `powershell -Command`, `eval`, `$( )`, `xargs`, `ssh` or `node -e`.
 - Forms that can't lose anything need no typed yes, written exactly so: `git stash list`, `git stash show` (also with `-p`,

@@ -8,10 +8,12 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { discards } from "../hooks/git-discard.mjs";
+import { sent } from "./typed-helpers.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "mx-discard-"));
 after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+const LOG = path.join(root, "session.jsonl");
 const S = "0a0a0a0a-1111-2222-3333-555555555555";
 const ENV = { ...process.env, LOCALAPPDATA: path.join(root, "local"), CLAUDE_CODE_ENTRYPOINT: "cli", CLAUDE_PROJECT_DIR: root };
 delete ENV.MENDIX_AUTONOMOUS_RUN;
@@ -21,7 +23,7 @@ const run = (hook, event, env = {}) => {
   return r.stdout ? JSON.parse(r.stdout) : null;
 };
 const guard = (command, more = {}, env) => run("guard-discard.mjs", { hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command }, ...more }, env);
-const type = (prompt, more = {}, env) => run("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt, ...more }, env)?.hookSpecificOutput.additionalContext ?? null;
+const type = (prompt, more = {}, env) => run("portal-yes.mjs", { hook_event_name: "UserPromptSubmit", prompt, ...sent(LOG), ...more }, env)?.hookSpecificOutput.additionalContext ?? null;
 const why = (o) => o?.hookSpecificOutput.permissionDecisionReason ?? null;
 const wordOf = (o) => why(o).match(/exactly `(yes [0-9a-f]{6})`/)?.[1];
 
@@ -109,7 +111,7 @@ test("of several calls at once only one gets the yes", async () => {
   process.env.LOCALAPPDATA = ENV.LOCALAPPDATA;
   const { codeFor, said, shown, takeYes, words } = await import("../lib/portal-yes.mjs"), code = codeFor("x");
   assert.match(code.slice(0, 6), /^(?=.*\d)(?=.*[a-f])/); assert.equal(codeFor("x"), code); assert.notEqual(codeFor("x", ""), code);
-  shown(S, code); said(S, words(code));
+  shown(S, code); said(S, words(code), sent(LOG));
   const taker = `import { takeYes } from ${JSON.stringify(new URL("../lib/portal-yes.mjs", import.meta.url).href)}; process.stdout.write(String(takeYes("${S}", "${code}")));`;
   const got = await Promise.all([1, 2, 3, 4].map(() => new Promise((r) => { let o = ""; const p = spawn(process.execPath, ["--input-type=module", "-e", taker], { env: ENV }); p.stdout.on("data", (d) => (o += d)); p.on("close", () => r(o)); })));
   assert.equal(got.filter((x) => x === "true").length, 1, got.join()); assert.equal(takeYes(S, code), false);
