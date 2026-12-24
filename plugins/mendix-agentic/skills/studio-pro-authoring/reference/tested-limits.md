@@ -171,10 +171,11 @@ On the test apps of **11.12.6 and 11.17.0** (first made in 11.12.2, some modules
 
 | What | Result |
 | --- | --- |
-| When | The first Run Locally after Studio Pro is opened: 50 files under `javascriptsource/*/actions` and `javasource/*/actions`. Not opening the app, not a model change, not Studio Pro's own commit (its window on 11.12.6, `vc_commit` on 11.17.0). |
+| When | The first Run Locally each time Studio Pro is opened, for as long as the committed files are out of date: 50 files under `javascriptsource/*/actions` and `javasource/*/actions`. Not opening the app, not a model change, not Studio Pro's own commit (its window on 11.12.6, `vc_commit` on 11.17.0). |
 | What changes | The text around the hand-written code: header, comments, line ends, `export`, a missing empty `EXTRA CODE` block, the imports Studio Pro needs itself. The `USER CODE` and `EXTRA CODE` text was the same in all 50. `GetStraightLineDistance` lost its default unit, which its module had written outside the marks. |
-| Put back **while that Studio Pro is open** | It takes them for up to date and doesn't write them again, so the next start fails: "Compilation of Java actions failed" (the old Java imports `com.mendix.webui.CustomJavaAction`, which is gone). Close it and open it again: the next start writes them and works. |
+| Put back **while that Studio Pro is open** | It takes them for up to date and doesn't write them again, so the next start fails with a Warning box, "Compilation of Java actions failed". Its details weren't opened, so the cause isn't known (`com.mendix.webui.CustomJavaAction`, which two of the old files import, is in both versions' runtime). Close it and open it again: the next start writes them and works. |
 | Put back, then committed | They aren't in Studio Pro's commit and it doesn't write them again; the next start does. |
+| What a hands-off commit can't leave out | An app whose model can't be read for changes (MPR v1): the `note:` counts and names the files, and the commit holds them. A Java file whose lines outside the marks Studio Pro words differently from the committed one (an older generator, none on the test apps): committed whole. |
 
 ## mf-build's step kinds on 11.12.6 and 11.15.0 (SPB-056, SPB-099, 2026-12-11)
 

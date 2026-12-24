@@ -214,7 +214,8 @@ path that answers the question.
   docs, and deployment files (pipeline and deploy configuration, `Dockerfile`, `.github/`).
 - In a hands-off run, leave out the files `node "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/set-aside.mjs"` lists
   (read-only; run it in the workspace): Studio Pro rewrote them by itself, their hand-written code is unchanged and the
-  run's commit doesn't take them. Say how many under NOTED; they are no finding, against a criterion either.
+  run's commit doesn't take them. Say how many under NOTED; they are no finding, against a criterion either. Text it names under `LOST OUTSIDE THE
+  MARKS` goes under NOTED too, with its file.
 - **None changed: write `TEXT FILES none` and skip the block.** Don't run a review to be told so.
 - Otherwise read each diff line by line: correct against the requirements; every external call
   has its error handling; a Java action's body is no longer the generated stub; nothing hard-codes

@@ -1,66 +1,151 @@
 // Puts back the action files Studio Pro rewrote by itself, so a ticket's commit holds the ticket's work and nothing else
-// (SPB-299). Starting an app whose generated Java and JavaScript action files came from an older Studio Pro (Marketplace
-// modules, mostly) writes them again: the hand-written code stays, the text around it changes. In a hands-off run nobody
-// asked for that, and its commit takes the whole checkout.
-// A file is put back only when all of this holds; anything else is the ticket's and stays as it is:
+// (SPB-299). The first start of an app in a newly opened Studio Pro writes its generated Java and JavaScript action files
+// again where the committed ones are out of date (Marketplace modules, mostly): the hand-written code stays, the text
+// around it changes. In a hands-off run nobody asked for that, and its commit takes the whole checkout.
+// A file is put back only when all of this holds; anything else is the ticket's and is committed whole:
 //   - it is a changed (not new, not deleted) javasource|javascriptsource/<module>/actions/<Action>.java|js that says Mendix generated it
-//   - what Studio Pro keeps when it writes such a file again is the same as in the last commit: the code between the
-//     USER CODE and the EXTRA CODE marks, and the imports, but for the few it adds and drops itself (OWN_IMPORTS)
+//   - the code between the USER CODE and the EXTRA CODE marks is the same as in the last commit, byte for byte but for line ends
+//   - every line outside the marks is accounted for: it was there before, or it is what Studio Pro writes for the same
+//     action (its header, `export async function`, the import of big.js, the action's documentation from the model)
 //   - the action itself (its parameters, return type, name) isn't changed in the model
-// Where the model can't be read, nothing is put back, and the answer says so.
+// So a changed parameter list makes the file the ticket's also when the model's half was committed earlier.
+// What Studio Pro only drops outside the marks (a default value, a constant) doesn't keep a file from going back, but it is
+// named apart: the commit still has that text, the app that was started didn't.
+// Where the model can't be read, nothing is put back, and the answer says so, with the files' names.
 // Every file put back is copied first to <state>/tickets/<ticket>-set-aside/, by its own path (a second, different
-// version beside it as <file>.2).
+// version beside it as <file>.2), and listed in <ticket>-set-aside.json with the commit it goes back to, so that running
+// commit.mjs again after a failure names all of them. That list counts only until the next commit; start.mjs clears it.
 // Only commit.mjs puts them back, as its last step before the commit, never earlier: a Studio Pro that wrote them takes
-// them for up to date and doesn't write them again, and the old ones needn't compile, so the next start in that Studio Pro
-// fails ("Compilation of Java actions failed", 11.12.6 and 11.17.0). A newly opened one writes them again. Until then gate-result.mjs
-// leaves them out of what a result is pinned to, and the reviewers get the list from this command.
+// them for up to date and doesn't write them again, and the next start in that Studio Pro fails ("Compilation of Java
+// actions failed", 11.12.6 and 11.17.0). A newly opened one writes them again. Until then gate-result.mjs records them
+// apart (a changed one makes a result stale), and the reviewers get the list from this command.
 // Usage: node set-aside.mjs     in a hands-off run: names the files its commit will leave out; changes nothing
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeSet } from "../../pre-commit-check/scripts/change-set.mjs";
+import { decode } from "../../studio-pro-authoring/scripts/lib/bson.mjs";
 
 const ACTION = /^(javasource|javascriptsource)\/([^/]+)\/actions\/([^/]+)\.(java|js)$/i;
 const UNIT = { JavaActions$JavaAction: "javasource", JavaScriptActions$JavaScriptAction: "javascriptsource" };
-// the imports Studio Pro's own part of the file needs: it adds and drops these whatever the hand-written code is
-// (seen: 44 files gained big.js on 11.17.0, 2 lost CustomJavaAction)
-const OWN_IMPORTS = /^import (com\.mendix\.(systemwideinterfaces\.core\.(IContext|IMendixObject|IMendixIdentifier|UserAction)|webui\.CustomJavaAction);|\{ Big \} from ["']big\.js["'];?|["']mx-global["'];?)$/;
+// Files are compared as bytes: read as latin1, which loses nothing, so a file that isn't UTF-8 is judged right too.
+// \s would take a byte of a letter like "\u00e0" for a space, so only real spaces are named below.
+const bytes = (s) => Buffer.from(s, "utf8").toString("latin1");
+const tidy = (l) => l.replace(/[ \t\n]+/g, " ").replace(/^ | $/g, "");
+const HEADER = new Set(["This file was generated by Mendix Studio Pro.", "", "WARNING: Only the following code will be retained when actions are regenerated:", "- the import list",
+  "- the code between BEGIN USER CODE and END USER CODE", "- the code between BEGIN EXTRA CODE and END EXTRA CODE", "Other code you write will be lost the next time you deploy the project.",
+  "Special characters, e.g., \u00e9, \u00f6, \u00e0, etc. are supported in comments."].map((l) => tidy(`// ${bytes(l)}`)));
+// what Studio Pro adds to a JavaScript action, and the import it drops from a Java one, whatever the hand-written code is
+// (seen: 38 files gained big.js, 2 lost CustomJavaAction)
+const ADDS = /^import (\{ Big \} from ["']big\.js["']|["']mx-global["']);?$/, DROPS = "import com.mendix.webui.CustomJavaAction;";
 
-// The parts of an action file Studio Pro keeps: { generated, code: [[mark, text], ...], imports }, or null when it isn't one.
-// generated: it carries Studio Pro's own header, which a module's packaged file can lack. An empty block is left out, as
-// a packaged file can lack that too.
-export function keptParts(text) {
-  const t = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
-  const code = [...t.matchAll(/^[ \t]*\/\/ BEGIN (USER|EXTRA) CODE[ \t]*\n([\s\S]*?)^[ \t]*\/\/ END \1 CODE[ \t]*$/gm)].map((m) => [m[1], m[2]]);
+// A file's parts: { code: the marked blocks that aren't empty, imports, notes: its // lines, docs: the lines of its /* */
+// blocks, lines: the rest, "\0USER" where the code goes }, or null when its marks don't pair up
+export function parts(text) {
+  const t = text.replace(/^(\uFEFF|\u00EF\u00BB\u00BF)/, "").replace(/\r\n/g, "\n"), code = [], block = /^[ \t]*\/\/ BEGIN (USER|EXTRA) CODE[ \t]*\n([\s\S]*?)^[ \t]*\/\/ END \1 CODE[ \t]*$/gm;
+  let rest = t.replace(block, (_, kind, body) => { code.push([kind, body]); return kind === "USER" ? "\0USER" : ""; });
   // exactly one pair of each mark at most, and every mark in a pair: anything else isn't a file this can judge
-  const marks = (t.match(/\/\/ (BEGIN|END) (USER|EXTRA) CODE/g) ?? []).length, kinds = code.map(([k]) => k);
+  const kinds = code.map(([k]) => k), marks = (t.match(/\/\/ (BEGIN|END) (USER|EXTRA) CODE/g) ?? []).length;
   if (!kinds.includes("USER") || new Set(kinds).size !== kinds.length || marks !== code.length * 2) return null;
-  const head = t.slice(0, t.search(/^[ \t]*\/\/ BEGIN (USER|EXTRA) CODE/m));
-  const imports = [...head.matchAll(/^import\b[^;"']*(?:;|["'][^"'\n]*["'];?)/gm)].map((m) => m[0].replace(/\s+/g, " "));
-  return { generated: /^\/\/ This file was generated by Mendix/m.test(head), code: code.filter(([, x]) => x.trim()).sort(([a], [b]) => a.localeCompare(b)), imports: imports.filter((i) => !OWN_IMPORTS.test(i)).sort() };
+  const docs = [], notes = [], imports = [], split = (x) => x.split("\n").map(tidy).filter(Boolean);
+  rest = rest.replace(/^[ \t]*\/\*[\s\S]*?\*\/[ \t]*$/gm, (d) => { docs.push(...split(d.replace(/^[ \t]*\/\*+|\*+\/[ \t]*$/g, "").replace(/^[ \t]*\*/gm, ""))); return ""; });
+  rest = rest.replace(/^[ \t]*\/\/.*$/gm, (n) => { notes.push(tidy(n)); return ""; });
+  rest = rest.replace(/^[ \t]*import\b[^;"']*(?:;|["'][^"'\n]*["'];?)[ \t]*$/gm, (i) => { imports.push(tidy(i)); return ""; });
+  return { code: code.filter(([, x]) => x.replace(/[ \t\n]/g, "")).sort(([a], [b]) => a.localeCompare(b)), imports: imports.sort(), notes, docs, lines: split(rest) };
 }
-// now was written by Studio Pro and differs from was only in what it writes itself
-export function rewrittenOnly(was, now) {
-  const a = keptParts(was), b = keptParts(now);
-  return !!a && !!b?.generated && JSON.stringify([a.code, a.imports]) === JSON.stringify([b.code, b.imports]);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// a parameter list's items: split at the commas that aren't in quotes or brackets
+function items(list) {
+  const out = [""]; let depth = 0, quote = "";
+  for (const c of list) {
+    if (quote) { if (c === quote) quote = ""; } else if (/["'`]/.test(c)) quote = c; else if (/[([{]/.test(c)) depth++; else if (/[)\]}]/.test(c)) depth--;
+    if (c === "," && !quote && !depth) out.push(""); else out[out.length - 1] += c;
+  }
+  return out.map(tidy).filter(Boolean);
+}
+// The lines outside the marks, was against now -> what Studio Pro dropped, or null when now has a line that isn't its own
+function jsLost(was, now) {
+  const fn = (lines) => lines.join("\n").match(/^((?:.*\n)*)((?:export )?(?:default )?(?:async )?function) ([^ (]+) ?\(([\s\S]*)\) ?\{\n\0USER\n\}((?:\n.*)*)$/);
+  const a = fn(was), b = fn(now); if (!a || !b || b[1] || b[5] || b[2] !== "export async function" || a[3] !== b[3]) return null;
+  const old = items(a[4]).map((p) => [tidy(p.split("=")[0]), p]), names = items(b[4]);
+  if (!same(old.map(([n]) => n), names)) return null; // other parameters, or a default Studio Pro doesn't write
+  const own = new RegExp(`^export (default ${esc(a[3])}|\\{ ?${esc(a[3])} ?\\});?$`);
+  return [...a[1].split("\n"), ...a[5].split("\n").filter((l) => !own.test(l)), ...old.filter(([n, p]) => n !== p).map(([, p]) => p)].filter(Boolean);
+}
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function javaLost(was, now) {
+  // two spellings that say the same to the compiler
+  const plain = (l) => l.replace(/^@java\.lang\.Override$/, "@Override").replace(/^private final /, "private ");
+  const lost = []; let i = 0;
+  for (const l of was) if (i < now.length && plain(l) === plain(now[i])) i++; else lost.push(l);
+  return i < now.length || lost.some((l) => /^this\./.test(l)) ? null : lost; // "this.x = ..." gone: a parameter was taken away
+}
+// null when now holds anything that isn't Studio Pro's own; else { lost: text outside the marks it dropped, docs: new
+// documentation lines, which must be the model's to be its own }
+export function rewrittenOnly(was, now, js = !/^[ \t]*package /m.test(now)) {
+  const a = parts(was), b = parts(now);
+  if (!a || !b?.notes.includes("// This file was generated by Mendix Studio Pro.") || !same(a.code, b.code)) return null;
+  const add = (l) => js && ADDS.test(l), drop = (l) => add(l) || (!js && l === DROPS && !b.imports.includes(l));
+  if (!same(a.imports.filter((l) => !drop(l)), b.imports.filter((l) => !add(l)))) return null;
+  if (b.notes.some((l) => !HEADER.has(l) && !a.notes.includes(l))) return null;
+  const lost = (js ? jsLost : javaLost)(a.lines, b.lines); if (!lost) return null;
+  const names = js ? items(b.lines.join("\n").match(/\(([\s\S]*)\) ?\{\n\0USER/)[1]) : [], docs = [];
+  for (const l of b.docs) if (!a.docs.includes(l)) {
+    // @param {type} name - text, and @returns {type} text: written from the action's parameters
+    const m = l.match(/^@(param|returns?) \{.*?\}(?: ([^ ]+))?(?: - (.*))?$/), own = m && (m[1] !== "param" || names.includes(m[2]?.replace(/^\[|\]$/g, ""))); // [x]: an optional one
+    if (!own) docs.push(l); else if (m[3] && !a.docs.some((x) => x.endsWith(` - ${m[3]}`))) docs.push(m[3]);
+  }
+  return { lost: [...lost, ...a.notes.filter((l) => !HEADER.has(l) && !b.notes.includes(l))], docs };
 }
 
 const git = (dir, args, opts = {}) => execFileSync("git", ["-C", dir, "--literal-pathspecs", "-c", "core.quotepath=off", ...args], { maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "pipe"], ...opts });
 
-// The changed action files that are Studio Pro's own rewriting: { files, why }; why: they couldn't be told apart, so none is named
+// each file as the last commit has it, from one git process: Map file -> bytes as text
+function committed(checkout, files) {
+  if (!files.length) return new Map();
+  const out = git(checkout, ["cat-file", "--batch"], { input: files.map((f) => `HEAD:./${f}\n`).join("") }), map = new Map(); let at = 0;
+  for (const f of files) {
+    const end = out.indexOf(10, at), size = Number(out.toString("latin1", at, end).match(/^[0-9a-f]+ blob (\d+)$/)?.[1] ?? NaN);
+    if (Number.isNaN(size)) throw new Error(`git couldn't read ${f} in the last commit`);
+    map.set(f, out.toString("latin1", end + 1, end + 1 + size)); at = end + 1 + size + 1;
+  }
+  return map;
+}
+// every text line of the model's actions, by "<source folder>/<name>": where Studio Pro takes an action's documentation from
+function modelTexts(checkout) {
+  const by = new Map(); let found = "";
+  try { found = git(checkout, ["grep", "-l", "-z", "-F", "--untracked", ...Object.keys(UNIT).flatMap((t) => ["-e", t]), "--", "mprcontents"], { encoding: "utf8" }); } catch (e) { if (e.status !== 1) throw e; }
+  for (const f of found.split("\0").filter(Boolean)) {
+    const u = decode(fs.readFileSync(path.join(checkout, f))), dir = UNIT[u.$Type]; if (!dir) continue;
+    const key = `${dir}/${u.Name}`.toLowerCase(), set = by.get(key) ?? new Set(); by.set(key, set);
+    (function walk(v) { if (typeof v === "string") for (const l of v.split(/\r?\n/)) set.add(tidy(bytes(l))); else if (v && typeof v === "object" && !ArrayBuffer.isView(v)) Object.values(v).forEach(walk); })(u);
+  }
+  return by;
+}
+
+// The changed action files that are Studio Pro's own rewriting: { files, lost, why, unsure }. lost: { file: [text] } it
+// dropped outside the marks; why: the model can't be read, so none is named in files, and unsure has those it may be
 export async function rewritten(checkout) {
   const changed = git(checkout, ["diff", "--relative", "--no-renames", "--name-only", "--diff-filter=M", "-z", "HEAD"], { encoding: "utf8" }).split("\0").filter((f) => ACTION.test(f));
-  const same = changed.filter((f) => rewrittenOnly(git(checkout, ["show", `HEAD:./${f}`], { encoding: "utf8" }), fs.readFileSync(path.join(checkout, f), "utf8")));
-  if (!same.length) return { files: [], why: null };
-  let units;
-  try { ({ units } = await changeSet({ checkoutDir: checkout })); } catch (e) { return { files: [], why: `the model's changes can't be read (${e.message})` }; }
-  const lost = units.find((u) => !u.type); if (lost) return { files: [], why: `the model's changes can't be read (${lost.details.join("; ")})` };
+  const was = committed(checkout, changed), found = new Map();
+  for (const f of changed) { const r = rewrittenOnly(was.get(f), fs.readFileSync(path.join(checkout, f), "latin1"), /\.js$/i.test(f)); if (r) found.set(f, r); }
+  const none = (e) => ({ files: [], lost: {}, unsure: [...found.keys()], why: `the model's changes can't be read (${e})` });
+  if (!found.size) return { files: [], lost: {}, unsure: [], why: null };
+  let units, texts = new Map();
+  try { ({ units } = await changeSet({ checkoutDir: checkout })); } catch (e) { return none(e.message); }
+  const unread = units.find((u) => !u.type); if (unread) return none(unread.details.join("; "));
+  if ([...found.values()].some((r) => r.docs.length)) try { texts = modelTexts(checkout); } catch (e) { return none(e.message.split("\n")[0]); }
   // the ticket changed the action itself: the new text around its code is the ticket's. By name alone where its module isn't known
   const actions = units.filter((u) => UNIT[u.type]).map((u) => [UNIT[u.type], u.module?.toLowerCase(), u.name.toLowerCase()]);
-  const theirs = (f) => { const [, dir, mod, name] = f.toLowerCase().match(ACTION); return actions.some(([d, m, n]) => d === dir && n === name && (!m || m === mod)); };
-  return { files: same.filter((f) => !theirs(f)), why: null };
+  const own = (f) => { const [, dir, mod, name] = f.toLowerCase().match(ACTION), text = texts.get(`${dir}/${name}`);
+    return !actions.some(([d, m, n]) => d === dir && n === name && (!m || m === mod)) && found.get(f).docs.every((l) => text?.has(l)); };
+  const files = [...found.keys()].filter(own);
+  return { files, lost: Object.fromEntries(files.filter((f) => found.get(f).lost.length).map((f) => [f, found.get(f).lost])), unsure: [], why: null };
 }
+// what each of them holds now, for a result to be pinned to: { file: sha256 }
+export const contents = (checkout, files) => Object.fromEntries(files.map((f) => [f, createHash("sha256").update(fs.readFileSync(path.join(checkout, f))).digest("hex")]));
 
 // a copy of the file as it is, kept by its path; one already kept with the same bytes is enough
 function keepCopy(from, to) {
@@ -76,17 +161,28 @@ export function named(files) {
   const by = new Map(); for (const f of files) { const d = path.posix.dirname(f); by.set(d, [...(by.get(d) ?? []), path.posix.basename(f)]); }
   return [...by].map(([d, n]) => `  ${d}: ${n.join(", ")}`).join("\n");
 }
-const noneBack = (why) => `note: some Java or JavaScript action files changed only around their hand-written code, but ${why}, so none is left out and the commit holds them`;
-// Copies, puts back, checks. -> { files, lines }: lines is what to print ([] when there was nothing)
+const noneBack = ({ why, unsure }) => `note: ${unsure.length} Java or JavaScript action file(s) may be Studio Pro's own rewriting, but ${why}, so none is left out and the commit holds them\n${named(unsure)}`;
+// the text outside the marks that Studio Pro dropped: the commit keeps it, but a person should know the running app lacked it
+const lostLines = (lost) => Object.keys(lost).length ? [`LOST OUTSIDE THE MARKS in ${Object.keys(lost).length} of them: Studio Pro dropped this text, which only the committed file still has; the app was started without it\n${Object.entries(lost).map(([f, l]) => `  ${f}: ${l.map((x) => Buffer.from(x, "latin1").toString("utf8")).join(" | ")}`).join("\n")}`] : [];
+const changedNow = (checkout, files) => { const now = new Set(git(checkout, ["diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD"], { encoding: "utf8" }).split("\0")); return files.filter((f) => now.has(f)); };
+export const listFile = (copies) => `${copies}.json`;
+// Copies, puts back, checks. -> { files, lines }: files is every one left out of the coming commit, those an earlier,
+// failed try put back included; lines is what to print ([] when there was nothing). A failure's putBack: those that did go back
 export async function setAside(checkout, copies) {
-  const { files, why } = await rewritten(checkout);
-  if (why) return { files: [], lines: [noneBack(why)] };
-  if (!files.length) return { files: [], lines: [] };
-  for (const f of files) keepCopy(path.join(checkout, f), path.join(copies, f));
-  git(checkout, ["restore", "--source=HEAD", "--staged", "--worktree", "--pathspec-from-file=-", "--pathspec-file-nul"], { input: files.join("\0") });
-  const left = git(checkout, ["diff", "--relative", "--name-only", "-z", "HEAD"], { encoding: "utf8" }).split("\0").filter((f) => files.includes(f));
-  if (left.length) throw new Error(`${left.length} generated file(s) Studio Pro rewrote couldn't be put back: ${left.join(", ")}`);
-  return { files, lines: [`SET ASIDE ${files.length} generated file(s) Studio Pro rewrote by itself; the ticket's commit leaves them out. Their hand-written code is the same as in the last commit; the rewritten files are kept in ${copies}\n${named(files)}`] };
+  const r = await rewritten(checkout), head = git(checkout, ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+  if (r.why) return { files: [], lines: [noneBack(r)] };
+  let before = null; try { before = JSON.parse(fs.readFileSync(listFile(copies), "utf8")); } catch {}
+  if (before?.head !== head) before = { files: [], lost: {} }; // an earlier commit's
+  const still = new Set(changedNow(checkout, before.files)), files = [...new Set([...before.files.filter((f) => !still.has(f)), ...r.files])].sort();
+  const lost = Object.fromEntries(Object.entries({ ...before.lost, ...r.lost }).filter(([f]) => files.includes(f)));
+  if (!files.length) return { files, lines: [] };
+  for (const f of r.files) keepCopy(path.join(checkout, f), path.join(copies, f));
+  fs.mkdirSync(path.dirname(copies), { recursive: true }); fs.writeFileSync(listFile(copies), `${JSON.stringify({ head, files, lost }, null, 1)}\n`);
+  let failed = null;
+  if (r.files.length) try { git(checkout, ["restore", "--source=HEAD", "--staged", "--worktree", "--pathspec-from-file=-", "--pathspec-file-nul"], { input: r.files.join("\0") }); } catch (e) { failed = `${e.stderr ?? e.message}`.trim(); }
+  const left = changedNow(checkout, r.files);
+  if (failed || left.length) throw Object.assign(new Error(`${left.length} of ${files.length} generated file(s) Studio Pro rewrote couldn't be put back${left.length ? `: ${left.join(", ")}` : ""}${failed ? ` (${failed})` : ""}`), { putBack: files.filter((f) => !left.includes(f)) });
+  return { files, lines: [`SET ASIDE ${files.length} generated file(s) Studio Pro rewrote by itself; the ticket's commit leaves them out. Their hand-written code is the same as in the last commit; the rewritten files are kept in ${copies}\n${named(files)}`, ...lostLines(lost)] };
 }
 export const copiesFor = (cfg, ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-set-aside`);
 
@@ -95,8 +191,10 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     // only a run's commit leaves them out; anyone else's (vc.mjs, Studio Pro) takes every changed file
     if (!process.env.MENDIX_AUTONOMOUS_RUN) console.log("not a hands-off run: a commit here takes every changed file, so none is left out");
     else {
-      const { cfg } = await import("./approvals.mjs"), { files, why } = await rewritten(cfg.checkout);
-      console.log(why ? noneBack(why) : files.length ? `NOT THE TICKET'S ${files.length} generated file(s) Studio Pro rewrote by itself, their hand-written code unchanged; commit.mjs leaves them out\n${named(files)}` : "no generated file was rewritten by itself");
+      const { cfg } = await import("./approvals.mjs"), r = await rewritten(cfg.checkout);
+      if (r.why) console.log(noneBack(r));
+      else if (!r.files.length) console.log("no generated file was rewritten by itself");
+      else for (const l of [`NOT THE TICKET'S ${r.files.length} generated file(s) Studio Pro rewrote by itself, their hand-written code unchanged; commit.mjs leaves them out\n${named(r.files)}`, ...lostLines(r.lost)]) console.log(l);
     }
   } catch (e) { console.error(`FAILED: ${e.message}`); process.exit(1); }
 }

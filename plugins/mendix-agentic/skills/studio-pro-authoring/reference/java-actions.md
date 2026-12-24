@@ -45,8 +45,9 @@ definition goes back to step 1.
   (and the `EXTRA CODE` block). Anything else is overwritten.
 - When the definition changes, the stub is regenerated when Studio Pro next deploys or runs.
   Until then the file on disk can disagree with the model `(seen on 11.12.2; re-check)`.
-- **The first start on another Studio Pro version can rewrite every module's action files**, nothing asked: the text
-  around the hand-written code only (`tested-limits.md`, *Action files a start rewrites*). Don't put them back while that Studio Pro is open.
+- **The first start of the app each time Studio Pro is opened rewrites the action files that are out of date in the
+  checkout**, nothing asked, on the same version too, until the rewritten ones are committed: the text around the hand-written code
+  only (`tested-limits.md`, *Action files a start rewrites*). Don't put them back while that Studio Pro is open.
 - JavaScript actions: `/jsactions/<module, lowercase>/actions/<ActionName>.js`, readable and
   writable with the connection's `read_file` / `write_file`.
 - JARs land in `vendorlib` after Studio Pro syncs dependencies. Pin a library to the version the

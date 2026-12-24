@@ -48,4 +48,5 @@ const state = { ticket, checkout: cfg.checkout, restore: git("rev-parse", "HEAD"
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, `${ticket}.json`), JSON.stringify(state, null, 2) + "\n");
 fs.writeFileSync(cfg.currentTicketFile, ticket);
+fs.rmSync(path.join(dir, `${ticket}-set-aside.json`), { force: true }); // an earlier try's list (set-aside.mjs)
 console.log(`started ${ticket}: restore point ${state.restore.slice(0, 10)} on ${state.branch}`);

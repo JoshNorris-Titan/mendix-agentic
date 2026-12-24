@@ -39,12 +39,13 @@ import { fingerprint } from "./gate-result.mjs";
 import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
-import { copiesFor, rewritten, setAside } from "./set-aside.mjs";
+import { contents, copiesFor, rewritten, setAside } from "./set-aside.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const MX = cfg.mx; // MENDIX_MX when set, else the install folder's (lib/mx-path.mjs)
-const refuse = (msg) => { console.error(`REFUSED: ${msg}`); process.exit(1); };
+let after = ""; // what a refusal adds once generated files were put back
+const refuse = (msg) => { console.error(`REFUSED: ${msg}${after}`); process.exit(1); };
 const ticket = currentTicket();
 if (!ticket) refuse("no current ticket (start.mjs)");
 const want = `ticket/${ticket}`;
@@ -115,10 +116,13 @@ if (viaStudioPro) {
 }
 if (!git("status", "--porcelain")) refuse("nothing to commit");
 // The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count
-const now = fingerprint(cfg.checkout, (await rewritten(cfg.checkout)).files);
+const own = (await rewritten(cfg.checkout)).files, now = fingerprint(cfg.checkout, own), held = contents(cfg.checkout, own);
 if (now === git("rev-parse", "HEAD^{tree}")) refuse("nothing to commit: the only changes are generated files Studio Pro rewrote by itself");
 const stale = GATES.filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
+// nor on a generated file that was already written again then and has changed since; one a later start wrote is fine
+const edited = own.filter((f) => GATES.some((g) => gates[`${g}_own`]?.[f] && gates[`${g}_own`][f] !== held[f]));
+if (edited.length) refuse(`${GATES.filter((g) => edited.some((f) => gates[`${g}_own`]?.[f] && gates[`${g}_own`][f] !== held[f])).map((g) => GATE_NAMES[g]).join(" and ")} passed before ${edited.join(", ")} changed; run it again`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
 if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
 const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
@@ -126,7 +130,13 @@ if (check.error) refuse(`mx check didn't run: ${check.error}`);
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${check.out.split("\n").slice(-8).join("\n")}`);
 console.log(`mx check: ${check.out.split("\n").pop()}`);
 
-try { for (const l of (await setAside(cfg.checkout, copiesFor(cfg, ticket))).lines) console.log(l); } catch (e) { refuse(`${e.message}. Nothing was committed or pushed`); }
+const copies = copiesFor(cfg, ticket), putBack = (files) => { if (files.length) after = `\nBefore this, ${files.length} generated file(s) Studio Pro rewrote were put back as the last commit has them: ${files.join(", ")}. The rewritten ones are kept in ${copies}.${viaStudioPro
+  ? " Studio Pro is still open and won't write them again: close it and open it again (close-app.ps1, then open-app.ps1) before the app is started, or that start fails (Compilation of Java actions failed)." : ""}`; };
+try { const r = await setAside(cfg.checkout, copies); for (const l of r.lines) console.log(l); putBack(r.files); } catch (e) { putBack(e.putBack ?? []); refuse(`${e.message}. Nothing was committed or pushed`); }
+// a step that fails from here on (a commit hook, the push, Studio Pro's window) is refused too, so that it says the above
+const was = git("rev-parse", "HEAD");
+process.on("uncaughtException", (e) => { let at = was; try { at = git("rev-parse", "HEAD"); } catch {}
+  refuse(`${e.message.trim()}\n${at === was ? "No commit was made" : `The commit ${at.slice(0, 10)} was made here; check that it reached the remote`}`); });
 
 const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {

@@ -31,7 +31,8 @@
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
 // box-commit refuses a result recorded before the app last changed. The generated action files Studio Pro rewrote by itself
 // count as they are in the last commit (set-aside.mjs, SPB-299): commit.mjs puts them back, so a start between two
-// results, which writes them again, doesn't make the first one stale.
+// results, which writes them again, doesn't make the first one stale. What each held is recorded beside the result
+// (<role>_own), and commit.mjs refuses one that has changed since.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -39,7 +40,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES, GATES_VERSION, GATE_NAMES } from "./gates-file.mjs";
-import { rewritten } from "./set-aside.mjs";
+import { contents, rewritten } from "./set-aside.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -110,7 +111,7 @@ if (cli) {
       }
     }
     // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
-    const own = (await rewritten(cfg.checkout)).files, tree = fingerprint(cfg.checkout, own);
+    const own = (await rewritten(cfg.checkout)).files, tree = fingerprint(cfg.checkout, own), held = contents(cfg.checkout, own);
     if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result; commit.mjs leaves them out`);
     if (gate === "qa-tester" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
@@ -120,13 +121,13 @@ if (cli) {
       const r = mx.missing ? { status: null, error: new Error(mx.missing) } : spawnSync(mx.mx, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
-      else if (fingerprint(cfg.checkout, own) !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
+      else if (fingerprint(cfg.checkout, own) !== tree || JSON.stringify(contents(cfg.checkout, own)) !== JSON.stringify(held)) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
       else console.log(`mx check: ${last}`);
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     // a file from an older version is started afresh, so an old result can never stand in for another role's
     const gates = old && old.version === GATES_VERSION ? old : { version: GATES_VERSION };
-    Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
+    Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree, [`${gate}_own`]: held });
     if (note) gates[`${gate}_note`] = note; else delete gates[`${gate}_note`];
     fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
     console.log(`${ticket} ${GATE_NAMES[gate]}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);
