@@ -91,7 +91,7 @@ const save = (t, state, menu) => {
   const d = scripts(t, state, menu);
   // the real AutomationElement lookup of the File menu has no window here; the script only tries to close it
   const r = run(["-File", path.join(d, "save-app.ps1"), "-Mpr", path.join(d, "App.mpr"), "-StateDir", d]);
-  return { ...r, recorded: fs.existsSync(path.join(d, "save-attempt.json")) };
+  return { ...r, recorded: fs.existsSync(path.join(d, "save-attempt.json")), nothingToSave: fs.existsSync(path.join(d, "save-attempt.json")) && JSON.parse(fs.readFileSync(path.join(d, "save-attempt.json"), "utf8").replace(/^\uFEFF/, "")).nothingToSave };
 };
 
 test("save-app.ps1, disconnected: NOT SAVED, never 'carry on', and not recorded as an attempt", { skip: !win }, (t) => {
@@ -106,6 +106,7 @@ test("save-app.ps1, locked: the menu is still used", { skip: !win }, (t) => {
   const r = save(t, "locked", "function Invoke-Menu { Start-Sleep -Milliseconds 50; (Get-Item $Mpr).LastWriteTimeUtc = (Get-Date).AddMinutes(1).ToUniversalTime() }");
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^saved: .*by File > Save All/);
+  assert.equal(r.nothingToSave, false);
   assert.equal(r.recorded, true);
 });
 
@@ -121,6 +122,7 @@ test("save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-ou
   const g = save(t, "locked", locked("File > Save All* is disabled"));
   assert.equal(g.status, 2, g.stderr);
   assert.match(g.stdout, /^not confirmed: .*greyed out.*nothing unsaved/);
+  assert.equal(g.nothingToSave, true);
   assert.equal(g.recorded, true);
 });
 

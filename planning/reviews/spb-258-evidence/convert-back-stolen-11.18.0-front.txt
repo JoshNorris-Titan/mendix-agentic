@@ -1,0 +1,23 @@
+21:44:56.651 front: 7216 'SPB-191, 192, 193 Gate 1: updates and a failure log - Google Chrome' Chrome_WidgetWin_1
+21:45:45.293 stealer waits
+21:45:52.661 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:46:29.700 front: 6764 '' HwndWrapper[studiopro;;0a76e3e1-263b-41a3-975c-557bd54d62d2
+21:46:29.796 front: 17348 'Some other window' HwndWrapper[DefaultDomain;Pipeline Execution Thread;10cd470
+21:46:29.806 stealer: menu was open, own window to the front: True
+21:46:31.858 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:46:31.863 stealer: closed
+21:46:39.835 front: 6764 '' HwndWrapper[studiopro;;08ccabb5-40f6-4d38-b919-582489bee22c
+21:46:41.085 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:46:41.133 front: 6764 'Progress' HwndWrapper[studiopro;;211c9b6c-97c6-49ac-b4b3-0d78988ee526
+21:46:41.194 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:47:18.968 stealer waits
+21:48:04.547 front: 6764 '' HwndWrapper[studiopro;;0c72ec3b-045f-4ba2-b26d-067f721e4167
+21:48:04.624 stealer: menu was open, own window to the front: False
+21:48:04.802 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:48:06.661 stealer: closed
+21:48:14.900 front: 6764 '' HwndWrapper[studiopro;;d07cb91f-ffe7-49b5-bd58-ade36b750964
+21:48:16.450 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:48:16.501 front: 6764 'Progress' HwndWrapper[studiopro;;44442a30-2a6f-44b9-8bf0-256c37b57d15
+21:48:16.551 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
+21:48:16.611 front: 6764 'Progress' HwndWrapper[studiopro;;bb6d62bf-9c3b-4070-b241-25067117347a
+21:48:16.656 front: 6764 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;5cfd2238-769b-446b-bf03-d2dac1687f18
