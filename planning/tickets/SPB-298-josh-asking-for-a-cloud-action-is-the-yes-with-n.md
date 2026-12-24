@@ -32,3 +32,5 @@ Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can
 - 2026-12-23: built on branch `spb-298-asking-is-the-yes`, on top of the unreleased backups work (`worktree-spb-267-cloud-backups`). Not merged, not released.
 - 2026-12-23: every test on `d2e27730`: suite 1603 pass, 1 fail, 7 skipped; starter and planning tools 102 pass. The one failure, `(round 2) only older unpushed commits rebased and pushed` in after-sign-in.test.mjs, passes 3 of 3 alone and is not touched by this branch: it looks like timing on a busy machine.
 - 2026-12-23: not yet tried in a live session, from the laptop or in the desktop app.
+- 2026-12-23: two more fresh reviews (6 and 5 findings, all fixed in 8995ade3 and c50c9c48), main merged in at 6b954d1c. Every test on `c50c9c48`: suite 1626 pass, 1 fail, 7 skipped; starter and planning tools 115 pass. The failure, screen-demo-live's `the cut video lines up with the subtitles`, passes alone (video timing on a busy machine).
+- Known limit: a call-off Claude has read, in words the guard doesn't know, is Claude's to understand. An unread one always stops the change.
