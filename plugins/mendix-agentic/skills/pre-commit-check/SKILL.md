@@ -70,7 +70,7 @@ fixes are in; a test written for logic the review is about to change is wasted.
 ## L. Lint and the project's own checks
 
 One script runs what stops a commit, in order: lint when `lint.enabled`, then each of the project's
-`preCommit.checks`. It reads the saved model, so on 11.12 it needs the save first.
+`preCommit.checks`. It reads the saved model, so where writes don't save themselves it needs the save first.
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/project-checks.mjs" [--base <commit>]
@@ -115,7 +115,7 @@ if the Release Manager has already given it, point at that one).
 
 ## Running the tests
 
-Not on a project with `tests.unit: false`. The app must be running with the change in it (on 11.15 and 11.17 it is saved, so a run picks it up):
+Not on a project with `tests.unit: false`. The app must be running with the change in it (once it is saved, a run picks it up):
 `execute_handler` → `mendix_app` where `allowRunApp` allows, then
 
 ```

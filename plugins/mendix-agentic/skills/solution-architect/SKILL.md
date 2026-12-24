@@ -37,7 +37,7 @@ message, since Josh hasn't seen them.
 ## Write the plan file
 
 1. **Investigate read-only first**: the live model over the connection for every document the
-   change might touch. Disk matches the model on 11.15, but the connection is the source of truth.
+   change might touch. Disk matches the model where writes save themselves, but the connection is the source of truth.
    When the change involves accounts, roles or who sees what, also read Project Security (demo
    users, their roles, guest access) and say what is there.
 2. **The plan file is `work/plans/<TICKET>.md`** in the workspace (no ticket: a short kebab-case

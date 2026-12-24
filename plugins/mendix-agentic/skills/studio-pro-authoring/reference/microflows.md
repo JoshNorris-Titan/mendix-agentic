@@ -22,9 +22,9 @@ in up to three passes): read `studio-pro-11.17.md`, *Microflows* (on 11.18 `stud
 ## The 11.15 create sequence (used for every flow on Ameristar Orion X, 11.15.0)
 
 The constructor and the persisted element are different shapes. Constructors are shells:
-`Microflows$ActionActivity` takes only `x`, `y`, `caption` (on 11.12.6 the position is
-`relativeMiddlePoint: {x, y}`; `x` and `y` are ignored there and every object lands at 0,0, SPB-056; 11.12.2 is
-untried);
+`Microflows$ActionActivity` takes only `x`, `y`, `caption` (on 11.12.2 to 11.12.9 the position is
+`relativeMiddlePoint: {x, y}`; `x` and `y` are ignored there and every object lands at 0,0, SPB-056. From 11.13.0 to 11.16.1 it is
+`x` and `y`. `mf-build.mjs` sends the project's own);
 `EndEvent` has no return value; `ExclusiveSplit` has no condition. So:
 
 1. Create the outline: parameters, start/end events, activity shells, splits, merges, flows.
@@ -66,7 +66,7 @@ Traps in the two shapes:
   out and had landed anyway; re-read and classify, never re-send.
 
 Where the starter's placement goes in a create (shorthand: `[...]` stands for the rest of
-`documentContent`, built per the schema). This is 11.15's shape; on 11.12.x `returnType` is an object,
+`documentContent`, built per the schema). This is the shape of 11.13.0 to 11.16.1; on 11.12.2 to 11.12.9 `returnType` is an object,
 `{"type": "Void"}` (a string is refused; `mf-build.mjs --version` builds either, SPB-055):
 
 ```text
@@ -122,16 +122,16 @@ silently. No `Events` folder: there are no event handlers.
   11.12 to 11.17 it can't read or write them.
 - Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
   decide what you report.
-- Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17.0 to 11.18.0 (the guard checks
+- Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17.0 and 11.18.0 (the guard checks
   first); on any other version the `version-control` skill (`vc.mjs`).
 
 ## After the write
 
 1. `ped_check_errors` with
    `filters: {documentType: "Microflows$Microflow", documentNamePrefix: "Main.SUB_Order_RecalculateTotal"}`
-   on 11.15.x, or
+   where the check takes `filters`, or
    `documents: [{documentType: "Microflows$Microflow", documentName: "Main.SUB_Order_RecalculateTotal"}]`
-   on 11.12.x. One document per check gives exact paths. See `expressions-and-errors.md` for what the
+   where it takes `documents` (the tool's input schema says which). One document per check gives exact paths. See `expressions-and-errors.md` for what the
    messages mean and the one-fix rule.
 2. Lay out the canvas with the `mendix-microflow-format` skill. Pass this app's port (the
    skill's default is another project's). It was written against 11.12.2 shapes

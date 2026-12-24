@@ -163,15 +163,15 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 - **Committing through Studio Pro.** When `autonomous.commitVia` is `studio-pro` (a project whose
   command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
   so Studio Pro must be open: after `gate-result.mjs qa-tester`, open it again
-  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. On 11.12 and 11.15, if Studio Pro
+  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. Where it goes through Studio Pro's Commit window (every version but 11.17.0 and 11.18.0), if Studio Pro
   asks "The project contains errors. Do you still want to commit?", the commit answers No and refuses
-  ("ERRORS: the app has errors"; SPB-050): fix them and commit again. (11.17's connection commit is
+  ("ERRORS: the app has errors"; SPB-050): fix them and commit again. (The commit over the connection, 11.17.0 and 11.18.0, is
   unchecked for this.) If Studio Pro asks to sign in
   to the version control server, the commit refuses and says so: park, since only Josh can sign
-  in. On 11.17 a box that is already showing is caught before anything is sent ("answer Studio
+  in. On 11.17.0 and 11.18.0 a box that is already showing is caught before anything is sent ("answer Studio
   Pro's sign-in box first"); a box the commit itself raises (the first commit or fetch for this
   Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
-  box: it may still land once answered, so never commit again. On 11.17 any push that fails after
+  box: it may still land once answered, so never commit again. There any push that fails after
   Studio Pro's commit (timed out, held by the box, or refused outright) refuses the same way:
   "Never commit again; park".
 

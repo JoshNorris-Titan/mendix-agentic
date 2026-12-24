@@ -40,19 +40,19 @@ starter's error-handling convention.
 (`studio-pro-11.17.md`). On any other version, or with
 none set, read the tool's own input schema and use the shape it asks for):
 
-| | 11.15.x: it takes `filters` | 11.12.x: it takes `documents` |
+| | It takes `filters` | It takes `documents` |
 |---|---|---|
 | One document | `{"filters": {"documentType": "Microflows$Microflow", "documentNamePrefix": "Main.ACT_Order_Save"}}` | `{"documents": [{"documentType": "Microflows$Microflow", "documentName": "Main.ACT_Order_Save"}]}` |
 | A domain model | `{"filters": {"documentType": "DomainModels$DomainModel", "documentNamePrefix": "Main"}}` | `{"documents": [{"documentType": "DomainModels$DomainModel", "documentName": "Main"}]}` |
 | Several documents | one call per document (a module name as the prefix covers the whole module, without exact paths) | one call with several entries |
-| The whole app | `{}` (no filter) | **none**: see *The whole-app check on 11.12.x* below |
+| The whole app | `{}` (no filter) | **none**: see *The whole-app check by mx check* below |
 | A name that doesn't exist | answers `No errors found.` (so check the name first) | answers `Could not find '<name>'`: a failure, not a pass |
 
-On 11.12.x `filters` and `{}` are input errors, and `documents: []` answers `No errors found.`
+Where it takes `documents`, `filters` and `{}` are input errors, and `documents: []` answers `No errors found.`
 having checked nothing, so it never counts. A page is `Pages$Page` in either shape.
 `scripts/check-all.mjs` picks the shape from the version.
 
-**The whole-app check on 11.12.x** (where a step asks for the whole app clean: the starter's
+**The whole-app check by mx check** (where the check takes `documents` and a step asks for the whole app clean: the starter's
 setup, turning on OQL v2, a release runbook) is `mx check` on the saved model, through the suite's script
 (SPB-075):
 
@@ -67,8 +67,8 @@ events, module security). It needs no connection and works while Studio Pro has 
 `[error] [CE....]` line, and names Josh's Studio Pro step for `CE0066` (Update security) and `CE0463`
 (Update all widgets); anything else (exit 2) is not a pass. It reads the **saved** model only, on every
 version: an edit not yet saved in Studio Pro isn't in it (Josh's own unsaved hand edits included, on 11.12.6
-too), so save everything first. On 11.12.6 every connection write is on disk; on 11.12.2 an update waits for a
-save, so it refuses (`NOT SAVED`) while the hooks' write log holds a connection write (a project-level one with no
+too), so save everything first. Where a write saves itself (`savesWrites` in `lib/studio-pro-versions.mjs`) every connection write reaches the disk; elsewhere (11.12.2,
+say) an update waits for a save, so it refuses (`NOT SAVED`) while the hooks' write log holds a connection write (a project-level one with no
 document name included, such as turning on OQL v2) made after the last `save-app.ps1` attempt that saved. The
 `.mpr`'s own time doesn't count (a later create or a checkout moves it while an update is still unsaved), nor does
 a failed attempt. Save with `skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir <workspace>\.claude\state`

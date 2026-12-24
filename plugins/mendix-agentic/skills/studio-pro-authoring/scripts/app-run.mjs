@@ -20,7 +20,7 @@
 // Output: progress lines, then URL=<url> as the last line. The URL is also written to
 // <workspace>/.claude/state/app-url, where run-unit-tests.mjs reads it.
 // Exit codes: 0 up; 1 did not come up (timeout, no build); 2 refused, no connection, a Studio Pro whose
-// connection has no execute_handler (11.12.x: NO HANDLER, saying what runs the app there instead), or an
+// connection has no execute_handler (as on 11.12.x: NO HANDLER, saying what runs the app there instead), or an
 // unexpected failure (one FAILED: line, never a stack trace).
 
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -33,7 +33,7 @@ const { opts } = parseArgs(process.argv.slice(2), ["status", "restart"]);
 const root = findWorkspace();
 const project = readProject(root);
 function stop(code, msg) { console.log(msg); process.exit(code); }
-// On 11.12.x the app is run through Studio Pro's Run menu instead.
+// Without that handler the app is run through Studio Pro's Run menu instead.
 const RUN_APP_PS1 = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "autonomous", "scripts", "run-app.ps1");
 // What runs the app instead, from settings already read: run-app.ps1 needs the hands-off mode's settings
 // (an "autonomous" block) and does no allowRunApp check of its own, so it is named only where both allow it.
@@ -102,7 +102,7 @@ try {
   const list = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
   const names = ((list && list.result && list.result.tools) || []).map((t) => t.name);
   scriptKind = names.includes("lisp_run_script");
-  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); ${instead()}`);
+  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler; ${instead()}`);
 } catch {}
 
 // The handler's argument shape, checked rather than assumed.

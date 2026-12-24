@@ -53,7 +53,7 @@ before relying on it.
   `node <scripts>/settings.mjs java-action|theme-order|config-constant|after-startup …`.
 - **JSON structures and mappings:** `node <scripts>/json.mjs create|update|show <Module.Name> [sample.json]`, and
   `json.mjs mapping <Module.JSON_X> --import <Module.IMM_X> --export <Module.EMM_X>` (entities and mappings), on every
-  version: the connection refuses mappings everywhere and JSON structures on 11.12.x. See `integrations.md`.
+  version: the connection refuses mappings everywhere (the `ped_*` tools) and some refuse JSON structures too. See `integrations.md`.
 - **Nanoflows:** on 11.18 the connection makes and changes them, and rules (`studio-pro-authoring/reference/studio-pro-11.18.md`). Before it:
   `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with

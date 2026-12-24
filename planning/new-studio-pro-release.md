@@ -132,9 +132,6 @@ Then the whole ticket with nobody watching, the only proof that turns `handsOff`
 node planning/tools/prove-hands-off.mjs 11.19.0
 ```
 
-> **To be checked:** this command is being built under SPB-278. Check its name, options and what a pass looks like when it lands,
-> then delete this note.
-
 Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
 tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also
 have `false` for a few things never tried; the suite treats both alike). So `handsOff` becomes `true` after a

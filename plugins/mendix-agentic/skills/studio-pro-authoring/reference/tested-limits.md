@@ -15,24 +15,38 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
 |---|---|---|---|---|---|---|---|
 | 11.12.2, 11.12.3 | no | retire | no | object, `relativeMiddlePoint` | `documents` | 11.12.2: opened so in the proof, still off in the suite (SPB-261); 11.12.3: ? | 11.12.2: no; 11.12.3: ? |
 | 11.12.4 | no | in place | yes | the same | `documents` | ? | ? |
-| 11.12.5, 11.12.7, 11.12.8 | **yes** | in place | yes | the same | `documents` | ? | ? |
-| 11.12.6, 11.12.9 | yes | in place | yes | the same | `documents` | yes | no |
+| 11.12.5 to 11.12.9 | **yes** | in place | yes | the same | `documents` | yes | no |
 | 11.13.0 | **no** | **retire** | **no** | string, `x` and `y` | `documents` | yes | no |
 | 11.14.0 | **no** | in place | yes | the same | `documents` | yes | no |
-| 11.15.0, 11.16.0, 11.16.1 | yes | in place | yes | the same | `filters` | yes | off: it lands only once a Sign In box is answered |
-| 11.17.0, 11.17.1, 11.18.0 | yes | script, all but taking a role off | yes | script | script | yes | yes |
+| 11.15.0, 11.16.0, 11.16.1 | yes | in place | yes | the same | `filters` | yes | off: the suite's own route not seen to work (below) |
+| 11.17.0, 11.17.1, 11.18.0 | yes | script, all but taking a role off | yes | script | script | yes | yes; 11.17.1: ?, off until its next run |
 
 - **Where 11.12 changed:** 11.12.4 changes and removes access rules in place and sets a retrieve's range; from 11.12.5 a write
-  is on disk within 2 s. 11.12.3 answers as 11.12.2 in all of these.
+  is on disk by itself. 11.12.3 answers as 11.12.2 in all of these.
 - **A newer version isn't always ahead** (11.13.0 came out the day after 11.12.2, 11.14.0 before 11.12.4): 11.13.0 is back to 11.12.2's limits in saving, access rules and ranges, and
   11.14.0 in saving: 25 s after a change it wasn't on disk. So save after each change there, as the after-write note says.
+- **How soon a write is on disk** where it saves itself: 1 to 2 s in most runs, 6 s once on 11.17.1, and on 11.16.0 2 s in one
+  run and 12 s in another (`spb-259-evidence/11.16.0.md`). The suite's scripts that read the disk
+  wait until the `.mpr` has been still for 8 s (`lib/mpr-settle.mjs`), which a write as slow as that one could outlast.
+- **Commit with no window:** the bare calls (`vc_commit`, `vc_push`) gave the same answer on 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and
+  11.18.0: they land once the version-control Sign In boxes are declined (4 each time). Those boxes come from the sign-in this Windows
+  user has or hasn't saved for that Studio Pro (SPB-074; kept per version, SPB-203), not from what the version can do. "Yes" is only
+  where the suite's own route committed and pushed through the connection: 11.17.0 (SPB-069, SPB-153) and 11.18.0 (SPB-258). It was tried
+  once on 11.15.0 and got no answer in 30 s behind an unanswered box (retry: SPB-079), and hasn't been on 11.16.0, 11.16.1 and 11.17.1.
+- **Side by side** was shown in two ways. 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049): either app closed, and the port setting changed
+  under a running Studio Pro. The others: two test apps open, each answering as itself on its own port; the second was opened by the
+  proof's own opener, not the suite's launcher, and only the second was closed.
+- **Hands-off on 11.12.2** is on from a copy of Titan Time. Its run on the test app (`version-runs/11.12.2-hands-off.md`) went to the end but
+  isn't a clean pass: the commit also held 50 generated Marketplace files (SPB-299).
+- **Failed first, passed on a rerun:** turning a microflow into a nanoflow on 11.16.0 (`spb-259-evidence/nanoflows-with-spb-292.md`),
+  and the clean check after making a layout on 11.16.1 (`spb-259-evidence/11.16.1-design.md`).
 - **Retiring a rule** as a whole (`[false()]` plus the corrected copy) was tried on 11.12.2 only; on 11.12.3 and 11.13.0 each change it is made of was.
 - **Screen steps** (running the app and its tests, commit, pull, push, two people's changes, a flow to a nanoflow and back,
-  two apps open) pass on 11.12.9, 11.13.0, 11.14.0, 11.16.1 and 11.17.1. On 11.12.3, 11.12.4, 11.12.5, 11.12.7 and 11.12.8 they are still to be tried.
+  two apps open) pass on 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.1 and 11.17.1. On 11.12.3 and 11.12.4 they are still to be tried.
 - **Not tried on any version added here:** a hands-off run, and the Marketplace update.
-- **A busy port on 11.13 and later** (Studio Pro then picks another one itself): `test/busy-port.test.mjs` shows with two
-  stand-in apps that the launch refuses or says WRONG, and that a session's write to the other app is refused. Not seen
-  with a real Studio Pro. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
+- **A busy port on 11.13 and later** (Studio Pro then picks another one itself, says Mendix's 11.13.0 release note): `test/busy-port.test.mjs` shows with two
+  stand-in apps that the launch refuses or says WRONG, and that a session's write to the other app is refused. Neither the move
+  nor the refusal has been seen with a real Studio Pro yet; `prove-version.mjs`'s `together` part now tries the refusal. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
 
 ## Studio Pro 11.18.0: the version proof's own test app (SPB-258, 2026-12-23)
 
@@ -665,7 +679,7 @@ Against 11.12.2 (17 tools): `execute_handler` and `query_handlers` are new;
 Handlers (`query_handlers` list): `batch_translate`, `check_translation_status`,
 `find_text_usages`, `install_marketplace_module`, `list_text_containers`, Marketplace component
 search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix_knowledge_base`,
-`vc_commit`, `vc_push`. The suite blocks `vc_*` (but on 11.17.0) and refuses `mendix_app` run/stop unless `allowRunApp` is true.
+`vc_commit`, `vc_push`. The suite blocks `vc_*` (but on 11.17.0 and 11.18.0) and refuses `mendix_app` run/stop unless `allowRunApp` is true.
 
 `ped_check_errors` takes `filters: {documentType, documentNamePrefix, severities}` and
 `pagination`; 11.12.2 took `documents: [{documentType, documentName}]`. Returns

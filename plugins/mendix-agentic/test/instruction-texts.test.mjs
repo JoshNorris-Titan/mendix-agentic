@@ -2,7 +2,7 @@
 // suite's own manuals give, and the seven roles' texts. Each test names the ticket that fixed the text.
 // Run with: node --test plugins/mendix-agentic/test/*.test.mjs
 import { test } from "node:test";
-import { versionsWith } from "../lib/studio-pro-versions.mjs";
+import { fact, versionsWith } from "../lib/studio-pro-versions.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -11,12 +11,12 @@ import { fileURLToPath } from "node:url";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (rel) => fs.readFileSync(path.join(PLUGIN, rel), "utf8");
 
-// every place that tells a session how to call ped_check_errors gives the 11.12.x shape (documents) beside
-// 11.15.x's (filters), each call shaped right and labelled with its own version, and no whole-app check is given as
+// every place that tells a session how to call ped_check_errors gives both shapes (documents and filters),
+// each call shaped right and labelled with what the check takes, or the versions that take it, and no whole-app check is given as
 // `{}` alone. (The hook's and check-all's calls are checked by running them: hooks.test.mjs, check-all.test.mjs.)
 const DOCS_CALL = /\bdocuments"?\s*:\s*\[/;
-// Each inline code span that is an error-check call, with the version written nearest it: right after the span
-// (" on 11.12.x") when there is one, else the last one before it. Table rows are left to the table check.
+// Each inline code span that is an error-check call, with the shape its label names: right after the span ("where the check
+// takes `filters`") when there is one, else the last versions before it. Table rows are left to the table check.
 function calls(text) {
   const out = [];
   const lines = text.split("\n");
@@ -25,9 +25,9 @@ function calls(text) {
   for (const m of prose.matchAll(/`([^`]+)`/g)) {
     const span = m[1];
     if (!DOCS_CALL.test(span) && !/documentNamePrefix/.test(span)) continue;
-    const after = prose.slice(m.index + m[0].length, m.index + m[0].length + 16).match(/^[\s,]*on\s+\**(11\.1[25])/);
-    const before = [...prose.slice(0, m.index).matchAll(/11\.1[25]/g)].at(-1);
-    out.push({ span, version: after ? after[1] : before ? before[0] : null });
+    const rest = prose.slice(m.index + m[0].length);
+    const after = rest.match(/^[\s,]*where (?:the check|it)\s+takes `(\w+)`/)?.[1], first = rest.match(/^[\s,]*on\s+\**(\d+\.\d+\.\d+)/)?.[1] ?? [...prose.slice(0, m.index).matchAll(/\b(\d+\.\d+\.\d+) to \d+\.\d+\.\d+/g)].at(-1)?.[1];
+    out.push({ span, label: after ?? fact(first, "errorCheck") });
   }
   return out;
 }
@@ -45,15 +45,15 @@ test("error-check instructions give both argument shapes, each right for its ver
     const docs = found.filter((c) => DOCS_CALL.test(c.span));
     const filt = found.filter((c) => !DOCS_CALL.test(c.span));
     assert.ok(docs.length && filt.length, `${rel}: both shapes given`);
-    for (const c of docs) { assert.ok(isDocumentsCall(c.span), `${rel}: ${c.span}`); assert.equal(c.version, "11.12", `${rel}: ${c.span} labelled ${c.version}`); }
-    for (const c of filt) { assert.ok(isFiltersCall(c.span), `${rel}: ${c.span}`); assert.equal(c.version, "11.15", `${rel}: ${c.span} labelled ${c.version}`); }
+    for (const c of docs) { assert.ok(isDocumentsCall(c.span), `${rel}: ${c.span}`); assert.equal(c.label, "documents", `${rel}: ${c.span} labelled ${c.label}`); }
+    for (const c of filt) { assert.ok(isFiltersCall(c.span), `${rel}: ${c.span}`); assert.equal(c.label, "filters", `${rel}: ${c.span} labelled ${c.label}`); }
   }
-  // the reference table: the 11.15.x column holds only filters calls (or `{}`), the 11.12.x column only documents calls
+  // the reference table: the filters column holds only filters calls (or `{}`), the documents column only documents calls
   const t = read("skills/studio-pro-authoring/reference/expressions-and-errors.md");
   const rows = t.split("\n").filter((l) => l.startsWith("|"));
   const head = rows[0].split("|").map((c) => c.trim());
-  assert.match(head[2], /^11\.15\.x: it takes `filters`/);
-  assert.match(head[3], /^11\.12\.x: it takes `documents`/);
+  assert.match(head[2], /^It takes `filters`/);
+  assert.match(head[3], /^It takes `documents`/);
   const cell = (label, col) => rows.find((r) => r.startsWith(`| ${label} |`)).split("|")[col].trim();
   for (const label of ["One document", "A domain model"]) {
     assert.ok(isFiltersCall(cell(label, 2)), cell(label, 2));
@@ -64,13 +64,13 @@ test("error-check instructions give both argument shapes, each right for its ver
   assert.match(t, /Proven with `filters` on 11\.15\.0 to 11\.16\.1 and with `documents` on 11\.12\.2 to 11\.14\.0; 11\.17\.0 to\s+11\.18\.0 have no `ped_check_errors`[\s\S]{0,160}On any other version, or with\s+none set, read the tool's own input schema/);
   // the gate's message comes from errorCheckCalls in hooks/lib.mjs, which only names a shape for a tested version
   assert.deepEqual([versionsWith("errorCheck", "filters"), versionsWith("errorCheck", "documents"), versionsWith("errorCheck", "script")], [["11.15.0", "11.16.0", "11.16.1"], ["11.12.2", "11.12.3", "11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0"], ["11.17.0", "11.17.1", "11.18.0"]]);
-  assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /The whole-app check on 11\.12\.x/);
-  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check on 11\.12\.x\*\* \(where/);
+  assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /The whole-app check by mx check/);
+  assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*The whole-app check by mx check\*\* \(where/);
 });
 
 // SPB-073: QA's whole-app check is the local build and start, not a ped_check_errors sweep of every document
-// (on 11.12.6 that sweep timed out batch after batch). Where the app can't be run it falls back: one {} call on
-// 11.15.x, the plan's documents on 11.12.x with "the whole app was not checked". The Developer's check stays.
+// (on 11.12.6 that sweep timed out batch after batch). Where the app can't be run it falls back: one {} call
+// where the check takes filters, the plan's documents where it takes documents, with "the whole app was not checked". The Developer's check stays.
 test("QA's error check is the local build, with a fallback that says what it didn't check", () => {
   const t = read("skills/qa-tester/SKILL.md");
   const step1 = t.slice(t.indexOf("## 1. Error check"), t.indexOf("## 2. Unit tests"));
@@ -116,13 +116,13 @@ test("QA's error check is the local build, with a fallback that says what it did
   assert.match(runApp, /"started: \$url answered 200 after/);
   assert.match(runApp, /\[Console\]::Out\.WriteLine\("FAILED: \$msg"\)/);
   assert.match(step1, /Fix each error this change\s+caused/);
-  // the fallback: 11.15.x keeps its one call; 11.12.x checks the plan's documents and says the whole app wasn't checked
-  assert.match(step1, /\*\*11\.15\.x:\*\* one call with no filter \(`\{\}`\)/);
-  assert.match(step1, /\*\*11\.12\.x:\*\* every document in the plan's\s+documents\s+list/);
+  // the fallback: with filters its one call; with documents it checks the plan's documents and says the whole app wasn't checked
+  assert.match(step1, /\*\*It takes `filters`:\*\* one call with no filter \(`\{\}`\)/);
+  assert.match(step1, /\*\*It takes `documents`:\*\* every document in the plan's\s+documents\s+list/);
   assert.match(step1, /the\s+whole\s+app\s+was\s+not\s+checked/);
   assert.match(step1, /Check ID/);
-  // no sweep of every document at QA, and no pointer to the 11.12.x sweep
-  assert.doesNotMatch(t, /The whole-app check on 11\.12\.x/);
+  // no sweep of every document at QA, and no pointer to the sweep
+  assert.doesNotMatch(t, /The whole-app check by mx check/);
   assert.doesNotMatch(t, /the whole app clean, not only the\s+documents in the plan/);
   assert.doesNotMatch(t, /every document is\s+named/);
   assert.doesNotMatch(t, /every document of every module/);
@@ -130,8 +130,8 @@ test("QA's error check is the local build, with a fallback that says what it did
   // unit tests use step 1's build rather than starting the app themselves; the report line names the build
   const step2 = t.slice(t.indexOf("## 2. Unit tests"), t.indexOf("## 3."));
   assert.match(step2, /the build and start at step 1/);
-  assert.match(t, /^ERROR CHECK  <the build: .*on 11\.12\.x, the whole app was not checked/m);
-  // the reference says QA doesn't use the 11.12.x sweep; the Developer's after-write check is untouched
+  assert.match(t, /^ERROR CHECK  <the build: .*where it takes `documents`, the whole app was not checked/m);
+  // the reference says QA doesn't use the sweep; the Developer's after-write check is untouched
   assert.match(read("skills/studio-pro-authoring/reference/expressions-and-errors.md"), /\*\*QA doesn't use this sweep\.\*\*/);
   assert.match(read("skills/developer/SKILL.md"), /Each document ends with `ped_check_errors` filtered to it\./);
 });

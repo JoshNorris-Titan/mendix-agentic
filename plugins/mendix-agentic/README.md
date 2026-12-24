@@ -89,7 +89,8 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
   anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
-  (SPB-076, an Ameristar copy, committing through Studio Pro's connection); other versions, 11.15
+  (SPB-076, an Ameristar copy, committing through Studio Pro's connection), though 11.12.2's run on a test app
+  wasn't clean: 50 generated Marketplace files too many in its commit (SPB-299); other versions, 11.15
   included, are refused until a project's onboarding proves them.
   It binds only a run's own sessions, and a project's own rule files win over the role skills
   (`reference/run.md`).
@@ -142,7 +143,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
+| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on a connection with no `execute_handler`, as on 11.12.x, it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |

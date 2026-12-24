@@ -65,7 +65,7 @@ nothing about committed work. So work out which changes belong to **this** ticke
 - `git -C <checkout> log --format="%h %ad %s" --date=iso <base>..HEAD`: the ticket's commits.
 - `git -C <checkout> reflog -20` and `git -C <checkout> status --porcelain`: what moved and what is
   uncommitted, including files outside the model.
-- `read_file /version-control/changes.json`: the uncommitted model documents (11.15). Before 11.15
+- `read_file /version-control/changes.json`: the uncommitted model documents. Before 11.15
   it doesn't exist; `node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs" --base <base>`
   reads the saved model on disk instead (every document changed since the base, by name; read-only).
 
@@ -119,7 +119,7 @@ path that answers the question.
   `documents: [{documentType, documentName}]` on 11.12.2 to 11.14.0, whichever the tool's input schema asks for on
   any other version (`studioProVersion`; both shapes in
   `studio-pro-authoring/reference/expressions-and-errors.md`). With `documents`, `Could not find` is a failure.
-  On **11.17.x and 11.18.x** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
+  On **11.17.0 to 11.18.0** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
   Its document filter is a case-sensitive prefix, and a wrong name answers "No problems found": read the document
   in the same script to prove it exists. Your scripts may only find, list, read, describe and check errors; the
   suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`; on 11.18 a nanoflow and a rule read the same way).

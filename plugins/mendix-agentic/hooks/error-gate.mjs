@@ -62,9 +62,9 @@ const how =
     ? `On this project's Studio Pro it takes a documents list and has no filters: ped_check_errors ${calls.documents}. `
     : shape === "filters"
       ? `On this project's Studio Pro it takes filters: ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `
-      : "The call depends on the Studio Pro version: where the connection has lisp_run_script (11.17), the script " + calls.script.join(" ") + "; otherwise read ped_check_errors's input schema: " +
-        `if it takes documents (11.12.x), ped_check_errors ${calls.documents}; ` +
-        `if it takes filters (11.15.x), ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
+      : "The call depends on the Studio Pro version: where the connection has lisp_run_script, the script " + calls.script.join(" ") + "; otherwise read ped_check_errors's input schema: " +
+        `if it takes documents, ped_check_errors ${calls.documents}; ` +
+        `if it takes filters, ped_check_errors ${calls.filters.join(", then ")} (a domain model's prefix is its module name). `;
 reply({
   decision: "block",
   reason:

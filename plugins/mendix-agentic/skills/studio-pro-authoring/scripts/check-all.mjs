@@ -192,12 +192,12 @@ for (const doc of docs) {
       continue;
     }
     let a = args(doc);
-    if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+    if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: this Studio Pro's check names every document with its type; pass --type <$Type>" }; break; }
     try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
     if (guessed && shape === "filters" && refusesFilters(text)) {
       shape = "documents";
       a = args(doc);
-      if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: on 11.12.x every document is named with its type; pass --type <$Type>" }; break; }
+      if (!a) { r = { status: "UNKNOWN", errors: 0, checkId: null, first: "NO TYPE: this Studio Pro's check names every document with its type; pass --type <$Type>" }; break; }
       try { text = await client.call("ped_check_errors", a); } catch (e) { text = `CALL FAILED ${e.message}`; }
     }
     r = parseCheck(text);

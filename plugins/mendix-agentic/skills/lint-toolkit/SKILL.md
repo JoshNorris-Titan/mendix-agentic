@@ -14,7 +14,7 @@ Everything here except `create-crud`, `create-entity` and `validate-project` rea
 11.15.0 to 11.18.0) that is the live model; on one where they don't, or that the suite
 isn't proven on, save first yourself (never ask Josh):
 `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. For
-live validation use the error check (`ped_check_errors`; on 11.17 the script command `check-errors`, `studio-pro-authoring/reference/studio-pro-11.17.md`), never lint.
+live validation use the error check (`ped_check_errors`; on 11.17.0 to 11.18.0 the script command `check-errors`, `studio-pro-authoring/reference/studio-pro-11.17.md`), never lint.
 
 The app file is `node "${CLAUDE_PLUGIN_ROOT}/lib/settings.mjs" mprPath`, the project's modules
 `identity.modules`, its naming prefixes in its own rules: never a name written into a command here.

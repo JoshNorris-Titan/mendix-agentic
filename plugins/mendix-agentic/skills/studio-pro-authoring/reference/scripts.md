@@ -60,7 +60,7 @@ node mx-check.mjs [--settle 8]
 
 - `mx check` on the workspace's `.mpr`, with the project version's `mx.exe` (`MENDIX_MX` when set,
   `lib/mx-path.mjs`). Read-only; no connection needed; works while Studio Pro has the app open
-  (11.12.6). The whole-app check on 11.12.x, where `ped_check_errors` has none (SPB-075).
+  (11.12.6). The whole-app check where `ped_check_errors` takes `documents`, which has none (SPB-075).
 - Waits first for the `.mpr` to be still for `--settle` seconds (default 8, 0 skips, 60 s at most;
   anything else is `BAD SETTLE`, exit 2).
 - It checks the saved model only: save everything first. On a version whose writes don't save
@@ -97,7 +97,7 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   the app isn't saved, the answer is `UNKNOWN`, NOT CHECKED YET, with what to do.
 - The checker is taken to keep up once its number is two past the one after the first `mx check` (as
   a rule the third change), or once a comparison made 5 minutes or more after the open agrees. The
-  second is all there is on 11.12.x, whose check has no numbers, and for an app without a single
+  second is all there is where the check takes `documents` and has no numbers, and for an app without a single
   problem or warning: there every change in the first 5 minutes is compared. From then on Studio
   Pro's answer counts, asked at least 3 s after the last write (the script and the hook wait and ask
   again themselves). A clean answer `mx check` shows to be wrong starts this over, and a document
@@ -111,9 +111,9 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   leaves the number as it was, and the errors then listed count. If a re-read shows the document no
   longer has them, park it with `park.mjs` and carry on. The number is shared with the hooks
   (`.claude/state/last-check.json`), by Studio Pro, as it starts again from 1 at each open.
-- The call's shape follows `studioProVersion` (`--shape filters|documents` overrides). On 11.15.x
+- The call's shape follows `studioProVersion` (`--shape filters|documents` overrides). With `filters`
   a name is a prefix (`Core.ACT_Save` also covers `Core.ACT_Save_All`), and a name that
-  does not exist also answers "No errors found.", so spell names exactly. On 11.12.x each name is
+  does not exist also answers "No errors found.", so spell names exactly. With `documents` each name is
   sent as `documents: [{documentType, documentName}]`: the type is `--type`, else the one the hooks
   recorded when the document was written, and a bare module name is its domain model (a name can
   carry its own type for a mixed list: `Page:Main.Order_Edit,Microflow:Main.ACT_Save`); a name with

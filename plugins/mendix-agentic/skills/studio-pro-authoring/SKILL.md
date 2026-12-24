@@ -55,7 +55,7 @@ current record is `reference/tested-limits.md`.
   document's qualified name (the module name for a domain model); on **11.12.2 to 11.14.0**, which refuse
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
   name answers `Could not find`, which is not a pass); on **11.17.0 to 11.18.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
-  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
+  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (where the check takes `documents`,
   `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
@@ -64,8 +64,8 @@ current record is `reference/tested-limits.md`.
   on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
   and classify what happened; never re-send blindly.
-- **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
-  Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
+- **Format microflows** after structural edits with the `mendix-microflow-format` skill where the
+  connection has the `ped_*` tools. Where it has `lisp_run_script` (11.17.0 on), Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
 - **Page writes are checked for you.** Before each `pg_patch_page`, and each script that changes a page, the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
@@ -77,7 +77,8 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0** (elsewhere, save after each change)**.** Every connection write reaches the disk by itself, most within
+  2 s (the slowest seen took 12 s, on 11.16.0), so wait for it before reading the disk; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
 - **On every other version the suite saves; Josh is never asked.** (On 11.12.2 to 11.12.4, 11.13.0, 11.14.0 a write can stay
@@ -92,7 +93,7 @@ current record is `reference/tested-limits.md`.
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
   `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
-- **Commit and push: on 11.17.0 to 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+- **Commit and push: on 11.17.0 and 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
   There the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
   reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the

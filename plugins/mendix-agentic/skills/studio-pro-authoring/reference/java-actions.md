@@ -9,7 +9,8 @@ so for Java use `ped_get_schema` and this chapter.
 
 **On 11.17 and 11.18 the table below doesn't apply:** Claude creates and changes the definition itself, writes the `.java`
 with `write_file`, and compiles with `compile_java` (a failed compile answers `isError: false`; read the text).
-See `studio-pro-11.17.md`, *Java actions*. The table is for 11.12 and 11.15.
+See `studio-pro-11.17.md`, *Java actions*. The table is for a connection with the `ped_*` tools
+(tried on 11.12 and 11.15; 11.16 also makes a Java action, and has `compile_java`).
 
 | Task | Over the connection? |
 |---|---|
