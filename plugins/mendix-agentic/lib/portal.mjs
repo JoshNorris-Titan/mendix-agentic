@@ -2,7 +2,7 @@
 //
 // What it holds to, before anything leaves the machine:
 //   * Only actions on the fixed list (lib/portal-actions.mjs), with only the arguments each one takes.
-//   * Only the project's own app: the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
+//   * Only the project's own app (one read looks further: a named person's number, lib/portal-person.mjs): the one the checkout's repository address names (git.api.mendix.com/<app ID>.git).
 //     A cloud.appId in the settings that says otherwise is refused. A checkout with no such address (a proof copy, whose
 //     settings still name the real app) can look at the app in its settings, never change it.
 //   * Creating a project is the one change without an app (SPB-269). A connection opened for it has none, so it can't reach one.
@@ -197,9 +197,11 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
   async function read(id, given, envName) {
     const a = action(actions, id);
     if (a.risk === "part") refuse(`"${id}" is a part of a change, not something to read by itself.`);
-    if (a.risk !== "read" || a.method !== "GET") refuse(`"${id}" changes something; it has to be planned and shown first.`);
+    if (a.risk !== "read" || (a.method !== "GET" && !a.look)) refuse(`"${id}" changes something; it has to be planned and shown first.`);
     if (creating) refuse("this connection is for a new project only.");
+    if (a.look && vars.MENDIX_AUTONOMOUS_RUN) refuse("this looks at Josh's other projects, so it is only for a session he is in, about a person he named.", "HANDS-OFF");
     const { v } = await context(a, given, envName);
+    if (a.look) return a.look(tools(a, null, { looking: true }), v);
     return a.pages && v.offset === undefined ? everyPage(a, v) : send(request(a, v), a.title);
   }
   // One answer with the rows of every page. When it isn't sure that these are all, `more` says so; a page that fails fails the whole read.
@@ -249,7 +251,9 @@ export function open({ workspace, project, creating = false, actions = ACTIONS, 
         if (p.risk !== "part" || !a.parts?.includes(id)) refuse(`"${id}" isn't a part of this change.`);
         if (looking && p.method !== "GET") refuse(`"${id}" changes something, and this is only being planned.`);
         const only = Object.fromEntries(Object.keys(p.args ?? {}).filter((k) => given[k] !== undefined).map((k) => [k, given[k]]));
-        const q = request(p, (await context(p, only, p.scope === "env" ? env.name : undefined)).v);
+        const { v } = await context(p, only, p.scope === "env" ? env.name : undefined);
+        if (p.pages && v.offset === undefined) return everyPage(p, v);
+        const q = request(p, v);
         if (p.method !== "GET") sending();
         return send(q, p.title, p.minutes, p.whole);
       },

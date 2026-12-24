@@ -43,7 +43,7 @@ secret hidden. The team and an environment's permissions are read whole, over ev
 
 Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/guard-portal.mjs` enforce the first five.
 
-1. **Only this project's app**, the one its checkout's repository belongs to. A proof copy can look, never change. Making a new project touches no app: it runs from a suite workspace, or from the new app's own empty folder.
+1. **Only this project's app**, the one its checkout's repository belongs to. A proof copy can look, never change. The one look beyond it is finding the number of a person he named (`portal-project`). Making a new project touches no app: it runs from a suite workspace, or from the new app's own empty folder.
 2. **Only what is on the list.** No other way in: no `curl`, no script of your own, no hosted Mendix MCP server.
 3. **Show, then do.** `<portal> plan <action> ...` prints the exact change and a code. Tell Josh what it says. `<portal> run <code>`,
    as a command on its own, makes exactly that. A plan works once and lasts two hours.

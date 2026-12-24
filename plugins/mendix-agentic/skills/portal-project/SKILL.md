@@ -1,6 +1,6 @@
 ---
 name: portal-project
-description: Manage the Mendix project itself in the Mendix Portal with Josh's saved token - list the team with everyone's role and environment permissions, add or remove someone, change a role, change what someone may do on an environment, hand over the technical contact, make a new Mendix project (with a free app environment if wanted), or delete this one. Every change to people's access waits for a yes Josh types, and a deletion for the project's exact name. Use when Josh says "who is on the team", "who can deploy to Production", "add Ann to the project", "remove Bob", "make Ann a Scrum Master", "give Bob backups on Acceptance", "change the technical contact", "create a Mendix project", or "delete this project". Not for user accounts inside the app, and not for setting up a new app's workspace (mendix-starter's new-mendix-project).
+description: Manage the Mendix project itself in the Mendix Portal with Josh's saved token - list the team with everyone's role and environment permissions, add or remove someone, change a role, change what someone may do on an environment, hand over the technical contact, make a new Mendix project (with a free app environment if wanted), or delete this one. Every change to people's access waits for a yes Josh types, and a deletion for the project's exact name. Finds the Mendix number of someone he names among the projects he is on. Use when Josh says "who is on the team", "who can deploy to Production", "add Ann to the project", "remove Bob", "make Ann a Scrum Master", "give Bob backups on Acceptance", "change the technical contact", "create a Mendix project", or "delete this project". Not for user accounts inside the app, and not for setting up a new app's workspace (mendix-starter's new-mendix-project).
 ---
 
 # The project and its people
@@ -26,13 +26,26 @@ obvious, and say so. Give Josh what he asked, not the whole list. An invitation 
 ```
 
 - **All three wait for the yes he types** (`portal-access`, rule 4). The plan has the person, what they may do now and what they may do then. One person at a time.
-- **Adding takes the person's number,** not an e-mail address: only a Mendix Admin can look a number up. `<portal> people` in another project
-  they are on shows it. Never guess one. If nobody has it, Josh invites them by e-mail in the Portal, under Access Management.
+- **Adding takes the person's number,** not an e-mail address: only a Mendix Admin can look a number up. Never guess one. When Josh names someone and has no number, look it up (below).
+  If nobody has it, Josh invites them by e-mail in the Portal, under Access Management.
 - **Someone from another company** gets an invitation by e-mail and is on the team once they accept it. Say that before he answers.
 - **`THE NAMES DIFFER`** means that number is somebody else, who now has access. Tell him first thing and offer to remove them.
 - **Josh himself, or the last person with full rights:** the plan says so. Repeat that sentence to him; don't let it sit in a list.
 - **A project another company owns:** its roles may not be shown to Josh. Removing someone still works; adding and changing a role are then done by someone there, and the refusal says so.
 - Someone who is there through a Mendix team is changed only by a Mendix Admin, in Control Center.
+
+### Someone's number
+
+```
+<portal> read person-find --person "<their name>"
+```
+
+Only for a person Josh named in this session, never to see who there is. It looks through the teams of the projects Josh is on (100 at most) and gives only
+the people whose name has every word asked for: name, number, and an e-mail address if Mendix gives one. It never says which project they came from; don't go and find out.
+
+- **One:** tell Josh the name and number and ask whether that is the person. **More than one:** show them all and let him pick, also when one looks likely. Then plan `member-add`, which waits for his typed yes as always.
+- **None:** say so, pass on what it says about other ways to the number, and any line that says not everything was looked at.
+- Mendix's documentation gives members no e-mail address, so looking for one normally only says that: ask for the name.
 
 ## Change what someone may do on an environment
 

@@ -10,6 +10,7 @@
 //   args      { name: { pattern, required, default } } the caller may give; anything else is refused
 //   pages     { rows, key }, a read only: its answer comes in pages. Without an offset every page is read and given as one answer: `rows` is the
 //             list in it, `key` what tells two of its rows apart. A list that is too long says so in `more` (lib/portal.mjs, everyPage)
+//   look      (t, values) => the answer, for a read of several requests: it has `parts` instead of method and url, and those may only look
 //   query     (values) => object, optional; body: (values) => object, a change's only
 // A change also has:
 //   destroys  true when it destroys data; access: true when it changes what people may do
@@ -31,6 +32,7 @@
 //
 import { BACKUP_NOTE, BRANCH, COMMIT, PACKAGE, UUID as SNAPSHOT, VERSION, buildSays, deploySays, describeBuild, prepareBuild, prepareDeploy, runBuild, runDeploy } from "./portal-deploy.mjs";
 import * as project from "./portal-project.mjs";
+import { findPerson } from "./portal-person.mjs";
 import { COMPANY_READS } from "./portal-company.mjs";
 import * as E from "./portal-environment.mjs";
 import { FROM, NUMBER, OFFSET, STORY, epicSays, feedbackShown, prepareEpic, prepareStatus, prepareStories, prepareStoryChange, prepareTasks, runEpic, runStatus, runStories, runStoryChange, runTasks, statusSays, storiesBody, storiesSay, storyBody, storyChangeSays, tasksBody, tasksSay, unpack } from "./portal-feedback.mjs";
@@ -46,6 +48,8 @@ const PAGE = { offset: { pattern: /^\d{1,5}$/, default: "0" } }, paged = (v) => 
 const PROJECT = {
   "roles": read("The company's project roles", "company", "projects:/accounts/{account}/roles", { args: { account: { pattern: /^[\w-]{1,100}$/, required: true }, ...PAGE }, query: paged }),
   "person-projects": read("The projects someone is on", "company", "projects:/users/{user}/projects", { args: { user: { pattern: project.PERSON, required: true }, ...PAGE }, query: paged }),
+  "person-find": { title: "Find someone's Mendix number by name", risk: "read", scope: "company", look: findPerson, args: { person: { pattern: project.PERSON, required: true } }, parts: ["my-apps", "person-members"] },
+  "person-members": part("The members of one of Josh's projects", "company", "GET", "projects:/projects/{project}/members", { args: { ...given("project"), offset: {} }, query: paged, pages: { rows: "items", key: (x) => x.userId } }),
   "member-add": { title: "Add someone to the team", risk: "change", scope: "app", access: true, prepare: project.prepareAdd, says: project.addSays, steps: project.runAdd,
     args: { person: { pattern: SNAPSHOT, required: true }, name: { pattern: project.PERSON, required: true }, role: { pattern: project.ROLE, required: true } }, parts: ["member-new"] },
   "member-remove": { title: "Remove someone from the team", risk: "change", scope: "app", access: true, prepare: project.prepareRemove, says: project.removeSays, steps: project.runRemove,
@@ -71,7 +75,7 @@ const PROJECT = {
   // making a project: none of these has the app's number in it, and {project} is only ever the one just made
   "company": part("The company", "company", "GET", "projects:/projects"),
   "company-projects": part("The company's projects", "company", "GET", "projects:/accounts/{account}/projects", { args: given("account", "offset"), query: paged }),
-  "my-apps": part("Apps in Mendix's cloud", "company", "GET", "cloud4:/apps", { args: given("offset"), query: paged }),
+  "my-apps": part("Apps in Mendix's cloud", "company", "GET", "cloud4:/apps", { args: { offset: {} }, query: paged, pages: { rows: "apps", key: (x) => x.id } }),
   "create-start": part("Ask for the project", "company", "POST", "projects:/projects", { args: { ...given("name"), description: {} }, body: (v) => ({ name: v.name, summary: v.description }), minutes: 4 }),
   "create-job": part("How making it is going", "company", "GET", "projects:/projects/jobs/{job}", { args: given("job") }),
   "new-project": part("The new project", "company", "GET", "projects:/projects/{project}", { args: given("project") }),

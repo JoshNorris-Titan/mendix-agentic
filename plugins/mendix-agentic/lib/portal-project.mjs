@@ -20,8 +20,8 @@ export const NAME = /^\w[\w -]{0,98}\w$|^\w$/;
 export const ABOUT = /^[^\r\n&<>"'/=@:()[\]{}+!#$%^*|~`,;?\\]{1,400}$/;
 
 // ---- who is there ----
-const one = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
-async function teamOf(t) {
+export const one = (s) => String(s ?? "").replace(/\s+/g, " ").trim();
+export async function teamOf(t) {
   const p = await t.read("project");
   const members = (p.members ?? []).map((m) => ({ id: m.userId, name: one(m.fullName) || "someone without a name", company: m.account?.accountName ?? null, active: m.isActive !== false,
     roleId: m.role?.roleId ?? null, role: m.role?.roleName ?? null, viaTeam: is(m.assignmentSource, "team") }));
@@ -52,7 +52,7 @@ async function listed(t, user, project) {
 }
 // { id, admin }: which member Josh is and whether he is a Mendix Admin; null for what can't be told. An Admin sees everyone's list, so
 // the one member whose list opens is Josh only when another member's was refused. `opens`: a member whose list the token may see.
-async function whoAmI(t, team) {
+export async function whoAmI(t, team) {
   const seen = [], active = team.members.filter((m) => m.active), people = active.slice(0, 60);
   let failed = people.length < active.length;
   const ask = async (m) => { try { const x = await listed(t, m.id, team.id); if (x) seen.push(m.id); else if (x === null) failed = true; } catch (e) { if (e.code === "NO-TOKEN") throw e; if (unsure(e)) failed = true; } };   // a plain no: it isn't him

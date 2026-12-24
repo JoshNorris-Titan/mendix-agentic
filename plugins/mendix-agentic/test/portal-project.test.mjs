@@ -623,3 +623,67 @@ test("a permissions list too long to read whole is said, in the list, in a plan 
   await assert.rejects(plan("rights", { person: "zed@x.test", deploy: "no" }, "Acceptance"), /zed@x\.test isn't among the people Mendix listed.*only the first 2000/);
   await assert.rejects(plan("technical-contact", { person: "zed@x.test" }), /isn't among the people Mendix listed.*only the first 2000/);
 });
+
+// ---- someone's number, from the projects Josh is on (SPB-288) ----
+// `teams`: { project number: [[number, name, more]] } of other projects; the names of those projects are SECRET-<n>
+const pid = (i) => `${String(i).padStart(8, "0")}-1111-4000-8000-000000000000`;
+function elsewhere(teams, { busy = null, broken = [], me = true } = {}) {
+  let now = 0; const top = { most: 0 }, ids = [APP, ...Object.keys(teams)];
+  hook = (q, json) => {
+    const u = new URL(q.url, "http://x"), from = Number(u.searchParams.get("offset") ?? 0); let g;
+    if ((g = u.pathname.match(/\/users\/(.+)\/projects$/))) { if (g[1] !== m.me || !me) json({}, 401); else json({ page: { totalElements: ids.length }, items: ids.slice(from, from + 100).map((projectId, i) => ({ projectId, name: `SECRET-${from + i}` })) }); return true; }
+    if (u.pathname === "/cloud4/apps") { json({ apps: ids.slice(from, from + 100).map((id, i) => ({ id, name: `SECRET-${from + i}` })) }); return true; }
+    if (!(g = u.pathname.match(/\/projects\/projects\/([^/]+)\/members$/)) || q.method !== "GET") return false;
+    top.most = Math.max(top.most, ++now);
+    setTimeout(() => { now--;
+      if (busy === g[1]) return json({}, 429); if (broken.includes(g[1])) return json({ message: "SECRET-9 is closed" }, 404);
+      const all = g[1] === APP ? m.members.map((x) => [x.userId, x.fullName]) : teams[g[1]];
+      json({ page: { totalElements: all.length }, items: all.slice(from, from + 100).map(([userId, displayName, more]) => ({ userId, displayName, isActive: true, company: { companyName: "SECRET-company" }, ...more })) });
+    }, 5);
+    return true;
+  };
+  return top;
+}
+const find = async (person, ws = workspace()) => { const r = await cli(["read", "person-find", "--person", person], ws); assert.doesNotMatch(r.out, /SECRET/); assert.deepEqual(sent(), []); return { ...r, ...(r.code === 0 ? JSON.parse(r.out) : {}) }; };
+const CROWD = Array.from({ length: 130 }, (_, i) => [pid(5000 + i), `Someone Else${i}`]);
+
+test("find a person: only who matches, from any page of any project he is on, without the projects or their teams", async () => {
+  elsewhere({ [pid(1)]: [...CROWD, [EVE, "Eve Dällens"]], [pid(2)]: [[EVE, "Eve Dällens"], [BOB, "Bob C"]] });
+  let r = await find("eve dallens"); assert.deepEqual(r.found, [{ name: "Eve Dällens", number: EVE }]); assert.match(r.say[0], /^One person matches/); assert.equal(r.say.length, 1); assert.equal(r.lookedAt, "3 projects"); assert.doesNotMatch(r.out, /Someone|Bob/);
+  r = await find("Bob C"); assert.deepEqual(r.found, [{ name: "Bob C", number: BOB, here: "on this project's team already" }]);
+  r = await find("Ev"); assert.deepEqual(r.found, []);   // a part of a name isn't a match
+});
+
+test("find a person: more than one is shown for him to pick, too many aren't, and none says how to get the number otherwise", async () => {
+  elsewhere({ [pid(1)]: [...CROWD, [EVE, "Eve D"], [OTHER, "Eve Q", { isActive: false }]] });
+  let r = await find("eve"); assert.deepEqual(r.found.map((x) => [x.name, x.number, !!x.inactive]), [["Eve D", EVE, false], ["Eve Q", OTHER, true]]); assert.match(r.say[0], /More than one.*Josh picks/);
+  r = await find("someone"); assert.deepEqual(r.found, []); assert.match(r.say[0], /130 people match, too many to show/); assert.doesNotMatch(r.out, /Else/);
+  r = await find("Zed Z"); assert.deepEqual(r.found, []); assert.match(r.say[0], /Nobody found.*Mendix Admin.*invites them by e-mail/);
+});
+
+test("find a person by e-mail: only when Mendix gives addresses, else it stops early and says so", async () => {
+  elsewhere(Object.fromEntries(Array.from({ length: 20 }, (_, i) => [pid(i + 1), [[EVE, "Eve D"]]])));
+  let r = await find("eve@x.test"); assert.deepEqual(r.found, []); assert.ok(r.say.some((x) => /gives no e-mail addresses/.test(x))); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 4);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D", { email: "Eve@x.test" }], [BOB, "Bob C", { email: "bob@x.test" }]] });
+  r = await find("eve@x.test"); assert.deepEqual(r.found, [{ name: "Eve D", email: "Eve@x.test", number: EVE }]); assert.doesNotMatch(r.out, /bob/i);
+});
+
+test("find a person: a few requests at a time, at most 100 projects, and what wasn't looked at is said", async () => {
+  const top = elsewhere(Object.fromEntries(Array.from({ length: 130 }, (_, i) => [pid(i + 1), [[pid(9000 + i), `P${i}`]]])), { broken: [pid(3)] });
+  let r = await find("Zed Z"); assert.ok(top.most <= 4, `${top.most} at once`); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 100);
+  assert.ok(r.say.includes("1 of the projects couldn't be read")); assert.ok(r.say.some((x) => /more projects than the 100/.test(x)));
+  seen = []; elsewhere(Object.fromEntries(Array.from({ length: 30 }, (_, i) => [pid(i + 1), []])), { busy: pid(2) });
+  r = await find("Zed Z"); assert.ok(r.say.some((x) => /Not everything was looked at: Mendix said it was asked too much/.test(x))); assert.equal(seen.filter((x) => /\/members\?/.test(x.url)).length, 4);
+  elsewhere({ [pid(1)]: [[EVE, "Eve D"]] }, { me: false }); r = await find("Eve D"); assert.equal(r.found[0].number, EVE); assert.ok(r.say.some((x) => /couldn't tell which member Josh is/.test(x)));
+  elsewhere({ [pid(1)]: [] }, { broken: [APP, pid(1)] }); r = await find("Eve D"); assert.match(r.say[0], /No team could be read/);
+});
+
+test("find a person: never without one, never in a hands-off run, and its parts can't be read by themselves", async () => {
+  const ws = workspace(); elsewhere({ [pid(1)]: [[EVE, "Eve D"]] });
+  for (const args of [[], ["--person", " "], ["--person", "."], ["--person", "e"], ["--person", EVE]]) assert.equal((await cli(["read", "person-find", ...args], ws)).code, 2, args.join(" "));
+  assert.deepEqual(seen, []);
+  await assert.rejects(conn(ws, { env: { MENDIX_AUTONOMOUS_RUN: "1" } }).read("person-find", { person: "Eve D" }), (e) => e.code === "HANDS-OFF");
+  await assert.rejects(conn(ws).read("person-members", { project: pid(1) }), /part of a change/); await assert.rejects(conn(ws).plan("person-find", { person: "Eve D" }), /only looks/);
+  await assert.rejects(making(folder()).read("person-find", { person: "Eve D" }), /for a new project only/);
+  assert.deepEqual(seen, []); assert.equal((await cli(["access"], ws)).code, 0); assert.ok(!seen.some((x) => x.url.includes(pid(1))), "access doesn't look at other projects");
+});
