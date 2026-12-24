@@ -23,7 +23,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readEvent, reply, projectDir, loadProject, stateDir } from "./lib.mjs";
-import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick } from "./shell-read.mjs";
+import { OPEN, CLOSE, JOIN, BODY, XBODY, splitStatements, subCommands, skipSubst, skipBacktick, skipDouble, skipSingle } from "./shell-read.mjs";
 
 const MARK = "\u0001"; // stands for text the shell builds at run time ($X it can't resolve, $( ))
 const GLOB = "\u0002"; // stands for a pattern the shell matches against the disk (*, ?, [ab], {a,b})
@@ -375,21 +375,71 @@ function parenBalance(s) {
 export const verbOf = (w) => path.basename(String(w).replace(/\\/g, "/")).toLowerCase();
 export const plain = (v) => v.replace(/\.(exe|cmd|bat|com|ps1)$/, "");
 
-function statementBody(s, ps, ctx, depth, pipedText = null) {
-  const trimmed = s.trim();
-  if (!trimmed || trimmed.startsWith("(")) return null; // a ( ) group: its insides were walked already
-  // PowerShell assignment: $x = 'literal' is remembered; $x = <command> runs the command
-  if (ps) {
-    const m = /^\$(?:(?:script|global|local|env):)?([A-Za-z_][A-Za-z0-9_]*)\s*\+?=(?!=)\s*/i.exec(trimmed);
-    if (m) {
-      const rest = trimmed.slice(m[0].length);
-      const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(rest);
-      if (lit) { ctx.vars.set(m[1].toLowerCase(), lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]); return null; }
-      const one = tokenize(rest, true, ctx.vars);
-      if (/^"/.test(rest) && one.words.length === 1 && !one.redirs.length) { ctx.vars.set(m[1].toLowerCase(), one.words[0].v); return null; }
-      ctx.vars.set(m[1].toLowerCase(), MARK);
-      return rest ? statementBody(rest, ps, ctx, depth, pipedText) : null;
+// PowerShell: the end of a run of [type] or [Attribute()] at i, spaces included; i when there is none
+function skipTypes(s, i) {
+  for (;;) {
+    const from = i;
+    while (/\s/.test(s[i] ?? "")) i++;
+    if (s[i] !== "[") return s[i] === undefined ? from : i;
+    if ((i = skipSquare(s, i)) < 0) return from;
+  }
+}
+// [ ... ] at i, with quotes and brackets inside: the index past it, or -1
+function skipSquare(s, i) {
+  for (let j = i, open = 0; j < s.length; j++) {
+    if (s[j] === "`") { j++; continue; }
+    if (s[j] === "'" || s[j] === '"') { const e = s[j] === "'" ? skipSingle(s, j, true) : skipDouble(s, j, true); if (e < 0) return -1; j = e - 1; continue; }
+    if (s[j] === "[") open++; else if (s[j] === "]" && --open === 0) return j + 1;
+  }
+  return -1;
+}
+// A PowerShell assignment: { name (null unless its target is one plain variable), add (+=), rest: what is assigned }, or null.
+// Targets: $x, [type]$x, $x.member, $x['key'], [type]::Member, several with commas between, and any of these in ( ).
+function psAssignment(s) {
+  let i = 0, name = null, count = 0, plainTarget = true;
+  for (;;) {
+    const typed = skipTypes(s, i);
+    if (s[typed] === "(") { const e = skipSubst(s, typed, true); if (e < 0) return null; i = e; plainTarget = false; }
+    else if (s[typed] === "$") {
+      const m = /^\$(?:\{(?:env:)?([^}]+)\}|(?:(?:script|global|local|private|env):)?([A-Za-z_]\w*))/i.exec(s.slice(typed, typed + 256));
+      if (!m) return null;
+      name = m[1] ?? m[2]; i = typed + m[0].length;
+    } else if (typed > i && s.startsWith("::", typed)) { i = typed; plainTarget = false; }
+    else return null;
+    for (;;) {
+      const member = /^(?:\.|::)(?:\w+|'[^']*'|"[^"]*"|\$\w+)/.exec(s.slice(i, i + 256));
+      if (member) i += member[0].length;
+      else if (s[i] === "[") { const e = skipSquare(s, i); if (e < 0) return null; i = e; }
+      else break;
+      plainTarget = false;
     }
+    count++;
+    while (/\s/.test(s[i] ?? "")) i++;
+    if (s[i] !== ",") break;
+    i++;
+  }
+  const op = /^([+\-*\/%]|\?\?)?=(?!=)\s*/.exec(s.slice(i, i + 4096));
+  return op && { name: count === 1 && plainTarget ? name : null, add: op[1] === "+", rest: s.slice(i + op[0].length) };
+}
+
+function statementBody(s, ps, ctx, depth, pipedText = null) {
+  let trimmed = s.trim();
+  if (ps) { // param(...) on the same line as the command after it
+    const at = skipTypes(trimmed, 0), p = /^param\s*\(/i.exec(trimmed.slice(at, at + 64));
+    if (p) { const e = skipSubst(trimmed, at + p[0].length - 1, true); trimmed = e < 0 ? "" : trimmed.slice(e).trim(); }
+  }
+  const set = ps ? psAssignment(trimmed) : null;
+  if (!trimmed || (!set && trimmed.startsWith("("))) return null; // a ( ) group: its insides were walked already
+  // PowerShell assignment: $x = 'literal' is remembered; <any target> = <command> runs the command
+  if (set) {
+    const { rest } = set, key = set.name?.toLowerCase();
+    const keep = (v) => { if (key) ctx.vars.set(key, set.add ? (ctx.vars.get(key) ?? MARK) + v : v); };
+    const lit = /^(?:'((?:[^']|'')*)'|"([^"`$]*)")\s*$/.exec(rest);
+    if (lit) { keep(lit[1] != null ? lit[1].replace(/''/g, "'") : lit[2]); return null; }
+    const one = tokenize(rest, true, ctx.vars);
+    if (/^"/.test(rest) && one.words.length === 1 && !one.redirs.length) { keep(one.words[0].v); return null; }
+    keep(MARK);
+    return rest ? statementBody(rest, ps, ctx, depth, pipedText) : null;
   }
   const { words, stdin: input } = tokenize(trimmed, ps, ctx.vars);
   // the script a shell here reads on stdin: literal (a here-string, echo '...' |), UNSEEN (a file, cat x |, a group), or none
