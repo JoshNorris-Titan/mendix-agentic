@@ -128,7 +128,7 @@ function Get-DialogsShipped($p) {`));
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
     this.opened = Math.round((Date.now() - t0) / 1000);
-    // a new Studio Pro numbers its checks from 1 again; a number remembered from the last one would read as stale (SPB-281)
+    // a new Studio Pro numbers its checks from 1 again; a number remembered from the last one would read as stale (SPB-293)
     const state = path.join(this.ws, ".claude", "state"); fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state);
     await this.connect(); this.model = copyClient(this.app);
     return this.opened;
@@ -160,10 +160,13 @@ function Get-DialogsShipped($p) {`));
     let r = go(); if (app === this.app) this.rpc = this.model = null;
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered
     for (let i = 0; i < 12 && r.status !== 0 && /another window \((Rebase|Merge|Pull|Push|Commit)\)|doesn't hold its lock/i.test(r.out); i++) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); r = go(); }
-    // a version that doesn't save by itself asks about the changes; they are test changes, put back from git next
-    if (r.status !== 0 && /is asking: Question|another window \(Question\)/.test(r.out)) {
+    // a version that doesn't save by itself asks about the changes, and a commit that stopped short leaves its question or
+    // warning up; they are test changes, put back from git next
+    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)/.test(r.out); i++) {
       const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", app === this.app ? this.mpr : this.second.mpr], 300);
-      if (d.status === 0) return `${r.out}\n${d.out}`; r.out += `\n${d.out}`;
+      if (d.status === 0) return `${r.out}\n${d.out}`;
+      if (d.status !== 3) { r.out += `\n${d.out}`; break; }
+      this.log(`  closing: ${d.out.split("\n")[0]}`); r = go();
     }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
     return r.out;

@@ -1,5 +1,5 @@
 ---
-id: SPB-281
+id: SPB-293
 title: "The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale"
 type: bug
 status: backlog
@@ -12,7 +12,7 @@ depends_on: []
 requested_by: 
 ---
 
-# SPB-281 — The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale
+# SPB-293 — The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale
 
 ## Context
 
