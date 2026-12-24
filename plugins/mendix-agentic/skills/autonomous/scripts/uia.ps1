@@ -252,6 +252,13 @@ public static class UiaHung {
 }
 '@
 function Get-ForegroundPid { [UiaFg]::Pid() }
+# What an App Explorer row shows, from its name (SPB-292). 11.17 names a row that can be opened "Expand <label> <label>"
+# (or "Collapse ..."), a module's with its version after it ("Expand MyFirstModule MyFirstModule [1.0.0]",
+# "Collapse Administration Administration [mp 4.3.2]"); every other row, and every row of earlier versions, is named by its
+# label. The whole name must read that way, so a folder "Main Main" isn't read as "Main", nor "Expand Main Main2" as a module.
+function Get-RowLabel([string]$name) {
+  if ($name -cmatch '^(?:Expand|Collapse) (.+) \1(?: \[[^\[\]]*\])?$') { $Matches[1] } else { $name }
+}
 # The windows a Studio Pro dialog owns, and the windows those own, down to $depth levels (SPB-242; review round 1).
 # On 11.12.2 the version-control Sign In box opened inside the Rebase window: an owned window, which UI Automation lists
 # as a child of its owner. So only each window's direct Window-typed children are looked at (never the dialog's whole

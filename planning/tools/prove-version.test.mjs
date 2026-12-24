@@ -58,13 +58,14 @@ test("the parts that take the mouse come last, and no id is used twice", () => {
   assert.equal(new Set(PARTS.map((p) => p.id)).size, PARTS.length);
 });
 test("a fail or a difference is listed with why, or as not explained; explaining it changes nothing else", async () => {
-  const nano = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("no App Explorer rows"); }) }, {});
-  const known = run(nano, "11.17.0"); assert.match(explain(known)[0].why, /App Explorer/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
-  assert.deepEqual(explain(run(nano, "11.12.6")), [{ what: "nanoflows/there", why: null }]); assert.match(report(run(nano, "11.12.6")), /not explained yet/);
+  const said = "Studio Pro: the rebase didn't finish in time. Your changes ARE committed locally";
+  const comb = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error(said); }) }, {});
+  const known = run(comb, "11.12.6"); assert.match(explain(known)[0].why, /git store/); assert.equal(count(known).fail, 1); assert.match(report(known), /\*\*fail\*\*/);
+  assert.deepEqual(explain(run(comb, "11.17.0")), [{ what: "clash/combine", why: null }]); assert.match(report(run(comb, "11.17.0")), /not explained yet/);
 });
 test("a fail for another reason than the explained one isn't explained", async () => {
-  const p = await runPart({ id: "nanoflows", title: "N", checks: { there: "w" }, run: (_, check) => check("there", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
-  assert.equal(explain(run(p, "11.17.0"))[0].why, null);
+  const p = await runPart({ id: "clash", title: "C", checks: { combine: "w" }, run: (_, check) => check("combine", async () => { throw new Error("connect ECONNREFUSED"); }) }, {});
+  assert.equal(explain(run(p, "11.12.6"))[0].why, null);
 });
 test("Studio Pro gone in the middle: that check and the rest are not run, and the part isn't settled", async () => {
   const p = await runPart(part(["a", "b", "c"], async (_, check) => { await check("a", async () => {}); await check("b", async () => { throw new Error("fetch failed"); }); await check("c", async () => {}); }), { gone: () => true });
