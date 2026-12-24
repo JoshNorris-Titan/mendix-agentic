@@ -96,9 +96,10 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   `UNKNOWN`, NOT CHECKED YET, with what to do. The checker keeps up once its number is two past
   the one it had after the first `mx check` (as a rule the third change after an open); from then on
   every check is asked once. On 11.12.x the check has no
-  numbers, so nothing shows whether the checker has run: on 11.12.6 only the first clean answer is
-  compared with `mx check`, and on 11.12.2, whose writes wait for a save, it is only asked again
-  after 5 s. `access-rules.mjs check` does the same.
+  numbers, so nothing shows whether the checker has run: there each change in the first 5 minutes
+  after the app was opened, and at least one, gets an `mx check`; later ones rest on Studio Pro's
+  answer alone. On 11.12.2, and any version whose writes can wait for a save, the app has to be
+  saved first; the answer says so. `access-rules.mjs check` does the same.
 - `STALE`: the error listing repeated the previous `Check ID` although the model was changed since
   that number was first seen, so Studio Pro's checker had not re-run and the answer cannot be
   trusted. The number stays while nothing changes, so a repeat alone isn't stale. It is kept with

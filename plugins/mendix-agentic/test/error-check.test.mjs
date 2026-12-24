@@ -149,16 +149,22 @@ for (const v of ["11.15.0", SCRIPT]) {
   });
 }
 
-test("11.12.6: the first clean answer is compared with mx check; there are no numbers, so later ones are only asked again once", async () => {
-  const v = "11.12.6", sp = await studioPro(v), w = workspace(v, sp.port);
+test("11.12.6: no numbers, so every change in the first 5 minutes gets an mx check, later ones only when none has", async () => {
+  const v = "11.12.6", sp = await studioPro(v), w = workspace(v, sp.port), opened = (ago) => { const t = new Date(Date.now() - ago); fs.utimesSync(`${w.mpr}.lock`, t, t); };
   try {
-    await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors/);
-    await w.wrote(); w.mx(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(w.runs(), 1);
+    opened(60000); await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.match(await answered(v, CLEAN(v), w), /mx check\) finds errors/);
+    await w.wrote(); w.mx(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(w.runs(), 2);
+    opened(6 * 60000); await w.wrote(); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS", "opened long ago, never compared yet"); assert.equal(w.runs(), 3);
+    await w.wrote(); assert.equal((await checkAll(w)).status, "CLEAN"); assert.equal(w.runs(), 3);
   } finally { sp.close(); w.done(); }
 });
-test("11.12.2: a write can wait for a save, so mx check isn't run; the first clean answer is asked again", async () => {
+test("11.12.2: a write can wait for a save, so it says to save first; never cleared by asking again", async () => {
   const v = "11.12.2", sp = await studioPro(v), w = workspace(v, sp.port);
-  try { await w.wrote(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.match(await answered(v, CLEAN(v), w), /^(?!.*Unchecked).*$/); assert.deepEqual(w.pending(), []); assert.equal(w.runs(), 0); } finally { sp.close(); w.done(); }
+  try {
+    await w.wrote(); for (let n = 0; n < 2; n++) { assert.match(await answered(v, CLEAN(v), w), /Save first \(skills\/autonomous\/scripts\/save-app\.ps1/); assert.deepEqual(w.pending(), [N]); }
+    let r = await checkAll(w); assert.equal(r.status, "UNKNOWN"); assert.match(r.out, /NOT CHECKED YET.*Save first/); assert.equal(w.runs(), 0);
+    fs.writeFileSync(path.join(w.state, "save-attempt.json"), JSON.stringify({ saved: true, at: Date.now() })); w.mx(mxError()); assert.equal((await checkAll(w)).status, "ERRORS"); assert.equal(w.runs(), 1);
+  } finally { sp.close(); w.done(); }
 });
 test("a connection on another port than the project's, or no lock: nothing is cleared, and why is said", async () => {
   const v = "11.15.0", w = workspace(v);

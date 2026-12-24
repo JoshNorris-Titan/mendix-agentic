@@ -8,7 +8,8 @@
 //   - It numbers its checks from 1 again each time it opens. So a number is only compared within one Studio Pro.
 // "Keeps up" (steady) is known once the number is two past the one seen after the first mx check: the next one can still
 // belong to a change made before it, the one after that can't.
-// 11.12's check has no numbers; there only the first clean answer is compared with an mx check.
+// 11.12's check has no numbers, and it answers clean too early as well (11.12.6: 21 s after a change). There every change
+// in the first EARLY_MS after the app was opened gets an mx check, and at least one does.
 // What is known is in .claude/state/last-check.json, by Studio Pro: { seenAt, id, at (the last check number, and when it
 // was first seen), steady, number (after the first mx check), mx: { from, errors, why }, running: { pid, at } }.
 import { spawn } from "node:child_process";
@@ -17,7 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fact } from "./studio-pro-versions.mjs";
 
-const UNKNOWN_MS = 10 * 60 * 1000, KEEP = 5, STILL_MS = 5000, NO_CHANGE_MS = 20000, MX_MS = 240000;
+const UNKNOWN_MS = 10 * 60 * 1000, KEEP = 5, STILL_MS = 5000, NO_CHANGE_MS = 20000, MX_MS = 240000, EARLY_MS = 5 * 60000;
 export const BUSY = /checking is taking longer than usual/i;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = (file) => { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; } };
@@ -104,7 +105,7 @@ async function mxCheck(root, stateDir, project) {
   const why = (t) => ({ from: Date.now(), why: t });
   const mx = mxPath({ installed: `${installDir(project)}/modeler/mx.exe` });
   if (mx.missing) return why(`mx check can't run: ${mx.missing}`);
-  if (fact(project.studioProVersion, "savesWrites") !== true && unsavedWrites(root).length) return why(`mx check reads the saved app, and a write on ${project.studioProVersion || "this version"} can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -StateDir "${stateDir}")`);
+  if (fact(project.studioProVersion, "savesWrites") !== true && unsavedWrites(root).length) return why(`mx check reads the saved app, and a write on ${project.studioProVersion || "this version"} can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -StateDir "${stateDir}"), then run the same check again`);
   // the change is on disk (or, 20 s after it was sent, it changed nothing there), and the disk is still
   for (const t0 = Date.now(); Date.now() - t0 < 60000; await pause(1000)) { const d = onDisk(project), w = lastWrite(stateDir), now = Date.now(); if (now - d >= STILL_MS && (d >= w || now - w >= NO_CHANGE_MS)) break; }
   const from = Date.now(), out = path.join(stateDir, `mx-check-${process.pid}.json`);
@@ -139,18 +140,13 @@ export function believed(stateDir, studioPro, project, names, wide) {
 }
 // Finds out, for the model as it is now: sees whether the checker keeps up, else runs mx check (or waits for the one
 // that is running, until `until`). Afterwards believed() has an answer, unless the time ran out.
-// 11.12 on a version whose writes wait for a save (11.12.2): neither numbers nor an app on disk to go by. Its first check
-// has only been seen to wait for the checker, not to answer for it, so there the check is just asked again.
 export async function findOut({ root, stateDir, project, studioPro, kind, ask, until = Infinity }) {
   if (studioPro.startsWith("unknown")) return;
-  const saves = fact(project.studioProVersion, "savesWrites") === true;
-  if (kind === "documents" && !saves) { await pause(STILL_MS); learn(stateDir, studioPro, { steady: true }); return; }
   for (;;) {
     const k = known(stateDir, studioPro);
     if (k.steady || covers(stateDir, project, k.mx) && !k.mx.why) return;
     if (k.running && k.running.pid !== process.pid && alive(k.running.pid) && Date.now() - k.running.at < MX_MS + 90000) { if (Date.now() >= until) return; await pause(500); continue; }
-    // 11.12 has no numbers: a change made after its first mx check is left to Studio Pro's own answer, asked again
-    if (kind === "documents" && k.mx?.errors) { learn(stateDir, studioPro, { steady: true }); return; }
+    if (kind === "documents" && k.mx?.errors && Date.now() - Number(studioPro.split("@")[1]) > EARLY_MS) { learn(stateDir, studioPro, { steady: true }); return; }
     const n = k.number ? await runNumber(kind, ask) : null;
     if (n && n >= k.number + 2) { learn(stateDir, studioPro, { steady: true }); return; }
     learn(stateDir, studioPro, { running: { pid: process.pid, at: Date.now() } });

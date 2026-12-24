@@ -11,6 +11,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { errorsIn, mxErrors, runNumber } from "../../plugins/mendix-agentic/lib/error-check.mjs";
+import { fact } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { AUTHOR, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 
@@ -46,7 +47,13 @@ try {
     s.close(); s.restore(base); const took = await s.open(), t0 = Date.now();
     console.log(`${version} open ${i} (${took} s)`);
     const u = await w.unit(MF, N), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
-    const set = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
+    const put = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]);
+    // on a version whose writes wait for a save: noted as a session's write is, checked before it is saved, then saved
+    const saves = fact(version, "savesWrites") === true, set = saves || raw ? put : async (value) => {
+      const at = Date.now(); await put(value); const f = path.join(state, "ledger.json"), l = ledger(); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
+      const c = w.check([`Microflow:${N}`]); if (/NoSuch/.test(value)) fine(!c.clean, `not saved yet: ${short(c.out)}`); else console.log(`  not saved yet: ${short(c.out)}`);
+      await s.toDisk(at);
+    };
     if (raw) {
       for (const [what, value] of [["broken", "$NoSuchVariable * 2"], ["broken again", "$NoSuchVariable * 3"], ["put right", end.returnValue]]) {
         await set(value); const t = Date.now(); console.log(`  ${what}, ${since(t0)} after the open`);
@@ -85,7 +92,7 @@ try {
     for (let n = 1; n <= 2; n++) { await set(n === 1 ? "$Number * 4" : end.returnValue); const at = Date.now(), c = w.check([`Microflow:${N}`]); fine(c.clean, `change ${n + 2}: ${since(at)}, ${short(c.out)}`); }
     owes(); await set("$NoSuchVariable * 5"); await wait(3); const last = w.check([`Microflow:${N}`]); fine(last.errors, `broken again: ${short(last.out)}`); await set(end.returnValue);
     // how mx check names an error in a module's domain model (errorsIn has to find it by the module's name)
-    if (i === 1) {
+    if (i === 1 && saves) {
       const dm = await w.dm("MyFirstModule"), a = dm.entities.flatMap((e) => e.attributes)[0], name = (value) => s.model.ops(dm.$ID, [{ type: "setProperty", unitId: dm.$ID, targetId: a.$ID, propertyName: "name", value }]);
       await name("id"); await wait(15);
       const out = path.join(s.ws, "dm.json"); fs.rmSync(out, { force: true }); spawnSync(`C:/Program Files/Mendix/${version}/modeler/mx.exe`, ["check", "-j", out, s.mpr], { windowsHide: true });
