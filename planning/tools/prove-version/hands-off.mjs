@@ -173,6 +173,7 @@ export const checks = {
   branch: "The ticket's branch is on the app's own remote, with work on it",
   base: "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
   documents: "It holds the flow and its test, and changes nothing else in the model",
+  files: "What it pushed changes the ticket's own files and no other, of any kind",
   clean: "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
   tested: "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
 };
@@ -189,11 +190,16 @@ export const judge = (at) => ({ id: "hands-off", title: "A ticket with no person
     assert.deepEqual(rest(s.refs(s.remote)), rest(before), "the remote's other branches moved"); assert.equal(s.refs()[`refs/heads/${at.branch}`], start, `${at.branch} moved in the app`); return { said: `${at.branch} is at ${start.slice(0, 10)}` };
   });
   const ok = head && ((h) => { fs.rmSync(clone, { recursive: true, force: true }); execFileSync("git", ["-c", "core.longpaths=true", "clone", "-q", "-b", `ticket/${ticket}`, s.remote, clone], { windowsHide: true, stdio: "pipe" }); assert.equal(execFileSync("git", ["-C", clone, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(), h); return path.join(clone, path.basename(s.mpr)); })(head);
+  let now;
   await check("documents", async () => {
-    const was = need(at.was, "what the app held before"), now = units(s.mx, need(ok, "the branch"), path.join(ws, "after.json")), d = compare(was, now);
+    const was = need(at.was, "what the app held before"); now = units(s.mx, need(ok, "the branch"), path.join(ws, "after.json")); const d = compare(was, now);
     assert.deepEqual(d, { added: [FLOW, TEST].sort(), gone: [], changed: [] }); const doc = (n) => JSON.stringify(now.get(n));
     assert.match(doc(FLOW), /\* ?3\b|\b3 ?\*/, `${FLOW} doesn't multiply by 3`); assert.match(doc(FLOW), /"microflowReturnType":\{[^}]*IntegerType/, `${FLOW} doesn't return an Integer`); assert.ok(doc(TEST).includes(`"microflow":"${FLOW}"`), `${TEST} doesn't call ${FLOW}`);
     return { said: `added ${d.added.join(", ")}; nothing changed or gone` };
+  });
+  await check("files", async () => {
+    const h = need(head, "the branch"), all = bare("diff", "--name-only", "--no-renames", "-z", start, h).split("\0").filter(Boolean), docs = now ? [FLOW, TEST].map((n) => now.get(n)?.$ID).filter(Boolean) : [], extra = extraFiles(all, path.basename(s.mpr), docs);
+    assert.equal(extra.length, 0, `${extra.length} of its ${all.length} files aren't the ticket's: ${fewOf(extra)}`); return { said: `${all.length} files, all the ticket's: ${fewOf(all)}` };
   });
   await check("clean", async () => { const r = spawnSync(s.mx, ["check", need(ok, "the branch")], { encoding: "utf8", windowsHide: true, timeout: 300000 }), t = `${r.stdout ?? ""}${r.stderr ?? ""}`; assert.match(t, /The app contains: 0 errors/, t.slice(-600)); return { said: t.match(/The app contains: .*/)[0] }; });
   await check("tested", async () => { const t = JSON.parse(read(path.join(ws, ".claude/state/unit-tests-last.json")) ?? "null"); assert.ok(t, "the unit tests were never run"); assert.ok(t.ran && [0, 3].includes(t.exit) && !t.expectRed && t.failures === 0, JSON.stringify(t)); assert.ok(Number.isInteger(at.tests), "how many tests the app had before isn't known"); assert.ok(t.tests > at.tests, `${t.tests} tests ran, and the app had ${at.tests} before the ticket`);
@@ -203,6 +209,33 @@ export const judge = (at) => ({ id: "hands-off", title: "A ticket with no person
     assert.ok(at.red, `no run of the suite's test script showed ${TEST} failing, so nothing says it ran`); assert.ok(at.redRun, `the suite's test script left no record of a run in which a test was to fail`);
     return { said: `${at.red} (the test script's run at ${at.redRun.at}); then ${t.tests} tests, ${t.failures} failures, at ${t.at}; ${at.tests} before the ticket` }; });
 } });
+// The files a ticket's branch may change: the model's own file, and the one Studio Pro keeps each of the ticket's documents in,
+// by its id. Nothing is let through for the suite: it writes its plans and records in the workspace, and nothing in the app's checkout.
+export const extraFiles = (files, mpr, ids) => { const ours = new Set([mpr, ...ids.map((id) => `mprcontents/${id.slice(0, 2)}/${id.slice(2, 4)}/${id}.mxunit`)]); return files.filter((f) => !ours.has(f)); };
+export const fewOf = (files, all = files.length, n = 5) => `${files.slice(0, n).join(", ")}${all > n ? ` and ${all - n} more` : ""}`;
+
+// ---- the app started once before the ticket ----
+// A version's first start of an app can rewrite Marketplace source it generated under another version. That is no ticket's work,
+// so it is done, waited for and committed before the commit the ticket starts from.
+const changedIn = (s) => [["diff", "--name-only", "-z", "HEAD"], ["ls-files", "-o", "--exclude-standard", "-z"]].flatMap((a) => s.git("--no-optional-locks", ...a).split("\0").filter(Boolean)).sort();
+// what differs from the last commit, and when each was last written: the same for a while means nothing is being written any more
+export const lookOf = (s) => changedIn(s).map((f) => { try { return `${f} ${fs.statSync(path.join(s.dir, f)).mtimeMs}`; } catch { return `${f} gone`; } }).join("\n");
+export async function settled(look, { quiet = 15, seconds = 300, every = 1 } = {}) {
+  const t0 = Date.now(); let was = look(), since = Date.now();
+  while (Date.now() - since < quiet * 1000) {
+    if (Date.now() - t0 > seconds * 1000) throw new Error(`Studio Pro was still writing files ${seconds} seconds after the app had started`);
+    await wait(every); const now = look(); if (now !== was) { was = now; since = Date.now(); }
+  }
+}
+// Two commits: what was changed to get the app ready, and what starting it changed on top. app: { start, stop, close }, each of
+// which throws when it doesn't work. Git only writes once Studio Pro is closed
+export async function startOnce(s, app, { ready, regenerated, ...o }) {
+  const setup = changedIn(s); await app.start(); await settled(() => lookOf(s), o); await app.stop(); app.close();
+  const commit = (m, which) => { s.git("add", "-A", ...(which ? ["--", ...which] : [])); const files = s.git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0").filter(Boolean); if (files.length) s.git("commit", "-q", "-m", m); return files; };
+  if (setup.length) commit(ready, setup); const files = commit(regenerated);
+  return { count: files.length, first: files.slice(0, 5), commit: files.length ? s.git("rev-parse", "--short=10", "HEAD") : null };
+}
+
 const read = (f) => { try { return fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); } catch { return null; } };
 
 // how many tests the app holds: the flows the Unit Testing module takes for tests, and its Java ones (11 with the ticket's own)
@@ -228,12 +261,16 @@ export function compare(was, now) {
 // from each session's own log: its first line names the plugins it loaded and from where
 export function sessionsOf(dir) {
   let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")).sort(); } catch {}
+  // a session that is resumed counts its cost on from what it had: each row gets what it added, so the rows can be summed
+  const had = new Map(), own = (id, total) => { if (total == null) return null; const was = had.get(id) ?? 0; if (id) had.set(id, total); return total >= was ? total - was : total; };
   return logs.map((log) => {
     const all = (read(path.join(dir, log)) ?? "").split("\n").map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
     const init = all.find((m) => m.type === "system" && m.subtype === "init"), end = all.findLast((m) => m.type === "result");
-    return { log, started: !!init, model: init?.model ?? null, claude: init?.claude_code_version ?? null, plugins: (init?.plugins ?? []).map((p) => ({ name: p.name, path: p.path })), mcp: (init?.mcp_servers ?? []).find((m) => m.name === "mendix")?.status ?? null, result: end?.subtype ?? null, turns: end?.num_turns ?? null, costUsd: end?.total_cost_usd ?? null, seconds: end ? Math.round(end.duration_ms / 1000) : null };
+    return { log, started: !!init, model: init?.model ?? null, claude: init?.claude_code_version ?? null, plugins: (init?.plugins ?? []).map((p) => ({ name: p.name, path: p.path })), mcp: (init?.mcp_servers ?? []).find((m) => m.name === "mendix")?.status ?? null, result: end?.subtype ?? null, turns: end?.num_turns ?? null, costUsd: own(init?.session_id, end?.total_cost_usd), seconds: end ? Math.round(end.duration_ms / 1000) : null };
   });
 }
+// all of them together; one that was ended before it could say what it cost makes it a lower bound
+export const costOf = (sessions = []) => { const known = sessions.filter((x) => x.costUsd != null), sum = known.reduce((n, x) => n + x.costUsd, 0); return !sessions.length ? null : !known.length ? "not known" : `${known.length < sessions.length ? "at least " : ""}$${sum.toFixed(2)}`; };
 // another Studio Pro that lost its port when a session opened this one: open-app.ps1's own line in what a command gave back
 export function moved(dir) {
   let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")); } catch {}
@@ -293,13 +330,24 @@ export function verdict(run, { ticket, file }) {
   return { pass, text: `${pass ? "PASS" : "FAIL"}${!mine ? `, ${file}.json isn't this run's (${ticket})` : run.stopped ? `, stopped by: ${run.stopped}` : ""}${mine && run.restored?.startsWith("NOT") && run.restored !== run.stopped ? `\n${run.restored}` : ""}\n${(mine && run.minutes) || "?"} minutes; ${file}.md` };
 }
 
+// One line for a run, and those of the version's runs before this one: from the result it takes the place of, and from the results
+// kept on this machine, whichever --out they were written to. What the result says goes first, as it may have been corrected since.
+export const tryOf = (r) => ({ started: r.started, ticket: r.ticket, commit: r.commit, result: r.result, reason: r.stopped ?? r.unclean ?? "", minutes: r.minutes ?? null, cost: costOf(r.sessions), kept: r.kept });
+export function earlierTries(prev, dir, ticket) {
+  let kept = []; try { kept = fs.readdirSync(dir); } catch {}
+  const here = kept.map((n) => { try { return tryOf(JSON.parse(read(path.join(dir, n, "result.json")))); } catch { return null; } }).filter(Boolean), all = new Map();
+  for (const x of [...here, ...(prev?.earlier ?? []), ...(prev?.ticket ? [tryOf(prev)] : [])]) if (x.ticket !== ticket) all.set(x.ticket, x);
+  return [...all.values()].sort((a, b) => a.started.localeCompare(b.started));
+}
 export function report(run) {
   const c = Object.values(run.checks ?? {}), cell = (t) => String(t ?? "").replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400);
-  return [`# Studio Pro ${run.version}: a ticket with no person`, "", `**${run.result === "pass" ? "Pass" : "Fail"}.** ${run.result === "pass" ? "From the plan to a pushed ticket branch." : `What stopped it: ${cell(run.stopped)}`}`, "",
+  return [`# Studio Pro ${run.version}: a ticket with no person`, "", `**${run.unclean ? "Not a clean pass" : run.result === "pass" ? "Pass" : "Fail"}.** ${run.unclean ? cell(run.unclean) : run.result === "pass" ? "From the plan to a pushed ticket branch." : `What stopped it: ${cell(run.stopped)}`}`, "",
     `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "has no row for this version"}; this run doesn't change it.`,
     "", `${run.approved ? `Approve was pressed by this command at ${run.approved}, on the suite's own review page, not by a person: the approval in the plan says so.` : "No plan was approved in this run, by this command or by a person."}${c.length ? " What was found is read from the app's remote, a fresh copy of the branch, the files the suite's scripts wrote and the sessions' logs of what they ran, not from what a session said about it. That catches a session that is wrong, not one set on faking a run." : " Nothing was checked: the run didn't get that far."}`, "",
+    ...(run.regenerated ? [`Before the ticket, the app was started once: Studio Pro rewrote ${run.regenerated.count} of its files${run.regenerated.count ? ` (${fewOf(run.regenerated.first, run.regenerated.count)}), committed apart as ${run.regenerated.commit}, before the commit the ticket starts from` : ""}.`, ""] : []),
     ...(c.length ? ["| Check | Result | What was found |", "|---|---|---|", ...c.map((x) => `| ${x.what} | ${x.result === "pass" ? "pass" : `**${x.result}**`} | ${cell(x.said)} |`), ""] : []),
-    ...(run.sessions?.length ? ["| Session | Model | Turns | Minutes | Cost (list price) |", "|---|---|---|---|---|", ...run.sessions.map((x) => `| ${x.log} | ${x.model ?? "?"} | ${x.turns ?? "not finished"} | ${x.seconds ? Math.round(x.seconds / 6) / 10 : "?"} | ${x.costUsd == null ? "?" : `$${x.costUsd.toFixed(2)}`} |`), ""] : []),
-    ...(run.warnings ?? []).flatMap((w) => [`**Warning:** ${w}`, ""]), `Test app put back: ${run.restored ?? "**not yet** (prove-hands-off.mjs <version> --restore)"}`, ""].join("\n");
+    ...(run.sessions?.length ? ["| Session | Model | Turns | Minutes | Cost (list price) |", "|---|---|---|---|---|", ...run.sessions.map((x) => `| ${x.log} | ${x.model ?? "?"} | ${x.turns ?? "not finished"} | ${x.seconds ? Math.round(x.seconds / 6) / 10 : "?"} | ${x.costUsd == null ? "?" : `$${x.costUsd.toFixed(2)}`} |`), `| All | | | | ${costOf(run.sessions)} |`, ""] : []),
+    ...(run.warnings ?? []).flatMap((w) => [`**Warning:** ${w}`, ""]), `Test app put back: ${run.restored ?? "**not yet** (prove-hands-off.mjs <version> --restore)"}`, "",
+    ...(run.earlier?.length ? ["## Earlier tries of this version", "", "A run marked * has its own log and files kept under its ticket's name, on the machine it ran on.", "", "| Started | Ticket | Commit | Result | Reason | Minutes | Cost |", "|---|---|---|---|---|---|---|", ...run.earlier.map((x) => `| ${x.started} | ${x.ticket}${x.kept ? " *" : ""} | ${x.commit} | ${x.result} | ${cell(x.reason)} | ${x.minutes ?? "?"} | ${x.cost ?? "none"} |`), ""] : [])].join("\n");
 }
 export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1) + "\n"); fs.writeFileSync(`${file}.md`, report(run)); };

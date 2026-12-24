@@ -6,7 +6,7 @@
  "started": "2026-12-24T15:46:15.448Z",
  "limit": 35,
  "table": true,
- "result": "pass",
+ "result": "not clean",
  "stopped": null,
  "approved": "2026-12-24T15:49:03.262Z",
  "sessions": [
@@ -105,7 +105,7 @@
    "mcp": "connected",
    "result": "success",
    "turns": 43,
-   "costUsd": 2.613479,
+   "costUsd": 1.7775602,
    "seconds": 280
   }
  ],
@@ -146,6 +146,11 @@
    "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
    "seconds": 6.5
   },
+  "files": {
+   "what": "What it pushed changes the ticket's own files and no other, of any kind",
+   "result": "fail",
+   "said": "worked out afterwards from the session's transcript: 50 files too many, in javascriptsource/ and javasource/"
+  },
   "clean": {
    "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
    "result": "pass",
@@ -161,5 +166,53 @@
  },
  "minutes": 8,
  "finished": "2026-12-24T15:54:15.656Z",
- "restored": "checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite"
+ "restored": "checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite",
+ "unclean": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again. Its costs were corrected too: phase C's had counted phase A's in.",
+ "earlier": [
+  {
+   "started": "2026-12-24T07:56:10.295Z",
+   "ticket": "PROOF-11170-1224075609",
+   "commit": "b70f3553",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": 14.6,
+   "cost": "$3.46"
+  },
+  {
+   "started": "2026-12-24T14:53:33.000Z",
+   "ticket": "PROOF-11170-1224145333",
+   "commit": "aed0ae06",
+   "result": "fail",
+   "reason": "the session parked it at its code review: the commit would have held the 50 files Studio Pro had rewritten, and the ticket says nothing else may change",
+   "minutes": 8.6,
+   "cost": "$3.12"
+  },
+  {
+   "started": "2026-12-24T15:02:09.000Z",
+   "ticket": "PROOF-11170-1224150209",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.41"
+  },
+  {
+   "started": "2026-12-24T15:14:23.000Z",
+   "ticket": "PROOF-11170-1224151423",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.56"
+  },
+  {
+   "started": "2026-12-24T15:35:26.000Z",
+   "ticket": "PROOF-11170-1224153526",
+   "commit": "aed0ae06",
+   "result": "not clean",
+   "reason": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, 53 files, of which 3 were the ticket's. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again.",
+   "minutes": null,
+   "cost": "$3.60"
+  }
+ ]
 }

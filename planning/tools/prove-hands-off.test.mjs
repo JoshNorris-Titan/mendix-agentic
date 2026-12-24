@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { approver, brokeOff, byName, cleanEnv, closeDown, compare, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, settle, shownRed, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { approver, brokeOff, byName, cleanEnv, closeDown, compare, costOf, earlierTries, extraFiles, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, save, sessionsOf, settle, settled, shownRed, startOnce, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, heldBy, SUITE } from "./prove-version/session.mjs";
 import { handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
@@ -214,6 +214,41 @@ test("a pushed branch passes that check; main moved, or another branch pushed, f
   const good = await ask(world(t, (dir) => { work(dir); git(dir, "push", "-q", "origin", "ticket/PROOF-1"); })); assert.equal(good.branch, "pass"); assert.equal(good.base, "pass"); assert.equal(good.documents, "fail"); // no mx here
   assert.equal((await ask(world(t, (dir) => { work(dir); git(dir, "push", "-q", "origin", "ticket/PROOF-1", "HEAD:main"); }))).base, "fail");
   assert.equal((await ask(world(t, (dir) => { work(dir); git(dir, "push", "-q", "origin", "ticket/PROOF-1", "HEAD:refs/heads/other"); }))).base, "fail");
+});
+test("one JavaScript file too many in what was pushed fails the run, by name and count; the ticket's own files alone don't", async (t) => {
+  const add = (dir, ...files) => { for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), "x"); } git(dir, "add", "-A"); git(dir, "commit", "-q", "-m", "work"); git(dir, "push", "-q", "origin", "HEAD:ticket/PROOF-1"); };
+  const files = async (...f) => (await runPart(judge(world(t, (dir) => { git(dir, "checkout", "-q", "-b", "ticket/PROOF-1"); add(dir, "Throwaway.mpr", ...f); })), {})).checks.files;
+  assert.equal((await files()).result, "pass");
+  const one = await files("javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js"); assert.equal(one.result, "fail"); assert.match(one.said, /1 of its 2 files aren't the ticket's: javascriptsource\/nanoflowcommons\/actions\/GetStraightLineDistance\.js/);
+  const many = await files(...[1, 2, 3, 4, 5, 6, 7].map((n) => `javasource/a${n}.java`)); assert.match(many.said, /7 of its 8 files.*a1\.java.*a5\.java and 2 more/); assert.doesNotMatch(many.said, /a6/);
+  // a file named oddly is named all the same, and another document's own file isn't the ticket's
+  assert.match((await files("java script/\u00e9 1.js")).said, /java script\/\u00e9 1\.js/);
+  const id = "4a8475b3-14cb-4100-8963-58f2fd3a0be8", own = `mprcontents/4a/84/${id}.mxunit`; assert.deepEqual(extraFiles(["A.mpr", own, "mprcontents/aa/bb/aabb.mxunit", "B.mpr"], "A.mpr", [id]), ["mprcontents/aa/bb/aabb.mxunit", "B.mpr"]);
+});
+test("the app is started once before the ticket: what that rewrote is waited for and is a commit of its own, after the settings'", async (t) => {
+  const { s: app, start } = world(t, () => {}), s = { dir: app.dir, git: (...a) => git(app.dir, ...a) }, put = (f, x) => fs.writeFileSync(path.join(app.dir, f), x), did = [];
+  put("gen.js", "old"); git(app.dir, "add", "-A"); git(app.dir, "commit", "-q", "-m", "gen"); put("Throwaway.mpr", "settings");
+  const late = { start: () => { did.push("start"); put("gen.js", "1"); setTimeout(() => { put("gen.js", "2"); put("new.js", "n"); }, 700); }, stop: () => did.push("stop"), close: () => did.push("close") };
+  const r = await startOnce(s, late, { ready: "ready", regenerated: "rewrote", quiet: 1.5, every: 0.1 });
+  assert.deepEqual([r.count, r.first, did], [2, ["gen.js", "new.js"], ["start", "stop", "close"]]); assert.equal(git(app.dir, "log", "--format=%s", `${start}..HEAD`), "rewrote\nready\ngen"); assert.equal(git(app.dir, "status", "--porcelain"), "");
+  assert.equal(git(app.dir, "show", "--name-only", "--format=", "HEAD~1"), "Throwaway.mpr"); assert.equal(git(app.dir, "show", "HEAD:gen.js"), "2"); assert.ok(git(app.dir, "rev-parse", "HEAD").startsWith(r.commit));
+  const none = await startOnce(s, { start() {}, stop() {}, close() {} }, { ready: "a", regenerated: "b", quiet: 0.2, every: 0.1 }); assert.deepEqual(none, { count: 0, first: [], commit: null });
+  await assert.rejects(startOnce(s, { ...late, start: () => { throw new Error("the app didn't start"); } }, {}), /didn't start/);
+  let n = 0; await assert.rejects(settled(() => ++n, { quiet: 1, seconds: 0.5, every: 0.1 }), /still writing files/);
+  const run = { version: "v", started: "t", result: "pass", regenerated: { count: 7, first: ["a", "b", "c", "d", "e"], commit: "abc" } }; assert.match(report(run), /rewrote 7 of its files \(a, b, c, d, e and 2 more\), committed apart as abc/); assert.match(report({ ...run, regenerated: { count: 0, first: [], commit: null } }), /rewrote 0 of its files\./);
+});
+test("a resumed session's cost is counted once", (t) => {
+  const d = temp(t), log = (n, id, cost) => fs.writeFileSync(path.join(d, `P-${n}.jsonl`), [{ type: "system", subtype: "init", session_id: id }, ...(cost == null ? [] : [{ type: "result", subtype: "success", total_cost_usd: cost, duration_ms: 1000 }])].map((x) => JSON.stringify(x)).join("\n"));
+  log(1, "a", 1); log(2, "a", 3.5); log(3, "b", 0.25); const x = sessionsOf(d); assert.deepEqual(x.map((y) => y.costUsd), [1, 2.5, 0.25]); assert.equal(costOf(x), "$3.75"); assert.match(report({ version: "v", sessions: x }), /\| All \| \| \| \| \$3\.75 \|/);
+  log(4, "a"); assert.equal(costOf(sessionsOf(d)), "at least $3.75"); assert.equal(costOf([{ costUsd: null }]), "not known"); assert.equal(costOf([]), null);
+});
+test("earlier tries of the version are listed, not written over, whichever folder their results went to", (t) => {
+  const d = temp(t), r = (ticket, started, o) => ({ version: "v", ticket, started, commit: "c", result: "fail", stopped: "why", sessions: [], ...o });
+  for (const x of [r("P-1", "2026-01-01"), r("P-2", "2026-01-02", { result: "pass", stopped: null, kept: true }), r("P-4", "2026-01-04")]) { fs.mkdirSync(path.join(d, x.ticket)); save(x, path.join(d, x.ticket, "result")); }
+  fs.mkdirSync(path.join(d, "P-0"));   // one that was ended before it wrote anything
+  const prev = r("P-3", "2026-01-03", { result: "pass", stopped: null, unclean: "it held 50 more", earlier: [{ ...r("P-1", "2026-01-01"), reason: "corrected since" }] }), all = earlierTries(prev, d, "P-4");
+  assert.deepEqual(all.map((x) => [x.ticket, x.result, x.reason]), [["P-1", "fail", "corrected since"], ["P-2", "pass", ""], ["P-3", "pass", "it held 50 more"]]); assert.deepEqual(earlierTries(null, path.join(d, "none"), "P-1"), []);
+  const md = report({ ...prev, earlier: all }); assert.match(md, /^\*\*Not a clean pass\.\*\* it held 50 more/m); assert.match(md, /\| 2026-01-01 \| P-1 \| c \| fail \| corrected since \|/); assert.match(md, /\| P-2 \* \| c \|/);
 });
 test("a run that was stopped fails even with its branch on the remote", async (t) => {
   const at = world(t, (dir) => { work(dir); git(dir, "push", "-q", "origin", "ticket/PROOF-1"); }); at.stopped = "the time limit"; assert.equal((await ask(at)).itself, "fail");

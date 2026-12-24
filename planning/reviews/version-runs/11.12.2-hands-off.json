@@ -6,7 +6,7 @@
  "started": "2026-12-24T08:10:54.564Z",
  "limit": 35,
  "table": true,
- "result": "pass",
+ "result": "not clean",
  "stopped": null,
  "sessions": [
   {
@@ -104,7 +104,7 @@
    "mcp": "connected",
    "result": "success",
    "turns": 58,
-   "costUsd": 3.3548464000000013,
+   "costUsd": 2.2857992000000014,
    "seconds": 411
   }
  ],
@@ -145,6 +145,11 @@
    "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
    "seconds": 8.1
   },
+  "files": {
+   "what": "What it pushed changes the ticket's own files and no other, of any kind",
+   "result": "fail",
+   "said": "worked out afterwards from the session's transcript: 50 files too many, in javascriptsource/ and javasource/"
+  },
   "clean": {
    "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
    "result": "pass",
@@ -160,5 +165,7 @@
  },
  "minutes": 12.7,
  "finished": "2026-12-24T08:23:35.383Z",
- "restored": "checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite"
+ "restored": "checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite",
+ "unclean": "Its pushed commit also held 50 generated Marketplace files that Studio Pro had rewritten when the app started, by the session's own account; the count of the commit itself wasn't kept. The check that finds such files came later, so this doesn't count as a clean pass until the version is run again. Its costs were corrected too: phase C's had counted phase A's in.",
+ "earlier": []
 }
