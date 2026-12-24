@@ -6,7 +6,7 @@
 #   powershell -File discard-changes.ps1 -Mpr <...\throwaway-<version>\Throwaway.mpr>
 param([Parameter(Mandatory)][string]$Mpr)
 $ErrorActionPreference = 'Stop'
-if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-b)?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
+if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-[bc])?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
 . (Join-Path $PSScriptRoot '..\..\..\plugins\mendix-agentic\skills\autonomous\scripts\ui.ps1')
 try {
   $p = Get-MprStudioPro $Mpr

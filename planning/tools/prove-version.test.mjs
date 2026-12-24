@@ -2,14 +2,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { execFileSync, spawn } from "node:child_process";
 import { EXPLAINED, explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
-import { clearGitLocks, gitLocks, holders, refusal, Session } from "./prove-version/session.mjs";
+import { clearGitLocks, gitLocks, holders, refusal, Session, SUITE } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { writes } from "./prove-version/parts/everyday.mjs";
-import { design, session } from "./prove-version/parts/rare.mjs";
+import { design, session, together } from "./prove-version/parts/rare.mjs";
+import { fact, VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
 const part = (checks, run) => ({ id: "p", title: "P", checks: Object.fromEntries(checks.map((c) => [c, c])), run });
@@ -149,4 +152,71 @@ test("a layout passes only with exactly one placeholder Main, and a refused type
   const Main = { $Type: "Pages$Placeholder", name: "Main" };
   assert.equal(await layout([Main]), "pass"); assert.equal(await layout([]), "fail"); assert.equal(await layout([Main, Main]), "fail"); assert.equal(await layout([{ ...Main, name: "Other" }]), "fail");
   assert.equal(await layout([], "ERROR: 'x': Document type 'Pages$Layout' cannot be created."), "not possible"); assert.equal(await layout([], "ERROR: 'x': Validation errors in form {path: message}: {}"), "fail");
+});
+
+// ---- two apps at once (SPB-260, SPB-261): a stand-in session; what opens is what the suite's launcher was asked to open ----
+const REFUSED = (port) => ({ status: 1, out: `== c\n  REFUSE  port ${port} is already listening (pid 4, Windows' HTTP listener). Close what holds it first\nNot launching c (1 reason(s) above).` });
+const pair = (o = {}) => { const docs = { a: "", b: "" }, said = [];
+  return Object.assign(Object.create(Session.prototype), { faked: 0, version: "11.16.0", app: "a", port: 1, dir: "C:\\x\\a", ws: "C:\\ws", mpr: "C:\\x\\a\\Throwaway.mpr", entry: { modelPort: 1000 }, docs, said,
+    makeOthers() { return this.others; }, dropOthers() { said.push("dropped"); }, portNow: () => 1, heldOpen: () => false,
+    openAsProject(x) { said.push(`open ${x.app}`); return x.app === "a-b" ? { status: 0, out: "Open." } : REFUSED(x.port); }, whichApp: () => ({ status: 0, out: "== a\nPROVEN" }),
+    async textIn(x) { const d = docs[x.app === "a" ? "a" : "b"]; return { model: d, connection: d }; }, close: (x) => { said.push(`close ${x}`); return "closed"; }, async connect() {}, async call() { return "MyFirstModule"; } }, o); };
+const twoApps = async (t, s) => { t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const going = runPart(together, { s, w: { documentation: async (_, __, text) => { s.docs.a = text; await s.wrote?.(text); } } }).finally(() => { done = true; });
+  while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); } t.mock.timers.reset(); return going; };
+const results = (p) => Object.fromEntries(Object.entries(p.checks).map(([k, c]) => [k, c.result]));
+test("two apps: opened by the suite's launcher from a workspace each, a third on the first's port refused, then the fact is learnt", async (t) => {
+  const s = pair(), p = await twoApps(t, s);
+  assert.deepEqual(results(p), { beside: "pass", own: "pass", taken: "pass", after: "pass" }, JSON.stringify(p.checks)); assert.deepEqual(p.facts, { sideBySide: true });
+  assert.deepEqual(s.said, ["open a-b", "open a-c", "close a-b", "dropped"]); assert.equal(s.third.port, s.port); assert.notEqual(s.second.port, s.port); assert.match(p.checks.taken.said, /port 1 is already listening/);
+});
+test("two apps: one on the other's port, by its text or by which-app, is the answer no", async (t) => {
+  for (const o of [{ wrote(text) { this.docs.b = text; } }, { whichApp: () => ({ status: 1, out: "WRONG APP: do not write" }) }]) {
+    const p = await twoApps(t, pair(o)); assert.equal(p.checks.own.result, "fail"); assert.deepEqual(p.facts, { sideBySide: false }); assert.deepEqual([p.checks.taken.result, p.checks.after.result], ["not run", "not run"]);
+  }
+  const p = await twoApps(t, pair({ whichApp: () => ({ status: 2, out: "NOT PROVEN" }) })); assert.equal(p.checks.own.result, "not run"); assert.deepEqual(p.facts, {});
+});
+test("two apps: the taken port fails when the app opens, is refused for something else, moves the setting, or leaves an app not itself", async (t) => {
+  const third = (r) => ({ openAsProject: (x) => (x.app === "a-b" ? { status: 0, out: "" } : r) });
+  let n = 0, asked = 0;
+  for (const [o, why] of [[third({ status: 0, out: "Open." }), /it was opened though port 1 is a's/], [third({ status: 1, out: "  REFUSE  only 1.0 GB of memory is free" }), /wasn't refused over its port/], [third(REFUSED(99)), /wasn't refused over its port/],
+    [{ heldOpen: () => true }, /is open all the same/], [{ portNow: () => ++n }, /changed Studio Pro's port setting/], [{ whichApp: () => (++asked > 2 ? { status: 1, out: "WRONG APP" } : { status: 0, out: "PROVEN" }) }, /WRONG APP/]]) {
+    const p = await twoApps(t, pair(o)); assert.equal(p.checks.taken.result, "fail", String(why)); assert.match(p.checks.taken.said, why); assert.notEqual(p.facts.sideBySide, true); assert.equal(p.checks.after.result, "pass");
+  }
+});
+test("two apps: too little memory, or no answer in time, is not run; a port that turned out another's is no", async (t) => {
+  const said = async (out) => { const p = await twoApps(t, pair({ openAsProject: () => ({ status: 1, out }) })); return [p.checks.beside.result, p.facts]; };
+  assert.deepEqual(await said("  free RAM:   1.0 GB (needs 1.5 GB)\n  REFUSE  only 1.0 GB of memory is free and a launch needs 1.5 GB."), ["not run", {}]);
+  assert.deepEqual(await said("Studio Pro is open but its MCP server on 301 didn't answer with the app open."), ["not run", {}]);
+  assert.deepEqual(await said("Timed out after 600 s (lock wait 10 min): a-b's .mpr.lock wasn't rewritten"), ["not run", {}]);
+  assert.deepEqual(await said("WRONG: port 301 isn't served by the Studio Pro that opened a-b (pid 5)"), ["not possible", { sideBySide: false }]);
+  assert.deepEqual(await said("  free RAM:   9.0 GB (needs 1.5 GB)\n  REFUSE  something else"), ["fail", {}]);
+});
+const tmpWs = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "prove-two-")); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
+test("the suite's launcher as shipped on a proven version; elsewhere a copy whose table alone says yes for that version", async (t) => {
+  const s = pair({ ws: tmpWs(t) }); assert.equal(fact("11.16.0", "sideBySide"), true); assert.equal(s.besideSuite(), SUITE);
+  for (const v of [Object.keys(VERSIONS).find((x) => !VERSIONS[x].sideBySide), "11.99.0"]) {
+    s.version = v; const at = s.besideSuite(), rel = "lib/studio-pro-versions.mjs"; assert.notEqual(at, SUITE);
+    const now = await import(`${pathToFileURL(path.join(at, rel)).href}?${v}`); assert.equal(now.fact(v, "sideBySide"), true);
+    for (const x of Object.keys(VERSIONS)) assert.deepEqual(now.VERSIONS[x], x === v ? { ...VERSIONS[x], sideBySide: true } : VERSIONS[x], x);
+    const files = (d) => fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(d, path.join(e.parentPath, e.name))).sort();
+    assert.deepEqual(files(at), files(SUITE)); for (const f of files(at)) if (f !== path.normalize(rel)) assert.ok(fs.readFileSync(path.join(at, f)).equals(fs.readFileSync(path.join(SUITE, f))), f);
+  }
+});
+// The real launcher, on a version that isn't installed, so it can start nothing whatever else it says
+test("the suite's launcher really refuses a workspace whose port is taken, in the words the check looks for", { skip: process.platform !== "win32", timeout: 120000 }, async (t) => {
+  const ws = tmpWs(t), server = http.createServer(); await new Promise((r) => server.listen(0, "127.0.0.1", r)); t.after(() => server.close());
+  const s = pair({ ws, version: "11.99.0", dir: path.join(ws, "app"), port: server.address().port, env: { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_WORKSPACE: ws }, warnings: [], log() {} }), c = s.third;
+  fs.mkdirSync(c.dir, { recursive: true }); fs.writeFileSync(c.mpr, ""); s.workspaceFor(c);
+  const r = await Session.prototype.openAsProject.call(s, c);
+  assert.notEqual(r.status, 0); assert.match(r.out, new RegExp(`REFUSE\\s+port ${c.port} is already listening`), r.out); assert.match(r.out, /11\.99\.0 isn't installed/); assert.match(r.out, new RegExp(`mcp port:\\s+${c.port}`));
+});
+test("the copies are made with a workspace each, and taken away again with their remotes", async (t) => {
+  const home = tmpWs(t), dir = path.join(home, "throwaway-11.16.0"), git = (...a) => execFileSync("git", a, { stdio: "pipe" });
+  git("init", "-q", "-b", "main", dir); fs.writeFileSync(path.join(dir, "Throwaway.mpr"), "x"); git("-C", dir, "add", "."); git("-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"); git("-C", dir, "update-ref", "refs/notes/mx_metadata", "HEAD"); git("clone", "-q", "--mirror", dir, `${dir}-remote.git`);
+  const s = Object.assign(Object.create(Session.prototype), { version: "11.16.0", app: "throwaway-11.16.0", dir, remote: `${dir}-remote.git`, mpr: path.join(dir, "Throwaway.mpr"), port: 7000, entry: { modelPort: 8000 }, ws: path.join(home, "ws"), closed: [], close(a) { this.closed.push(a); } });
+  fs.mkdirSync(s.ws); const [b, c] = s.makeOthers();
+  const set = (o) => JSON.parse(fs.readFileSync(path.join(o.ws, ".claude/mendix-project.json"), "utf8"));
+  assert.deepEqual([set(b).mcpPort, set(c).mcpPort], [7300, 7000]); assert.equal(set(b).checkout, b.dir); assert.ok(fs.existsSync(b.mpr) && fs.existsSync(c.mpr)); assert.equal(set(b).autonomous.app, b.app);
+  assert.throws(() => s.makeOthers(), /already there/); s.dropOthers(); assert.deepEqual(s.closed, [b.app, c.app]);
+  for (const o of [b, c]) for (const p of [o.dir, o.remote, o.ws, o.config]) assert.equal(fs.existsSync(p), false, p); assert.ok(fs.existsSync(s.mpr) && fs.existsSync(s.remote));
 });

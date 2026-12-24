@@ -1,4 +1,4 @@
-// SPB-260: from 11.13 a Studio Pro whose MCP port is taken picks another free port by itself, so the project's port can
+// SPB-260: from 11.13, by Mendix's 11.13.0 release note, a Studio Pro whose MCP port is taken picks another free port by itself, so the project's port can
 // be answering for another app while the project's own app is open somewhere else. Two stand-in apps, each a real server
 // on a real port with its own modules: "Other" holds the project's port, and "Demo", the project's app, moved. Nothing
 // here starts or looks for a Studio Pro: who serves which port, and the names of the processes, are stand-in answers of
@@ -82,11 +82,27 @@ test("the port taken only after that check: the other app answers there, and the
     };
     assert.equal(served(DEMO), "False"); assert.equal(served(OTHER), "True");
   } finally { w.done(); }
-  // both launchers ask that, and stop on a no, on a side-by-side version: so every version that moves must be one
-  for (const f of [path.join(OSP, "open-studio-pro.ps1"), path.join(ROOT, "skills", "autonomous", "scripts", "open-app.ps1")]) assert.match(fs.readFileSync(f, "utf8"), /if \(\$p\.sideBySide\) \{\s+\$mine = Test-PortServedBy [\s\S]{0,40}\$owner\.Id\s+if \(\$mine -eq \$false\) \{/, f);
+  // both launchers ask that on a side-by-side version: so every version that moves must be one
   const moves = Object.keys(VERSIONS).filter((v) => Number(v.split(".")[1]) >= 13);
   assert.ok(moves.includes("11.13.0")); for (const v of moves) assert.equal(VERSIONS[v].sideBySide, true, v);
 });
+
+// The launchers' own lines, run: from the port's answer to their end, with the launch before that and its tidying up left out.
+for (const [name, file] of [["Josh's launcher", path.join(OSP, "open-studio-pro.ps1")], ["the hands-off launcher", path.join(ROOT, "skills", "autonomous", "scripts", "open-app.ps1")]])
+  test(`${name} stops on a port that is another app's, or can't be told, and goes on only on its own`, { skip: !win, timeout: 120000 }, () => {
+    const lines = fs.readFileSync(file, "utf8").split(/\r?\n/), from = lines.findIndex((l) => /^\s*if \(\$p\.sideBySide\) \{\s*$/.test(l)), to = lines.findIndex((l, i) => i > from && /^\} finally \{/.test(l));
+    assert.ok(from > 0 && to > from, "the lines after the port answered are found");
+    const go = (served, sideBySide = "$true") => {
+      const script = ["$ErrorActionPreference = 'Stop'", `$p = [pscustomobject]@{ sideBySide = ${sideBySide}; port = 7801; version = '11.13.0' }`, "$a = [pscustomobject]@{ port = 7801 }; $cfg = [pscustomobject]@{ version = '11.13.0' }", "$name = $App = 'Demo'; $owner = [pscustomobject]@{ Id = 41001 }; $others = @{}",
+        `function Test-PortServedBy([int]$Port, [int]$ProcessId) { "ASKED $Port $ProcessId" | Out-Host; ${served} }`, "function Get-VersionMcpPorts { @{} }", "function Compare-VersionMcpPorts { }", ...lines.slice(from, to), "'WENT ON'"].join("\n");
+      const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")], { encoding: "utf8", timeout: 60000, windowsHide: true });
+      return { status: r.status, out: `${r.stdout}${r.stderr}` };
+    };
+    const other = go("$false"), unread = go("$null"), own = go("$true"), alone = go("$false", "$false");
+    for (const [r, why] of [[other, /isn't served by/], [unread, /listener table/]]) { assert.notEqual(r.status, 0, r.out); assert.match(r.out, /ASKED 7801 41001/); assert.match(r.out.replace(/_x000D__x000A_|\s+/g, " "), why); assert.doesNotMatch(r.out, /WENT ON/); }
+    assert.equal(own.status, 0, own.out); assert.match(own.out, /ASKED 7801 41001[\s\S]*WENT ON/);
+    assert.equal(alone.status, 0, alone.out); assert.doesNotMatch(alone.out, /ASKED/);
+  });
 
 test("which app: the port served by the other Studio Pro is WRONG, the one the app moved to is its own", { skip: !win }, async () => {
   const w = await moved();
