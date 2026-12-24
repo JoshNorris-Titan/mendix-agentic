@@ -1,0 +1,40 @@
+G clean CLEAN      Microflow:Main.ACT_Save  (asked again) 1
+G after a delete that breaks ACT_Save CLEAN      Microflow:Main.ACT_Save  (asked again) 1
+H mx exit 3, empty list: UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check gave no result it can be judged by (exit 3; is studioProVersion the version that last saved the app?): ERROR: could not load the app. If that can't be put right, park the document (
+I 11.12.6 0 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.12.6 1 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.12.6 2 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.12.6 3 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I pending [ 'Main.ACT_Save' ]
+I 11.15.0 0 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.15.0 1 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.15.0 2 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I 11.15.0 3 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check can't run: MENDIX_MX is set to C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scr
+I pending [ 'Main.ACT_Save' ]
+J CLEAN      Microflow:Main.ACT_Save  (asked again) 1 5833 ms
+K change 1 5784 ms This clean answer can be from before Studio Pro's checker lo runs 1
+K change 2 3190 ms  runs 1
+K change 3 3188 ms  runs 1
+K change 4 3192 ms  runs 1
+K change 5 3159 ms  runs 1
+K change 6 3229 ms  runs 1
+[]
+L made 42611
+L hook 20835 ms This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Its command-line check 
+L hook 2 20413 ms This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Studio Pro has had the 
+ 2335 []
+M 11.15.0 ERRORS 1   Microflow:Main.ACT_Save  (Check ID 10) /            - [error] Undefined variable 'X'. 3019 ms after
+  1.5 s on ERRORS 1   Microflow:Main.ACT_Save  (Check ID 10) /            - [error] Undefined variable 'X'.
+M 11.17.0 ERRORS 1   Microflow:Main.ACT_Save  (Check ID 10) /            - [error] Undefined variable 'X'. 3026 ms after
+  1.5 s on ERRORS 1   Microflow:Main.ACT_Save  (Check ID 10) /            - [error] Undefined variable 'X'.
+O [
+  'CLEAN',
+  'CLEAN',
+  "This clean answer can be from before Studio Pro's checker looked at th",
+  "This clean answer can be from before Studio Pro's checker looked at th",
+  'CLEAN'
+] runs 1
+{"13952@1798131412162":{"running":null,"seenAt":1798132418237,"mx":{"from":1798132416625,"files":"1:1798132411280","errors":[]},"number":2,"steady":true}} [ 'checkpoints.log', 'last-check.json', 'ledger.json' ]
+[] 1
+P Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for Main.ACT_Save: [CE0109] Problem 1 (Main, Microflow 'ACT_Save', End event); [CE0109] Problem 2 (Main, Microflow 'ACT_Save', End event); [CE0109] Problem 3 (Main, Microflow 'ACT_Save', End event); [CE0109] Problem 4 (Main, Microflow 'ACT_Save', End event); [CE0109] Problem 5 (Main, Microflow 'ACT_Save', End event); and 3 more. Fix them, then check again. Still unchecked after this error check: Main.ACT_Save.
+ERRORS 8   Microflow:Main.ACT_Save /            Studio Pro answered clean; these are from mx check of the saved app: /            [CE0109] Problem 1 (Main, Microflow 'ACT_Save', End event) /            [CE0109] Problem 2 (Main, Microflow 'ACT_Save', End event) /            [CE0109] Problem 3 (Main, 

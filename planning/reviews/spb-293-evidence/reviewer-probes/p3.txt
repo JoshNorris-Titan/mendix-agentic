@@ -1,0 +1,15 @@
+Q 11.15.0 hook, seen first: Still unchecked after this error check: Main.ACT_Save.
+  hook after a fix that changed nothing 0 This error check repeated check ID 5 although the model was written since it was last seen
+  hook after a fix that changed nothing 1 Still unchecked after this error check: Main.ACT_Save.
+  hook after a fix that changed nothing 2 Still unchecked after this error check: Main.ACT_Save.
+  check-all ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+Q 11.17.0 hook, seen first: Still unchecked: Main.ACT_Save.
+  hook after a fix that changed nothing 0 This error check repeated check ID 5 although the model was written since it was last seen
+  hook after a fix that changed nothing 1 Still unchecked: Main.ACT_Save.
+  hook after a fix that changed nothing 2 Still unchecked: Main.ACT_Save.
+  check-all ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+R CLEAN      DomainModel:Main  (asked again) / ELSEWHERE  mx check also lists 1 error(s) in other documents of the saved app: [CE0109] Undefined variable 'X'. (Main, Microflow 'ACT_Other', End event)
+S0 writes lost 4 of 150 
+S2 writes lost 0 of 150 
+S1 writes lost 3 of 150 
+{"1@1":{"f1":149,"seenAt":1798132445748,"f2":147,"f0":140}} [ 'last-check.json' ]
