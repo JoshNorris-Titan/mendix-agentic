@@ -503,3 +503,18 @@ test("a webhook's plan names the app, not the webhook", async () => {
   const app = (await plan("app-stop", {}, "Development")).where.replace(/, Development$/, "");
   for (const [action, args] of [["webhook-delete", { webhook: "Build" }], ["webhook-change", { webhook: "Build", name: "Other" }]]) { const p = await plan(action, args); assert.equal(p.where, app); assert.match(p.says.join(), /Build/); }
 });
+
+test("both that read the register go by its strictest reading: column names in any case, any row that says secret (SPB-291)", async () => {
+  constants(con("Core.A", "hunter9"), con("Core.B", "y"));
+  const reg = REG("| Core.A | String | no | | hunter9 | |", "| Core.A | String | yes | | | |", "| Core.B | String | no | y | default | |").replace("| Constant | Type | Secret | Model default | Development |", "| constant | type | secret | model default | development |"), ws = workspace({}, reg);
+  const c = await cloudRead(ws, ["check-register", "Development"]); assert.doesNotMatch(c.out, /hunter9/); assert.doesNotMatch(c.out, /constant-no-row|constant-differs/);
+  await assert.rejects(plan("settings-change", { constant: "Core.A", value: "plain" }, "Development", ws), /may be a secret/);
+});
+
+test("a register that is there but can't be read stops a plan, and is said after a change (SPB-291)", async () => {
+  const ws = workspace(), f = path.join(ws, "docs", "environment-register.md"); fs.mkdirSync(f);
+  await assert.rejects(plan("settings-change", { constant: "Core.Limit", value: "7" }, "Development", ws), /is there but couldn't be read.*isn't known what is a secret/);
+  const c = await cloudRead(ws, ["check-register"]); assert.equal(c.code, 1); assert.match(c.out, /is there but couldn't be read/);
+  fs.rmdirSync(f); hook = (q) => { if (q.method === "POST" && !fs.existsSync(f)) fs.mkdirSync(f); };
+  const r = await go("settings-change", { constant: "Core.Limit", value: "7" }, "Development", ws); assert.equal(r.ok, true, r.line); assert.match(r.line, /Nothing was compared with the environment register/);
+});

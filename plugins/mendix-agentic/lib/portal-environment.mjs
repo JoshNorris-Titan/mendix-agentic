@@ -11,6 +11,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { REGISTER, readRegister } from "./environment-register.mjs";
 import { REAL, appSwitch, errorCode, final, inRepository, is, no, notFree, realData, realSays, settingsSay, unsure, until, waitingSettings } from "./portal-deploy.mjs";
 import { RANDOM, SECRET_NAME, bare, cellMeans, mayBeSecret, sameCell } from "./portal-hide.mjs";
 export const VALUE = /^[^\0]{0,20000}$/, FILE = /^[^\r\n"<>|?*]{1,400}$/, NAME = /^[\w.\-*:]{1,200}$/, YES = /^yes$/, YES_NO = /^(yes|no)$/;
@@ -100,10 +101,12 @@ const NONE = Symbol("no value");
 const valueOf = (x) => (x.Value === undefined || x.Value === null ? NONE : text(x.Value));
 const every = (s) => new Map(Object.entries(KINDS).flatMap(([kind, [list]]) => (s?.[list] ?? []).map((x) => [`${kind} ${x.Name}`, valueOf(x)])));
 const count = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+// one that can't be read can't say what is a secret, so nothing is planned then
+const registerOf = (workspace) => { try { return readRegister(workspace); } catch (e) { return no(`${e.message}, so it isn't known what is a secret.`); } };
 export async function prepareSettings(t, v, env, production) {
   await notFree(t, "Mendix gives a token none of its settings.");
   const args = { ...v, ...(v["value-from"] ? { "value-from": path.resolve(v["value-from"]) } : {}), ...(v.changes ? { changes: path.resolve(v.changes) } : {}) };
-  const state = String((await t.part("status", {})).Status).toLowerCase(), now = await t.read("settings", {}, env.name), next = structuredClone(now), reg = readRegister(t.workspace);
+  const state = String((await t.part("status", {})).Status).toLowerCase(), now = await t.read("settings", {}, env.name), next = structuredClone(now), reg = registerOf(t.workspace);
   if (!Array.isArray(now?.Constants) && !Array.isArray(now?.ScheduledEvents)) no("Mendix's answer holds no list of settings, so nothing can be sent back safely.");
   const changes = [], raw = [], already = [], seen = new Set();
   for (const a of asked(args)) {
@@ -184,42 +187,27 @@ export async function runSettings(t, v, env, f) {
       !same && (last.missing.length ? `Not changed as asked: ${names(last.missing)}.` : fine.length && `Changed as asked: ${names(fine)}.`),
       blind(last).trim(),
       !same && last.others.length && `OTHER SETTINGS ARE DIFFERENT NOW: ${names(last.others)}. Someone may have changed them at the same moment, or Mendix did. Tell Josh before anything else, and before a restart.`,
-      ...(last.missing.length || (lost && last.stars.length) ? [] : registerLines(readRegister(t.workspace), env.name, raw)));
+      ...(last.missing.length || (lost && last.stars.length) ? [] : registerLines(t.workspace, env.name, raw)));
   }
   if (last.stars.length) return end(false, `${lost ? "It isn't known whether Mendix took it" : "Mendix took it"}, but it shows only stars for ${names(last.stars)}, so that can't be read back. ${mine.size > last.stars.length ? "The other changes are as asked, and every" : "Every"} other setting is as it was.${lostNote(lost)} It wasn't sent twice.`,
-    ...(lost ? [] : registerLines(readRegister(t.workspace), env.name, raw)));
+    ...(lost ? [] : registerLines(t.workspace, env.name, raw)));
   return end(true, `${f.changes.length === 1 ? "The setting is" : `All ${f.changes.length} settings are`} changed in ${env.name}, and every other setting is as it was.${lostNote(lost)}`,
     f.state === "running" ? `It isn't in effect yet: the app needs a restart, and wasn't restarted (plan app-restart --env "${env.name}").` : "It takes effect at the next start.",
-    ...registerLines(readRegister(t.workspace), env.name, raw));
+    ...registerLines(t.workspace, env.name, raw));
 }
 
-// ---- the project's environment register (docs/environment-register.md; the starter's template says how it is written) ----
-const REGISTER = "docs/environment-register.md";
-function readRegister(workspace) {
-  let lines;
-  try { lines = fs.readFileSync(path.join(workspace, REGISTER), "utf8").split(/\r?\n/); } catch { return null; }
-  const table = (heading) => {
-    let i = lines.findIndex((l) => is(l.trim(), `## ${heading}`));
-    const rows = [];
-    if (i >= 0) for (i++; i < lines.length && !lines[i].startsWith("## "); i++) {
-      if (lines[i].trim().startsWith("|")) rows.push({ line: i + 1, cells: lines[i].trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim().replace(/^`|`$/g, "")) });
-      else if (rows.length) break;
-    }
-    const header = rows[0]?.cells ?? [];
-    return { header, row: (name) => { const r = rows.slice(2).find((x) => x.cells[0] === name); return r ? { line: r.line, of: (h) => r.cells[header.findIndex((x) => is(x, h))] } : null; } };
-  };
-  const constants = table("Constants"), events = table("Scheduled events");
-  return { constant: constants, event: events, secret: (name, env) => { const r = constants.row(name); return !!r && (/^(yes|y|true|x)$/i.test(r.of("Secret") ?? "") || is(r.of(env), "set")); } };
-}
+// ---- the project's environment register (lib/environment-register.mjs) ----
 /** Which lines of the register no longer say what the Portal has, and what each should say. Never a value that may be secret. */
-function registerLines(reg, env, raw) {
+function registerLines(workspace, env, raw) {
   const here = raw.filter((c) => c.kind !== "setting"), out = [];
   if (!here.length) return ["The environment register has no place for custom runtime settings, so nothing in it changes."];
+  let reg;
+  try { reg = readRegister(workspace); } catch (e) { return [`Nothing was compared with the environment register: ${e.message}. Look whether it still matches.`]; }   // the change itself is made
   if (!reg) return [`This project has no environment register (${REGISTER}), so there is none to update.`];
   for (const c of here) {
-    const table = reg[c.kind], row = table.row(c.name), model = row?.of("Model default") ?? null, event = c.kind === "event", secret = !event && reg.secret(c.name, env);
+    const table = c.kind === "event" ? reg.events : reg.constants, row = table.row(c.name), model = row?.of("Model default") ?? null, event = c.kind === "event", secret = !event && reg.secret(c.name, env);
     const cell = event ? (c.value === "Enabled" ? "on" : "off") : c.value === "" ? "blank" : c.secret || secret ? "set" : sameCell(c.value.trim(), cellMeans(model)) ? "default" : /[|\r\n]/.test(c.value) ? null : c.value;
-    if (!table.header.some((h) => is(h, env))) { out.push(`it has no column ${env} for ${c.name}`); continue; }
+    if (!table.has(env)) { out.push(`it has no column ${env} for ${c.name}`); continue; }
     if (!row) { out.push(`${c.name} has no line; add one with ${cell === null ? "its value" : `\`${cell}\``} under ${env}`); continue; }
     const old = row.of(env) ?? "", word = cellMeans(old) === "" || /^(set|default)$/i.test(old), means = cellMeans(is(old, "default") ? model : old);
     if (event ? is(old, "on") === (cell === "on") : is(old, "set") ? c.value !== "" : sameCell(means, c.value.trim()) && (!secret || c.value === "")) continue;
