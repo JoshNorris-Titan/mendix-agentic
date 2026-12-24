@@ -111,7 +111,8 @@ current record is `reference/tested-limits.md`.
 - **Never create snippets, layouts or nanoflows over the connection before 11.17** (snippets and layouts work there,
   nanoflows from 11.18: `studio-pro-11.17.md`, `studio-pro-11.18.md`). On 11.15.0 snippets and
   layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
-  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from).
+  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from),
+  on 11.16 too: it does create layouts, but only an empty one is proven (`tested-limits.md`).
 
 ## Traps
 

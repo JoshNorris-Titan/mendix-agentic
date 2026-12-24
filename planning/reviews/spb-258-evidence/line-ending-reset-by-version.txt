@@ -1,0 +1,56 @@
+== 11.12.2 (Studio Pro's own git log)
+2026-12-19 00:01:29.4559  rm --cached -r . 
+2026-12-19 00:01:31.4135  reset --hard HEAD 
+2026-12-19 00:01:38.4233  config mendix.lineEndingResetDone true 
+2026-12-23 13:34:43.2970  rm --cached -r . 
+2026-12-23 13:34:44.5985  reset --hard HEAD 
+2026-12-23 13:34:47.0821  config mendix.lineEndingResetDone true 
+== 11.12.6 (Studio Pro's own git log)
+2026-12-17 15:07:08.1831  --no-optional-locks commit -a ...
+2026-12-17 15:26:15.3921  rm --cached -r . 
+2026-12-17 15:26:16.2583  reset --hard HEAD 
+2026-12-17 15:26:18.8663  config mendix.lineEndingResetDone true 
+2026-12-18 21:55:38.2042  rm --cached -r . 
+2026-12-18 21:55:38.6950  reset --hard HEAD 
+2026-12-18 21:55:40.4273  config mendix.lineEndingResetDone true 
+2026-12-23 12:43:36.0539  rm --cached -r . 
+2026-12-23 12:43:37.2644  reset --hard HEAD 
+2026-12-23 12:43:39.4556  config mendix.lineEndingResetDone true 
+== 11.15.0 (Studio Pro's own git log)
+2026-12-23 13:25:51.8691  --no-optional-locks commit -a ...
+2026-12-23 13:25:53.1244  rm --cached -r . 
+2026-12-23 13:25:54.5095  reset --hard HEAD 
+2026-12-23 13:25:57.4021  config mendix.lineEndingResetDone true 
+== 11.17.0 (Studio Pro's own git log)
+2026-12-18 23:07:25.9548  --no-optional-locks commit -a ...
+2026-12-18 23:07:27.1487  rm --cached -r . 
+2026-12-18 23:07:29.3591  reset --hard HEAD 
+2026-12-18 23:07:33.8148  config mendix.lineEndingResetDone true 
+--
+2026-12-22 10:23:15.2088  reset --hard HEAD 
+2026-12-22 10:36:11.1506  rm --cached -r --force --ignore-unmatch modules/javasource/*/proxies/* 
+2026-12-22 10:36:11.2700  rm --cached -r --force --ignore-unmatch modules/javasource/system/* 
+2026-12-22 10:38:24.8566  --no-optional-locks commit -a ...
+2026-12-22 10:38:26.3181  rm --cached -r . 
+2026-12-22 10:38:27.1220  reset --hard HEAD 
+2026-12-22 10:38:29.0752  config mendix.lineEndingResetDone true 
+--
+2026-12-22 11:00:44.6102  --no-optional-locks commit -a ...
+2026-12-22 11:00:45.7919  rm --cached -r . 
+2026-12-22 11:00:46.4426  reset --hard HEAD 
+2026-12-22 11:00:47.8051  config mendix.lineEndingResetDone true 
+--
+2026-12-22 13:54:28.9522  --no-optional-locks commit -a ...
+2026-12-22 13:54:31.6443  rm --cached -r . 
+2026-12-22 13:54:33.8406  reset --hard HEAD 
+2026-12-22 13:54:38.9259  config mendix.lineEndingResetDone true 
+--
+2026-12-23 13:05:28.0210  --no-optional-locks commit -a ...
+2026-12-23 13:05:29.3033  rm --cached -r . 
+2026-12-23 13:05:30.6297  reset --hard HEAD 
+2026-12-23 13:05:33.0874  config mendix.lineEndingResetDone true 
+== 11.18.0 (Studio Pro's own git log)
+2026-12-24 01:33:44.3945  --no-optional-locks commit -a ...
+2026-12-24 01:33:46.1479  rm --cached -r . 
+2026-12-24 01:34:00.9816  reset --hard HEAD 
+2026-12-24 01:34:04.7497  config mendix.lineEndingResetDone true 
