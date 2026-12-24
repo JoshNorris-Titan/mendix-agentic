@@ -5,6 +5,11 @@ The suite: Josh's Claude Code plugin for building in any Mendix app over the Stu
 plugin in the same repository, which needs it. Until 0.9.3 both were one plugin named
 mendix-starter; its history is in `CHANGELOG.md`.
 
+**Supported Studio Pro versions:** 11.12.2 to 11.18.0, all 16 releases (11.12.2 to 11.12.9, 11.13.0, 11.14.0, 11.15.0,
+11.16.0, 11.16.1, 11.17.0, 11.17.1, 11.18.0). Each has a row in `lib/studio-pro-versions.mjs` from a run on that version;
+what a run hasn't shown is unknown there and takes the careful route, and hands-off runs are proven on fewer (below).
+The table by version is in `skills/studio-pro-authoring/reference/tested-limits.md`. Any other version is careful throughout.
+
 ## What it does
 
 - **Safety checks (hooks):**
@@ -122,7 +127,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0, 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 and 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0 to 11.16.1, `documents` on 11.12.2 to 11.14.0, both when unset or not proven) and whether a write saves itself (11.12.5 to 11.12.9 and 11.15.0 to 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 to 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |

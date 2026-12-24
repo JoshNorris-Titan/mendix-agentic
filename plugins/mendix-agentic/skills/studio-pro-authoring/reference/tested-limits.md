@@ -6,6 +6,34 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Every supported version, by its own run (SPB-257 to SPB-260, 2026-12-24)
+
+Each version's test app, opened by `planning/tools/prove-version.mjs`; results in `planning/reviews/version-runs/` (11.16.0:
+`planning/reviews/spb-259-evidence/`). The suite's answers are in `lib/studio-pro-versions.mjs`. "?" is not tried, and the suite takes the careful route.
+
+| Studio Pro | A write saves itself | Access rules | Retrieve range | A new flow's return type, positions | Error check | Side by side | Commit with no window |
+|---|---|---|---|---|---|---|---|
+| 11.12.2, 11.12.3 | no | retire | no | object, `relativeMiddlePoint` | `documents` | 11.12.2: opened so in the proof, still off in the suite (SPB-261); 11.12.3: ? | 11.12.2: no; 11.12.3: ? |
+| 11.12.4 | no | in place | yes | the same | `documents` | ? | ? |
+| 11.12.5, 11.12.7, 11.12.8 | **yes** | in place | yes | the same | `documents` | ? | ? |
+| 11.12.6, 11.12.9 | yes | in place | yes | the same | `documents` | yes | no |
+| 11.13.0 | **no** | **retire** | **no** | string, `x` and `y` | `documents` | yes | no |
+| 11.14.0 | **no** | in place | yes | the same | `documents` | yes | no |
+| 11.15.0, 11.16.0, 11.16.1 | yes | in place | yes | the same | `filters` | yes | off: it lands only once a Sign In box is answered |
+| 11.17.0, 11.17.1, 11.18.0 | yes | script, all but taking a role off | yes | script | script | yes | yes |
+
+- **Where 11.12 changed:** 11.12.4 changes and removes access rules in place and sets a retrieve's range; from 11.12.5 a write
+  is on disk within 2 s. 11.12.3 answers as 11.12.2 in all of these.
+- **A newer version isn't always ahead** (11.13.0 came out the day after 11.12.2, 11.14.0 before 11.12.4): 11.13.0 is back to 11.12.2's limits in saving, access rules and ranges, and
+  11.14.0 in saving: 25 s after a change it wasn't on disk. So save after each change there, as the after-write note says.
+- **Retiring a rule** as a whole (`[false()]` plus the corrected copy) was tried on 11.12.2 only; on 11.12.3 and 11.13.0 each change it is made of was.
+- **Screen steps** (running the app and its tests, commit, pull, push, two people's changes, a flow to a nanoflow and back,
+  two apps open) pass on 11.12.9, 11.13.0, 11.14.0, 11.16.1 and 11.17.1. On 11.12.3, 11.12.4, 11.12.5, 11.12.7 and 11.12.8 they are still to be tried.
+- **Not tried on any version added here:** a hands-off run, and the Marketplace update.
+- **A busy port on 11.13 and later** (Studio Pro then picks another one itself): `test/busy-port.test.mjs` shows with two
+  stand-in apps that the launch refuses or says WRONG, and that a session's write to the other app is refused. Not seen
+  with a real Studio Pro. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
+
 ## Studio Pro 11.18.0: the version proof's own test app (SPB-258, 2026-12-23)
 
 `throwaway-11.18.0`, opened by `planning/tools/prove-version.mjs`. What a session does about it is in `studio-pro-11.18.md`;
@@ -54,7 +82,7 @@ local bare remote (bring `refs/notes/mx_metadata` across too, or Studio Pro's fe
 written with scripts sent to `lisp_run_script`; the language is the connection's resource
 `mendix://studio-pro/system-prompt` (read it before the first script of a session). `lib/lisp.mjs` is the suite's
 reader of those scripts and their answers; the suite picks the kind of connection from `studioProVersion`
-(`lib/studio-pro-versions.mjs`: 11.17.0 is `script`; 11.12.2, 11.12.6 and 11.15.0 `documents`; else its tool list).
+(`lib/studio-pro-versions.mjs`: 11.17.0 is `script`; 11.12.2, 11.12.6 and 11.15.0 `documents`; the others in the table at the top; else its tool list).
 
 | Command | Does |
 |---|---|
@@ -534,7 +562,7 @@ SPB-015 refusals were on rules that run had itself created minutes before.
   *change one member's rights* or *the default rights for new members* — the same tab, open
   the rule (Edit), set the member's column (None / Read / Read, Write) or "Default rights for
   new members", OK. Adding a rule, a rule's XPath, create/delete rights and its roles stay MCP steps
-  on 11.12.2, 11.12.6 and 11.15.0. Any other version is untested: every access-rule change there
+  on 11.12.2, 11.12.6 and 11.15.0. On a version the suite isn't proven on, every access-rule change
   is a Studio Pro step for Josh (`access-rules.mjs`, `security.md`).
 - **First-rule member list (SPB-017):** the association read shape (`parent`/`child` as
   `$id(/entities/N)`) is proven on 11.12.6. Not proven: the generalization read field (the helper
@@ -609,7 +637,7 @@ reads that as ERRORS (before 2.15.0 it said UNKNOWN).
 ## Studio Pro 11.16.0 and 11.16.1 — their test apps (SPB-259, 2026-12-24)
 
 Both answer like 11.15.0: document tools, the `filters` error check, `mf-build`'s 11.15.0 form, every access rule change
-(evidence: `planning/reviews/spb-259-evidence/`, `11.16.0.md` and `11.16.1-no-screen.md`). 11.16.1's steps that take the screen are still to be tried.
+(evidence: `planning/reviews/spb-259-evidence/`, `11.16.0.md` and `11.16.1-no-screen.md`). 11.16.1's steps that take the screen pass too (`planning/reviews/version-runs/11.16.1-screen.md`).
 New beside 11.15.0's tools: `compile_java` and `ped_delete_document`.
 
 | What | Result |

@@ -178,8 +178,10 @@ broke nothing there. The full run on the final code comes in step 6.
    | `side-by-side.test.mjs` | `sideBySide` is true |
    | `hands-off-1117.test.mjs` | `handsOff` is true |
    | `direct-vc.test.mjs` | `directCommit` is true: the refusal names the proven versions |
-   | `mf-build.test.mjs` | the connection takes documents (the refusal names the newest version of each form), or the version is its example of one with no row |
-   | `check-all.test.mjs` | the version is its example of one with no row |
+   | `mf-build.test.mjs` | the connection takes documents: the refusal names the newest version of each form |
+   | `lisp.test.mjs`, `hooks.test.mjs`, `vc-connection.test.mjs`, `access-rules.test.mjs`, `check-all.test.mjs` | never by themselves: add the version where they list each one's answer. `access-rules` also holds `security.md`'s table |
+
+   A version with no row is played by a made-up one (`11.12.99`), so a new release never takes an example away.
 
    Anything else that fails is a finding, not a list to update.
 3. Update what people read: the supported versions in `plugins/mendix-agentic/README.md`, `tested-limits.md`, and `planning/research-notes.md`

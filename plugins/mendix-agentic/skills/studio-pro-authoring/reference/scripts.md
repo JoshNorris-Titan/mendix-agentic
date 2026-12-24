@@ -103,7 +103,7 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   again themselves). A clean answer `mx check` shows to be wrong starts this over, and a document
   with an error in the last `mx check` is always compared again. `access-rules.mjs check` does the
   same.
-- Where a write can wait for a save (11.12.2, or a version not in the suite's table), save first;
+- Where a write can wait for a save (11.12.2 to 11.12.4, 11.13.0, 11.14.0, or a version not in the suite's table), save first;
   the answer says so. `save-app.ps1` finding Save All greyed out will do.
 - `STALE`: the error listing repeated the previous `Check ID` although a write was made since that
   number was last seen, so the errors under it are possibly old. It re-checks once after 5 s
@@ -133,17 +133,17 @@ node mf-build.mjs --spec work/flows/UT_X.json --compare
 ```
 
 - **The Studio Pro version picks the shapes** (SPB-055, SPB-056): `--version x.y.z`, else the workspace's
-  `studioProVersion`. On 11.12.2 and 11.12.6 the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
-  both refuse a plain string). On **11.12.2 and 11.12.6** each object's position is
-  `relativeMiddlePoint: {x, y}` (both ignore `x` and `y` and put every object at 0,0; 11.12.2 proven by SPB-134 on
-  `tt-proof`). 11.15.0 gets `x` and `y`. A version the suite isn't proven on is
+  `studioProVersion`. On 11.12.2 to 11.12.9 the return type is an object (`{type: "Void"}`, or `{type: "Object", entity}`;
+  they refuse a plain string). There too each object's position is
+  `relativeMiddlePoint: {x, y}` (they ignore `x` and `y` and put every object at 0,0; 11.12.2 proven by SPB-134 on
+  `tt-proof`). 11.13.0 to 11.16.1 get `x` and `y`. A version the suite isn't proven on is
   asked over the connection: one that takes scripts gets the 11.17 scripts, any other is refused (exit 2) until you
-  pass `--version` with the proven version whose shape to build. On 11.15.0, and when no version is known, the return type stays the
+  pass `--version` with the proven version whose shape to build. On those, and when no version is known, the return type stays the
   string `"Void"` with the entity in `returnTypeEntity`.
-- **No retrieve range on 11.12.2** (SPB-134): its retrieve constructor gives the source an "all objects"
+- **No retrieve range on 11.12.2, 11.12.3 and 11.13.0** (SPB-134 on 11.12.2; the others refuse it too): the retrieve constructor gives the source an "all objects"
   `ConstantRange` that the connection won't replace or clear, drops a `range` put inside the constructor, and turns a
-  whole `RetrieveAction` element into an empty by-association retrieve. So on 11.12.2 mf-build refuses a retrieve
-  with `range` (`CAN'T BUILD on 11.12.2`, exit 2, nothing written); leave the range out (or use `first: true`) and
+  whole `RetrieveAction` element into an empty by-association retrieve. So there mf-build refuses a retrieve
+  with `range` (`CAN'T BUILD on <version>`, exit 2, nothing written); leave the range out (or use `first: true`) and
   set it in Studio Pro.
 - **Proven, step kind by step kind** (SPB-056, `planning/tools/prove-mf-build-steps.mjs`, evidence
   `planning/reviews/SPB-056-evidence/`): every step kind (report, assert, plain call with `out`, queued call with
@@ -469,9 +469,9 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
   On a first rule, `check` also reports members Studio Pro added that the plan did not send (UNEXPECTED); a generalization it cannot read is refused.
   `plan` matches the rule by roles plus XPath (never position) and members by name, exits 1 listing candidates on
   no or several matches, calls out other roles in the rule, saves a snapshot of every rule and member, and prints
-  one `ped_update_document` call per operation. On 11.12.2 remove-rule, member-rights and default-rights
+  one `ped_update_document` call per operation. On 11.12.2, 11.12.3 and 11.13.0 remove-rule, member-rights and default-rights
   retire the rule instead (XPath set to `[false()]`, create/delete off, then a corrected copy added; persistent
-  entities only, SPB-032), and a retired rule is passed over when another rule also matches; on any version other than 11.12.2, 11.12.6 and 11.15.0 it prints
+  entities only, SPB-032), and a retired rule is passed over when another rule also matches; on a version the suite isn't proven on it prints
   Studio Pro steps for every change. It never offers member remove + add. `check` prints
   CHANGED / UNEXPECTED / NOT LANDED keyed by roles + XPath (MOVED for a rule-order change, information only), then runs the error check; exit 0 only when the intended change alone landed and the check is clean.
   Port and version come from `mendix-project.json` (`--port`, `--version` override).

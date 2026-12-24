@@ -186,7 +186,7 @@ the file at the last commit; `--scss <file>` names files, `--json` gives the res
 follows changed variables, custom properties and mixins to the rules that use them, and finds the
 pages that carry the classes those rules need, from the model on disk (a page carries its own
 classes and its snippets' and layout's). Where writes aren't known to save themselves
-(11.12.2, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
+(11.12.2 to 11.12.4, 11.13.0, 11.14.0, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
 (read-only) and check its classes yourself, as the script's NOTE says. Quote its lines:
 
 - `PAGE` lines are the screens to look at.

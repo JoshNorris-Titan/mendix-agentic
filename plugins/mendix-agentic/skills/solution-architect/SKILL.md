@@ -85,7 +85,7 @@ message, since Josh hasn't seen them.
 6. **Access rule creates and changes** (`studio-pro-authoring/reference/security.md`, *Creating
    and changing access rules*). Each is a **Claude step** on the versions where the connection
    makes it, and **Josh's Studio Pro step** (in *Needs Josh*) where it refuses, as
-   `access-rules.mjs plan` says for this app's version. On 11.12.2 a rights change or a rule
+   `access-rules.mjs plan` says for this app's version. On 11.12.2, 11.12.3 and 11.13.0 a rights change or a rule
    removal retires the old rule (its XPath becomes `[false()]`); add an optional tidy-up to
    *Needs Josh*: delete that retired rule in Studio Pro when he likes. Name each rule by its entity, roles and
    XPath, never its position. Then sort every change:

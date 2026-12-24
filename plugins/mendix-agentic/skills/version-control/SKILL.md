@@ -16,7 +16,7 @@ cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> 
 Run it in the session's own workspace (the folder with `.claude/mendix-project.json`): the hook's pass belongs to
 the workspace the command runs in, and a session in a workspace may run version control only there.
 
-**On Studio Pro 11.17.0 and 11.18.0, the versions it is proven on (`lib/studio-pro-versions.mjs`), commit and push by calling Studio Pro directly (SPB-153).** Call the
+**On Studio Pro 11.17.0, 11.17.1 and 11.18.0, the versions it is proven on (`lib/studio-pro-versions.mjs`), commit and push by calling Studio Pro directly (SPB-153).** Call the
 connection's `execute_handler` with `{ "name": "vc_commit", "payload": { "message": "<KEY>: <what changed>" } }`,
 then `{ "name": "vc_push", "payload": {} }`. A commit doesn't push. Before each call the guard runs `vc.mjs`'s
 checks: the message (no dash first, nothing `outward.forbid` bans), the branch Josh's message names, no agent files
@@ -24,7 +24,7 @@ among the changes, the branch on the server and the server reachable, the server
 Studio Pro's sign-in box. A failed check is a deny with the reason, and nothing is sent. After each call the suite
 reads git and says whether the commit was made and whether the push reached the server; tell Josh that. When the
 server has newer work, the deny says to use `vc.mjs commit` / `vc.mjs pull`, which combine through Studio Pro.
-Pull, switch and new branch have no direct call: they always go through `vc.mjs`, as does every other version, 11.17.1 included. A hands-off
+Pull, switch and new branch have no direct call: they always go through `vc.mjs`, as does every other version. A hands-off
 run keeps its `commit.mjs`, and a subagent doesn't commit.
 
 | When | Step | Needs |

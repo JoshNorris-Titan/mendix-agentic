@@ -11,7 +11,7 @@ description: Create or edit a Mendix nanoflow or rule when authoring goes throug
 |---|---|---|
 | **11.18** | **Over the connection**, like a microflow: `studio-pro-authoring/reference/studio-pro-11.18.md`, *Nanoflows and rules*. No conversion, JavaScript actions and calls to other nanoflows included | the same |
 | 11.17 | The route below; build the stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says | Josh in Studio Pro |
-| 11.12, 11.15 | The route below | Josh in Studio Pro |
+| 11.12 to 11.16 | The route below | Josh in Studio Pro |
 
 On a newer version ask the connection: where `(find-document Microflows$Nanoflow <Module>)` answers with a list, use the
 connection. Where it says "is not a document type", use the route below.
