@@ -148,3 +148,4 @@ Titan Time's Studio Pro (pid 7184, 11.12.6) is never touched.
   The command's new start stage hasn't been killed live. These passes don't cover an app whose generated files are out of date: SPB-299.
   The 16 runs wait for SPB-293 and SPB-299, since both change what a run uses. About $3 each, 10 to 15 min.
 - Full 11.18.0 run queued from `spb-257-version-runs` (f335b975); log `full-11.18.0.log` in the scratchpad.
+- **Full 11.18.0 run on merged code (f335b975): 73 pass, 1 fail, 1 not possible.** Both clash checks, commit and push, hot parts pass. Fail: `nanoflows/back`, "No 'Convert to microflow' in the context menu". An agent looks at it live (SPB-258c). Then: hands-off on 11.18.0 and a proof copy of a real project.
