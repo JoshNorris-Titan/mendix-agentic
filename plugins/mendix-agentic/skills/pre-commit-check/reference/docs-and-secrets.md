@@ -14,7 +14,7 @@ manual (`CLAUDE.md`, rules only). Plans in `work/plans/` describe one ticket.
 For every changed microflow, page, entity and enumeration: read its `Documentation`
 (`ped_read_document`, or a `read` script on 11.17 / `pg_read_page`) and ask whether it still describes what the element does.
 **The model wins**: when prose and logic disagree, the prose is wrong; propose the corrected
-text. A nanoflow cannot be read over the connection: read it from the model on disk
+text. On 11.18 read a nanoflow or a rule like a microflow. Before 11.18 a nanoflow cannot be read over the connection: read it from the model on disk
 (`studio-pro-authoring/scripts/read-unit.mjs --nanoflow <Module.Name>`; on 11.12 that is the last save, so say so), otherwise list it as not checked.
 
 ### B2 — the workspace docs the change should have touched

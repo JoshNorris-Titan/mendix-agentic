@@ -1,17 +1,28 @@
 ---
 name: mendix-nanoflows
-description: Create or edit a Mendix nanoflow when authoring goes through the Studio Pro MCP server, which cannot read or write nanoflows at all. Routes the work through a microflow the MCP server CAN author, then uses Studio Pro's own Convert to nanoflow / Convert to microflow to flip it back, with a pre-flight that catches the flows this must never be attempted on. Use whenever a ticket needs a new NACT_/NDS_/NOCH_/NSUB_ flow, or a change to any existing nanoflow.
+description: Create or edit a Mendix nanoflow or rule when authoring goes through the Studio Pro MCP server. On Studio Pro 11.18 the server reads and writes them itself. On 11.12 to 11.17 it cannot, so this routes the work through a microflow the MCP server CAN author, then uses Studio Pro's own Convert to nanoflow / Convert to microflow to flip it back, with a pre-flight that catches the flows this must never be attempted on. Use whenever a ticket needs a new NACT_/NDS_/NOCH_/NSUB_ flow, or a change to any existing nanoflow.
 ---
 
 # Editing and creating Mendix nanoflows through the MCP server
 
-**Studio Pro 11.17 doesn't reach nanoflows either**: they aren't among its script tool's document types
-(`mendix://studio-pro/system-prompt`, *Supported document types*). The route below holds unchanged; build the
-stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says.
+## Which route
 
-## Why this exists
+| Studio Pro | Make or change a nanoflow | A rule |
+|---|---|---|
+| **11.18** | **Over the connection**, like a microflow: `studio-pro-authoring/reference/studio-pro-11.18.md`, *Nanoflows and rules*. No conversion, JavaScript actions and calls to other nanoflows included | the same |
+| 11.17 | The route below; build the stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says | Josh in Studio Pro |
+| 11.12, 11.15 | The route below | Josh in Studio Pro |
 
-The Studio Pro MCP server cannot touch nanoflows. Verified against a live 11.12.2 model:
+On a newer version ask the connection: where `(find-document Microflows$Nanoflow <Module>)` answers with a list, use the
+connection. Where it says "is not a document type", use the route below.
+
+On 11.18 convert (`convert-flow.mjs`, below) only when an existing flow has to change kind. Never convert a nanoflow there just
+to edit it. What a nanoflow may hold (*Constraints*, below) applies on both routes; over the connection Studio Pro refuses a
+step the flow can't hold when you create it.
+
+## Why the other route exists
+
+Before 11.18 the Studio Pro MCP server cannot touch nanoflows. Verified against a live 11.12.2 model:
 
 | Tool | `Microflows$Nanoflow` |
 |---|---|

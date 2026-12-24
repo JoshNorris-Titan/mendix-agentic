@@ -6,6 +6,32 @@ what was tested, on which version, how, and the result. Re-run after every upgra
 `scripts/probe-readonly.mjs` for the read-only rows; the write rows need Josh's approval
 because they create documents in a throwaway module.
 
+## Studio Pro 11.18.0: the version proof's own test app (SPB-258, 2026-12-23)
+
+`throwaway-11.18.0`, opened by `planning/tools/prove-version.mjs`. What a session does about it is in `studio-pro-11.18.md`;
+the full run is `planning/reviews/version-runs/11.18.0.md`. Live answers are kept in `test/fixtures/studio-pro-11.18/`.
+
+| What | Result |
+|---|---|
+| Tools and commands | 11.17's ten tools. Commands that write: `create`, `create-module`, `update`, `delete-document`; that read: `find-document`, `list-folder`, `read`, `describe`, `check-errors`. `rename`, `list-documents`, `list-modules`: `unknown form`. A comment is refused. |
+| `(insert (into prop) …)` | Refused: `into requires the owner's element ID before the list property`. `(into (id "…") prop)` works on 11.17 and 11.18. |
+| A read's names | Under `stored-element-shapes` (11.17: `element-shapes`), then a `note` and `elements-with-methods`. `readObjects` reads both, and stops with an error on a heading it doesn't know, where it used to give a document with no names. |
+| A flow's read | `parameters` and `objects` on the flow itself (11.17: `objectCollection.objects`, parameters first). `readObjects` gives the older form for both. A loop's body is still a collection. |
+| `(describe T :kind …)` | `constructor` (default) or `stored`; `element` is refused. |
+| Nanoflows | **Made, read, changed, laid out, checked and deleted over the connection.** One script made a nanoflow with a parameter, a variable, a decision, a message, a microflow call, a JavaScript action call, a merge and a return value; a step was then added and the `layout` method called ("Laid out the nanoflow."); a second one called the first. All on disk at once; `mx check` 0 errors. |
+| Rules | Made, read, changed, checked over the connection; a microflow's decision set to a rule call. Boolean or enumeration only. |
+| A step the kind can't hold | Refused at the create, nothing made (CE0009): a nanoflow call in a microflow, a Java action in a nanoflow, a commit in a rule. A log message in a nanoflow is accepted. |
+| A page button calling a nanoflow | `pg_patch_page` fails on `Pages$CallNanoflowClientAction`'s `nanoflow` ("An element of type 'String' cannot be converted to a 'System.Guid'"). Setting the button's `:action` with a script works, and the page reads back with it. |
+| Constructors | Activities, decisions, loops and ends take their action, condition, body and return value, so a flow is one script. `mf-build`'s passes work too. |
+| A page's read | Layout and widgets under `layoutCall`; languages as `["en_US", "text"]`. A write takes the pair, `/title/translations/0/1`, or the older translation object. A path may start `#widgetName/`. The page guard's put-back gave the page back byte for byte. |
+| Handlers (28) | Read: `check_translation_status`, `find_marketplace_modules`, `find_text_usages`, `list_text_containers`, `search_mendix_knowledge_base`. The running app: `mendix_app`, `playwright_status`, 16 `mcp_studio-pro-playwright_browser_*`. Version control: `vc_commit`, `vc_push`. Changes the app: `install_marketplace_module`, `batch_translate`, `reset_translations`. `lib/handlers.mjs` holds the list; a name not on it counts as a change. |
+| An imported module | `module Administration cannot be changed`: read-only until *Imported module* is off in its settings. |
+| Whole-app `(check-errors)` | Can answer `checking is taking longer than usual; continue and check again later` just after the app opens. |
+| Authentication, scheduled events | `is not a document type`. |
+| Taking a role off a rule | Refused as on 11.17 (`expected an element ID`; `moduleRoles is a list`). |
+| `mx check` | Same options and JSON as the suite uses. |
+| Studio Pro's terminal pane | Starting Claude there writes `.mcp.json`, `CLAUDE.md` and `.claude` into the app's folder, naming the connection `mendix-studio-pro` (read from its program files, not run). The suite's hooks watch `mendix`. |
+
 ## Studio Pro 11.17.0 — the throwaway's 11.17 copy (SPB-066, 2026-12-09)
 
 `throwaway-1117` in `planning/tools/apps.json`: a clone of the throwaway, `mx convert --in-place` to 11.17.0, its own

@@ -1,5 +1,7 @@
 # Studio Pro 11.17: one script tool instead of the document tools
 
+(On 11.18 read this, then `studio-pro-11.18.md` for what differs.)
+
 On **11.17.x** the connection has no `ped_*` tools. Every model read and write is a Lisp script sent to
 `lisp_run_script`; pages keep `pg_read_page` / `pg_patch_page` as on 11.15. Everything else in this skill
 (read before you update, check after the last write, a timeout is not a failure, the access-rule
@@ -18,7 +20,7 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 | Read | `ped_read_document` | `(read (Microflows$Microflow MyModule.ACT_X :depth 4))`; several in one call; a module singleton is `(DomainModels$DomainModel MyModule)`, a project one `(Settings$ProjectSettings nil)` |
 | Shape of a type | `ped_get_schema` | `(describe Microflows$Microflow Microflows$ActionActivity …)`: constructors, every time, before building |
 | Create | `ped_create_document` | `(create Constants$Constant MyModule "Folder" (Constant 'Name' 'String' 'value'))` |
-| Change | `ped_update_document` (JSON-pointer ops) | `(update Type Module.Name (set (id "a1b2") :prop value) (insert (into owner prop) value) (remove (id "c3d4")))`; ids come from the latest read |
+| Change | `ped_update_document` (JSON-pointer ops) | `(update Type Module.Name (set (id "a1b2") :prop value) (insert (into (id "owner") prop) value) (remove (id "c3d4")))`; ids come from the latest read, the document's own included |
 | Delete | (none; Josh in Studio Pro) | `(delete-document Type Module.Name)`: only when Josh asked for that document to go, or it is this ticket's own temporary check (`ZZ_<TICKET>_…`, `unit-tests.md`); the restore point is the whole app |
 | Error check | `ped_check_errors` with `filters.documentNamePrefix` | `(check-errors :type Microflows$Microflow :document MyModule.ACT_X)`; neither filter = whole app |
 | Save | `save-app.ps1` / Studio Pro's save | not needed: every create, update and delete saves itself |

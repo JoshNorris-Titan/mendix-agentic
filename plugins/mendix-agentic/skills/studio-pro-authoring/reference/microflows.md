@@ -6,8 +6,8 @@ Read this when a change adds or edits a microflow. Mechanics: read Studio Pro's
 starter's naming and placement rules, the 11.15 traps, and the places where that skill is wrong
 for the starter.
 
-**On Studio Pro 11.17** the tools and the create sequence are different (one script tool, no positions, `mf-build.mjs`
-in up to three passes): read `studio-pro-11.17.md`, *Microflows*, and Studio Pro's
+**On Studio Pro 11.17 and 11.18** the tools and the create sequence are different (one script tool, no positions, `mf-build.mjs`
+in up to three passes): read `studio-pro-11.17.md`, *Microflows* (on 11.18 `studio-pro-11.18.md` too), and Studio Pro's
 `microflow-common-auto-layout` skill. The naming and placement rules here still apply; the 11.15 traps don't.
 
 ## Before you write
@@ -118,8 +118,8 @@ silently. No `Events` folder: there are no event handlers.
   (`microflow-common` agrees). Bulk work is batched: `validation-and-patterns.md`.
 - Flows called from the client need `allowedModuleRoles`; set the narrowest roles.
 - Nanoflows hold only client-side work; any rule or calculation lives in a microflow they call.
-  The connection cannot read or write nanoflows `(seen on 11.12.2; re-check)`: use the
-  `mendix-nanoflows` skill, and check `tested-limits.md` for the current version's result.
+  Use the `mendix-nanoflows` skill for every one: on 11.18 the connection makes and changes them (and rules), on
+  11.12 to 11.17 it can't read or write them.
 - Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
   decide what you report.
 - Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17.0 (the guard checks

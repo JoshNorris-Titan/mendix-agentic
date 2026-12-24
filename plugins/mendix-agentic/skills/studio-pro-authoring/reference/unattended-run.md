@@ -55,7 +55,7 @@ Each of these is a Studio Pro step for Josh, batched into Sitting A or B
 | Cannot (11.15.0) | Where it goes | How Claude checks it |
 |---|---|---|
 | Create or change a Java action (read works) | Sitting A | `ped_read_document` |
-| Create a layout, snippet, nanoflow or JavaScript action | Sitting A | `scripts/read-unit.mjs` |
+| Create a layout, snippet, nanoflow or JavaScript action (11.17 makes all but nanoflows, 11.18 those too) | Sitting A | `scripts/read-unit.mjs` |
 | Rename a user role | Sitting A (delete the template role) | Project Security read |
 | Delete or move a module | Sitting A / B | `list_modules` |
 | Update security, Update all widgets | Sitting B, only if flagged | whole-app check |
