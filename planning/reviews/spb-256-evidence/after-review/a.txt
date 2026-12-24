@@ -1,0 +1,13 @@
+11.15.0 microflows: opened in 163 s
+  fail         microflows/returns: 11.15.0's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-gl0zbK\out\outline.json' | 11.12.6's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-JqF88h\out\outline.json'
+  fail         microflows/places: 11.15.0's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-gl0zbK\out\outline.json' | 11.12.6's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-JqF88h\out\outline.json'
+  not run      microflows/range: no one form gives both the return type and the places: 11.15.0's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-gl0zbK\out\outline.json' | 11.12.6's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15
+  not run      microflows/steps: no known form fits this connection: 11.15.0's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-gl0zbK\out\outline.json' | 11.12.6's form: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\prove-version\11.15.0\mf-JqF88h\out\ou
+  not run      microflows/clean: needs the flows, which didn't work
+  not run      microflows/queued: needs the flows, which didn't work
+
+11.15.0: 0 pass, 2 fail, 0 not possible, 4 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\chk\11.15.0-broken-mf-build.mjs.md
+the break was noticed: mf-build.mjs was used 2 time(s) in this run; failed over it: microflows/returns, microflows/places
+exit 1

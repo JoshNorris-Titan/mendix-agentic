@@ -2,7 +2,7 @@
 id: SPB-293
 title: "The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale"
 type: bug
-status: backlog
+status: ready
 priority: P2
 epic: SPB-253
 estimate: S

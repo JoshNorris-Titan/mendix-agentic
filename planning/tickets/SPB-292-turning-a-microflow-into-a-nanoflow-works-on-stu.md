@@ -2,7 +2,7 @@
 id: SPB-292
 title: Turning a microflow into a nanoflow works on Studio Pro 11.17
 type: bug
-status: backlog
+status: ready
 priority: P2
 epic: SPB-253
 estimate: M
