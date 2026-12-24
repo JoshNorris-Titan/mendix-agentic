@@ -36,14 +36,16 @@ export const typedIn = (env = process.env) => /^(?!sdk)./i.test(env.CLAUDE_CODE_
 /** The code of something that isn't a Portal plan: a fingerprint of these parts. */
 export const codeFor = (...parts) => crypto.createHash("sha256").update(JSON.stringify(parts)).digest("hex").slice(0, 12);
 
-const ENDS = /^(?:(?:no|nope|stop|wait|cancel|abort)[.! ]*$|(?:stop|cancel|abort|wait|hold on|hold off|never ?mind)\b)/;
-const DO = "(?:go(?: ahead| for it)?|do it|do that|please do|proceed|(?:delete|empty|remove|run) (?:it|them|that)|(?:discard|throw) (?:it|them|that)(?: away)?)";
-const YES = new RegExp(`^(?:(?:yes|yep|yeah|yup|approved?|confirmed?)\\b|(?:y|ok|okay|sure|${DO}|(?:ok|okay|sure)[, ]+(?:please )?${DO})(?:[, ]+please)?[.! ]*$)`);
+const ENDS = /^(?:(?:no|nope|don't|dont|do not|not yet|not now|wait|hold on|hold off|never ?mind)\b|(?:stop|cancel|abort)(?:[.!, ]*$|[, ]+(?:it|that|this|(?:the|that) (?:deploy|deployment|release|restore|change|run))\b))/;
+const NOT = /\b(?:not|don't|dont|never|without|stop|cancel)(?: \S+){0,3}$/;   // right before the words he is quoted with
+const bareWords = (s) => ` ${s.replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
+const DO = "(?:go(?: ahead| for it)?|do (?:it|that)|please do|proceed|(?:delete|empty|remove|run|discard|throw) (?:it|them|that)(?: away)?)";
+const YES = new RegExp(`^(?:(?:yes|yep|yeah|yup|yea)\\b|(?:(?:y|ok|okay|sure|please|confirm(?:ed)?|approved?|${DO})(?:$|[,. ]+(?:and )?)){1,4}(?:(?:now|please|with it)[.! ]*)*$)`);
 /** Whether a whole message is a plain yes. One with a doubt, a question or a condition in it isn't: Claude asks again. */
 export function isYes(text) {
-  const t = plain(text);
+  const t = plain(text).replace(/[.! ]+$/, "");
   return t.length <= 200 && YES.test(t)
-    && !/\?|\b(?:no|not|don't|dont|do not|never|wait|stop|hold|cancel|but|except|unless|until|instead|only|first|if|when|after|before|later|without|what|which|why|how|who)\b/.test(t);
+    && !/\?|\b(?:no|not|don't|dont|do not|never|wait|stop|hold|cancel|but|except|unless|until|instead|only|first|if|when|after|before|later|without|what|which|why|how|who|keep|leave|show|let me|rather)\b/.test(t);
 }
 
 const ODD = { suggestion: "What came in was a suggestion that was accepted with one key press, so it doesn't count; a few words of his own do.",
@@ -57,17 +59,18 @@ const heard = (event, since) => fromJosh(event.transcript_path, since, event.pro
 export function asked(event, { words, once, code, planned, began = () => true }) {
   const no = (why) => ({ ok: false, why });
   if (!safe(event.session_id)) return no("Claude Code didn't say which session this is, so what Josh asked in it can't be looked up.");
-  const want = plain(words), got = heard(event, Date.now() - SESSION_MS);
+  const want = bareWords(plain(words)), got = heard(event, Date.now() - SESSION_MS);
   if (!got.known) return no(UNKNOWN);
-  const odd = got.odd.at(-1), said = got.messages.filter((m) => want && ` ${plain(m.text).replace(/[^\p{L}\p{N}]+/gu, " ")} `.includes(` ${want.replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `));
+  const odd = got.odd.at(-1), said = got.messages.filter((m) => want.trim() && bareWords(plain(m.text)).includes(want));
   if (!said.length) return no(`Josh didn't send "${words}" in this session in the last day.${odd ? ` ${ODD[odd.odd]}` : ""}`);
   const m = said.at(-1);   // the last time he said it
-  if (want.split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
+  if (NOT.test(bareWords(plain(m.text)).split(want)[0].trim())) return no(`Josh wrote "${flat(m.text).slice(0, 80)}", which reads as not wanting it.`);
+  if (want.trim().split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
   const ended = got.messages.slice(got.messages.indexOf(m) + 1).find((x) => ENDS.test(plain(x.text)));
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
   const used = file(event.session_id, codeFor(once, m.id), "used"), before = readNote(used);
-  if (before && before.code !== code && began(before.code)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
-  writeNote(used, { code });
+  if (before && before.code !== code && (began(before.code) || Date.now() - before.at < 60000)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
+  writeNote(used, { code, at: Date.now() });   // a run that has only just started has noted nothing yet
   return { ok: true, text: flat(m.text) };
 }
 

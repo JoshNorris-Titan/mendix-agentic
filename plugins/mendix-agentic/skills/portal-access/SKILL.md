@@ -56,8 +56,8 @@ Every skill that changes the Portal follows these; `lib/portal.mjs` and `hooks/g
    yourself or have a timer, another session or an agent send them. One message starts it once: when it went wrong, tell him and ask before trying again.
    A suggestion he accepted doesn't count (one stray key press does that): ask him for a few words of his own.
    Other changes run without `--asked`, but only when he asked for them too.
-5. **What can't be undone waits for his plain yes,** also when he asked for it: deleting a project, a backup, a webhook or a setting's value, and emptying an
-   environment. Run it once: it is refused and shown to him. Tell him what will be lost, ask, and end your turn. After his yes run the same command again. A question or a
+5. **What can't be undone waits for his plain yes,** also when he asked for it: deleting a project, a backup, a webhook or a setting's value, emptying an
+   environment, and changing his own access. Run it once: it is refused and shown to him. Tell him what will be lost, ask, and end your turn. After his yes run the same command again. A question or a
    condition isn't a yes: answer it, then run it again to ask anew. If he says no, don't plan it again.
 6. **A hands-off run and a subagent only look.**
 7. **Look afterwards.** `run` reads the result back. `NOT CONFIRMED` or "may or may not have happened" is reported as that, and

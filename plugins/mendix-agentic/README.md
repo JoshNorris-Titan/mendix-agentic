@@ -251,7 +251,7 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
   since with a `stop`. One message starts a thing on an environment once; trying again takes a new word from him, unless nothing was
   sent the first time. He is shown the change and the words it went by.
 - **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
-  webhook or a setting's value, emptying an environment, and the git commands above. A question, a condition or another subject isn't a yes.
+  webhook or a setting's value, emptying an environment, changing his own access, and the git commands above. A question, a condition or another subject isn't a yes.
 - **A yes to writes on an unproven checkout covers the session,** until he sends only `no` or `stop`, Studio Pro restarts or a day
   passes without a write.
 - His messages count from a terminal, from the desktop app, and when sent while Claude works. Not counted: a suggestion

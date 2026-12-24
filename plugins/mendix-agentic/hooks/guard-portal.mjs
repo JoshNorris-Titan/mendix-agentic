@@ -54,8 +54,8 @@ if (plan.why && plan.final) {
     `${why}${change}\nThis can't be undone. Say yes to go ahead.`);
 } else if (plan.why) {
   if (!words) wait(`NOT SENT: this goes only because Josh asked for it (${plan.why}). If he did, run it again with the words he asked with: run ${code} --asked "<a few of his own words, exactly>". If he didn't, or it isn't clear which package, backup or environment he means, ask him; a normal answer is enough, and those are then the words.\n${change}`);
-  // the same message doesn't start the same thing on the same environment twice (going back to another build is a deploy too)
-  const once = [samePlace(ws), plan.action, plan.env ?? null, plan.env ? null : plan.args];
+  // the same message doesn't start the same thing twice; another build or backup on that environment is the same thing (going back is a deploy too)
+  const once = [samePlace(ws), plan.action, plan.env ?? null, ["deploy", "backup-restore"].includes(plan.action) ? null : plan.args];
   const sent = (c) => { const log = journal(ws).filter((l) => l.code === c); return log.length > 0 && !log.some((l) => ["stopped, nothing was sent", "refused by Mendix"].includes(l.result)); };
   const a = asked(event, { words, once, code, planned: plan.at, began: sent });
   if (!a.ok) wait(`NOT SENT: ${a.why} Ask Josh in plain words if he wants this; his answer is enough. Never look for other words of his that merely fit.\n${change}`);

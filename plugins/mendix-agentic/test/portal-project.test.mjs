@@ -247,6 +247,12 @@ test("making a project: refused, failed, a taken name, a list that can't be seen
   hook = (q, json) => q.method === "GET" && /projects-?|cloud4/.test(q.url) && (json({}, 503), true); await assert.rejects(plan("create", { name: "E" }, undefined, folder()), /503/);
 });
 
+test("a change to Josh's own access is shown first; someone else's isn't", async () => {
+  const c = conn(workspace());
+  assert.equal((await c.plan("member-remove", { person: "Josh N" })).plan.final, true);
+  assert.equal((await c.plan("member-remove", { person: "Bob C" })).plan.final, undefined);
+});
+
 test("delete: shown first, then on a plain yes, once", async () => {
   m.license = "free"; m.name = "My App 2"; const ws = workspace(), c = conn(ws), { code, plan: p } = await c.plan("project-delete");
   assert.equal(p.final, true); assert.match(p.why, /destroys data/); for (const w of [/DELETE the whole project My App 2/, /code repository goes too/, /CAN'T BE UNDONE/, /licensed node can't be deleted this way/]) assert.ok(says(p, w), w);

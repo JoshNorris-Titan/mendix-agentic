@@ -26,7 +26,7 @@
 // A "part" is one request of such a change. It can't be read, planned or run by itself.
 //
 //   final     true when it can't be undone: Josh is shown it and says yes first. His request alone isn't enough (lib/portal-yes.mjs).
-//             `final` in the facts of prepare does the same
+//             `final` in the facts of prepare does the same, and so does a change to Josh's own access (self, holds): he may not get it back
 //   named     true when the `name` in its facts is the project's own, for the plan's "Where" (all of PROJECT)
 //   whole     on a part: its answer comes as { status, json }
 //   onProduction  why a yes is needed on Production, when it isn't "it changes Production"

@@ -8,5 +8,5 @@ export function sent(file, text = "x", entry = {}, id = crypto.randomUUID()) {
   return { prompt_id: id, transcript_path: file };
 }
 /** One sent while Claude worked. */
-export const queued = (file, text, origin = { kind: "human" }, commandMode = "prompt") => fs.appendFileSync(file, `${JSON.stringify({ type: "attachment", uuid: crypto.randomUUID(), entrypoint: "cli", timestamp: new Date().toISOString(), attachment: { type: "queued_command", commandMode, origin, prompt: text, source_uuid: crypto.randomUUID() } })}\n`);
+export const queued = (file, text, origin = { kind: "human" }, commandMode = "prompt", more = {}) => fs.appendFileSync(file, `${JSON.stringify({ type: "attachment", uuid: crypto.randomUUID(), entrypoint: "cli", timestamp: new Date().toISOString(), attachment: { type: "queued_command", commandMode, origin, prompt: text, source_uuid: crypto.randomUUID(), ...more } })}\n`);
 export const SUGGESTED = { promptSource: "suggestion_accepted", acceptedSuggestion: true };

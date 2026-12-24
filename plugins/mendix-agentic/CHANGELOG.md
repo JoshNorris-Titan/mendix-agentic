@@ -7,7 +7,7 @@
 
 **Josh asking is the yes: no more codes to type (SPB-298)**
 - "Deploy the latest package to Production" is enough. Claude shows what goes where and does it; so do restores, access changes and the rest of the Portal. It asks only when it isn't clear what he means.
-- What can't be undone (deleting a project, a backup, a webhook or a setting's value, emptying an environment), a git command that throws away work, and writing to an unproven checkout
+- What can't be undone (deleting a project, a backup, a webhook or a setting's value, emptying an environment, changing Josh's own access), a git command that throws away work, and writing to an unproven checkout
   are shown first and take a plain yes.
 - It works from the desktop app too, and for messages sent while Claude is working.
 - Still refused: a change he didn't ask for in that session, a suggestion accepted with one key press, a message a program or another agent sent, a hands-off run and a subagent.

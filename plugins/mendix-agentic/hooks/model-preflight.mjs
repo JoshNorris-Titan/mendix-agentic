@@ -9,7 +9,7 @@
 //      server: refused.
 //      Server unreachable: refused until Josh says yes (lib/portal-yes.mjs, SPB-282). It covers the
 //      rest of this session's writes, a builder's too, while this same Studio Pro is open. In a hands-off
-//      run and in a session a program started there is nobody to type it, so it stays refused.
+//      run and in a session a program started there is nobody to say it, so it stays refused.
 // 2. Before every page write (pg_patch_page): read the page and keep it as the before-value
 //    record in .claude/state/pages/, with who could see each widget in the last build. Undo in
 //    Studio Pro does not cover a connection write, so this record is the way back.
