@@ -86,16 +86,23 @@ test("a starter whose releases can't be read isn't said to have moved or to be c
     noTags(w);
     for (const args of [["--check"], []]) {
       const r = upgrade(w, ...args);
-      assert.equal(r.status, 2, args.join()); assert.match(r.stderr, /mendix-starter's newest release couldn't be read .*installed at 1\.0\.0\. Run the upgrade again/);
+      assert.equal(r.status, 2, args.join()); assert.match(r.stderr, /mendix-starter's newest release couldn't be read .*left at 1\.0\.0\. Run the upgrade again/);
       assert.match(r.stdout, /mendix-agentic is already on the newest release/); assert.doesNotMatch(r.stdout, /Already on the newest release\./);
     }
     assert.equal(w.calls(), ""); assert.equal(w.projectFile().suite, "1.1.0");
   });
-  for (const to of ["", "9.0.0"]) within({ starter: true }, (w) => {
-    noTags(w); w.env.FAKE_TO = at("1.1.0"); w.env.FAKE_STARTER_TO = to;
+  // what was changed before the refusal is in it
+  within({ installed: at("1.1.0"), starter: true, recorded: "1.0.0" }, (w) => {
+    noTags(w);
+    assert.match(upgrade(w).stderr, /The git ask rules above were changed .* "suite": "1\.1\.0" was recorded in/);
+    assert.doesNotMatch(upgrade(w).stderr, /were changed|was recorded/, "the second time nothing was");
+  });
+  within({ starter: true }, (w) => {
+    noTags(w); w.env.FAKE_TO = at("1.1.0");
     const r = upgrade(w);
     assert.equal(r.status, 2); assert.doesNotMatch(r.stdout, /Upgraded/);
-    assert.match(r.stderr, new RegExp(`mendix-agentic moved to 1\\.1\\.0 and is recorded, but mendix-starter's newest release couldn't be read .*installed at ${to || "1.0.0"}\\.`));
+    assert.match(r.stderr, new RegExp(`mendix-agentic moved to 1\\.1\\.0 and is recorded, but mendix-starter's newest release couldn't be read .*left at 1\\.0\\.0\\.`));
+    assert.equal(versions(w)["mendix-starter"], "1.0.0"); assert.doesNotMatch(w.calls(), /update mendix-starter/);
     assert.equal(w.projectFile().suite, "1.1.0");
   });
 });
@@ -132,4 +139,33 @@ test("a suite on a pre-release of the newest version is moved to the release", (
 
 test("a starter already on its newest release isn't said to have moved with the suite", () => {
   within({ starter: true, starterVersion: "9.0.0" }, (w) => assert.match(upgrade(w).stdout, /Upgraded mendix-agentic 1\.0\.0 -> 1\.1\.0 for/));
+});
+
+test("a plugin ahead of its newest release is never moved back, nor said to be upgraded", () => {
+  for (const starterVersion of ["10.0.0", "10.0.0-rc.1"]) for (const installed of ["1.0.0", at("1.1.0")]) within({ installed, starter: true, starterVersion }, (w) => {
+    const says = new RegExp(`mendix-starter is on ${starterVersion.replaceAll(".", "\\.")}, newer than its newest release, 9\\.0\\.0; it is left as it is\\.`);
+    const c = upgrade(w, "--check"); assert.match(c.stdout, says); assert.doesNotMatch(c.stdout, /move mendix-starter/);
+    const r = upgrade(w);
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, says); assert.doesNotMatch(r.stdout, /and mendix-starter|Upgraded mendix-starter/);
+    assert.equal(versions(w)["mendix-starter"], starterVersion); assert.equal(w.projectFile().suite, "1.1.0");
+  });
+  within({ installed: "1.2.0-beta.1", recorded: "1.0.0", starter: true }, (w) => {
+    assert.match(upgrade(w, "--check").stdout, /mendix-agentic is newer than the newest release, 1\.1\.0\./);
+    const r = upgrade(w);
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /newer than the newest release, 1\.1\.0 \(it is on 1\.2\.0-beta\.1\)\. A pre-release isn't recorded\.[^]*Upgraded mendix-starter/);
+    assert.deepEqual(versions(w), { "mendix-agentic": "1.2.0-beta.1", "mendix-starter": "9.0.0" }); assert.equal(w.projectFile().suite, "1.0.0");
+  });
+});
+
+test("landing above the release read as newest is success, for the suite and the starter; on a pre-release above it isn't", () => {
+  within({ starter: true }, (w) => {
+    w.env.FAKE_TO = at("1.2.0"); w.env.FAKE_STARTER_TO = "9.1.0";
+    const r = upgrade(w);
+    assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /Upgraded mendix-agentic 1\.0\.0 -> 1\.2\.0 \(and mendix-starter\)/); assert.equal(w.projectFile().suite, "1.2.0");
+  });
+  within({ starter: true }, (w) => { w.env.FAKE_STARTER_TO = "10.0.0-rc.1"; assert.equal(upgrade(w).status, 2); });
+});
+
+test("session start says a pre-release of the newest release is behind it", () => {
+  within({ installed: "1.1.0-beta.1" }, (w) => assert.match(hook(w).systemMessage, /this project is on 1\.1\.0-beta\.1; 1\.1\.0 is out/));
 });

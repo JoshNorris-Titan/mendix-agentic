@@ -64,7 +64,7 @@ function main() {
 function releaseNotice(running, notes, context) {
   const { release: newest, stale } = cachedRelease();
   if (stale) refreshInBackground();
-  if (newest && compareVersions(newest.version, running) > 0) {
+  if (newest && (compareVersions(newest.version, running) > 0 || (compareVersions(newest.version, running) === 0 && !isStrictVersion(running)))) {   // or a pre-release of it
     const changelog = cachedChangelog(newest.tag);
     const sections = changelog ? sectionsBetween(changelog, running, newest.version) : [];
     const brings = newsLine(sections);
