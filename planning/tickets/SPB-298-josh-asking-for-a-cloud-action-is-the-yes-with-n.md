@@ -2,7 +2,7 @@
 id: SPB-298
 title: Josh asking for a cloud action is the yes, with no code to type back
 type: story
-status: backlog
+status: in-progress
 priority: P1
 epic: SPB-263
 estimate: M
