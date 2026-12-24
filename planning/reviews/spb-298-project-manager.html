@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPB-298: asking is the yes</title>
+<style>
+:root{--bg:#f7f7f4;--card:#fff;--ink:#20241f;--dim:#5d645b;--line:#d9dcd4;--acc:#23694f}
+@media(prefers-color-scheme:dark){:root{--bg:#171a18;--card:#202421;--ink:#e7eae4;--dim:#a2aaa0;--line:#383e39;--acc:#7cc7a6}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:32px 18px 64px}h1{font-size:1.7rem;line-height:1.2;margin:.2em 0 .6em}h2{font-size:1.15rem;margin:2em 0 .5em}
+.dim{color:var(--dim);font-size:.92rem}li{margin:.4em 0}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:0 0 16px;padding:14px 16px;min-width:0}
+legend{font-weight:600;padding:0 6px}label{display:flex;gap:10px;padding:7px 0;cursor:pointer}input[type=radio]{margin-top:6px;accent-color:var(--acc);flex:none}
+textarea{width:100%;min-height:70px;font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px}
+button{font:inherit;font-weight:600;background:var(--acc);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;cursor:pointer}
+</style></head><body><main>
+<div class="dim">SPB-298 · Feature · Project Manager's summary</div>
+<h1>When you ask for a deploy, that is the yes</h1>
+<p>Today, when you ask Claude to deploy to Production or restore a backup, it stops and makes you type back a code, in that same session, within ten minutes. In the desktop app the code never counts at all. After this change, your own request is the approval: say "deploy the latest package to Production" and it goes, from whichever machine or app you're chatting in.</p>
+<p>Claude still says in one line what it is sending and where, and only stops to ask when your request leaves a real doubt, such as which package or which environment. One protection stays, because it caught a real problem on December 23: nothing starts because of a stray key press, or because Claude thought of it by itself.</p>
+<h2>What "done" means</h2>
+<ul>
+<li>You ask for a package to be deployed to an environment, Production included, and it is deployed without another question.</li>
+<li>Restoring a backup works the same way, and still makes a fresh backup first so you can go back.</li>
+<li>You never have to type a code for anything.</li>
+<li>It works from your laptop and in the desktop app, not only in a terminal on the box.</li>
+<li>If your request could mean two packages or environments, Claude asks, and a normal answer is enough.</li>
+<li>Claude still can't deploy, restore or delete anything you didn't ask for, and a stray key press starts nothing.</li>
+</ul>
+<h2>Your decisions</h2>
+<form id="f">
+<fieldset><legend>1. Things that can't be undone (deleting a project or a backup, emptying an environment)</legend>
+<label><input type="radio" name="q1" value="Ask me once, a plain yes is enough" checked><span>Claude says what will be lost, and a plain "yes" is enough (recommended)</span></label>
+<label><input type="radio" name="q1" value="My request is enough here too"><span>My request is enough here too</span></label>
+<label><input type="radio" name="q1" value="Not sure, ticket it"><span>Not sure, ticket it (keeps the code for these for now)</span></label></fieldset>
+<fieldset><legend>2. Commands on your machine that throw away unsaved work, which use the same code today</legend>
+<label><input type="radio" name="q2" value="Same: a plain yes is enough" checked><span>Claude asks, and a plain "yes" is enough (recommended)</span></label>
+<label><input type="radio" name="q2" value="My request is enough here too"><span>My request is enough here too</span></label>
+<label><input type="radio" name="q2" value="Not sure, ticket it"><span>Not sure, ticket it (keeps the code for these for now)</span></label></fieldset>
+<fieldset><legend>3. The trial restore on Titan Time Development that is waiting now</legend>
+<label><input type="radio" name="q3" value="Use it as the first real try of the new way" checked><span>Use it as the first real try of the new way, once this is built (recommended)</span></label>
+<label><input type="radio" name="q3" value="Drop the trial"><span>Drop the trial</span></label>
+<label><input type="radio" name="q3" value="Not sure, ticket it"><span>Not sure, ticket it</span></label></fieldset>
+<fieldset><legend>Anything to change?</legend><textarea id="t" aria-label="Anything to change?"></textarea></fieldset>
+<button type="button" id="b">Copy answers</button> <span id="m" class="dim" role="status"></span>
+</form></main><script>
+b.onclick=async()=>{const d=new FormData(f),s="SPB-298: approved.\n1. Can't be undone: "+d.get("q1")+"\n2. Throwing away unsaved work: "+d.get("q2")+"\n3. Trial restore: "+d.get("q3")+(t.value.trim()?"\nNotes: "+t.value.trim():"");
+let ok=false;try{await navigator.clipboard.writeText(s);ok=true}catch{const x=document.createElement("textarea");x.value=s;document.body.append(x);x.select();ok=document.execCommand("copy");x.remove()}
+m.textContent=ok?"Copied. Paste it to Claude to approve.":"Couldn't copy. Type your answers to Claude instead."};
+</script></body></html>

@@ -3,13 +3,13 @@
 
 # Backlog
 
-_295 tickets, 21 open._
+_296 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 7 |
 | in-progress | 12 |
 | blocked | 3 |
 | done | 235 |
@@ -160,7 +160,7 @@ _backlog · 3/13 done_
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 
-_backlog · 14/19 done_
+_backlog · 14/20 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -183,6 +183,7 @@ _backlog · 14/19 done_
 | [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | done | P3 | S |
 | [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | done | P3 | S |
 | [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | done | P3 | S |
+| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | backlog | P1 | M |
 
 ### No epic
 
