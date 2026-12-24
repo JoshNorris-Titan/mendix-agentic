@@ -59,7 +59,9 @@ try {
     if (i % 2) {
       const r = w.check([`Microflow:${N}`]); console.log(`  check-all, ${since(t)} after the change: ${short(r.out)}`);
       fine(r.errors, "check-all reports the error: not clean, not stale");
-      // a write after that check, and the same number back: stale
+      // a write after that check, and the same number back: stale. Asked once more first: just after opening the number can
+      // still move by itself
+      await wait(10); w.check([`Microflow:${N}`]);
       const f = path.join(state, "ledger.json"), l = ledger(); await wait(1); fs.writeFileSync(f, JSON.stringify({ ...l, writes: [...l.writes, { at: Date.now(), name: N }] }));
       const again = s.node(path.join(AUTHOR, "check-all.mjs"), ["--docs", `Microflow:${N}`, "--mcp-port", String(s.port), "--retries", "0"]); fine(/^STALE/.test(again.out), `the same number after a write is stale: ${short(again.out)}`);
     } else for (let n = 1; ; n++) {

@@ -18,16 +18,18 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // An error check's answer: what an earlier Studio Pro's checks said is forgotten first (it numbers them from 1 again).
-const { studioProNow, sameStudioPro, firstClean, settleLeft, checkerRan, saveLastCheck } = await import("../lib/error-check.mjs");
+const { studioProNow, sameStudioPro, firstClean, settleLeft, checkerReady, saveLastCheck } = await import("../lib/error-check.mjs");
 let firstCleanFrom = null; // the Studio Pro whose first clean answer this call is, when it doesn't count yet
 function thisStudioPro(ledger) {
   const studioPro = studioProNow(loadProject(dir));
   if (!sameStudioPro(ledger, studioPro)) Object.assign(ledger, { studioPro, lastCheckId: null, lastCheckAt: null });
   ledger.seenAt = Date.now();
 }
-// does a clean answer count? Not this Studio Pro's first one
+// does a clean answer count? Not this Studio Pro's first one. With nothing waiting for a check there is nothing to hold
+// back, so a look at an untouched app costs nothing.
 const state = path.join(dir, ".claude", "state");
 function cleanCounts(ledger) {
+  if (!Object.keys(ledger.pending).length && !Object.keys(ledger.parked || {}).length) return true;
   const at = firstClean(state, ledger.studioPro);
   if (at && !settleLeft(at)) return true;
   firstCleanFrom = ledger.studioPro;
@@ -50,10 +52,10 @@ async function firstCleanNote(kind) {
       late.catch(() => {});
       try {
         rpc ??= kind === "documents" || !port ? null : (await Promise.race([connect(port, { timeoutMs, client: "mendix-agentic-hook" }), late])).rpc;
-        ran = await checkerRan(rpc ? kind : "documents", async (name, args) => resultText(await Promise.race([rpc("tools/call", { name, arguments: args }), late])));
+        ran = await checkerReady(state, firstCleanFrom, rpc ? kind : "documents", async (name, args) => resultText(await Promise.race([rpc("tools/call", { name, arguments: args }), late])));
       } catch { /* no connection yet: it hasn't been seen to have run */ }
     }
-    if (ran === "no") return "Studio Pro's checker hasn't finished its first run since the app was opened, and until then it answers clean whatever is wrong, so this clears nothing. Run the same error check again in a moment.";
+    if (ran === "no") return "Studio Pro was opened not long ago and its checker isn't seen to have looked at the last change yet; until then it answers clean whatever is wrong, so this clears nothing. Run the same error check again in a moment.";
     saveLastCheck(state, firstCleanFrom, { firstCleanAt: Date.now() });
   }
   await pause(settleLeft(firstClean(state, firstCleanFrom) ?? Date.now()));

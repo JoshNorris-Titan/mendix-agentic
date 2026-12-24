@@ -9,7 +9,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SETTLE_MS, checkerRan, sameStudioPro, settleLeft, studioProNow } from "../lib/error-check.mjs";
+import { FIRST_RUN_MS, SETTLE_MS, checkerRan, checkerReady, saveLastCheck, sameStudioPro, settleLeft, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -79,11 +79,19 @@ test("has the checker run: its own answers of 2026-12-24, a timeout, 11.12, and 
   const say = (all, one) => async (_, a) => { const t = /severities/.test(JSON.stringify(a)) ? all : one; if (t instanceof Error) throw t; return t; };
   const none = CLEAN["11.15.0"], busy = '(error "checking is taking longer than usual; continue and check again later")';
   for (const [kind, all, one, want] of [
-    ["filters", none, none, "no"], ["filters", WHOLE["11.15.0"][0], none, "yes"], ["filters", none, WHOLE["11.15.0"][1], "yes"],
+    ["filters", none, none, "no"], ["filters", WHOLE["11.15.0"][0], none, "yes"], ["filters", none, WHOLE["11.15.0"][1], "yes"], ["filters", WHOLE["11.15.0"][0].replace("ID: 2", "ID: 1"), "", "first"], ["script", WHOLE["11.17.0"][0].replace(":check 2", ":check 1"), "", "first"],
     ["script", CLEAN["11.17.0"], CLEAN["11.17.0"], "no"], ["script", WHOLE["11.17.0"][0], "", "yes"], ["script", CLEAN["11.17.0"], WHOLE["11.17.0"][1], "yes"],
     ["script", busy, "", "no"], ["script", CLEAN["11.17.0"], busy, "no"], ["filters", new Error("The operation was aborted due to timeout"), "", "no"],
     ["filters", "Invalid arguments: severities", "", "unknown"], ["filters", none, "Invalid arguments: pagination", "unknown"], ["documents", none, none, "unknown"]])
     assert.equal(await checkerRan(kind, say(all, one)), want, `${kind}: ${all} / ${one}`);
+  // its first run is the last one: not ready until the number moves, or a minute has gone by
+  const w = workspace("11.15.0"), first = say(WHOLE["11.15.0"][0].replace("ID: 2", "ID: 1"), "");
+  try {
+    assert.equal(await checkerReady(w.state, "1@1", "filters", first), "no"); assert.equal(await checkerReady(w.state, "1@1", "filters", first), "no");
+    assert.equal(await checkerReady(w.state, "1@1", "filters", say(WHOLE["11.15.0"][0], "")), "yes");
+    saveLastCheck(w.state, "1@1", { ranAt: Date.now() - FIRST_RUN_MS }); assert.equal(await checkerReady(w.state, "1@1", "filters", first), "yes");
+    assert.equal(await checkerReady(w.state, "2@2", "filters", first), "no", "another Studio Pro starts over");
+  } finally { w.done(); }
 });
 
 test("which Studio Pro: the lock's process and time; unknown with no lock, a dead process or another port, and then believed for ten minutes only", () => {
@@ -134,8 +142,10 @@ for (const version of ["11.15.0", "11.17.0"]) {
   test(`after-tool ${version}: the first clean answer after an open clears nothing, the next does; numbers are compared within one Studio Pro`, async () => {
     const sp = await studioPro(version), w = workspace(version, sp.port); fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: `http://localhost:${sp.port}/mcp` } } }));
     try {
-      w.open(); await w.wrote();
-      sp.notYet = 99; assert.match(await answered(version, CLEAN[version], w.ws), /hasn't finished its first run.*Run the same error check again/); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
+      // nothing waiting for a check: nothing said, nothing waited for
+      w.open(); sp.notYet = 99; assert.equal(await answered(version, CLEAN[version], w.ws), "");
+      await w.wrote();
+      sp.notYet = 99; assert.match(await answered(version, CLEAN[version], w.ws), /isn't seen to have looked at the last change yet.*Run the same error check again/); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
       sp.notYet = 1; const t0 = Date.now(); assert.match(await answered(version, CLEAN[version], w.ws), /first clean answer since Studio Pro opened.*Run the same error check again.*Still unchecked.*Main\.ACT_Save/);
       assert.ok(Date.now() - t0 >= SETTLE_MS - 50, "the hook spends the wait"); assert.deepEqual(Object.keys(w.ledger().pending), ["main.act_save"]);
       assert.equal(await answered(version, CLEAN[version], w.ws), ""); assert.deepEqual(w.ledger().pending, {});
