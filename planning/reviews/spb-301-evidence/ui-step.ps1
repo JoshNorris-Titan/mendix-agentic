@@ -20,6 +20,7 @@ try {
   $verb, $arg = $Do -split ':', 2
   switch ($verb) {
     'look' { Look }
+    'shot' { Assert-Front $p; Add-Type -AssemblyName System.Drawing; $r = Read-Uia $main BoundingRectangle; $b = New-Object Drawing.Bitmap([int]$r.Width, [int]$r.Height); [Drawing.Graphics]::FromImage($b).CopyFromScreen([int]$r.X, [int]$r.Y, 0, 0, $b.Size); $b.Save((Join-Path $PSScriptRoot "$arg.png")); "  $arg.png" }
     'menus' { foreach ($n in 'File','Edit','View') { $m = Find-TopMenu $main $n; $ec = $m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]::Pattern); $ec.Expand(); Start-Sleep -Milliseconds 700; "$n : $(@(Find-Uia $m $Desc (Cond $AE::ControlTypeProperty $CT::MenuItem) 'items' | ForEach-Object { "$(Read-Uia $_ Name)=$(Read-Uia $_ IsEnabled)" }) -join ', ')"; Close-Menu $ec } }
     'dump' { foreach ($e in @(Find-Uia $main $Desc $Any 'all')) { "$((Read-Uia $e ControlType).ProgrammaticName) | $(Read-Uia $e Name) | $(Read-Uia $e AutomationId) | $(Read-Uia $e ClassName) | $(Read-Uia $e IsOffscreen)" } }
     'go' {
