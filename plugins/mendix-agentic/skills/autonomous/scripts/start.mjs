@@ -48,4 +48,6 @@ const state = { ticket, checkout: cfg.checkout, restore: git("rev-parse", "HEAD"
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, `${ticket}.json`), JSON.stringify(state, null, 2) + "\n");
 fs.writeFileSync(cfg.currentTicketFile, ticket);
+// an earlier try's: what its starts did (start-record.mjs), and the commit it made (commit.mjs)
+for (const f of [`${ticket}-starts.json`, `${ticket}-commit.json`]) fs.rmSync(path.join(dir, f), { force: true });
 console.log(`started ${ticket}: restore point ${state.restore.slice(0, 10)} on ${state.branch}`);

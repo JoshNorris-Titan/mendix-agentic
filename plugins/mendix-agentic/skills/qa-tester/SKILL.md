@@ -22,7 +22,9 @@ from before the change proves nothing about it):
 
 - **A hands-off run**, whatever the project's rules say: `autonomous/scripts/run-app.ps1 -Action
   start` (`-Action stop` first if it is running), on every version (`autonomous/reference/run.md`).
-  This is the one start QA needs: the unit tests and the screens use it.
+  This is the one start QA needs: the unit tests and the screens use it. After it, run
+  `autonomous/scripts/set-aside.mjs` and act on its `LOST OUTSIDE THE MARKS` lines (`run.md`, *Action files Studio Pro
+  rewrote by itself*).
 - **A session Josh drives, with `allowRunApp: true`:**
   `studio-pro-authoring/scripts/app-run.mjs --restart`. Where that answers `NO HANDLER` (the
   connection can't run the app, having no `execute_handler`), `run-app.ps1 -Action stop` then `-Action start`,

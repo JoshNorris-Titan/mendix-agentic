@@ -1,13 +1,32 @@
 # Commits and pushes through Studio Pro's own Version Control > Commit, so the commit carries Studio Pro's metadata note
 # like a developer's. Called by commit.mjs --via studio-pro after its checks; not meant to be run on its own.
 # Studio Pro must be open on the branch to commit to. Fails on any error box, or when the window doesn't close.
-# Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>"
-param([string]$App, [Parameter(Mandatory)][string]$Message)
+# -Unsent commits nothing: after a push over the connection that got no answer, it closes the box Studio Pro shows for a push
+# that didn't go and prints what it said; without such a box it prints nothing and leaves everything as it is.
+# Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>" | -Unsent
+param([string]$App, [Parameter(Mandatory, ParameterSetName = 'Commit')][string]$Message, [Parameter(Mandatory, ParameterSetName = 'Unsent')][switch]$Unsent)
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
 $p = Get-AppStudioPro $App
 # written straight to the error stream: PowerShell wraps a thrown message across lines and the caller reads the first
 try { Assert-DesktopConnected $p; Assert-NoWindowsPrompt } catch { [Console]::Error.WriteLine("FAILED: $($_.Exception.Message)"); exit 1 }
+# The commit is made, its push didn't go (SPB-299): 11.12.6 says so in a Warning after Commit and Push, 11.17.0 in an Error box
+# for a push over the connection. The box is closed, or Studio Pro could be neither closed nor used for the push that
+# commit.mjs, run again, makes. Any other box: $null, left as it is
+function Get-NotSentRefusal($w) {
+  $m = try { "$(Get-Message $w)" -replace '\s+', ' ' } catch { '' }
+  if ($m -notlike '*changes*could not be sent to the remote repository*') { return $null }
+  try { $b = Find-Button $w 'OK'; if (-not $b) { $b = Find-Button $w 'Close' }; Press $b 'the box''s button' } catch {}
+  $openNow = { try { [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name) -in 'Warning', 'Error' }) } catch { $true } }
+  $until = (Get-Date).AddSeconds(15)
+  while ((& $openNow) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+  $left = if (& $openNow) { '. Its box is still open in Studio Pro: close it there' } else { '' }
+  "Studio Pro made the commit, but its push didn't go$left (it said: $m)"
+}
+if ($Unsent) {
+  foreach ($d in @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Warning', 'Error' })) { if ($said = Get-NotSentRefusal $d) { $said } }
+  exit 0
+}
 Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
@@ -65,6 +84,7 @@ do {
   $err = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
   $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
+  if ($warn -and ($notSent = Get-NotSentRefusal $warn)) { throw $notSent }
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
   Stop-OnSignIn -Started
   $open = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Commit', 'Committing', 'Pushing' }
