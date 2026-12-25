@@ -225,3 +225,52 @@ Starter changelog fragment:
 
 **All screen runs done** (11.12.3 to .5, .7, .8: 16 pass, 0 fail, 1 not possible each); saved on `spb-257-version-runs` (0312e933).
 **Version rows review 2:** 0 high, 5 medium, 8 low; sent back as the last fix round, with the 11.12.3/.4 fill-in. Its agent also runs live, through the queue: the new `together` on 11.12.2, 11.12.4, 11.14.0, 11.17.1 (SPB-261, and SPB-260's taken port) and the suite's own direct commit on 11.17.1 (so no ticket for that if it passes). After it reports: rerun the probes myself, a fresh review of the starter commit d1d280b7 and the last fixes, then merge.
+
+**SPB-299 round 2 reported:** 41acc2ce (on a merge of main, 6ee90ab6). All 9 findings fixed; live on both commit routes on 11.12.6 and 11.17.0, all PASS; evidence in `spb-299-evidence/review-1/`. Second fresh review running. Full hands-off sessions weren't repeated on this commit: the 16-version runs cover that.
+The cause it first gave for the failed start (a missing `CustomJavaAction` class) was wrong; the docs now say the cause isn't known.
+
+Changelog fragment, replacing the first:
+> **A hands-off run's commit leaves out the action files Studio Pro rewrote by itself (SPB-299).** The first start of an app each time Studio Pro is opened rewrites generated Java and JavaScript action files that are out of date in the checkout, with the hand-written code in them unchanged. `commit.mjs` now puts those back just before it commits, keeps a copy of each and names them with their count (`SET ASIDE`). A file with any change Studio Pro doesn't make itself is committed whole, and text outside the USER CODE and EXTRA CODE marks that Studio Pro dropped is named (`LOST OUTSIDE THE MARKS`). Changing one of these files after the review or QA makes that result stale. If the commit fails, the refusal says what was put back, and running it again names every file. On an app whose model can't be read for changes (MPR v1) nothing is left out, and a note names the files. Sessions you drive yourself commit as before. Nothing to do.
+
+**SPB-258 convert back, round 2 reported:** 2348ed38 + f83050b7 (on a merge of main, a2d11782), branch `worktree-agent-a0fd49243180c5dbe`. All review findings dealt with; nanoflows part live 2 pass, 0 fail on 11.18.0, 11.12.6, 11.15.0 and 11.17.0; 11.18.0 with a window put in front twice finished both converts. convert-ui-search 29 pass. Second fresh review running. FeedbackModule (imported) on 11.18.0 has no Convert in its menu even with *Imported module* set off through the model service.
+
+Changelog fragment, replacing the earlier one:
+> **Turning a microflow into a nanoflow, or back, copes with another window coming in front.** That closes Studio Pro's right-click menu, and the suite took it for a missing Convert command. It now tries three times in all, before anything is pressed, and names the window if it has to give up. When Studio Pro doesn't offer Convert, the message lists what the menu did offer. Works both ways on 11.12.6, 11.15.0, 11.17.0 and 11.18.0; on 11.18.0 Studio Pro didn't offer Convert in the one imported (Marketplace) module tried. Nothing to do in a project, but leave the machine alone while a convert runs.
+
+**SPB-258 convert back, review 2:** 0 high, 4 medium, 6 low; sent back as the last, small round. Must be fixed before the merge: a retry could send Esc to one of Studio Pro's own dialogs and lose what was in it. After it reports: rerun `review-258d/probe.ps1` myself, check the queue log, merge.
+
+**SPB-299 review 2:** 2 high, 4 medium, 4 low; not merged, sent back with a different rule. Judging by the text who changed a file can't work: a ticket's own removal outside the marks was undone, and text Studio Pro dropped from a ticket's file was lost unnamed. New rule: record each action file before and after every app start; set aside only a file that equalled the last commit, was changed by a start and is untouched since. No record means commit it whole and name it. A rerun after a failed push should push the commit. After it reports: one more fresh review (the design changed), then merge.
+
+## Version rows round 3 reported: 77c37ae2, clean, not merged; last fresh review running
+All 13 findings dealt with. Live: `together` through the suite's own launcher, with the taken-port refusal, 4 pass on 11.12.2, 11.12.4, 11.14.0 and 11.17.1; both deliberate breaks noticed; 11.17.1's own direct commit reached the server. So `sideBySide` is true on all 16 (SPB-261's live proof) and `directCommit` is true on 11.17.1. One fail on the way: a Crash Report box on the second 11.17.1; the proof tool now closes it, and the rerun passed.
+Not shown live: Claude's own `vc_commit` call through the guard on 11.17.1; closing the first app while the second stays open, on the versions other than 11.12.6, 11.15.0 and 11.17.0.
+The full reruns' `sharing` part also tries the direct commit on 11.15.0, 11.16.0 and 11.16.1.
+
+Suite changelog fragment, replacing the earlier ones:
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260, SPB-261).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. They no longer take the careful route for everything: the suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can now be open side by side on all 16, 11.12.2 included. On 11.17.1 commits and pushes go over the connection with no window, as on 11.17.0 and 11.18.0. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. On 11.16.0 and 11.16.1 Claude can make a Java action and compile it. Hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+>
+> **Fixed:** the check before a Studio Pro upgrade called a supported version "not proven" when two apps side by side hadn't been shown on it. It now says, a line each, what works on the project's version and isn't proven on the new one: hands-off runs, committing without a window, two apps side by side.
+>
+> **Changed:** the skills' error-check instructions go by what the connection takes (`filters`, `documents` or a script), so they hold on every supported version, not only 11.12 and 11.15.
+
+Tickets to file:
+- The Crash Report box on a second 11.17.1: why, and `close-app.ps1`/`vc.mjs` don't close it, so it could stop a session.
+- 11.16 Java: changing a definition, and one with parameters; then the starter's Java steps could go over the connection.
+- `lib/mpr-settle.mjs`: its 8 s wait against a 12 s write seen once on 11.16.0.
+- Upgrade check: also say when Marketplace updates aren't proven on the target.
+- Unexplained fails: 11.12.6 `clash/combine`, 11.17.0 `nanoflows/there`, 11.18.0 `nanoflows/back` (the full reruns may clear them).
+
+## SPB-258 convert back merged (19ffd839)
+Branch head 351df724; worktree and branch removed. I read the final diff and reran the reviewer's probe: a Studio Pro window over the row now ends the convert at once with no key sent (`dialog`, `covered`), a popup that closes while read is retried (`gone`), an error during a look closes the menu (`throwstill`). Live on the fix: nanoflows 2 pass on 11.18.0 and 11.12.6; Preferences left open over the App Explorer on 11.18.0 stayed untouched and nothing converted. Whole suite on the merge: running from the worktree `main-check`.
+
+Changelog fragment, replacing the earlier ones:
+> **Converting a flow copes with another window coming to the front (SPB-258).** Another program's window closes Studio Pro's right-click menu, and the suite then said "No 'Convert to microflow' in the context menu" although the command was there. It now takes the front again and reopens the menu, three tries in all, and says which program was in front. If the command really is missing or disabled, it prints what the menu offered. If one of Studio Pro's own windows is open (a question, properties, preferences), the convert stops at once and leaves that window as it is. If pressing Convert times out, the suite reads the model and says whether the flow was converted, instead of "nothing was converted". Nothing to do in a project.
+
+**Version rows, review 3 (77c37ae2):** 0 high, 5 medium, 8 low; no value contradicts a result. Small fixes sent back (upgrade check says every fact lost; a crashed second Studio Pro no longer passes; a test for the Crash Report press; `together` also closes the first app; `sharing` also takes the documented `vc_commit`/`vc_push` route). I check that diff myself, then merge.
+The final reruns on all 16 then close findings 4 and 5: nine versions had the second app opened by the proof's own opener only, with no taken port tried.
+SPB-260: reads can still come from the wrong app when Studio Pro was opened by hand on a taken port. Split that into its own ticket at closing, don't tick it as covered. SPB-261 still needs its 11.15.0 hands-off run.
+Mine: CLAUDE.md:144 (side by side is all 16 now).
+Ticket to file: the starter gives Josh the Java actions (`manual-steps.md` A4 to A6) that Claude can make on 11.16+.
+Leftover: twelve old `throwaway-<v>-b.model-token` files in `%LOCALAPPDATA%\mendix-agentic`, from our own proof runs; the reruns replace and remove them.

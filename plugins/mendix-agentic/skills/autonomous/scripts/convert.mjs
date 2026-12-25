@@ -1,7 +1,8 @@
 // Converts a microflow to a nanoflow or back with Studio Pro's own command (convert-ui.ps1), the one step here
 // with no model route, then reads the model back: a flow of the new kind that wasn't there before must exist with
 // the expected name (Studio Pro swaps an MF_/NF_ prefix), and the old one must be gone. Refuses to report success
-// otherwise, or if any other flow appeared or went. The build must be approved; convert-ui.ps1 checks it too. A flow in a Marketplace module converts too (SPB-034),
+// otherwise, or if any other flow appeared or went. The build must be approved; convert-ui.ps1 checks it too. A flow in a Marketplace module converts too where Studio Pro
+// offers it (SPB-034; 11.18.0 didn't for the three tried, all in FeedbackModule, SPB-258),
 // with a WARNING line before and after: updating the module from the Marketplace undoes the conversion.
 // Usage: node convert.mjs [--app <app>] <Module.Flow> microflow|nanoflow
 import { execFileSync } from "node:child_process";
@@ -9,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeGate } from "./approvals.mjs";
 import { model } from "./model.mjs";
-import { marketplaceWarning, otherFlowChanges, psErrorText } from "../../mendix-nanoflows/convert-flow.mjs";
+import { marketplaceWarning, otherFlowChanges, pressBegan, psErrorText, verdict } from "../../mendix-nanoflows/convert-flow.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -38,13 +39,14 @@ try {
   // the model service lists a module's fromAppStore and appStoreVersion (seen on 11.12.6)
   const warning = marketplaceWarning(mod, Object.fromEntries(mods.filter((u) => u.fromAppStore).map((u) => [u.name, u.appStoreVersion ?? ""])));
   if (warning) console.log(warning);
-  let out;
+  let out, err = "";
   try {
     out = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "convert-ui.ps1"),
       "-App", app, "-Module", mod, "-Name", name, "-To", to, "-Modules", modules, "-DocId", src.$ID, "-ModuleId", mods.find((u) => u.name === mod)?.$ID ?? ""], { encoding: "utf8" }).trim();
   } catch (e) {
-    // show what the script did before failing: if it got as far as "invoked", the model may already have changed
-    throw new Error(`${(e.stdout ?? "").trim()}\n${psErrorText(e.stderr) || e.message}`);
+    // show what the script did before failing: once it was pressing Convert the model may have changed, so it is read back
+    out = (e.stdout ?? "").trim(); err = psErrorText(e.stderr) || e.message;
+    if (!pressBegan(out)) throw new Error(`${out}\n${err}`);
   }
   console.log(out);
   // read back from the model, retrying while Studio Pro finishes
@@ -56,9 +58,8 @@ try {
     if (made && gone) break;
   }
   // no other flow may have appeared or gone (another row converted instead of, or as well as, this one)
-  const others = otherFlowChanges(before, await flows(), src.$ID, made?.$ID);
-  const also = others.length ? `; other flows changed too: ${others.join(", ")} (check the model)` : "";
-  if (!made || !gone || others.length) throw new Error(`after the convert: a new ${to} ${mod}.${newName} ${made ? "exists" : "is MISSING"}; the old ${from} ${gone ? "is gone" : "is STILL THERE"}${also}`);
-  console.log(`read back: ${mod}.${newName} is a new ${to} (${made.$ID}); the ${from} ${qname} is gone; no other flow changed`);
+  const v = verdict({ err, out, to, from, qname, newQname: `${mod}.${newName}`, made: made && { id: made.$ID }, gone, others: otherFlowChanges(before, await flows(), src.$ID, made?.$ID) });
+  if (!v.ok) throw new Error(v.text);
+  console.log(v.text);
   if (warning) console.log(warning);
 } catch (e) { console.error(e.message); process.exit(1); }
