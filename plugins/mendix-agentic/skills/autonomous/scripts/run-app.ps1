@@ -149,10 +149,12 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
     $unread = '(Studio Pro did not answer when this was read)'
     $text = try { (@($w | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a dialog' -tries 1 -hungWaitSec $UiaTimeoutSec } | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | ' } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread }
     $names = if ($text -eq $unread) { $unread } else { try { ($w | ForEach-Object { Read-Uia $_ Name }) -join "', '" } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread } }
-    if ($text -like '*contain unsaved changes*') {   # answered Cancel, or its box would hold Studio Pro (run-question.ps1)
+    if ($Action -eq 'start' -and $text -like '*contain unsaved changes*') {   # answered Save and continue, and the start goes on
       Exit-UiInputLock; $ErrorActionPreference = 'Continue'
-      $said = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-question.ps1') -Mpr $a.mpr 2>&1 | ForEach-Object { "$_" }
-      if ($LASTEXITCODE -eq 0 -and $said) { Fail "$said" }
+      $said = "$(& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'run-question.ps1') -Mpr $a.mpr 2>&1)"
+      $ErrorActionPreference = 'Stop'; Assert-UiInputLock
+      if ($said -like 'SAVED:*') { [Console]::Out.WriteLine($said); continue }
+      if ($said) { Fail $said }
     }
     Fail "Studio Pro opened '$names' instead. It says: $text. Screenshot: $shot"
   }

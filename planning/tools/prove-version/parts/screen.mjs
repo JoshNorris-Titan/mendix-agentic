@@ -52,11 +52,9 @@ export const running = {
         const u = await w.unit("Microflows$Microflow", "MyFirstModule.SUB_Number_Double"), end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent");
         await s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value: "$Number * 3" }]);
         if (!handler) { const x = await stop(); assert.equal(x.status, 0, x.out); }
-        // the flow can be open in a tab, and Studio Pro then asks to save it first: saved and started again, as a session is told to
-        let again = start(true), saved = ""; const asked = again.out.match(/UNSAVED:.*/)?.[0];
-        if (asked) { s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]); saved = ` (first: ${asked.slice(0, 250)})`; again = start(true); }
-        assert.equal(again.status, 0, `the app didn't start again: ${again.out}`);
-        const r = tests("--expect-red", UT); assert.equal(r.status, 0, r.out); assert.match(r.out, /SHOWN RED/); return { said: r.out.match(/SHOWN RED.*/)[0] + saved };
+        // the flow can be open in a tab, and Studio Pro then asks to save it first: the start answers that
+        const again = start(true), saved = again.out.match(/SAVED:.*/)?.[0]; assert.equal(again.status, 0, `the app didn't start again: ${again.out}`);
+        const r = tests("--expect-red", UT); assert.equal(r.status, 0, r.out); assert.match(r.out, /SHOWN RED/); return { said: r.out.match(/SHOWN RED.*/)[0] + (saved ? ` (${saved})` : "") };
       });
     } finally {
       if (!on) await stop();   // it may be half up; nothing is claimed about it

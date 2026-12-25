@@ -117,7 +117,7 @@ test("a run call that times out is not a failure: the build is watched until the
   } finally { server.close(); }
 });
 
-test("Studio Pro asking about unsaved documents instead of building ends the run at once, with what to do; a look that fails doesn't", { skip: process.platform !== "win32" }, async () => {
+test("Studio Pro asking about unsaved documents instead of building: answered, the run goes on; a question it can't answer ends it at once", { skip: process.platform !== "win32" }, async () => {
   // the suite's own files, but for the script that looks in Studio Pro: what it says is this test's
   const copy = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-")), plugin = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   for (const d of ["lib", "hooks", "skills/studio-pro-authoring/scripts", "skills/autonomous/scripts"]) fs.cpSync(path.join(plugin, d), path.join(copy, d), { recursive: true });
@@ -141,14 +141,17 @@ test("Studio Pro asking about unsaved documents instead of building ends the run
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port, settings = { name: "Demo", allowRunApp: true, checkout: "app", mpr: "My App.mpr", mcpPort: port };
   try {
-    fs.writeFileSync(look, "param([string]$Mpr)\n\"UNSAVED: asked about $(Split-Path -Leaf $Mpr)\"\nexit 0\n");
+    fs.writeFileSync(look, "param([string]$Mpr)\n\"ASKED: about $(Split-Path -Leaf $Mpr)\"\nexit 0\n");
     const r = await runScript(script, port, settings);
-    assert.equal(r.status, 1, r.out); assert.equal(runs, 1, "not sent again behind the question"); assert.match(r.out, /^UNSAVED: asked about My App\.mpr$/m); assert.doesNotMatch(r.out, /RETRY|NOT STARTED/);
+    assert.equal(r.status, 1, r.out); assert.equal(runs, 1, "not sent again behind the question"); assert.match(r.out, /^ASKED: about My App\.mpr$/m); assert.doesNotMatch(r.out, /RETRY|NOT STARTED/);
+    runs = 0; up = true; fs.writeFileSync(look, "param([string]$Mpr)\n'SAVED: Microflow M.A'\nexit 0\n");
+    const s = await runScript(script, port, settings);
+    assert.equal(s.status, 0, s.out); assert.equal(runs, 1, "the run it held goes on; no second one"); assert.match(s.out, /^SAVED: Microflow M\.A$/m);
     runs = 0; up = true; fs.writeFileSync(look, "param([string]$Mpr)\n'the input lock is held'\nexit 1\n");
     const n = await runScript(script, port, settings);
     assert.equal(n.status, 0, n.out); assert.match(n.out, /note: the input lock is held/);
-    runs = 0; fs.writeFileSync(look, "param([string]$Mpr)\n'UNSAVED: another app'\nexit 0\n");
+    runs = 0; fs.writeFileSync(look, "param([string]$Mpr)\n'ASKED: another app'\nexit 0\n");
     const other = await runScript(script, port, { ...settings, mcpPort: port + 1 });
-    assert.equal(other.status, 0, "a port that isn't this project's: its Studio Pro isn't looked at"); assert.doesNotMatch(other.out, /UNSAVED/);
+    assert.equal(other.status, 0, "a port that isn't this project's: its Studio Pro isn't looked at"); assert.doesNotMatch(other.out, /ASKED/);
   } finally { server.close(); fs.rmSync(copy, { recursive: true, force: true }); }
 });

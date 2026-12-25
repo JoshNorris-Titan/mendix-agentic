@@ -20,8 +20,8 @@
 // Output: progress lines, then URL=<url> as the last line. The URL is also written to
 // <workspace>/.claude/state/app-url, where run-unit-tests.mjs reads it.
 // Studio Pro asks before a run whether to save a document that is open in a tab and changed, and starts nothing until it
-// is answered: that question is answered Cancel, the documents are named (UNSAVED), and it ends there.
-// Exit codes: 0 up; 1 did not come up (timeout, no build, UNSAVED); 2 refused, no connection, a Studio Pro whose
+// is answered: it is answered Save and continue, and the documents are named (SAVED). Another question ends it (ASKED).
+// Exit codes: 0 up; 1 did not come up (timeout, no build, ASKED); 2 refused, no connection, a Studio Pro whose
 // connection has no execute_handler (as on 11.12.x: NO HANDLER, saying what runs the app there instead), or an
 // unexpected failure (one FAILED: line, never a stack trace).
 
@@ -181,12 +181,15 @@ function remember(url) {
 }
 
 // What Studio Pro asks instead of building, or null: run-question.ps1, only in this project's own Studio Pro.
-function asksInstead() {
-  if (process.platform !== "win32" || !checkout || !project.mpr || port !== Number(project.mcpPort)) return null;
+// SAVED: answered, and the run goes on (true); ASKED: ends here.
+function answered() {
+  if (process.platform !== "win32" || !checkout || !project.mpr || port !== Number(project.mcpPort)) return false;
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dirname(RUN_APP_PS1), "run-question.ps1"), "-Mpr", resolve(checkout, project.mpr)], { encoding: "utf8", windowsHide: true, timeout: 120000 });
   const said = String(r.stdout ?? "").trim();
-  if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return null; }
-  return said || null;
+  if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return false; }
+  if (said.startsWith("ASKED:")) stop(1, said);
+  if (said) say(said);
+  return !!said;
 }
 
 // ---- Status only ----------------------------------------------------------------------------
@@ -230,7 +233,7 @@ if (!status.running) {
     // 11.17 refuses a run while the model has errors, and says so: running again changes nothing
     if (r && /Cannot run the app[^.]*model error/i.test(String(r.raw ?? r.message ?? JSON.stringify(r)))) stop(1, `MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (${String(r.raw ?? "").slice(0, 160)}). Run check-all or check-errors, fix them, then run again.`);
     if (r && r.appUrl) status.appUrl = r.appUrl;
-    const asks = late && asksInstead(); if (asks) stop(1, asks);
+    if (late && answered()) runAt = Date.now();
   }
   // a hands-off run notes what this start does to the generated action files, before it and however it ends (SPB-299)
   if (process.env.MENDIX_AUTONOMOUS_RUN && project.autonomous) {
@@ -247,7 +250,7 @@ if (!status.running) {
     const quiet = !built && !status.launching;
     // a build whose call timed out gets longer before it is sent again: the first in a new version is slow and silent
     if (quiet && Date.now() - runAt > (late ? 180000 : 60000)) {
-      const asks = asksInstead(); if (asks) stop(1, asks);
+      if (answered()) { runAt = Date.now(); continue; }
       if (tries >= 2) stop(1, "NOT STARTED: no build and no launch after two runs. Check Studio Pro for a dialog or errors (the Errors pane), then try again.");
       say(`RETRY     no build and no launch within ${late ? 180 : 60} s; sending run once more`);
       await run();
