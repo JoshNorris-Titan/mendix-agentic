@@ -1,0 +1,5 @@
+import fs from "node:fs"; import path from "node:path";
+export function doc(b,o=0,arr=false){const end=o+b.readInt32LE(o)-1;o+=4;const r=arr?[]:{};while(o<end){const t=b[o++];const z=b.indexOf(0,o);const k=b.toString("utf8",o,z);o=z+1;let v;
+ if(t===1){v=b.readDoubleLE(o);o+=8}else if(t===2){const l=b.readInt32LE(o);v=b.toString("utf8",o+4,o+3+l);o+=4+l}else if(t===3||t===4){const l=b.readInt32LE(o);v=doc(b,o,t===4);o+=l}else if(t===5){const l=b.readInt32LE(o);v="bin:"+b.toString("hex",o+5,o+5+l);o+=5+l}else if(t===8){v=!!b[o++]}else if(t===9||t===18){v=Number(b.readBigInt64LE(o));o+=8}else if(t===10){v=null}else if(t===16){v=b.readInt32LE(o);o+=4}else if(t===7){o+=12}else throw new Error("type "+t);
+ if(arr)r.push(v);else r[k]=v}return r}
+export function units(root){const out=[];(function w(d){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())w(p);else if(/\.mxunit$/.test(e.name))out.push({file:p,d:doc(fs.readFileSync(p))})}})(path.join(root,"mprcontents"));return out}

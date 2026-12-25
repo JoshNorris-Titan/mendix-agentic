@@ -3,14 +3,14 @@
 
 # Backlog
 
-_299 tickets, 25 open._
+_301 tickets, 27 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 7 |
-| in-progress | 15 |
+| backlog | 8 |
+| in-progress | 16 |
 | blocked | 3 |
 | done | 235 |
 | cancelled | 39 |
@@ -34,6 +34,7 @@ _299 tickets, 25 open._
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
 | [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | in-progress | P1 |  |
+| [SPB-302](SPB-302-studio-pro-s-hint-window-can-be-taken-for-its-ma.md) | Studio Pro's hint window can be taken for its main window, and a save is then refused | bug | in-progress | P2 |  |
 
 ## Blocked
 
@@ -143,7 +144,7 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 3/13 done_
+_backlog · 3/15 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
@@ -160,6 +161,8 @@ _backlog · 3/13 done_
 | [SPB-292](SPB-292-turning-a-microflow-into-a-nanoflow-works-on-stu.md) | Turning a microflow into a nanoflow works on Studio Pro 11.17 | bug | in-progress | P2 | M |
 | [SPB-293](SPB-293-the-error-check-after-studio-pro-reopens-a-first.md) | The error check after Studio Pro reopens: a first clean can be wrong, and a fresh answer can read as stale | bug | in-progress | P2 | S |
 | [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | in-progress | P2 | M |
+| [SPB-302](SPB-302-studio-pro-s-hint-window-can-be-taken-for-its-ma.md) | Studio Pro's hint window can be taken for its main window, and a save is then refused | bug | in-progress | P2 |  |
+| [SPB-303](SPB-303-closing-a-studio-pro-that-only-asks-to-save-is-a.md) | Closing a Studio Pro that only asks to save is a forced stop in revive.mjs | bug | backlog | P2 |  |
 
 ### SPB-263 — Skills for everything a token can do in the Mendix Portal
 

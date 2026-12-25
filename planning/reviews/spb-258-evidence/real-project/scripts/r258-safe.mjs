@@ -1,0 +1,9 @@
+import { units } from "./r258-bson.mjs"; const us=units(process.argv[2]);
+const walk=(x,f,p="")=>{if(x&&typeof x==="object"){f(x,p);for(const k in x)walk(x[k],f,p+"/"+k)}};
+const host=(v)=>{try{const u=new URL(v);return `${u.protocol}//${/^(localhost|127\.|\[::1\])/.test(u.hostname)?u.hostname+":"+u.port:"<a host outside this machine>"}`}catch{return typeof v==="string"&&v?"<a value, not an address>":"<empty>"}};
+const kinds={};for(const u of us)walk(u.d,(x)=>{const t=x.$Type;if(t&&/Rest|WebService|Soap|Email|OData|Http|Java.*Action(Call)?$|Mail|Kafka|BusinessEvents|MLModel/.test(t)){const k=t+(t==="Microflows$JavaActionCallAction"?" "+x.JavaAction:"");kinds[k]??=new Set();kinds[k].add(u.d.Name??u.d.$Type)}});
+for(const k in kinds)console.log(k,kinds[k].size,[...kinds[k]].slice(0,6).join(", "));
+const s=us.find(u=>u.d.$Type==="Settings$ProjectSettings").d;walk(s,(x)=>{if(x.$Type==="Settings$ServerConfiguration"||/Configuration$/.test(x.$Type??""))console.log(x.$Type,x.Name,"db type:",x.DatabaseType,"db address:",x.DatabaseUrl===""?"<empty>":/^(localhost|127)/.test(x.DatabaseUrl??"")?"localhost":x.DatabaseUrl===undefined?"-":"<set>","port",x.HttpPortNumber??x.RuntimePortNumber,"root",host(x.ApplicationRootUrl),"overrides:",(x.ConstantValues??[]).filter(c=>c?.$Type).map(c=>`${c.Constant ?? c.ConstantId}=${host(c.Value ?? c.SharedOrPrivateValue?.Value)}`).join("; "))
+ if(/ModelerSettings|RuntimeSettings|ModelSettings/.test(x.$Type??""))console.log(x.$Type,"after startup:",x.AfterStartupMicroflow,"before shutdown:",x.BeforeShutdownMicroflow,"health:",x.HealthCheckMicroflow)});
+for(const u of us)if(/ScheduledEvent$/.test(u.d.$Type))console.log("event",u.d.Name,"->",u.d.Microflow ?? u.d.MicroflowName,"enabled",u.d.Enabled);
+for(const u of us)if(/Constants\$Constant$/.test(u.d.$Type))console.log("constant",u.d.Name,u.d.Type?.$Type,host(u.d.DefaultValue ?? u.d.InitialValue));

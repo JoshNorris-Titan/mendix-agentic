@@ -1,0 +1,43 @@
+units added: Projects$SetupSettings ; Projects$SetupSettings 
+units changed by type: Microflows$Microflow 138, JavaScriptActions$JavaScriptAction 69, Forms$PageTemplate 46, Forms$BuildingBlock 40, Enumerations$Enumeration 39, Forms$Layout 26, JavaActions$JavaAction 20, Forms$Page 18, Microflows$Nanoflow 15, Forms$Snippet 13, Constants$Constant 12, Projects$ModuleImpl 10, Projects$ModuleSettings 10, Images$ImageCollection 7, DomainModels$DomainModel 6, CustomIcons$CustomIconCollection 3, Menus$MenuDocument 2, JsonStructures$JsonStructure 2, Microflows$Rule 1, Projects$ProjectConversion 1, Settings$ProjectSettings 1, Texts$SystemTextCollection 1, ImportMappings$ImportMapping 1, ExportMappings$ExportMapping 1, Queues$Queue 1, ScheduledEvents$ScheduledEvent 1
+changed only in how they are written (same content): 0
+what changed (+ a new setting, - one gone, ~ another value), by how often:
+  3570 + CustomWidgets$WidgetValueType.DefaultLabelShown
+   423 ~ DomainModels$Attribute.ExportLevel
+   141 + CustomWidgets$CustomWidget.LabelOrientation
+   141 + CustomWidgets$CustomWidget.LabelWidth
+   141 + CustomWidgets$CustomWidget.SystemTextOverrides
+   138 ~ Microflows$Microflow.ExportLevel
+    94 ~ Projects$OneTimeConversion.$ID
+    94 ~ Projects$OneTimeConversion.Name
+    69 ~ JavaScriptActions$JavaScriptAction.ExportLevel
+    60 ~ DomainModels$EntityImpl.ExportLevel
+    58 ~ DomainModels$Association.ExportLevel
+    46 ~ Forms$PageTemplate.ExportLevel
+    40 ~ Forms$BuildingBlock.ExportLevel
+    39 ~ Enumerations$Enumeration.ExportLevel
+    26 ~ Forms$Layout.ExportLevel
+    20 ~ JavaActions$JavaAction.ExportLevel
+    18 ~ Forms$Page.ExportLevel
+    18 + Forms$Page.PopupOnCloseAction
+    18 + Forms$Page.UseOldPopupCloseAction
+    15 ~ Microflows$Nanoflow.ExportLevel
+    13 ~ Forms$Snippet.ExportLevel
+    12 ~ Constants$Constant.ExportLevel
+    10 + Projects$ModuleImpl.TestFolderName
+    10 + Projects$ModuleSettings.ImportState
+    10 + Projects$ModuleSettings.IsCoreSolutionModule
+     9 + Projects$ProjectConversion.OneTimeConversions.[]
+     8 ~ DomainModels$CrossAssociation.ExportLevel
+     7 ~ Images$ImageCollection.ExportLevel
+     3 ~ CustomIcons$CustomIconCollection.ExportLevel
+     2 ~ Menus$MenuDocument.ExportLevel
+     2 ~ JsonStructures$JsonStructure.ExportLevel
+     1 ~ Microflows$Rule.ExportLevel
+     1 + Settings$ServerConfiguration.KafkaConfiguration
+     1 + Settings$WorkflowsProjectSettingsPart.GroupDefinition
+     1 + Texts$SystemTextCollection.SystemTexts.[]
+     1 ~ ImportMappings$ImportMapping.ExportLevel
+     1 ~ ExportMappings$ExportMapping.ExportLevel
+     1 ~ Queues$Queue.ExportLevel
+     1 ~ ScheduledEvents$ScheduledEvent.ExportLevel

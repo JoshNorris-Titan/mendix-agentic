@@ -1,0 +1,42 @@
+2026-12-25T13:22:17.753Z suite commit 6a52925a
+== talon-1118-proof
+  checkout:   C:\Users\josh52\Mendix\talon-1118-proof\main (branch upgrade/studio-pro-11.18.0; the project's is main)
+  model:      C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr (last saved by Studio Pro 11.18.0)
+  studio pro: C:/Program Files/Mendix/11.18.0/modeler/studiopro.exe
+  mcp port:   7861
+  arguments:  (none)
+  model svc:  127.0.0.1:8861 (a new token for talon-1118-proof at launch)
+  free RAM:   9.6 GB (needs 1.5 GB)
+  WARN  the checkout is on branch upgrade/studio-pro-11.18.0, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+port: {"version":"11.18.0","before":7835,"after":7861,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-25T13-22-20-629Z.bak"}
+model service: 127.0.0.1:8861, token in C:\Users\josh52\AppData\Local\mendix-agentic\talon-1118-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: talon-1118-proof is held by studiopro pid 7712 (49 s after the launch)
+mcp: {"port":7861,"server":"mendix-studio-pro 11.18.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+opened in 91 s, pid 7712
+the app's own database folder before: not there (C:\Users\josh52\Mendix\talon-1118-proof\main\deployment\data)
+run configurations: 1; database type Hsqldb, address empty
+whole-app check with the two values there: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless this was a 
+RUN       sent (try 1); Studio Pro says http://localhost:8261/
+BUILD     fresh files under deployment/ (33 s after run)
+RUNNING   after 33 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8261/unittests/status -> 400
+URL=http://localhost:8261/
+PASS  app-run.mjs starts it, and it answers (43 s): /login.html 200, /index.html 200
+STARTED   http://localhost:8261/unittests/start -> HTTP 204
+COMPLETED in 7s (module runtime 4456 ms)
+API       tests=56 failures=0  (the tests count can be stale; not used to prove discovery)
+TESTS     56 known to the module; 56 ran this run; 56 passed; 0 failed
+RESULT    all tests ran and passed
+PASS  the project's own unit tests (7 s): exit 0
+PASS  stops the app (1 s): App stopped successfully.
+network, looked at every second: {"looks":28,"javaPrograms":2,"listening":["127.0.0.1:8361","[::1]:8361","127.0.0.1:8261","[::1]:8261"],"connectionsToThisMachine":["127.0.0.1","[::1]"],"connectionsOutside":[]}
+the app's own database folder after: database, files, tmp
+files the start changed: 2; by folder: {"Talon Scheduler.mpr":1,"mprcontents":1}
+close-app.ps1: exit 0 closed: talon-1118-proof (studiopro pid 7712); lock present: False
+still open: false
+app-run.mjs starts it, and it answers: pass
+the project's own unit tests: pass
+stops the app: pass

@@ -45,6 +45,11 @@ try {
     'commitlook' { Invoke-Menu $p 'Version Control' 'Commit*'
       $d = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 60; "  first: $(Read-Uia $d Name): $((Get-Message $d) -replace '\s+', ' ')"
       if ((Read-Uia $d Name) -eq 'Warning') { Press (Find-Button $d 'No') 'No' } elseif ((Read-Uia $d Name) -eq 'Question') { Press (Find-Button $d 'Cancel') 'Cancel' } ; $r = Close-AfterSignIn $p; "  after: $($r.Why)" }
+    'seq' {   # every window a commit shows, in order, for 45 s after the last: Cancel, or No for the errors Warning
+      Invoke-Menu $p 'Version Control' 'Commit*'; $until = (Get-Date).AddSeconds(45); $t0 = Get-Date; $prev = ''
+      while ((Get-Date) -lt $until) { $d = @(Get-Dialogs $p)[0]; if (-not $d) { $prev = ''; Start-Sleep -Milliseconds 300; continue }
+        $n = Read-Uia $d Name; if ($n -ne $prev) { "  $([int]((Get-Date) - $t0).TotalSeconds)s $n`: $(if ($n -ne 'Commit') { (Get-Message $d) -replace '\s+', ' ' })"; $prev = $n }
+        if ($n -notin 'Prepare commit') { $b = Find-Button $d $(if ($n -eq 'Warning') { 'No' } else { 'Cancel' }); if ($b) { try { Press $b 'x' } catch {} }; $until = (Get-Date).AddSeconds(20) }; Start-Sleep -Milliseconds 700 } }
     'settle' { foreach ($i in 1..8) { $d = @(Get-Dialogs $p)[0]; if (-not $d) { break }; $n = Read-Uia $d Name; $b = if ($n -eq 'Oops!') { 'Close' } elseif ($n -eq 'Warning') { 'No' } else { 'Cancel' }; "  settle: $n -> $b"; $b = Find-Button $d $b; if (-not $b) { break }; Press $b 'settle'; Start-Sleep 2 } }
     'press' { $d = @(Get-Dialogs $p)[0]; "  buttons: $(@(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'buttons' | ForEach-Object { (Read-Uia $_ Name) + '/' + (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 't' | ForEach-Object { Read-Uia $_ Name }) -join '') }) -join ', ')"; if ($arg -match 'Discard|^Do') { throw 'never' }; if ($arg) { Press (Find-Button $d $arg) $arg; Start-Sleep 2; Look } }
   }
