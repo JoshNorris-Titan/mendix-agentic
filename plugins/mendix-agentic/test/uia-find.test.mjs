@@ -173,7 +173,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
   assert.match(s, /elseif \(-not \$missedNow -and \(\(Get-Date\) - \$t0\)\.TotalSeconds -lt \$TimeoutSec -and -not \(& \$listening\) -and -not \(Test-StopEnabled 1\)\)/);
   assert.match(s, /# Time: the wait ends within -TimeoutSec plus about one UI Automation timeout/);
   // the Run menu, Run > Stop and its IsEnabled end in FAILED: with the plain message, not a bare exception
-  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 4);   // and whether the menu opened (SPB-118)
+  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 5);   // and whether the menu opened (SPB-118), and the look for a question already open
   // and after a timeout the menu isn't collapsed (another 75 s and a bare COMException after FAILED:)
   assert.match(s, /\} finally \{ if \(-not \$timedOut\) \{ Close-Menu \$pat \} \}/);
 });
@@ -181,7 +181,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
 test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
   // SPB-118: every script that searches, not only the run-app ones
   const all = ["uia.ps1", "ui.ps1", "run-app-ui.ps1", "run-app.ps1", "convert-ui.ps1", "private-value.ps1", "probe-background.ps1",
-    "save-app.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
+    "save-app.ps1", "run-question.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
   for (const f of all) {
     const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout

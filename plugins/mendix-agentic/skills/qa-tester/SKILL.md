@@ -38,7 +38,7 @@ Then read the result:
    deployment/` and `RUNNING`, ending with the `URL=` line; `run-app.ps1 -Action start` as its
    `started: <url> answered 200` line. `app-run.mjs`'s `WARNING ... previous build` is not a fresh
    build: stop the app and start it again. Report `ERROR CHECK` as that result, quoting the lines.
-2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
+2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT`, `ASKED:` or `FAILED:`; `run-app.ps1`'s
    `FAILED:`, which names a Studio Pro window such as "... contains errors"): look for errors
    first, because the scripts can't always tell a refusal over errors from other trouble. Where
    `ped_check_errors` takes `filters`, one call with none (`{}`) lists every error; where the connection has

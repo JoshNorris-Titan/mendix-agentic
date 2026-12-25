@@ -295,6 +295,7 @@ const REGISTRY = {
   [`${AUTO}probe-background.ps1`]: { kind: "entry" },
   [`${AUTO}run-app.ps1`]: { kind: "entry" },
   [`${AUTO}save-app.ps1`]: { kind: "entry" },
+  [`${AUTO}run-question.ps1`]: { kind: "entry" },
   [`${AUTO}sp-commit.ps1`]: { kind: "entry" },
   [`${AUTO}sp-merge.ps1`]: { kind: "entry" },
   [`${AUTO}ui.ps1`]: { kind: "locks-on-load" },
