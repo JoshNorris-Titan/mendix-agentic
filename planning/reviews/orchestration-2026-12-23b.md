@@ -346,3 +346,7 @@ Changelog lines that change:
 - Hands-off 11.12.2 `--out-of-date` on 2f5037c8: PASS, 10.6 min, $2.85, 50 of 50 rewritten files left out (`version-runs/11.12.2-hands-off.md`). `spb-257-out-of-date` merged to main (621d31de; its diff not reviewed by a fresh agent yet: do it with the release review).
 - SPB-301 review of 6c74fd02 (probes `scratchpad/review-301/`): blocks: "saved" without proof; an app with errors can't get "nothing unsaved" (convert-flow, mx check refuse); an Error counted as clean; a save after the review makes commit.mjs refuse. No route presses Commit, Push or Pull. Sent back to a49de58d19d55d5f7 with a narrowing: only `save-app.ps1 -ForCommit` opens Commit; plain save-app stays as it was. That is round 1 of 2.
 - SPB-258 real project on 11.18.0: agent a8b840d07aa5cf7e6 (Purchasing, Talon or Ameristar copy, evidence `spb-258-evidence/real-project/`).
+
+### 2026-12-25 12:55Z: the hands-off proof's `--out-of-date` reviewed and merged
+- Fresh review: 0 high, 2 medium, 4 low; all fixed: every rewritten file needs its copy in the set-aside folder, the switch lives in the run's record and `settle` refuses a pass without the check, a start that rewrites no action file ends before the paid sessions, other changed files are committed apart. 41 tests pass; the 11.12.2 run's own files read "50 of the 50".
+- All 16 final runs: `prove-hands-off.mjs <v> --out-of-date`, once SPB-301 is merged. Recipe (`new-studio-pro-release.md`) says so too.
