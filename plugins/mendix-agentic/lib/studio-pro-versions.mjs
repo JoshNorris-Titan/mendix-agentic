@@ -86,19 +86,19 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: false, handsOff: false,
-    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; on 2026-12-25 the suite's own direct commit and push worked on the test app, but stay off: whether that route refuses an app with errors, as the Commit window does, isn't tested), SPB-093 (side by side); hands-off not tried (SPB-261)",
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; on 2026-12-25 the suite's own direct commit and push worked on the test app with its 4 Sign In boxes declined, but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either)), SPB-093 (side by side); hands-off not tried (SPB-261)",
   },
   "11.16.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); the suite's own direct commit and push worked here on the test app (2026-12-25), but stay off: whether that route refuses an app with errors, as the Commit window does, isn't tested; side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.16.1": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); the suite's own direct commit and push worked here on the test app (2026-12-25), but stay off: whether that route refuses an app with errors, as the Commit window does, isn't tested; side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side with the proof's own opener, only the second app closed; not tried yet: the Marketplace update, a hands-off run",
   },
   "11.17.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
