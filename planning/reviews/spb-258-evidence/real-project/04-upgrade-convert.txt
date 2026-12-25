@@ -1,0 +1,9 @@
+CONVERTED to 11.18.0 on the branch upgrade/studio-pro-11.18.0, committed as a268f9e4 on this machine, not pushed. main is unchanged.
+The server has the branch's name, at a commit it already had: Studio Pro can't open the app on a branch it doesn't have.
+errors: 0 before, 0 now, 0 new
+Next: open the app in the new Studio Pro, then run opened.
+
+real	0m54.525s
+user	0m0.000s
+sys	0m0.000s
+exit 0

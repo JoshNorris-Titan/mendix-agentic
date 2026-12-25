@@ -1,0 +1,67 @@
+
+###### B
+-- commit exit 1
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\.claud
+     javascriptsource/other/actions: Defined.js
+     javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+     javasource/tools/actions: Check.java
+   note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+     javascriptsource/tools/actions: Mine.js
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+   NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+     javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+     javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+   remote: the server says no        
+   To C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\origin.git
+    ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+   error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\origin.git'
+   REFUSED: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\main push -q origin HEAD:refs/heads/ticket/T-1
+   remote: the server says no        
+   To C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\origin.git
+    ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+   error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\origin.git'
+   The commit beb544820b was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+   Before this, 5 generated file(s) Studio Pro rewrote were put back as the last commit has them: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java. The rewritten ones are kept in C:
+-- park exit 0
+   not open: run
+   reset to 65d5893121; discarded:
+   commits:
+   beb5448 T-1: a title
+   The ticket's commit(s), up to beb544820b, are kept in the checkout under refs/mendix-agentic/parked/T-1-beb544820b: git branch <name> beb544820b brings them back.
+   checkout back on main at 65d5893121
+   C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\.claude\state\autonomous\served\T-1\parked.html
+   parked T-1
+-- park again exit 0
+   not open: run
+   reset to 65d5893121; discarded:
+   (nothing)
+   The ticket's commit(s), up to beb544820b, are kept in the checkout under refs/mendix-agentic/parked/T-1-beb544820b: git branch <name> beb544820b brings them back.
+   checkout back on main at 65d5893121
+   C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-PeyVro\.claude\state\autonomous\served\T-1\parked.html
+   parked T-1
+plan: # T-1 — a title
+
+## Approvals
+
+- **plan** approved 2026-12-25T10:48:36.665Z on the review page · sha256 `e1002790cde7d96c` · browser: test
+
+## Status
+
+Parked at "the commit": push failed. The checkout was reset to 65d5893121 and nothing was pushed. The ticket's commit(s), up to beb544820b, are kept in the checkout under refs/mendix-agentic/parked/T-1-beb544820b: git branch <name> beb544820b brings them back. A setup gap to close before this ticket can run.
+
+beb544820b91c48c259ef645fd05620bce69ab78 commit	refs/mendix-agentic/parked/T-1-beb544820b
+-- start again exit 0
+   an earlier try's files moved aside: T-1-commit.json.earlier-1798195728553, T-1-set-aside.earlier-1798195728553, T-1-starts.json.earlier-1798195728553
+   started T-1: restore point 65d5893121 on main
+-- commit, app never started exit 0
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   committed and pushed 513ad86ff1 to ticket/T-1

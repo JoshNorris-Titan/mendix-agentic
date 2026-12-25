@@ -7,7 +7,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { count, runPart } from "./prove-version/core.mjs";
-import { approver, brokeOff, byName, cleanEnv, closeDown, compare, costOf, earlierTries, extraFiles, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, save, sessionsOf, settle, settled, shownRed, startOnce, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
+import { approver, asideCheck, brokeOff, byName, cleanEnv, closeDown, compare, costOf, earlierTries, extraFiles, inJob, jobOf, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, PRESSED_BY, processes, putNote, ranRed, report, save, sessionsOf, settle, settled, shownRed, startOnce, stopJob, stopStudioPros, stopThese, studioProsOwn, suiteProblems, testsIn, ticketId, ticketText, verdict, FLOW, TEST } from "./prove-version/hands-off.mjs";
 import { AUTO, heldBy, SUITE } from "./prove-version/session.mjs";
 import { handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
 import { readSettings } from "../../plugins/mendix-agentic/lib/settings.mjs";
@@ -233,6 +233,12 @@ test("the app is started once before the ticket: what that rewrote is waited for
   assert.deepEqual([r.count, r.first, did], [2, ["gen.js", "new.js"], ["start", "stop", "close"]]); assert.equal(git(app.dir, "log", "--format=%s", `${start}..HEAD`), "rewrote\nready\ngen"); assert.equal(git(app.dir, "status", "--porcelain"), "");
   assert.equal(git(app.dir, "show", "--name-only", "--format=", "HEAD~1"), "Throwaway.mpr"); assert.equal(git(app.dir, "show", "HEAD:gen.js"), "2"); assert.ok(git(app.dir, "rev-parse", "HEAD").startsWith(r.commit));
   const none = await startOnce(s, { start() {}, stop() {}, close() {} }, { ready: "a", regenerated: "b", quiet: 0.2, every: 0.1 }); assert.deepEqual(none, { count: 0, first: [], commit: null });
+  // left out of date: only the settings are committed, the rest is as it was and can be rewritten during the ticket
+  put("Throwaway.mpr", "settings 2"); const at = git(app.dir, "show", "HEAD:gen.js"), left = await startOnce(s, { ...late, start: () => { put("gen.js", "3"); put("made.js", "n"); } }, { ready: "ready 2", regenerated: "rewrote 2", leave: true, quiet: 0.2, every: 0.1 });
+  assert.deepEqual([left.count, left.first, left.commit, left.left], [2, ["gen.js", "made.js"], null, true]); assert.equal(git(app.dir, "log", "-1", "--format=%s"), "ready 2"); assert.equal(git(app.dir, "status", "--porcelain"), ""); assert.equal(fs.readFileSync(path.join(app.dir, "gen.js"), "utf8").trim(), at); assert.ok(!fs.existsSync(path.join(app.dir, "made.js")));
+  assert.match(report({ version: "v", started: "t", result: "pass", regenerated: left }), /rewrote 2 of its files \(gen\.js, made\.js\), put back as they were/);
+  const aside = path.join(app.dir, ".claude/state/autonomous/tickets/T-1-set-aside/javasource"); assert.equal(asideCheck(app.dir, "T-1", left).result, "fail"); fs.mkdirSync(aside, { recursive: true }); fs.writeFileSync(path.join(aside, "A.java"), "x");
+  assert.match(asideCheck(app.dir, "T-1", left).said, /^1 left out/); assert.equal(asideCheck(app.dir, "T-1", left).result, "pass"); assert.equal(asideCheck(app.dir, "T-1", { count: 0 }).result, "fail");
   await assert.rejects(startOnce(s, { ...late, start: () => { throw new Error("the app didn't start"); } }, {}), /didn't start/);
   let n = 0; await assert.rejects(settled(() => ++n, { quiet: 1, seconds: 0.5, every: 0.1 }), /still writing files/);
   const run = { version: "v", started: "t", result: "pass", regenerated: { count: 7, first: ["a", "b", "c", "d", "e"], commit: "abc" } }; assert.match(report(run), /rewrote 7 of its files \(a, b, c, d, e and 2 more\), committed apart as abc/); assert.match(report({ ...run, regenerated: { count: 0, first: [], commit: null } }), /rewrote 0 of its files\./);

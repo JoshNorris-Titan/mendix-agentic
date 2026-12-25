@@ -1,0 +1,36 @@
+  51s 11.17.0 opened in 48 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  55s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  55s --- D. the commit's question answered Save and continue
+  56s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:54:37.581; now 10:54:37.868)
+  76s ui commitsave
+Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
+  after: 
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  90s ui asks
+NOT ASKED (Sign In)
+  90s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:54:41.169; now 10:55:12.452)
+  90s --- E. an update over the connection of the same document
+  90s $Number * 6: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:55:12.556; now 10:55:12.731)
+  92s spb301-E: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:55:13.379; now 10:55:14.423)
+  92s $Number * 6: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:55:13.379; now 10:55:14.531)
+  96s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 109s ui asks
+NOT ASKED (Sign In)
+ 109s --- F. closed, the question answered Discard
+ 109s $Number * 7: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:55:31.055; now 10:55:31.240)
+ 114s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 122s closing: throwaway-11.17.0, Studio Pro pid 19848 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 19848 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open)
+discarded and closed: Studio Pro pid 19848
+ 122s after Discard: * 7: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:55:31.055; now 10:55:44.726)
+ 123s after Discard: * 6: NOT on disk after 0 s
+ 123s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 170s opened again, the model holds: $Number * 7
+ 176s closing: throwaway-11.17.0, Studio Pro pid 16704 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 16704); lock present: False
+ 177s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

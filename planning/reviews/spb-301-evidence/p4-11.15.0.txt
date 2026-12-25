@@ -1,0 +1,50 @@
+  83s 11.15.0 opened in 82 s; tools: execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+ 103s ui look
+tabs: 
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 103s its tab isn't open: opened, then the app opened again so that it is restored
+ 120s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]]  [SUB_Number_Double [MyFirstModule]|FRONT]        
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 209s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 209s --- A. model service, tab restored at opening and never shown
+ 210s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:24:11.698; now 11:24:12.710)
+ 216s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 222s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 248s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr (studiopro pid 8472) at 05:24:28 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+ 263s ui asks
+NOT ASKED (Sign In)
+ 263s --- B. its tab shown
+ 270s ui tab:SUB_Number_Double
+Something else is over 'SUB_Number_Double [MyFirstModule]'; not clicking
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 273s ui shot:tab-shown-11.15.0
+tab-shown-11.15.0.png
+ 288s ui asks
+NOT ASKED (Sign In)
+ 293s ui key:^s
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 310s ui asks
+NOT ASKED (Sign In)
+ 310s --- C. model service, its tab in front
+ 310s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:25:52.121; now 11:25:52.701)
+ 314s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 319s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 341s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr (studiopro pid 8472) at 05:26:04 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+ 355s ui asks
+NOT ASKED (Sign In)
+ 355s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:26:04.912; now 11:26:37.233)
+ 355s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 360s closing: throwaway-11.15.0, Studio Pro pid 8472 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.15.0 (Studio Pro pid 8472); lock present: False
+ 362s checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite

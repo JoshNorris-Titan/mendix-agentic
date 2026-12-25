@@ -55,9 +55,11 @@ and notes for the ticket.
   yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). So start the app only with those
   two scripts, let the start end by itself (give the command at least 10 minutes; one that is killed isn't on record), and
   don't edit an action file while it runs.
-  Every other changed action file is the ticket's and is committed whole, and a `note:` names it with the reason. A start
-  drops what somebody wrote outside the `USER CODE` and `EXTRA CODE` marks (a constant, a default value). In a file that is
-  committed whole that text would be gone for good, so it is named: `LOST OUTSIDE THE MARKS`. Run
+  Every other changed or new action file is committed whole, and a `note:` names it with the reason; that is no fault in the
+  ticket's own new actions. A file a start removed (its action was renamed, moved or deleted, say) stays removed, and is named too.
+  A start drops what somebody wrote outside the `USER CODE` and `EXTRA CODE` marks (a constant, a default value). In a file that
+  is committed whole that text would be gone for good, so it is named, with where the file is kept as it was: `LOST OUTSIDE THE
+  MARKS`. A file is named there also when the start left it just as the last commit has it, and git shows no change in it. Run
   `node <scripts>/set-aside.mjs` after the start at QA and again before the commit; for each such line, look whether the action needs
   it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
   is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.

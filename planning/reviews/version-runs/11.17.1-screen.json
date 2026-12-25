@@ -1,8 +1,8 @@
 {
  "version": "11.17.1",
  "app": "throwaway-11.17.1",
- "commit": "17fa9ede",
- "started": "2026-12-24T19:54:41.851Z",
+ "commit": "21747c09",
+ "started": "2026-12-25T03:16:21.560Z",
  "parts": {
   "reads": {
    "id": "reads",
@@ -328,191 +328,219 @@
   "session": {
    "id": "session",
    "title": "The suite's watch over a live session",
-   "facts": {},
+   "started": "2026-12-25T04:41:24.210Z",
    "checks": {
     "start": {
      "what": "A session's start says which app and version it's on",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "Mendix workspace: throwaway-11.17.1 (checkout: C:\\Users\\josh52\\Mendix\\throwaway-11.17.1).",
+     "seconds": 0.3
     },
     "owed": {
      "what": "After a change, the session can't finish until it is checked",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "{\"decision\":\"block\",\"reason\":\"These model documents were written but have not passed the error check: MyFirstModule.SUB_Order_Target. Run the error check on them and fix anything it reports before finishing. On this project's Studio Pro the check is a script command: lisp_run_script with (check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Order_Target) (one script may hold them al",
+     "seconds": 18.4
     },
     "paid": {
      "what": "Once checked, it can",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "let go after 2 error check(s)",
+     "seconds": 15.7
     },
     "other": {
      "what": "A change meant for another app is refused",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\".mcp.json sends this session's connection to port 7835, but .claude/mendix-project.json says mcpPort 7834. Which app port 7835 serves can't be proven against this checkout. Make the two agree (and restart the session), then retry. Check with: node \\\"C:\\\\Users\\\\Josh\\\\code\\\\JoshNorris-Titan\\\\m",
+     "seconds": 0.7
     },
     "commit": {
      "what": "A direct commit is let through only where it's proven",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A",
+     "seconds": 3.5
     }
-   }
+   },
+   "facts": {},
+   "finished": "2026-12-25T04:42:03.190Z",
+   "seconds": 83
   },
   "running": {
    "id": "running",
    "title": "Running the app and its tests",
-   "started": "2026-12-24T19:55:43.763Z",
+   "started": "2026-12-25T03:17:22.963Z",
    "checks": {
     "start": {
      "what": "Starts the app, and it answers",
      "result": "pass",
      "said": "through the connection: URL FROM  status appUrl | ANSWERS   http://localhost:8234/unittests/status -> 400 | URL=http://localhost:8234/",
-     "seconds": 35
+     "seconds": 43.9
     },
     "tests": {
      "what": "Runs the unit tests, and they pass",
      "result": "pass",
      "said": "tests=10 failures=0",
-     "seconds": 3.4
+     "seconds": 3.6
     },
     "red": {
      "what": "With the tested flow broken, the same test fails",
      "result": "pass",
      "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Double_Doubles -- One or more assertions failed",
-     "seconds": 23.6
+     "seconds": 26.2
     },
     "stop": {
      "what": "Stops the app",
      "result": "pass",
      "said": "App stopped successfully.",
-     "seconds": 0.3
+     "seconds": 0.1
     },
     "compile": {
      "what": "Compiles the app's Java over the connection",
      "result": "pass",
      "said": "Compilation succeeded.\n\nCompilation successful.",
-     "seconds": 3.3
+     "seconds": 4.2
     }
    },
    "facts": {},
-   "finished": "2026-12-24T19:56:51.043Z",
-   "seconds": 129
+   "finished": "2026-12-25T03:18:41.494Z",
+   "seconds": 140
   },
   "sharing": {
    "id": "sharing",
    "title": "Saving, and sharing work",
-   "started": "2026-12-24T19:57:36.233Z",
+   "started": "2026-12-25T03:19:40.409Z",
    "checks": {
     "save": {
      "what": "Saves, and the change is on disk",
      "result": "pass",
      "said": "on disk 10 s after the change, before the save was pressed; the save then said: not confirmed: C:\\Users\\josh52\\Mendix\\throwaway-11.17.1\\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save",
-     "seconds": 48.3
+     "seconds": 46.2
     },
     "commit": {
      "what": "Commits and sends to the server, with Studio Pro's note on the commit",
      "result": "pass",
-     "said": "committed | committed d009787f4f on main; pushed; main at d009787f4f; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
-     "seconds": 36
+     "said": "committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed 53eb669649 on main; pushed; main at 53eb669649; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 29.1
     },
     "pull": {
      "what": "Brings in a colleague's work",
      "result": "pass",
-     "said": "updated | pulled 1 commit(s); main at a0ebe75d25; nothing pushed; Studio Pro note: yes | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined)",
-     "seconds": 20.4
+     "said": "updated | pulled 1 commit(s); main at d9e9fd5d92; nothing pushed; Studio Pro note: yes | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 25.3
     },
     "push": {
      "what": "Sends a commit made earlier",
      "result": "pass",
-     "said": "pushed | pushed 1 commit(s) on main | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
-     "seconds": 12.2
+     "said": "pushed through Studio Pro's connection (Push succeeded.) | pushed 1 commit(s) on main | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 15.6
     },
     "direct": {
      "what": "Whether Studio Pro commits and sends without its window is known",
      "result": "pass",
-     "said": "Committed successfully. Push succeeded. (with 4 Sign In box(es) declined by this test; a session would have been held up by it until someone answered)",
-     "seconds": 19.2
+     "said": "the suite's own commit: committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed b9370abe20 on main; pushed; main at b9370abe20; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 42.6
+    },
+    "route": {
+     "what": "Claude's own commit, then push, over the connection, as the suite tells it to",
+     "result": "pass",
+     "said": "the guard let both through; Committed successfully.; Push succeeded.; a7cab6a93c is on the server with Studio Pro's note (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 24.6
     }
    },
    "facts": {
-    "directCommit": true
+    "directCommit": true,
+    "directBy": "suite"
    },
-   "finished": "2026-12-24T19:59:52.351Z",
-   "seconds": 181
+   "finished": "2026-12-25T03:22:43.848Z",
+   "seconds": 242
   },
   "nanoflows": {
    "id": "nanoflows",
    "title": "Turning a microflow into a nanoflow and back",
-   "started": "2026-12-24T20:00:38.080Z",
+   "started": "2026-12-25T03:23:51.097Z",
    "checks": {
     "there": {
      "what": "A microflow becomes a nanoflow",
      "result": "pass",
-     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (1832a79b-5373-4348-90b2-6b9961de0e94); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
-     "seconds": 77.1
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (f88a74c5-513a-4412-8973-1f1aac378515); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 89.3
     },
     "back": {
      "what": "And a microflow again, with its steps",
      "result": "pass",
-     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new microflow (f61eb26b-d56d-40b6-bd35-7bca006a0115); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
-     "seconds": 77.5
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new microflow (020a6c2e-19b2-4e33-ae0a-cbc747356920); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 96.7
     }
    },
    "facts": {},
-   "finished": "2026-12-24T20:03:23.178Z",
-   "seconds": 211
+   "finished": "2026-12-25T03:27:05.556Z",
+   "seconds": 262
   },
   "clash": {
    "id": "clash",
    "title": "Two people's changes at once",
-   "started": "2026-12-24T20:04:04.846Z",
+   "started": "2026-12-25T03:28:08.372Z",
    "checks": {
     "combine": {
      "what": "Work on different things is put together and sent",
      "result": "pass",
-     "said": "committed, combined with the server's 1 commit(s) by rebase and pushed; main at 7f3f458585; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
-     "seconds": 79.3
+     "said": "committed, combined with the server's 1 commit(s) by rebase and pushed; main at 72cdce4488; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 120.2
     },
     "clash": {
      "what": "Work on the same thing is caught: nothing is sent, the file is named, and my change is still here",
      "result": "pass",
-     "said": "REFUSED: CLASH: you and the server both changed mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (44d97bd37b) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push. | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
-     "seconds": 106.9
+     "said": "REFUSED: CLASH: you and the server both changed mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (e3878bbf28) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push. | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined)",
+     "seconds": 116.4
     }
    },
    "facts": {},
-   "finished": "2026-12-24T20:07:11.364Z",
-   "seconds": 228
+   "finished": "2026-12-25T03:32:05.120Z",
+   "seconds": 300
   },
   "together": {
    "id": "together",
    "title": "Two apps open at once",
-   "started": "2026-12-24T20:07:55.773Z",
+   "started": "2026-12-25T03:33:46.416Z",
    "checks": {
     "beside": {
-     "what": "A second app opens beside the first",
+     "what": "The suite's own launcher opens a second app beside the first",
      "result": "pass",
-     "said": "mcp: {\"port\":8134,\"server\":\"mendix-studio-pro 11.17.1\",\"tools\":10,\"sample\":[\"compile_java\",\"execute_handler\",\"glob\"],\"appOpen\":true}",
-     "seconds": 35.9
+     "said": "the suite's launcher opened throwaway-11.17.1-b on port 8134",
+     "seconds": 40.6
     },
     "own": {
      "what": "Each keeps its own port and its own app",
      "result": "pass",
-     "said": "ports 7834 and 8134, each with its own app",
-     "seconds": 13.1
+     "said": "ports 7834 and 8134, each with its own app (which-app: PROVEN for both)",
+     "seconds": 19.8
+    },
+    "taken": {
+     "what": "An app whose port is taken isn't opened, and both apps still answer as themselves",
+     "result": "pass",
+     "said": "refused: port 7834 is already listening (pid 4, Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running). Close wha; both apps still answer as themselves",
+     "seconds": 6.2
     },
     "after": {
      "what": "The first still answers when the second is closed",
      "result": "pass",
-     "said": "closed: throwaway-11.17.1-b (Studio Pro pid 17912); lock present: False",
-     "seconds": 5.2
+     "said": "closed: throwaway-11.17.1-b (Studio Pro pid 14044); lock present: False",
+     "seconds": 10.4
+    },
+    "first": {
+     "what": "The second still answers, as itself, when the first is closed",
+     "result": "pass",
+     "said": "closed: throwaway-11.17.1 (Studio Pro pid 16028); lock present: False; throwaway-11.17.1-b still answers on port 8134, as itself",
+     "seconds": 73.9
     }
    },
    "facts": {
     "sideBySide": true
    },
-   "finished": "2026-12-24T20:08:56.766Z",
-   "seconds": 105
+   "finished": "2026-12-25T03:36:39.226Z",
+   "seconds": 274
   }
  },
+ "again": "2026-12-25T04:40:39.929Z",
  "restored": "checkout, branches, remote and the app's own database are as found (d1d9602b); Studio Pro's built files are its own to rewrite"
 }

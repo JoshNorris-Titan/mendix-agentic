@@ -36,12 +36,11 @@ console.log(execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypas
 // what the reset throws away: uncommitted changes, and any local commits made since the restore point
 const commits = git("log", "--oneline", `${state.restore}..HEAD`);
 // commits aren't lost with the reset: a ref of their own keeps them (commit.mjs's commit whose push failed, say)
-let kept = "";
-if (commits) {
-  const tip = git("rev-parse", "HEAD"), ref = `refs/mendix-agentic/parked/${ticket}-${tip.slice(0, 10)}`;
-  git("update-ref", ref, tip);
-  kept = ` The ticket's commit(s), up to ${tip.slice(0, 10)}, are kept in the checkout under ${ref}: git branch <name> ${tip.slice(0, 10)} brings them back.`;
-}
+const PARKED = "refs/mendix-agentic/parked/";
+if (commits) { const tip = git("rev-parse", "HEAD"); git("update-ref", `${PARKED}${ticket}-${tip.slice(0, 10)}`, tip); }
+// all there are, also when an earlier park made them and there is nothing new; T-1's aren't T-1-2's
+const refs = git("for-each-ref", "--sort=-committerdate", "--format=%(refname)", PARKED).split("\n").filter((r) => r.startsWith(`${PARKED}${ticket}-`) && /^[0-9a-f]{10}$/.test(r.slice(PARKED.length + ticket.length + 1)));
+const kept = refs.map((ref) => ` The ticket's commit(s), up to ${ref.slice(-10)}, are kept in the checkout under ${ref}: git branch <name> ${ref.slice(-10)} brings them back.`).join("");
 const changed = [commits && `commits:\n${commits}`, git("status", "--porcelain")].filter(Boolean).join("\n");
 git("reset", "--hard", state.restore);
 git("clean", "-fd");

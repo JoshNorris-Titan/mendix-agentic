@@ -1,0 +1,12 @@
+11.12.6: 369 jars under C:/Program Files/Mendix/11.12.6, 0 unreadable, 0 with a jar inside; CustomJavaAction.class in 0: []
+   like it: runtime\bundles\com.mendix.public-api.jar com/mendix/webui/internal/component/CustomJavaActionDelegate.class
+   like it: runtime\bundles\com.mendix.public-api.jar com/mendix/webui/internal/component/CustomJavaActionDelegateProvider.class
+   like it: runtime\bundles\com.mendix.webui.jar OSGI-INF/com.mendix.webui.internal.CustomJavaActionDelegateImpl.xml
+   like it: runtime\bundles\com.mendix.webui.jar com/mendix/webui/internal/CustomJavaActionDelegateImpl.class
+   like it: runtime\bundles\com.mendix.webui.jar com/mendix/webui/internal/CustomJavaActionDelegateImpl.tasty
+11.17.0: 374 jars under C:/Program Files/Mendix/11.17.0, 0 unreadable, 0 with a jar inside; CustomJavaAction.class in 0: []
+   like it: runtime\bundles\com.mendix.public-api.jar com/mendix/webui/internal/component/CustomJavaActionDelegate.class
+   like it: runtime\bundles\com.mendix.public-api.jar com/mendix/webui/internal/component/CustomJavaActionDelegateProvider.class
+   like it: runtime\bundles\com.mendix.webui.jar OSGI-INF/com.mendix.webui.internal.CustomJavaActionDelegateImpl.xml
+   like it: runtime\bundles\com.mendix.webui.jar com/mendix/webui/internal/CustomJavaActionDelegateImpl.class
+   like it: runtime\bundles\com.mendix.webui.jar com/mendix/webui/internal/CustomJavaActionDelegateImpl.tasty

@@ -1,0 +1,29 @@
+2026-12-25T12:22:12.826Z suite commit 2202b1ec
+== talon-1118-proof
+  checkout:   C:\Users\josh52\Mendix\talon-1118-proof\main (branch upgrade/studio-pro-11.18.0; the project's is main)
+  model:      C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr (last saved by Studio Pro 11.18.0)
+  studio pro: C:/Program Files/Mendix/11.18.0/modeler/studiopro.exe
+  mcp port:   7861
+  arguments:  (none)
+  model svc:  127.0.0.1:8861 (a new token for talon-1118-proof at launch)
+  free RAM:   9.4 GB (needs 1.5 GB)
+  WARN  the checkout is on branch upgrade/studio-pro-11.18.0, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+port: {"version":"11.18.0","before":7835,"after":7861,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-25T12-22-13-976Z.bak"}
+model service: 127.0.0.1:8861, token in C:\Users\josh52\AppData\Local\mendix-agentic\talon-1118-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: talon-1118-proof is held by studiopro pid 8456 (27 s after the launch)
+mcp: {"port":7861,"server":"mendix-studio-pro 11.18.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+opened in 40 s, pid 8456
+-- opened
+MainWindowHandle=73401492 title='Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)'
+front to back:
+12060400 owner=73401492 'Notification Stack' 636,20 400x692
+73401492 owner=0 'Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)' -8,-8 1040x736
+save-app.ps1: exit 2 not confirmed: C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and c
+-- after-30s
+MainWindowHandle=73401492 title='Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)'
+front to back:
+12060400 owner=73401492 'Notification Stack' 636,20 400x692
+73401492 owner=0 'Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)' -8,-8 1040x736
+save-app.ps1: exit 2 not confirmed: C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and c
