@@ -258,9 +258,14 @@ async function ready(opts) {
   try {
     git(ws, "checkout-index", "-a", `--prefix=${tmp.replace(/\\/g, "/")}/`);
     const copy = path.join(tmp, path.relative(ws.dir, ws.mpr));
+    // the copy against itself, so a save in the app meanwhile isn't counted; a failure is a line in the report, never its end
+    let was = null; const count = (fn) => { try { fn(); } catch (e) { f.rewritesWhy = String(e.message).split("\n")[0]; } };
+    count(() => { was = C.modelFiles(copy); });
     const before = problemsOf(oldMx, copy);
     f.javaBefore = javaOf(oldMx, copy);
     const t = convertIn(newMx, path.dirname(copy), copy, to);
+    count(() => { if (was) Object.assign(f, C.rewritten(was, C.modelFiles(copy))); else if (!f.rewritesWhy) f.singleFile = true; });
+    f.unmerged = C.openBranches((...a) => tryGit(ws, ...a), head);
     f.java = javaOf(newMx, copy); f.jdk = !!f.java && jdkFor(f.java);
     const { modules, why } = modulesFor(ws, to);
     const fresh = C.added(before.errors, t.problems.errors), dep = C.added(before.deprecations, t.problems.deprecations);

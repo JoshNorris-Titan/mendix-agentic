@@ -15,3 +15,4 @@ p13: every window a commit shows, in order, in an app whose errors Studio Pro's 
 p6 to p10 are from before the narrowing: there plain `save-app.ps1` still raised the commit's question.
 p14 (11.12.6, 11.17.0; the final code): `-ForCommit` with the Sign In box declined unseen, so that the errors Warning and the real Commit window are what it meets, after the question and first; then a real commit through `sp-commit.ps1`.
 Order found on 11.12.6, 11.15.0 and 11.17.0: the question at once; then "Checking working copy", Sign In, "Checking for errors", the errors Warning; the Commit window last.
+round2-tests.txt, round2-mutants.txt (26, all caught), round2-reviewer-probes.txt: the tests, the mutants and the reviewer's probes on the final code.
