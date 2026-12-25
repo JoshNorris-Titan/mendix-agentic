@@ -1,6 +1,6 @@
 {
  "version": "11.17.1",
- "openSeconds": 43,
+ "openSeconds": 54,
  "tools": [
   "compile_java",
   "execute_handler",
@@ -19,10 +19,10 @@
  "scriptArgs": [
   "script"
  ],
- "clean": false,
+ "clean": true,
  "pane": {
   "settled": true,
-  "checked": false,
+  "checked": true,
   "errors": 0,
   "counts": [
    "0 Errors",

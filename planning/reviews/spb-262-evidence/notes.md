@@ -23,3 +23,15 @@ What a ticket's Notes would hold. Done 2026-12-25 on studio-box-2. The row for 1
 - The old test app was renamed to `throwaway-11.17.1-before-262`, its remote to `throwaway-11.17.1-remote.git-before-262`.
 - `make-version-app.mjs 11.17.1`: `made, 0 errors`, exit 0, 1 min 35 s. `apps.json` unchanged (the entry was there).
 - `make-version-app.test.mjs` and `apps.test.mjs`: 11 pass, 0 fail.
+- Smoke test, first try: exit 1, `CHECK` though the connection said "No problems found" and the pane 0 Errors (`smoke-first-try.json`). The pane
+  reader looked for *Check now* once, straight after clicking the Errors tab, and didn't find it; the picture shows it there. The reader
+  now looks for up to 20 s, and the smoke test's line says so when it isn't found.
+- Second try: `11.17.1: opened in 54 s, 10 tools, clean, pane 0 Errors, 2 Deprecations, 26 Warnings; closed true`, exit 0. No "needs to be converted" box.
+
+## Step 3
+
+- Tools: the same ten as 11.17.0 and 11.18.0. Every tool's arguments and text are 11.17.0's, word for word.
+- Against 11.18.0: the arguments of `pg_patch_page` and `pg_read_page` and the texts of `glob`, `list_modules` and those two differ. No tool new or renamed.
+- Handlers (`11.17.1.handlers.txt`): every one is sorted already in `lib/handlers.mjs`.
+- `mx check`, `convert`, `module-import`: only the version number differs from 11.17.0. Against 11.18.0, 11.17.1 still has `check --performance`,
+  `module-import --import-mode replace` and `--metadata`, lacks `check --best-practice-codes`, and `module-import`'s exit codes from 10 up are one higher.

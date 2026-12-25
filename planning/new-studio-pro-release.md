@@ -102,6 +102,9 @@ git diff --no-index planning/reviews/spb-255-evidence/11.18.0.tools.json plannin
 
 - **A new or renamed tool, command or handler** must be sorted into read or write before anything runs: `lib/lisp.mjs`
   (`READ_COMMANDS`, `WRITE_COMMANDS`) and `lib/handlers.mjs` (`KIND`). An unsorted write could skip the restore point and the error check.
+  The tool list names neither the handlers nor the script's commands. `reads/jobs` in step 4 fails on a handler nobody has sorted
+  (`--parts reads` runs that part alone in a few minutes, and only reads). Studio Pro gives no list of its commands: look for them in the
+  release notes, and in the hints of its answers.
 - **A kind of connection that is neither `ped_*` tools nor one script tool** is a bigger job. Split the ticket.
 - Compare `mx --help` and `mx <command> --help` for `check`, `convert` and `module-import` between the two versions.
 
@@ -181,7 +184,7 @@ broke nothing there. The full run on the final code comes in step 6.
 1. Add the row to `VERSIONS` in `plugins/mendix-agentic/lib/studio-pro-versions.mjs`, from the run's suggested row, in version order.
    Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row, and never set `directCommit` to
    `true` from `vc_commit` and `vc_push` called by hand, only from `sharing/direct` passing with the suite's own commit in its answer. `evidence` names the ticket and what was proven.
-2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
+2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`, then `node --test planning/tools/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
    of one with no row, on purpose: update them by hand, from the evidence. Found by adding trial rows (2026-12-23), in `plugins/mendix-agentic/test/`:
 
    | Test file | Breaks when |
