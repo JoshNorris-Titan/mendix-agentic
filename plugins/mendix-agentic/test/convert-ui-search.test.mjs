@@ -178,7 +178,7 @@ test("11.17's web App Explorer: with no search, the module's own row is opened, 
 test("11.17's web App Explorer: a row half off the page is brought on screen before the click; rows with no document ids are refused (SPB-292)", WIN, async () => {
   const e = await harness("web-edge", ["-Many", "-Open", "app,group,aaa"], WEB);
   assert.deepEqual([e.before, e.after], [false, true]);
-  const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\n[\s\S]{0,120}\ntry \{ \$want = Open-ConvertItem /, "before the first click");
+  const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\ntry \{ \$want = Open-ConvertItem /, "before the first click");
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
 });
