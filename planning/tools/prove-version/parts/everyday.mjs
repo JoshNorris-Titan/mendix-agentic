@@ -243,7 +243,7 @@ export const microflows = {
       const lost = asked.filter((x) => !has.has(x)); assert.deepEqual(lost, [], `asked for and not there: ${lost.join(" | ")}`);
       return { said: `${JSON.stringify(kinds)}; all ${asked.length} expressions, names and settings looked for are there` };
     });
-    await check("clean", async () => { need(built, "the flows"); const r = w.check(flows.map((f) => `Microflow:${M}.${f.name}`)); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
+    await check("clean", async () => { need(built, "the flows"); await s.settle(w); const r = w.check(flows.map((f) => `Microflow:${M}.${f.name}`)); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
     await check("queued", async () => {
       need(built, "the flows"); const b = w.build({ name: "ZZ_Bad", module: M, steps: [{ kind: "call", microflow: `${M}.ZZ_Helper`, args: { Value: "1" }, queue: "MyFirstModule.Order_Queue" }] }, form);
       assert.equal(b.status, 2, b.out); assert.match(b.out, /REFUSED/); assert.ok(!b.wrote, "it wrote payloads all the same"); return { said: b.out.split("\n")[0] };

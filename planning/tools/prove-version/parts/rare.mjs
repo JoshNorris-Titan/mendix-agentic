@@ -36,7 +36,7 @@ export const background = {
       need(q, "a queue"); need(e, "a timed job"); await job("delete", "event", E); await job("delete", "queue", Q);
       assert.equal(await w.unit("Queues$Queue", Q), null); assert.equal(await w.unit("ScheduledEvents$ScheduledEvent", E), null); assert.equal(await setting(), null); return { said: "both gone" };
     });
-    await check("clean", async () => { need(q, "a queue"); need(e, "a timed job"); const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { need(q, "a queue"); need(e, "a timed job"); await s.settle(w); const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 
@@ -90,7 +90,7 @@ export const design = {
     });
     await check("rule", () => create("Microflows$Rule", "ZZ_PV_Rule", `(create Microflows$Rule ${M} "" (let ((s (StartEvent)) (e (EndEvent "true"))) (Rule "ZZ_PV_Rule" :returnType "Boolean" :objects (s e) :flows ((SequenceFlow (id s) (id e))))))`));
     // the command-line check covers the whole app, whatever of these was made
-    await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { need(page, "a changed page"); await s.settle(w); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 // ped_create_document's arguments, in whichever of its two shapes this version's schema has
