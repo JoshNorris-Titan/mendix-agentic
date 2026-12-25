@@ -283,3 +283,5 @@ Then: rows' "only the second app closed" wording once `together/first` passed; `
 Changelog lines that change:
 - Suite, *Fixed*: "It now says, a line each, what works on the project's version and doesn't, or isn't proven, on the new one: hands-off runs, committing without a window, two apps side by side, the Marketplace update that keeps a project's changes, changes saving themselves, changing access rules in place, and setting how many rows a retrieve fetches."
 - Starter, *Fixed*: "Installing the Unit Testing module goes by whether the connection has the install tool, not by the Studio Pro version."
+
+**Whole suite on 19ffd839 (SPB-258 convert back):** 1732 pass, 0 fail, 7 skipped (31 min while other work ran); planning/tools 143 of 143. The same on 34da5f44 (version rows) is queued: `scratchpad/main-rows-suite.log`, `main-rows-tools.log`, and the starter's.
