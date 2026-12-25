@@ -300,3 +300,8 @@ Changelog lines that change:
 - 11.17.0 55 pass, 11.12.6 52 pass, both 0 fail (the old unexplained `nanoflows/there` on 11.17.0 and `clash/combine` on 11.12.6: the first passed; the second is in the screen half).
 - 11.14.0's rerun of `microflows` failed on the proof itself: `disk()` stopped on Studio Pro's own `mprjournal_*` file going while it looked. Fixed in `session.mjs`; 11.14.0 queued again. Not reviewed yet, as 66142165.
 - **directCommit on 11.16.0**: made by the suite's own commit from a copy whose table allows the route (committed, pushed, Studio Pro note: yes). Set the rows true together once every screen half is in, then rerun `sharing/route` there (Claude's own vc_commit, not possible while the table says false).
+
+### 2026-12-25 08:35Z: screen halves, and direct commit on 11.15/11.16
+- Screen halves done with 0 fail on 14 versions; 11.17.0 and 11.12.6 still queued. 11.14.0's `microflows,background` rerun: 11 pass, 0 fail. Four versions' reruns still queued (11.13.0, 11.12.4, .3, .2).
+- `sharing/direct` passes on 11.15.0, 11.16.0 and 11.16.1. Decision (conservative): the rows stay `directCommit: false` this release. The Commit window refuses an app with errors; whether vc_commit does is unproven, and Ameristar and Talon are on 11.15.0. The rows' evidence and tested-limits.md say so: branch `spb-257-direct-rows` (e0787cde), not merged. So the runs' "directCommit: table false, run true" is explained. Ticket filed for turning it on.
+- Changelog fragment: "On 11.15.0, 11.16.0 and 11.16.1 Studio Pro's commit with no window was seen to work on a test app; the suite still uses the Commit window there."
