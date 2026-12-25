@@ -340,10 +340,20 @@ function Test-ClickPoint($p, $e) {
   }
   if ($ok) { ,@($x, $y) } else { $null }
 }
+# whose window lies over the point a click on $e would use, when it is another program's: " (another program's window: <name>
+# (pid <n>))"; '' for one of Studio Pro's own, or when it can't be told
+function Get-OverText($p, $e) {
+  try {
+    $r = Read-Uia $e BoundingRectangle
+    $id = [UiaHung]::PidOf([int[]](42, [BoxInput]::RootAt([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2)).ToInt32()))
+    if ($id -and $id -ne $p.Id) { return " (another program's window: $((Get-Process -Id $id -ErrorAction Stop).ProcessName) (pid $id))" }
+  } catch { }
+  ''
+}
 # A click on an element, refused unless the element (or something inside it) is what's under that point
 function Click-At($p, $e, [switch]$Right) {
   Assert-Front $p
   $pt = Test-ClickPoint $p $e
-  if (-not $pt) { throw "Something else is over '$(Read-Uia $e Name)'; not clicking" }
+  if (-not $pt) { throw "Something else is over '$(Read-Uia $e Name)'$(Get-OverText $p $e); not clicking" }
   [BoxInput]::Click($pt[0], $pt[1], [bool]$Right)
 }
