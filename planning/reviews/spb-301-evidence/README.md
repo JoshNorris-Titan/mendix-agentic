@@ -16,3 +16,10 @@ p6 to p10 are from before the narrowing: there plain `save-app.ps1` still raised
 p14 (11.12.6, 11.17.0; the final code): `-ForCommit` with the Sign In box declined unseen, so that the errors Warning and the real Commit window are what it meets, after the question and first; then a real commit through `sp-commit.ps1`.
 Order found on 11.12.6, 11.15.0 and 11.17.0: the question at once; then "Checking working copy", Sign In, "Checking for errors", the errors Warning; the Commit window last.
 round2-tests.txt, round2-mutants.txt (26, all caught), round2-reviewer-probes.txt: the tests, the mutants and the reviewer's probes on the final code.
+
+## Last round (gate-result.mjs: the save before the review's green)
+p15 (11.12.2): a connection write still only in memory; `gate-result.mjs code-reviewer green` comes out red and names its file, and green the second time. p15-first-11.12.2.txt is the same run with the steps' own check too narrow (it says NOT AS WANTED; the output is as wanted, with `.gitignore` named too).
+p16 (11.12.6): a document open in a tab changed through the model service, the review's green, QA's, and `commit.mjs --via studio-pro`, twice. The first time red over `.gitignore` alone: Studio Pro adds `/<app>.mpr.bak` and `/<app>.mpr.lock` to it when its Commit window opens, once in an app; then green and committed. The second change: green at once, and committed.
+p16-branch-not-on-the-server-11.12.6.txt: the first try, on a ticket branch that wasn't on the server (start.mjs pushes it): Studio Pro kept Commit greyed out, so the save couldn't be made: green with the note, as wanted; the commit itself couldn't be made there.
+`p15-before-progress-wait`, `p16-before-progress-wait`: the same runs before a save's own Progress window was waited for; on 11.12.2 it was still there just after Save All, so the commit's question couldn't be looked for.
+round3-tests.txt, round3-mutants.txt: the tests, and the mutants (the seven of the review's table and those of this round, all caught).

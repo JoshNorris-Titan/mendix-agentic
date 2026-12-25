@@ -1,0 +1,29 @@
+CAUGHT   his: vc unknown taken as none | a commit held by the unsaved-changes question is refused as UNSAVED with what cl
+CAUGHT   revive: wrong path | revive.mjs's and locked-launch.mjs's own PowerShell really loads it (653.9971ms)
+CAUGHT   locked-launch: wrong path | revive.mjs's and locked-launch.mjs's own PowerShell really loads it (1941.7536ms
+CAUGHT   planning close-app: load line off | close-app.ps1 and open-app.ps1 really load the suite's main-window.ps1, before t
+CAUGHT   planning open-app: .NET's title | open-app.ps1 finds the Sign In window by its own title, not by .NET's main windo
+CAUGHT   gate: no comparison | what the save before the review's green writes besides the .mpr was never review | an app with everything in its .mpr: any change that save makes is red (4014.3266
+CAUGHT   gate: .mpr counted on v2 | the review's green result saves the app first, so closing Studio Pro later chang | what the save before the review's green writes besides the .mpr was never review
+CAUGHT   gate: .mpr ignored on v1 | an app with everything in its .mpr: any change that save makes is red (3224.2654
+CAUGHT   gate: unsettled is red | a save before the review's green that can't be made or settled is a note, not a 
+CAUGHT   gate: left open is green | what the save before the review's green writes besides the .mpr was never review | a save before the review's green that can't be made or settled is a note, not a 
+CAUGHT   gate: lock not tried again | a save before the review's green that can't be made or settled is a note, not a 
+CAUGHT   gate: note kept on a red | what the save before the review's green writes besides the .mpr was never review
+CAUGHT   gate: limit too short | the save before the review's green isn't stopped before it ends by itself, with 
+CAUGHT   his: first dialog guard off | a dialog open at the start: not even Save All is pressed; and a Studio Pro that 
+CAUGHT   his: hung wait 300 | a dialog open at the start: not even Save All is pressed; and a Studio Pro that 
+CAUGHT   his: no desktop at Save All swallowed | a session without a desktop at Save All is exit 1, and no commit is opened (2350
+CAUGHT   his: blind never set | closing: a Studio Pro that didn't exit after a Save still names what it saved; o
+CAUGHT   his: kept not said | closing: a Studio Pro that didn't exit after a Save still names what it saved; o
+CAUGHT   his: Oops closed whatever it says | 11.12.2's Oops! box after a cancelled Sign In is closed; any other Oops! is left
+CAUGHT   pressed without a move not a failure | only a greyed-out Save All had nothing to save; any other failure is said as it 
+CAUGHT   slow Save All not seen | only a greyed-out Save All had nothing to save; any other failure is said as it 
+CAUGHT   failed Save All exits 0 | only a greyed-out Save All had nothing to save; any other failure is said as it 
+CAUGHT   Committing/Pushing pressed | a commit or push that is under way while closing: nothing more is pressed, it is
+CAUGHT   Pushing not in it | a commit or push that is under way while closing: nothing more is pressed, it is
+CAUGHT   Warning answered while pushing | a commit or push that is under way while closing: nothing more is pressed, it is
+CAUGHT   any late Question cancelled | a late Question that isn't about unsaved changes is left and named (2278.8779ms)
+CAUGHT   any Save All failure is nothing to save | only a greyed-out Save All had nothing to save; any other failure is said as it 
+CAUGHT   Progress not waited for before | a Progress window goes by itself: waited for before the commit is opened and in 
+CAUGHT   Progress taken as the commit's answer | a Progress window goes by itself: waited for before the commit is opened and in 
