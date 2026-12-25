@@ -54,3 +54,10 @@ Nothing failed. The one fix is the test tool's, in step 2.
   11.17.1's old answers already, so no list had to be updated. 13 of the 14 are in files the guide names, or list 11.17.1 as an example
   (`upgrade-studio-pro.test.mjs`); `nodeProcesses` in `screen-demo-present.test.mjs` was a slow machine, and passed the second time.
 - What people read named 11.17.1 already and is true of the new run. Added: `Microflows$Rule` isn't a document type there either.
+- Last whole run, on 5ca88893 with the row in: 75 pass, 0 fail, 3 not possible, 0 not run, no warning, nothing differs, exit 0. `sharing/route` passes now.
+- `new-releases.mjs`: `11.17.1 ... in the table`, exit 0.
+- The old row against the new one: every fact the same; only the evidence text differs.
+
+## Step 7
+
+Not done, on purpose: no push, tag, version number or changelog.
