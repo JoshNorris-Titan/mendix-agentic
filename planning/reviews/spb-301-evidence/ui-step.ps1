@@ -26,9 +26,21 @@ try {
       Assert-Front $p; [Windows.Forms.SendKeys]::SendWait('^g'); Start-Sleep 2
       "  dialogs after Ctrl+G: $(@(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name }) -join ', ')"
       [Windows.Forms.SendKeys]::SendWait($arg); Start-Sleep 3; [Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 4; Look }
-    'tab' { $t = Tabs | Where-Object { (TabText $_) -like "*$arg*" } | Select-Object -First 1; if (-not $t) { "  no tab $arg" } else { $t.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Select(); Start-Sleep 1; Look } }
+    'tab' { $t = Tabs | Where-Object { (TabText $_) -like "*$arg*" } | Select-Object -First 1; if (-not $t) { "  no tab $arg" } else { try { Click-At $p $t } catch { "  $($_.Exception.Message)" }; Start-Sleep 3; Look } }
     'menu' { try { Invoke-Menu $p 'File' $arg; "  pressed File > $arg" } catch { "  $($_.Exception.Message)" }; Start-Sleep 2; Look }
     'key' { Assert-Front $p; [Windows.Forms.SendKeys]::SendWait($arg); Start-Sleep 2; Look }
+    'asks' {   # does a commit meet the question? Answered Cancel; whatever else opens is cancelled too
+      Invoke-Menu $p 'Version Control' 'Commit*'
+      $d = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 60
+      if (-not $d) { '  no window in 60 s'; return }
+      if ((Read-Uia $d Name) -eq 'Question') { "  ASKED: $((Get-Message $d) -replace '\s+', ' ' -replace '.*continue\?')"; Press (Find-Button $d 'Cancel') 'Cancel'; Start-Sleep 2; return }
+      "  NOT ASKED ($(Read-Uia $d Name))"; $r = Close-AfterSignIn $p -quiet 8; if ($r.Why) { "  $($r.Why)" } }
+    'commitsave' {   # the same question answered Save and continue, and the commit window after it cancelled
+      Invoke-Menu $p 'Version Control' 'Commit*'
+      $d = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 60
+      "  $(Read-Uia $d Name): $((Get-Message $d) -replace '\s+', ' ')"
+      if ((Read-Uia $d Name) -eq 'Question') { Press (Find-Button $d 'Save and continue') 'Save and continue'; Start-Sleep 3 }
+      $r = Close-AfterSignIn $p -quiet 12; "  after: $($r.Why)"; Look }
     'press' { $d = @(Get-Dialogs $p)[0]; "  buttons: $(@(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'buttons' | ForEach-Object { (Read-Uia $_ Name) + '/' + (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 't' | ForEach-Object { Read-Uia $_ Name }) -join '') }) -join ', ')"; if ($arg -match 'Discard|^Do') { throw 'never' }; if ($arg) { Press (Find-Button $d $arg) $arg; Start-Sleep 2; Look } }
   }
 } finally { Exit-UiInputLock }

@@ -1,0 +1,14 @@
+
+###### E
+-- commit exit 0
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+     javasource/tools/actions: CheckAll.java
+   note: 1 changed action file(s) are committed whole: a start removed them (their action was renamed, moved or deleted, say)
+     javasource/tools/actions: Check.java
+   committed and pushed d605d37518 to ticket/T-1
+R074	javasource/tools/actions/Check.java	javasource/tools/actions/CheckAll.java
+M	mprcontents/55/55/55555555-0000-0000-0000-000000000001.mxunit
+javasource/tools/actions/CheckAll.java

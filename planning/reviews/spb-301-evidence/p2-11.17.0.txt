@@ -12,3 +12,10 @@ tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home
   83s ui key:{F5}
 tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
   window: Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
+  93s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  window: Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
+  94s after Run: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:43:49.846; now 10:44:30.358)
+  94s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 108s NOT closed: Studio Pro pid 5824 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open) | discarded and closed: Studio Pro pid 5824
+ 110s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

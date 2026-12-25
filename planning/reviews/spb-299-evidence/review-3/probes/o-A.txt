@@ -1,0 +1,36 @@
+
+###### A
+-- review exit 0
+   T-1 Code Reviewer: green (files 954bc2739a)
+-- set-aside after the start exit 0
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Near.js: const LIMIT = 5;
+       as it was before that start: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-ck4VRI\.claude\state\autonomous\tickets\T-1-starts\javascriptsource\tools\actions\Near.js
+-- qa exit 0
+   unit tests: none (this project has no unit tests)
+   LINT      off for this project (lint.enabled is not true)
+   CHECKS    none set for this project (preCommit.checks)
+   RESULT    nothing here stops the commit
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   T-1 QA Tester: green (files fe67b612b0)
+-- commit exit 1
+   not open: run
+   REFUSED: Code Reviewer passed on other files than these (recorded 954bc2739a, now fe67b612b0); run it again
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Near.js: const LIMIT = 5;
+       as it was before that start: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-ck4VRI\.claude\state\autonomous\tickets\T-1-starts\javascriptsource\tools\actions\Near.js
+-- review again exit 0
+   T-1 Code Reviewer: green (files fe67b612b0)
+-- commit exit 0
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Near.js: const LIMIT = 5;
+       as it was before that start: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-ck4VRI\.claude\state\autonomous\tickets\T-1-starts\javascriptsource\tools\actions\Near.js
+   committed and pushed 632441f6ab to ticket/T-1
+T-1: a title
+
+ .../33/33/33333333-0000-0000-0000-000000000001.mxunit      | Bin 0 -> 55 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
