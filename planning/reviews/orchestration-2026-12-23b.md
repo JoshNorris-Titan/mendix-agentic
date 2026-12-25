@@ -311,3 +311,14 @@ Changelog lines that change:
 - The reruns after the save fix: 11.12.2, .3, .4, 11.13.0 and 11.14.0 each 11 pass, 0 fail. 11.12.6 whole: 70 pass, 0 fail (`clash/combine` passes, the old unexplained fail is cleared).
 - 11.17.0: 74 pass, 1 fail: `running/red`. After a stop, `app-run.mjs --restart` sent run twice, the connection's call timed out both times, and no build began within 180 s each (427 s in all). It passed on 11.17.0 in the earlier run, and in this round on 11.17.1, 11.18.0 and 11.16.0. Rerunning that part three times (`final/out-red1..3`, logs `final/logs/11.17.0-red<n>.log`).
 - When those are in: copy the results into `planning/reviews/version-runs/` (full runs, plus the partial reruns of `session` and `microflows,background`) and update the rows' evidence.
+
+### 2026-12-25 10:20Z: SPB-299 third report (2b339f58, not merged yet)
+- Rule rebuilt on a record of what each start changed (`start-record.mjs`); all 10 findings handled. Live PASS on 11.12.6 and 11.17.0 by Studio Pro's commit on the final commit, by git on earlier commits; full hands-off PASS on both (50 set aside, 8/8 checks). Affected test files 337 pass; whole suite not run. Conflicts with main only in research-notes.
+- Limits: an edit outside the marks made while the app starts is left out (copy kept); MPR v1 only by tests; 11.15 and 11.18 not tried live.
+- New behaviour: a hands-off run's direct `mendix_app run` is refused; a failed push is rerun with `commit.mjs`; `park.mjs` keeps an unpushed commit under `refs/mendix-agentic/parked/`.
+- Changelog: "Generated files a start rewrites stay out of a hands-off ticket's commit": full fragment in the agent's report; points: commit.mjs leaves out action files only a start changed (`SET ASIDE n`, copies in `-set-aside`); a file the ticket changed is committed whole (`LOST OUTSIDE THE MARKS` names dropped text); unrecorded starts: whole, with a note; MPR v1: committed and named, no stale review; after a failed push run commit.mjs again, it closes Studio Pro's box; direct `mendix_app run` refused in a hands-off run; projects do nothing.
+- Tickets to file: `vc.mjs` doesn't answer the "could not be sent to the remote repository" box (read, not tried); the rest are in the list already.
+- prove-hands-off: at least one run per version with the generated files out of date.
+
+### 11.17.0 `running/red` fails every time (4 of 4)
+- Probable cause: SUB_Number_Double open in a tab, so the model service's change is unsaved, and Run raises "The following documents contain unsaved changes ... continue?". RED-LOOK run records the windows (`scratchpad/red/windows.txt`). If so: `app-run.mjs` (and `run-app.ps1`) must save or answer that box.
