@@ -261,3 +261,9 @@ Tickets to file:
 - `lib/mpr-settle.mjs`: its 8 s wait against a 12 s write seen once on 11.16.0.
 - Upgrade check: also say when Marketplace updates aren't proven on the target.
 - Unexplained fails: 11.12.6 `clash/combine`, 11.17.0 `nanoflows/there`, 11.18.0 `nanoflows/back` (the full reruns may clear them).
+
+## SPB-258 convert back merged (19ffd839)
+Branch head 351df724; worktree and branch removed. I read the final diff and reran the reviewer's probe: a Studio Pro window over the row now ends the convert at once with no key sent (`dialog`, `covered`), a popup that closes while read is retried (`gone`), an error during a look closes the menu (`throwstill`). Live on the fix: nanoflows 2 pass on 11.18.0 and 11.12.6; Preferences left open over the App Explorer on 11.18.0 stayed untouched and nothing converted. Whole suite on the merge: running from the worktree `main-check`.
+
+Changelog fragment, replacing the earlier ones:
+> **Converting a flow copes with another window coming to the front (SPB-258).** Another program's window closes Studio Pro's right-click menu, and the suite then said "No 'Convert to microflow' in the context menu" although the command was there. It now takes the front again and reopens the menu, three tries in all, and says which program was in front. If the command really is missing or disabled, it prints what the menu offered. If one of Studio Pro's own windows is open (a question, properties, preferences), the convert stops at once and leaves that window as it is. If pressing Convert times out, the suite reads the model and says whether the flow was converted, instead of "nothing was converted". Nothing to do in a project.
