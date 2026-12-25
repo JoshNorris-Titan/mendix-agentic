@@ -295,3 +295,8 @@ Changelog lines that change:
 - Failed the same way on 11.12.2, 11.12.3, 11.12.4, 11.13.0 and 11.14.0 (first halves otherwise 0 fail). Cause: the proof, not the suite. Since SPB-293 a clean answer is compared with mx check of the **saved** app; on these versions a new document is on disk at once and a later change isn't. In a real session the hooks' write log makes check-all say "save first"; the proof writes past the hooks, and this check didn't save before.
 - Fixed in 66142165 (settle before `microflows/clean`, and the same order in the two `clean` checks of `parts/rare.mjs`); prove-version tests 49/49. Not reviewed yet: include it in the next fresh review.
 - `microflows,background` rerun on all five from `main-check` (now at 66142165): results in the scratchpad's `final/out-micro/`, logs `final/logs/<v>-micro.log`.
+
+### 2026-12-25 06:15Z: all 16 first halves done
+- 11.17.0 55 pass, 11.12.6 52 pass, both 0 fail (the old unexplained `nanoflows/there` on 11.17.0 and `clash/combine` on 11.12.6: the first passed; the second is in the screen half).
+- 11.14.0's rerun of `microflows` failed on the proof itself: `disk()` stopped on Studio Pro's own `mprjournal_*` file going while it looked. Fixed in `session.mjs`; 11.14.0 queued again. Not reviewed yet, as 66142165.
+- **directCommit on 11.16.0**: made by the suite's own commit from a copy whose table allows the route (committed, pushed, Studio Pro note: yes). Set the rows true together once every screen half is in, then rerun `sharing/route` there (Claude's own vc_commit, not possible while the table says false).

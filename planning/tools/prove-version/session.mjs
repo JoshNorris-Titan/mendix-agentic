@@ -350,7 +350,7 @@ function Get-DialogsShipped($p) {`));
   }
   disk() { // newest unit file, for "did it save itself?"
     let newest = 0, files = 0;
-    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { files++; newest = Math.max(newest, fs.statSync(p).mtimeMs); } } };
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { const st = fs.statSync(p, { throwIfNoEntry: false }); if (st) { files++; newest = Math.max(newest, st.mtimeMs); } } } }; // Studio Pro's own journal file can go while this looks
     walk(path.join(this.dir, "mprcontents")); return { newest, files };
   }
   // what was changed since t0 is on disk: by itself, or through the suite's save where the version doesn't save itself
