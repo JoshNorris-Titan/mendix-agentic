@@ -31,10 +31,11 @@ export function ticketOf(cfg, ticket) {
   return { checkout: cfg.checkout, record: recordFile(cfg, ticket), copies: copiesFor(cfg, ticket), base };
 }
 
+const copiesIn = (copies) => { try { return [...new Set(fs.readdirSync(copies, { recursive: true }).map((f) => f.replaceAll("\\", "/").replace(/(\.(java|js))\.\d+$/i, "$1")).filter((f) => ACTION.test(f)))]; } catch { return []; } };
 // The changed action files -> { files: those the commit leaves out, aside: those a review or QA result leaves out (the
 // same, or, where the model can't be read, all a start alone wrote), whole: [{ why, files }], lost: { file: [text] },
 // back: those an earlier try put back }
-export async function rewritten({ checkout, record, base }) {
+export async function rewritten({ checkout, record, base, copies }) {
   const { rec, why } = readRecord(record), known = rec?.files ?? {}, blobs = committed(checkout), now = new Map();
   const changed = [...changedFiles(checkout), ...Object.keys(known).filter((f) => known[f].from === null && !blobs.has(f) && hash(checkout, f) !== "gone")];
   for (const f of changed) now.set(f, hash(checkout, f));
@@ -58,7 +59,8 @@ export async function rewritten({ checkout, record, base }) {
     const exported = (l) => { const n = l.match(/^export \{ ?(\w+) ?\};?$/)?.[1]; return n && new RegExp(`^export (async )?function ${n}\\b`, "m").test(text); };
     const left = known[f].lost.filter((l) => !lines.has(l) && !exported(l) && !(files.includes(f) && COMMENT.test(l))); if (left.length) lost[f] = left;
   }
-  const back = Object.keys(known).filter((f) => known[f].putBack && known[f].from === blobs.get(f) && !changed.includes(f));
+  // put back by an earlier try: as the record says, or, where it can't be read, what has a copy and is as committed now
+  const back = (rec ? Object.keys(known).filter((f) => known[f].putBack && known[f].from === blobs.get(f)) : copiesIn(copies).filter((f) => blobs.has(f))).filter((f) => !changed.includes(f));
   return { files, aside, whole, lost, back };
 }
 

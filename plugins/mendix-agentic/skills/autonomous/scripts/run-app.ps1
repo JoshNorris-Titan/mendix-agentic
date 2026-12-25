@@ -111,6 +111,7 @@ function Test-StopEnabled([int]$tries = $UiaTries) {
   } finally { if (-not $timedOut) { Close-Menu $pat } }
 }
 
+try {   # its finally notes what a start did, however it ends
 if ($Action -eq 'start') {
   if (& $listening) { Fail "this app is already listening on port $((Get-AppPorts) -join ', '); stop it first" }
   if (Test-StopEnabled) { Fail "the app is already running or starting (Run > Stop is enabled); stop it first" }
@@ -120,7 +121,7 @@ if ($Action -eq 'start') {
   if ($ask.Count) { "note: Windows may ask about Java as the app starts (no firewall rule yet for $($ask -join '; ')); windows-prompt.ps1 -Action rules lists them for Josh" }
   Front
   # a hands-off run notes what this start does to the generated action files, so its commit can leave those out
-  # (start-record.mjs, SPB-299); the finally at the end notes the rest, however the start ends
+  # (start-record.mjs, SPB-299); the finally below notes the rest
   if ($env:MENDIX_AUTONOMOUS_RUN) { $recording = Write-StartRecord 'before' }
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
@@ -173,4 +174,5 @@ if (& $listening) { Fail "the app was still running after $TimeoutSec s (listeni
 # still enabled (Studio Pro still stopping the runtime)
 if ($uiaMissed) { Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
 Fail "this app's port closed, but Run > Stop was still enabled after $TimeoutSec s"
-} finally { if ($recording) { $null = Write-StartRecord 'after' }; Exit-UiInputLock }   # release the input lock however the script ends
+} finally { if ($recording) { $null = Write-StartRecord 'after' } }
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

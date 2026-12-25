@@ -171,10 +171,10 @@ const putBack = (files) => { if (files.length) after = `\nBefore this, ${files.l
 let lines = [];
 try { const r = await setAside(at); lines = r.lines; for (const l of lines) console.log(l); putBack(r.files); } catch (e) { putBack(e.putBack ?? []); refuse(`${e.message}. Nothing was committed or pushed`); }
 // a step that fails from here on (a commit hook, the push, Studio Pro's window) is refused too, so that it says the above
-const was = git("rev-parse", "HEAD"), made = { parent: was, tree: fingerprint(cfg.checkout), lines };
-writeWhole(madeFile, made);
+const was = git("rev-parse", "HEAD"), tried = { parent: was, tree: fingerprint(cfg.checkout), lines };
+writeWhole(madeFile, tried);
 // the commit there is now, noted for the next try; "" when none was made
-const committedNow = () => { const sha = git("rev-parse", "HEAD"); if (sha === was) return ""; writeWhole(madeFile, { ...made, sha }); return sha.slice(0, 10); };
+const committedNow = () => { const sha = git("rev-parse", "HEAD"); if (sha === was) return ""; writeWhole(madeFile, { ...tried, sha }); return sha.slice(0, 10); };
 process.on("uncaughtException", (e) => { let sha = ""; try { sha = committedNow(); } catch {}
   refuse(`${e.message.trim()}\n${sha ? `The commit ${sha} was made here, but it isn't known to be on the remote. ${AGAIN}` : "No commit was made"}`); });
 
@@ -182,14 +182,14 @@ if (viaStudioPro) {
   // the connection looks for Studio Pro's sign-in box (read-only) before its commit and push, by this .mpr (SPB-074)
   const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
   if (conn) {
-    const c = await conn.commit(`${ticket}: ${title}`), sha = committedNow();
-    if (!sha && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
-    if (!sha) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
+    const c = await conn.commit(`${ticket}: ${title}`), made = committedNow();
+    if (!made && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
+    if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
     // any push that didn't succeed is refused: timed out (it may still land), the sign-in box, or an outright failure (SPB-085)
-    const stop = pushRefusal(p, sha);
-    if (stop) refuse(p.signIn || p.timedOut ? stop : `Studio Pro committed ${sha}, but its push didn't go: ${p.text}. Never commit again. ${AGAIN}`);
+    const stop = pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10));
+    if (stop) refuse(stop);
   } else console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
 } else {
   if (head === "main") git("switch", "-c", want);

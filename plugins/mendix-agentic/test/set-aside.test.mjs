@@ -142,6 +142,8 @@ test("no record, a damaged one, or a start that was killed: committed whole and 
     const x = await setAside(a); assert.deepEqual(x.files, [], `${i}`); assert.match(x.lines[0], /^note: 6 .*the record of the starts is damaged/); assert.equal(a.changed().length, 6);
     a.g("restore", "."); start(a); assert.equal((await rewritten(a)).files.length, 6); assert.equal(fs.readdirSync(a.ws).filter((f) => /starts\.json\.damaged-\d+$/.test(f)).length, 1);
   }
+  // damaged between two tries: what has a copy and is as committed is still named
+  const n = app(); start(n); await setAside(n); for (const f of [() => fs.writeFileSync(n.record, "{"), () => fs.rmSync(n.record)]) { f(); const x = await setAside(n); assert.equal(x.files.length, 6); assert.match(x.lines[0], /^SET ASIDE 6 /); }
   const k = app(); starting(k.checkout, k.record); writes(k); assert.deepEqual(whys(await rewritten(k)), [[NOBODY, k.changed()]]);
   recorded(k, () => {}); assert.deepEqual((await rewritten(k)).files, [], "nor by the next start, which changed nothing");
 });
@@ -345,7 +347,7 @@ test("app-run.mjs notes its start in a hands-off run, however it ends, and not i
 
 test("run-app.ps1 notes its start right before it presses Run Locally and however it ends; a hands-off run can't start the app past those two", WIN, () => {
   const t = fs.readFileSync(path.join(SCRIPTS, "run-app.ps1"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(t, /if \(\$env:MENDIX_AUTONOMOUS_RUN\) \{ \$recording = Write-StartRecord 'before' \}\n  try \{ Open-Menu \$sp\.Id 'Run' 'Run Locally' \}/); assert.match(t, /\n\} finally \{ if \(\$recording\) \{ \$null = Write-StartRecord 'after' \}; Exit-UiInputLock \}/);
+  assert.match(t, /if \(\$env:MENDIX_AUTONOMOUS_RUN\) \{ \$recording = Write-StartRecord 'before' \}\n  try \{ Open-Menu \$sp\.Id 'Run' 'Run Locally' \}/); assert.match(t, /\n\} finally \{ if \(\$recording\) \{ \$null = Write-StartRecord 'after' \} \}\n\} finally \{ Exit-UiInputLock \}/);
   // the function itself, played: each step's outcome, and the finally after an exit inside the script
   const a = run(), fn = t.match(/function Write-StartRecord[\s\S]*?\n\}\n/)[0].replaceAll("$PSScriptRoot", `'${own}'`), ps1 = path.join(a.ws, "play.ps1");
   fs.writeFileSync(ps1, `$ErrorActionPreference = 'Stop'\n$recording = $false\ntry {\n${fn}\nfunction Fail { exit 1 }\n$recording = Write-StartRecord 'before'\n"recording $recording"\nSet-Content '${path.join(a.dir, JS("Far"))}' 'x'\nFail\n} finally { if ($recording) { $null = Write-StartRecord 'after' } }\n`);
