@@ -67,6 +67,20 @@ test("-ForCommit: Save and continue, the .mpr changed, the Commit window cancell
   is(save(t, { file: "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)", more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\"; $script:wins = @(); if ($b.Name -eq 'Save and continue') { $script:wins = @('Commit'); (Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(2) } }" }), 0, [...MENUS, SAVE, "Commit: Cancel"], /by File > Save All, then Studio Pro's own question/, [true, false]);
 });
 
+test("the lines Studio Pro adds to .gitignore as the Commit window opens are taken back, also when it stays open; anything else in it is kept", { skip }, (t) => {
+  const ignore = (was, now, o = {}) => save(t, { then: "Commit", ...o, more: `${o.more ?? ""}
+$ig = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; if ('${was === null ? "none" : ""}' -ne 'none') { [IO.File]::WriteAllBytes($ig, [Convert]::FromBase64String('${Buffer.from(was ?? "").toString("base64")}')) }
+$realAsk = \${function:Save-ByCommitQuestion}
+function Save-ByCommitQuestion($p, $mpr, $by) { [IO.File]::WriteAllBytes($ig, [Convert]::FromBase64String('${Buffer.from(now).toString("base64")}')); & $realAsk $p $mpr $by }
+$realExit = \${function:Exit-UiInputLock}
+function Exit-UiInputLock { Say "IGNORE $([Convert]::ToBase64String([IO.File]::ReadAllBytes($ig)))"; & $realExit }` });
+  const after = (r) => Buffer.from(r.did.find((x) => x.startsWith("IGNORE ")).slice(7), "base64").toString(), OLD = "/deployment/\n# caf\u00e9\n", ADDED = "/app.mpr.bak\r\n/app.mpr.lock\r\n";
+  assert.equal(after(ignore(OLD, OLD + ADDED)), OLD); assert.equal(after(ignore(OLD, `${OLD}${ADDED}/maia/attachments/\r\n`)), OLD, "11.18.0"); assert.equal(after(ignore("/x", `/x\r\n${ADDED}`)), "/x", "no line end at its end");
+  const stays = ignore(OLD, OLD + ADDED, { more: "function Save-ByCommitQuestion { [pscustomobject]@{ State = 'clean'; Left = 'x is open' } }" }); assert.equal(stays.status, 2); assert.equal(after(stays), OLD, "a window left open");
+  for (const now of [`${OLD}${ADDED}/mine/\n`, `/new/\n${OLD}${ADDED}`, `${OLD}/other.mpr.lock\r\n`, "/deployment/\n"]) assert.equal(after(ignore(OLD, now)), now, "somebody's own change");
+  assert.equal(after(ignore("/x", "/x/app.mpr.bak\r\n")), "/x/app.mpr.bak\r\n"); assert.equal(after(ignore(null, ADDED)), ADDED, "no file before");
+});
+
 test("only a greyed-out Save All had nothing to save; any other failure is said as it was, exit 2, though a commit asks about nothing", { skip }, (t) => {
   const go = (file, more) => save(t, { first: "Commit", file, more }), did = [...MENUS, "Commit: Cancel"];
   for (const [file, why] of [["throw 'File > Save All* not found'", /Save All\* not found/], ["throw (New-Object TimeoutException 'no answer (0x80131505)')", /no answer/], ["", /was pressed, but the app's \.mpr didn't change within 10 s/]]) {

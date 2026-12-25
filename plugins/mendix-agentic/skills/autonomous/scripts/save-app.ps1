@@ -38,7 +38,21 @@ $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $saved = $pressed = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
 function Save-Attempt([bool]$nothing) { if ($StateDir) { try { @{ at = $attempt; saved = $saved; nothingToSave = $nothing } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} } }
+# Studio Pro adds its own lines to the app's .gitignore as its Commit window opens. This commit is cancelled, so they are taken
+# back: only when the file is what it was plus nothing but those lines (seen: the first two on 11.12.2 to 11.18.0, the third on 11.18.0)
+$ignore = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; $app = Split-Path -Leaf $Mpr; $theirs = "/$app.bak", "/$app.lock", '/maia/attachments/'
+function Undo-IgnoreLines([byte[]]$was) {
+  try {
+    $now = [IO.File]::ReadAllBytes($ignore); if ($now.Length -le $was.Length) { return }
+    $l1 = [Text.Encoding]::GetEncoding(28591)   # a character a byte
+    $text = $l1.GetString($now); $old = $l1.GetString($was); if (-not $text.StartsWith($old, [StringComparison]::Ordinal)) { return }
+    $added = $text.Substring($old.Length); if ($old -and $old[-1] -ne "`n" -and $added -notmatch '^\r?\n') { return }   # it went on in the last line
+    $lines = @($added -split '\r?\n' | Where-Object { $_ }); if (@($lines | Where-Object { $_ -notin $theirs }).Count) { return }
+    [IO.File]::WriteAllBytes($ignore, $was)
+  } catch {}   # left as it is: gate-result.mjs then names it
+}
 if ($ForCommit) {
+  $wasIgnore = try { [IO.File]::ReadAllBytes($ignore) } catch { $null }
   $UiaHungWaitSec = 10   # a search waits this long at most for a Studio Pro that isn't responding, not 300 s
   $open = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ Name) })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
@@ -48,7 +62,7 @@ if ($ForCommit) {
       do { Start-Sleep -Milliseconds 500; $saved = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before } until ($saved -or (Get-Date) -gt $until)
       if (-not $saved) { $menuFailed = "it was pressed, but the app's .mpr didn't change within 10 s" }
     } catch { if (Test-NoDesktop $_) { throw }; $menuFailed = $_.Exception.Message }
-    $asked = Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds)
+    try { $asked = Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds) } finally { if ($null -ne $wasIgnore) { Undo-IgnoreLines $wasIgnore } }
     # a Save All that took longer than its 10 s
     if ($pressed -and -not $saved -and $asked.State -eq 'clean' -and (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before) { $saved = $true; $menuFailed = $null }
   } catch { if (Test-NoDesktop $_) { Stop-NoDesktop $_.Exception.Message }; throw }
