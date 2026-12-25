@@ -435,7 +435,7 @@ test("convert-flow.mjs prints the warning before converting and again after the 
   const i = (src, t, from = 0) => { const n = src.indexOf(t, from); assert.ok(n >= 0, t); return n; };
   const first = i(main, "if (warning) console.log(warning);");
   assert.ok(first < i(main, "convert-ui.ps1"));
-  assert.ok(i(main, "read back:") < i(main, "if (warning) console.log(warning);", first + 1));
+  assert.ok(i(main, "console.log(v.text);") < i(main, "if (warning) console.log(warning);", first + 1));
 });
 
 // the evidence's 1-before-fix-marketplace.txt showed the message twice ("... group) sit in a collapsed group)"): the
