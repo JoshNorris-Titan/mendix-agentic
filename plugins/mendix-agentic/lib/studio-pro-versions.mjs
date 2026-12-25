@@ -106,12 +106,6 @@ export const VERSIONS = {
     directCommit: true, moduleUpdate: true, handsOff: true,
     evidence: "SPB-049 (side by side), SPB-066 (saving, scripts), SPB-069 and SPB-153 (commit and push), SPB-071 (access rules), SPB-076 (hands-off; on the test app too: planning/reviews/version-runs/11.17.0-hands-off.md), SPB-191 (module update)",
   },
-  "11.17.1": {
-    connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
-    returnType: null, position: null, retrieveRange: true,
-    directCommit: true, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); SPB-261 (11.17.1-direct.md: the suite's own commit and push went through the connection, with the 4 Sign In boxes Studio Pro showed declined, since this Windows user has no sign-in saved for it; 11.17.1-screen.md, side by side: either app closed with the other still answering, a third on a taken port refused; an earlier try failed because Studio Pro showed a Crash Report box when the second app was to be closed); hands-off: 11.17.1-hands-off.md (SPB-261); not tried yet: the Marketplace update",
-  },
   "11.18.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
