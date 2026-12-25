@@ -22,27 +22,44 @@ export function netGit(cwd, args, { timeoutMs = LIMIT[args[0]] ?? 60_000, quietS
 }
 
 // The server's branch, asked of the server: { known: true, tip } (tip "" when it answered that there is no such
-// branch) or { known: false }. No answer is never a tip and never "no such branch". Asked twice before that is said.
+// branch) or { known: false, first } (whatFirst below). No answer is never a tip and never "no such branch". Asked twice before
+// that is said.
 export function askServer(cwd, branch, { remote = "origin", tries = 2, ...limits } = {}) {
+  let r;
   for (let i = 0; i < tries; i++) {
-    const r = netGit(cwd, ["ls-remote", remote, `refs/heads/${branch}`], limits);
+    r = netGit(cwd, ["ls-remote", remote, `refs/heads/${branch}`], limits);
     if (r.status === 0) return { known: true, tip: r.stdout.split(/\r?\n/).map((l) => l.split("\t")).find((l) => l[1] === `refs/heads/${branch}`)?.[0] ?? "" };
   }
-  return { known: false };
+  return { known: false, first: whatFirst(r?.stderr, cwd) };
 }
 
-// git fetch of a remote: null when it worked, else why not, as the start of a sentence. A lock file that stops it is
-// named and left alone. One stopped at its limit may have done its work: the server's tip is looked for here first.
+// git's own words for why the server wasn't reached: "sign-in" (none saved for this Windows user, or one the server no longer
+// takes: git can't ask here, so it fails at once), "connection", or null when they don't tell the two apart
+export function whyNoServer(stderr) {
+  if (/could not read (?:Username|Password)|Cannot prompt because user interactivity|terminal prompts disabled|Authentication failed|error: 401\b/i.test(stderr ?? "")) return "sign-in";
+  if (/Could not resolve (?:host|proxy)|Failed to connect|Could not connect|Connection (?:was )?(?:timed out|reset|refused)|Operation t(?:imed out|oo slow)|the server didn't answer within/i.test(stderr ?? "")) return "connection";
+  return null;
+}
+// what to do before trying again, as a phrase the step to try again follows ("check the connection and" "run it again")
+export function whatFirst(stderr, cwd) {
+  const why = whyNoServer(stderr), signIn = `have Josh run git fetch in ${cwd} in a terminal of his own, where git's sign-in window can open; then`;
+  if (why === "connection") return "check the connection and";
+  if (why === "sign-in") return `git's sign-in to the server is missing or has expired for this Windows user: ${signIn}`;
+  return `check the connection; git's sign-in to the server may also be missing or have expired for this Windows user: ${signIn}`;
+}
+
+// git fetch of a remote: null when it worked, else { why, first }: why not, as the start of a sentence, and what to do
+// before trying again (whatFirst). A lock file that stops it is named and left alone. One stopped at its limit may have done its work: the server's tip is looked for here first.
 export function fetchProblem(cwd, { remote = "origin", branch = null, ...limits } = {}) {
   const r = netGit(cwd, ["fetch", "-q", remote], limits);
   if (r.status === 0) return null;
   const lock = /unable to create|cannot lock|file exists/i.test(r.stderr) && r.stderr.match(/'([^'\n]+\.lock)'/)?.[1];
-  if (lock) return `couldn't bring in the server's work: a lock file stops git (${lock}). Another git may be at work there, or one was stopped; nothing was deleted. If it is still there when no git runs, Josh removes it. So it`;
+  if (lock) return { first: "then", why: `couldn't bring in the server's work: a lock file stops git (${lock}). Another git may be at work there, or one was stopped; nothing was deleted. If it is still there when no git runs, Josh removes it. So it` };
   if (r.timedOut && branch) {
     const s = askServer(cwd, branch, { remote, tries: 1 }), here = netLocal(cwd, `refs/remotes/${remote}/${branch}`);
     if (s.known && s.tip && s.tip === here) return null;
   }
-  return "couldn't reach the server (git fetch failed), so it";
+  return { why: `couldn't ${whyNoServer(r.stderr) === "sign-in" ? "sign in to" : "reach"} the server (git fetch failed), so it`, first: whatFirst(r.stderr, cwd) };
 }
 const netLocal = (cwd, ref) => { try { return execFileSync("git", ["-C", cwd, "rev-parse", "--verify", "-q", ref], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true }).trim(); } catch { return null; } };
 

@@ -325,7 +325,7 @@ if (step === "commit") {
   // the server has commits this branch lacks: Studio Pro only offers "commit and combine" (rebase or merge), by the
   // way the guard's pass carries
   const noFetch = fetchProblem(checkout, { branch: branchNow() });
-  if (noFetch) refuse(`${noFetch} can't tell whether the server has newer work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} run it again`);
+  if (noFetch) refuse(`${noFetch.why} can't tell whether the server has newer work; ${noFetch.first} run it again`);
   const behind = behindBy();
   if (behind > 0 && !pass.combine) refuse(`the server has ${behind} commit(s) ${branchNow()} doesn't, so Studio Pro has to combine them with this commit, and the guard's pass carries no way to combine (rebase or merge). Run the commit again through the guard`);
   // Studio Pro's Commit takes its own in-memory model, so a connection write still reaching disk isn't lost; the .mpr
@@ -407,7 +407,7 @@ if (step === "commit") {
   // what the combine changed. The combined result stays here until a push.
   if (tryGit("rev-parse", "--abbrev-ref", "@{u}") == null) refuse(`branch ${branchNow()} has no branch on the server, so there is nothing to pull from`);
   const noFetch = fetchProblem(checkout, { branch: branchNow() });
-  if (noFetch) refuse(`${noFetch} can't tell whether the server has new work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} run it again`);
+  if (noFetch) refuse(`${noFetch.why} can't tell whether the server has new work; ${noFetch.first} run it again`);
   const theirs = behindBy(), mine0 = ahead();
   // nothing new on the server: nothing to bring down, so nothing is committed first either
   if (!(theirs > 0)) {
@@ -496,7 +496,7 @@ if (step === "commit") {
   // may stay open. A rerun of a request whose branch step already ran lands here (SPB-072 proof).
   // only the server's own "no such branch" makes a name free; no answer is no answer
   const there = step === "branch" ? askServer(checkout, name) : null;
-  if (there && !there.known) refuse(`the server couldn't be asked whether it has a branch ${name}, so nothing was created; check the connection and ask again`);
+  if (there && !there.known) refuse(`the server couldn't be asked whether it has a branch ${name}, so nothing was created; ${there.first} ask again`);
   if (branchNow() === name && (step === "switch" || there.tip)) {
     console.log(`already on ${name}${step === "branch" ? " (the branch is on the server; this doesn't say its commits are)" : ""}, at ${git("rev-parse", "--short", "HEAD")}; nothing to do`);
     process.exit(0);
@@ -507,7 +507,7 @@ if (step === "commit") {
   if (dirty) refuse(`the checkout has uncommitted changes; commit them (vc.mjs commit) or have Josh deal with them first:\n${dirty.split("\n").slice(0, 10).join("\n")}`);
   if (step === "switch") {
     const noFetch = fetchProblem(checkout, { branch: name });
-    if (noFetch) refuse(`${noFetch} can't tell where the server's ${name} is; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} ask again`);
+    if (noFetch) refuse(`${noFetch.why} can't tell where the server's ${name} is; ${noFetch.first} ask again`);
     const local = tryGit("rev-parse", "--verify", "--quiet", `refs/heads/${name}`);
     const remote = tryGit("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${name}`);
     if (!local && !remote) refuse(`no branch ${name} here or on the server`);

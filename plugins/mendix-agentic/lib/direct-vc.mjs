@@ -100,7 +100,7 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   if (!up) return no(`branch ${branch} has no branch on the server, so Studio Pro can't push it; create branches with version-control (vc.mjs branch)`);
   // the hook that asks has 90 s in all, so git gives up sooner here than in vc.mjs
   const noFetch = fetchProblem(checkout, { remote: up.remote, timeoutMs: 40_000, quietSec: 20 });
-  if (noFetch) return no(`${noFetch} can't tell whether the server has newer work; ${/lock file/.test(noFetch) ? "then" : "check the connection and"} ${step} again`);
+  if (noFetch) return no(`${noFetch.why} can't tell whether the server has newer work; ${noFetch.first} ${step} again`);
   const behind = Number(tryGit("rev-list", "--count", "HEAD..@{u}") ?? 0);
   if (behind > 0) return no(`the server has ${behind} commit(s) ${branch} doesn't, and Studio Pro's connection can't combine them. Use version-control instead (node <suite>/skills/version-control/scripts/vc.mjs ${step === "commit" ? 'commit -m "<message>"' : "pull, then vc.mjs push"}), which combines through Studio Pro`);
   if (step === "push") {
