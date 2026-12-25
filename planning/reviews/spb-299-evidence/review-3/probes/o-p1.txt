@@ -1,0 +1,97 @@
+## edit erased by start -> equals commit 
+files [] 
+lines LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Near.js: const LIMIT = 5;
+    as it was before that start: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-5IBI8I\starts\javascriptsource\tools\actions\Near.js 
+status []
+{"javascriptsource/tools/actions/Near.js":{"from":null,"left":"5e281fd578ce327e9b5345851bb4d4e27f0acd4f2f5669e3232aecf308ac5e73","lost":["const LIMIT = 5;"],"kept":"C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\s299\\pr3\\t\\mx-aside-5IBI8I\\starts\\javascriptsource\\tools\\actions\\Near.js"}}
+## renamed action, old removed by start 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javasource/tools/actions: CheckAll.java
+note: 1 changed action file(s) are committed whole: a start removed them (their action was renamed, moved or deleted, say)
+  javasource/tools/actions: Check.java 
+status [
+  'javasource/tools/actions/Check.java',
+  'javasource/tools/actions/CheckAll.java',
+  'mprcontents/55/55/55555555-0000-0000-0000-000000000001.mxunit'
+]
+## renamed module 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javasource/tools2/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start removed them (their action was renamed, moved or deleted, say)
+  javasource/tools/actions: Check.java 
+status [
+  'javasource/tools/actions/Check.java',
+  'javasource/tools2/actions/Check.java',
+  'mprcontents/11/11/11111111-0000-0000-0000-000000000001.mxunit'
+]
+## killed start with a new file 
+files [] 
+lines note: 7 changed action file(s) are committed whole: no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js, Fresh.js
+  javasource/tools/actions: Check.java
+LOST OUTSIDE THE MARKS in 6 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/other/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: * Near | async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction; 
+status [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Fresh.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+]
+## record gone, old copies of an earlier try 
+files [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+] 
+lines SET ASIDE 6 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-I27SQS\kept
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java 
+status []
+## name differs in case from git's 
+files [ 'javascriptsource/tools/actions/far.js' ] 
+lines SET ASIDE 1 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-AFsTmy\kept
+  javascriptsource/tools/actions: far.js
+NOT IN THE STARTED APP, in 1 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/tools/actions/far.js: async function Far(unit = "KILOMETER") { 
+status []
+## deleted action 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start removed them (their action was renamed, moved or deleted, say)
+  javasource/tools/actions: Check.java 
+status [
+  'javasource/tools/actions/Check.java',
+  'mprcontents/55/55/55555555-0000-0000-0000-000000000001.mxunit'
+]
+## ticket's own new action 
+files [] 
+lines note: 1 changed action file(s) are committed whole: no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way
+  javascriptsource/tools/actions: Brand.js 
+status [ 'javascriptsource/tools/actions/Brand.js' ]
+## deleted before the start, start writes again 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Far.js 
+status [ 'javascriptsource/tools/actions/Far.js' ]
+## marks not recognised, code changed during start 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Near.js
+LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Near.js: //BEGIN USER CODE | return 1; 
+status [ 'javascriptsource/tools/actions/Near.js' ]

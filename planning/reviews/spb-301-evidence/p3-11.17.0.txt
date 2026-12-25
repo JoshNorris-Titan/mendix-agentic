@@ -1,0 +1,67 @@
+  52s 11.17.0 opened in 51 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  57s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  57s --- A. model service, tab restored at opening and never shown
+  57s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:46:02.242; now 10:46:02.488)
+  61s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  66s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 100s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 105s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 107s ui tab:SUB_Number_Double (exit 1)
+Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-301-evidence\ui-step.ps1:29 char:136
++ ... g" } else { $t.GetCurrentPattern([Windows.Automation.SelectionItemPat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidOperationException
+ 113s ui menu:Save
+File > Save is disabled
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 118s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 119s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:46:02.242; now 10:47:03.566)
+ 119s --- B. model service, its tab in front
+ 119s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:47:03.670; now 10:47:03.869)
+ 122s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 127s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 161s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 166s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 166s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:47:03.670; now 10:47:50.937)
+ 166s --- C. model service, shown once, another tab in front
+ 168s ui tab:Order_Page (exit 1)
+Exception calling "GetCurrentPattern" with "1" argument(s): "Unsupported Pattern."
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-301-evidence\ui-step.ps1:29 char:136
++ ... g" } else { $t.GetCurrentPattern([Windows.Automation.SelectionItemPat ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidOperationException
+ 169s $Number * 5: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:47:53.642; now 10:47:53.880)
+ 172s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 177s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 211s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 216s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 216s --- D. then an update over the connection of the same document
+ 217s $Number * 6: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:48:41.359; now 10:48:41.612)
+ 218s spb301-D: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:48:42.276; now 10:48:43.470)
+ 222s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 236s ui asks
+NOT ASKED (Sign In)
+ 236s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 243s closing: throwaway-11.17.0, Studio Pro pid 17980 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 17980); lock present: False
+ 244s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

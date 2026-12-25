@@ -1,0 +1,12 @@
+# Version runs: which file is the latest
+
+The last full round is from 2026-12-25 (suite commit 21747c09, `planning/tools/prove-version.mjs`), on every version from 11.12.2 to 11.18.0.
+
+| Version | Whole run | Runs again after a fix |
+|---|---|---|
+| 11.12.2, 11.12.3, 11.12.4, 11.13.0, 11.14.0 | `<version>.md`: one fail, `microflows/clean` | `<version>-recheck.md`: passes. The proof read the saved app before saving it |
+| 11.12.5 to 11.12.9, 11.15.0, 11.16.0 | `<version>.md`: no fail | |
+| 11.16.1, 11.17.1, 11.18.0 | `<version>.md`: the steps without the screen, one fail, `session/paid`, a check of the proof that was out of date | `<version>-screen.md`: that part again and the steps that take the screen, all pass |
+| 11.17.0 | `11.17.0.md`: one fail, `running/red` | `11.17.0-recheck.md`: passes. The suite didn't answer Studio Pro's question about an unsaved document |
+
+Other files (`-together`, `-direct`, `-partial`, older `-screen`) are earlier runs, kept because tickets and the version table name them. `-hands-off` files are `prove-hands-off.mjs` runs.

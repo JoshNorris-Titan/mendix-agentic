@@ -3,14 +3,14 @@
 
 # Backlog
 
-_298 tickets, 24 open._
+_299 tickets, 25 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 7 |
-| in-progress | 14 |
+| in-progress | 15 |
 | blocked | 3 |
 | done | 235 |
 | cancelled | 39 |
@@ -33,6 +33,7 @@ _298 tickets, 24 open._
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
+| [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | in-progress | P1 |  |
 
 ## Blocked
 
@@ -398,6 +399,7 @@ _backlog · 14/20 done_
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
 | [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | backlog | P2 |  |
+| [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | in-progress | P1 |  |
 
 ## Closed
 
