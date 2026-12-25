@@ -128,7 +128,8 @@ snippets, microflows, workflows, enumerations, Java actions, JavaScript actions,
 queues, menus, regular expressions, navigation, project security, module security, data transformers, JSON
 structures, XML schemas, project settings, module settings, change data capture, Excel importer templates, import
 and export mappings, consumed OData; read-only: document templates, icons, images. **Not reached:** nanoflows
-(`'Microflows$Nanoflow' is not a document type`) and scheduled events.
+(`'Microflows$Nanoflow' is not a document type`) and scheduled events. Making a nanoflow or a rule (`Microflows$Rule`) is refused that way
+on 11.17.0 and 11.17.1 (`version-runs/11.17.0.md`, `11.17.1.md`); scheduled events weren't tried over this call on 11.17.1.
 
 ### Results
 

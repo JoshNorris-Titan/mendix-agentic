@@ -1,13 +1,13 @@
 {
  "version": "11.17.1",
  "app": "throwaway-11.17.1",
- "commit": "34da5f44",
- "started": "2026-12-25T02:16:52.013Z",
+ "commit": "5ca88893",
+ "started": "2026-12-25T22:36:39.585Z",
  "parts": {
   "reads": {
    "id": "reads",
    "title": "Opening and looking at the app",
-   "started": "2026-12-25T02:19:16.035Z",
+   "started": "2026-12-25T22:37:23.529Z",
    "checks": {
     "open": {
      "what": "Opens on its own port and answers",
@@ -25,25 +25,25 @@
      "what": "Lists the app's modules",
      "result": "pass",
      "said": "{\"modules\":[{\"moduleName\":\"System\",\"writable\":false,\"fromMarketplace\":false},{\"moduleName\":\"WebActions\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Atlas_Web_Content\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Administration\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"FeedbackModule\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"NanoflowCommons\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"Atlas_Core\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"MyFirstModule\",\"writable\":true,\"fromMarketplace\":false},{\"moduleName\":\"DataWidgets\",\"writable\":false,\"fromMarketplace\":true},{\"moduleName\":\"UnitTesting\",\"writable\":false,\"fromMarketplace\":true}]}",
-     "seconds": 0
+     "seconds": 0.2
     },
     "find": {
      "what": "Finds a module's documents",
      "result": "pass",
      "said": "MyFirstModule.ACT_Order_Caller, MyFirstModule.MyFirstLogic, MyFirstModule.SUB_Number_Double, MyFirstModule.SUB_Order_Target, MyFirstModule.UT_SUB_Number_Double_Doubles",
-     "seconds": 0.2
+     "seconds": 0.6
     },
     "domain": {
      "what": "Reads a domain model in full",
      "result": "pass",
      "said": "Customer(Name) rules MyFirstModule.User,MyFirstModule.Manager; Order(Number,Amount,Shipped) rules MyFirstModule.User[Shipped = false()],MyFirstModule.Manager",
-     "seconds": 0.3
+     "seconds": 0.6
     },
     "microflow": {
      "what": "Reads a microflow",
      "result": "pass",
      "said": "{\"$Type\":\"Microflows$Microflow\",\"$id\":\"634e\",\"microflowReturnType\":{\"$Type\":\"DataTypes$VoidType\",\"$id\":\"c623\"},\"name\":\"ACT_Order_Caller\",\"documentation\":\"\",\"excluded\":false,\"objectCollection\":{\"$Type\"",
-     "seconds": 0.4
+     "seconds": 0.5
     },
     "page": {
      "what": "Reads a page, its title and layout included",
@@ -54,181 +54,181 @@
     "jobs": {
      "what": "Every job behind execute_handler is one the suite has sorted into read or write",
      "result": "pass",
-     "said": "batch_translate (model), check_translation_status (read), find_text_usages (read), install_marketplace_module (module), list_text_containers (read), mcp_studio-pro-playwright_browser_click (run), mcp_studio-pro-playwright_browser_close (run), mcp_studio-pro-playwright_browser_console_messages (run), mcp_studio-pro-playwright_browser_fill_form (run), mcp_studio-pro-playwright_browser_find (run), mcp_studio-pro-playwright_browser_handle_dialog (run), mcp_studio-pro-playwright_browser_hover (run), mcp_studio-pro-playwright_browser_navigate (run), mcp_studio-pro-playwright_browser_navigate_back (run), mcp_studio-pro-playwright_browser_network_request (run), mcp_studio-pro-playwright_browser_network_requests (run), mcp_studio-pro-playwright_browser_press_key (run), mcp_studio-pro-playwright_browser_select_option (run), mcp_studio-pro-playwright_browser_snapshot (run), mcp_studio-pro-playwright_browser_type (run), mcp_studio-pro-playwright_browser_wait_for (run), mendix_app (run), playwright_status (run), reset_translations (model), search_mendix_knowledge_base (read), vc_commit (vc), vc_push (vc)",
+     "said": "batch_translate (model), check_translation_status (read), find_text_usages (read), install_marketplace_module (module), list_text_containers (read), mcp_mendix-marketplace_Component_GetComponentIDsByCriteria (read), mcp_studio-pro-playwright_browser_click (run), mcp_studio-pro-playwright_browser_close (run), mcp_studio-pro-playwright_browser_console_messages (run), mcp_studio-pro-playwright_browser_fill_form (run), mcp_studio-pro-playwright_browser_find (run), mcp_studio-pro-playwright_browser_handle_dialog (run), mcp_studio-pro-playwright_browser_hover (run), mcp_studio-pro-playwright_browser_navigate (run), mcp_studio-pro-playwright_browser_navigate_back (run), mcp_studio-pro-playwright_browser_network_request (run), mcp_studio-pro-playwright_browser_network_requests (run), mcp_studio-pro-playwright_browser_press_key (run), mcp_studio-pro-playwright_browser_select_option (run), mcp_studio-pro-playwright_browser_snapshot (run), mcp_studio-pro-playwright_browser_type (run), mcp_studio-pro-playwright_browser_wait_for (run), mendix_app (run), playwright_status (run), reset_translations (model), search_mendix_knowledge_base (read), vc_commit (vc), vc_push (vc)",
      "seconds": 0
     },
     "shape": {
      "what": "The error check takes a form the suite knows, and a clean app reads as clean",
      "result": "pass",
      "said": "script: {\"checked\":2,\"clean\":2,\"errors\":0,\"stale\":0,\"unknown\":0,\"lastCheckId\":null,\"results\":[{\"doc\":\"MyFirstModule\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null},{\"doc\":\"Microflow:MyFirstModule.ACT_Order_Caller\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null}]}",
-     "seconds": 19.2
+     "seconds": 12.3
     },
     "outside": {
      "what": "Studio Pro's own command-line check agrees the app is clean",
      "result": "pass",
      "said": "The app contains: 0 errors.",
-     "seconds": 16.1
+     "seconds": 7.8
     }
    },
    "facts": {
     "connection": "script",
     "errorCheck": "script"
    },
-   "finished": "2026-12-25T02:19:52.782Z",
-   "seconds": 181
+   "finished": "2026-12-25T22:37:46.223Z",
+   "seconds": 67
   },
   "writes": {
    "id": "writes",
    "title": "Changing the app",
-   "started": "2026-12-25T02:21:23.804Z",
+   "started": "2026-12-25T22:38:34.500Z",
    "checks": {
     "module": {
      "what": "Makes a module",
      "result": "pass",
      "said": "Created module ZZ_PV1",
-     "seconds": 0.7
+     "seconds": 0.9
     },
     "entity": {
      "what": "Makes an entity with attributes",
      "result": "pass",
      "said": "(\"success\")",
-     "seconds": 2.4
+     "seconds": 2.3
     },
     "role": {
      "what": "Makes a module role",
      "result": "pass",
      "said": "(\"success\")",
-     "seconds": 0.8
+     "seconds": 0.7
     },
     "association": {
      "what": "Makes an association",
      "result": "pass",
      "said": "(\"success\")",
-     "seconds": 1
+     "seconds": 0.7
     },
     "update": {
      "what": "Changes something already there",
      "result": "pass",
      "said": "(\"success\")",
-     "seconds": 1.3
+     "seconds": 0.9
     },
     "saves": {
      "what": "Whether a change is on disk at once is known",
      "result": "pass",
      "said": "on disk within 1 s, nothing pressed",
-     "seconds": 21.3
+     "seconds": 21.1
     },
     "refused": {
      "what": "A wrong change is refused, and changes nothing",
      "result": "pass",
      "said": "lisp_run_script: (\"('error: expected (enum \\\"Binary\\\" \\\"Boolean\\\" \\\"DateTime\\\" \\\"HashedString\\\" \\\"String\\\" \\\"Decimal\\\" \\\"Integer\\\" \\\"Long\\\" \\\"AutoNumber\\\" \\\"Enumeration\\\"), found \\\"NoSuchType\\\"')\\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>\")",
-     "seconds": 0.4
+     "seconds": 0.2
     },
     "remove": {
      "what": "The suite's delete removes a microflow and its check agrees",
      "result": "pass",
      "said": "clean",
-     "seconds": 3
+     "seconds": 2.4
     },
     "clean": {
      "what": "No errors afterwards, inside and out",
      "result": "pass",
      "said": "{\"checked\":2,\"clean\":2,\"errors\":0,\"stale\":0,\"unknown\":0,\"lastCheckId\":null,\"results\":[{\"doc\":\"MyFirstModule\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null},{\"doc\":\"ZZ_PV1\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null}]} The app contains: 0 errors.",
-     "seconds": 31.3
+     "seconds": 22.6
     }
    },
    "facts": {
     "savesWrites": true
    },
-   "finished": "2026-12-25T02:22:25.991Z",
-   "seconds": 153
+   "finished": "2026-12-25T22:39:26.329Z",
+   "seconds": 100
   },
   "errors": {
    "id": "errors",
    "title": "Finding errors",
-   "started": "2026-12-25T02:23:27.786Z",
+   "started": "2026-12-25T22:40:09.167Z",
    "checks": {
     "found": {
      "what": "A real error is reported, on the right document",
      "result": "pass",
-     "said": "ERRORS 1   Microflow:MyFirstModule.SUB_Number_Double  (Check ID 1)            - [error] Undefined variable 'NoSuchVariable'. {\"checked\":1,\"clean\":0,\"errors\":1,\"stale\":0,\"unknown\":0,\"lastCheckId\":1,\"results\":[{\"doc\":\"Microflow:MyFirstModule.SUB_Number_Double\",\"status\":\"ERRORS\",\"errors\":1,\"checkId\":1}]}",
-     "seconds": 5.8
+     "said": "ERRORS 1   Microflow:MyFirstModule.SUB_Number_Double            Studio Pro answered clean; these are from mx check of the saved app:            [CE0109] Undefined variable 'NoSuchVariable'. (MyFirstModule, Microflow 'SUB_Number_Double', End event)",
+     "seconds": 14.1
     },
     "outside": {
      "what": "The command-line check finds the same one",
      "result": "pass",
      "said": "[error] [CE0109] \"Undefined variable 'NoSuchVariable'.\" at End event",
-     "seconds": 20.4
+     "seconds": 12.5
     },
     "fixed": {
      "what": "Once put right, it reads as clean again",
      "result": "pass",
      "said": "{\"checked\":1,\"clean\":1,\"errors\":0,\"stale\":0,\"unknown\":0,\"lastCheckId\":null,\"results\":[{\"doc\":\"Microflow:MyFirstModule.SUB_Number_Double\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null}]}",
-     "seconds": 17.4
+     "seconds": 13.5
     }
    },
    "facts": {},
-   "finished": "2026-12-25T02:24:11.672Z",
-   "seconds": 106
+   "finished": "2026-12-25T22:40:49.769Z",
+   "seconds": 83
   },
   "access": {
    "id": "access",
    "title": "Who can see what",
-   "started": "2026-12-25T02:25:18.527Z",
+   "started": "2026-12-25T22:41:39.056Z",
    "checks": {
     "member-rights": {
      "what": "Changes one member's rights",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 31.4
+     "seconds": 15.4
     },
     "default-rights": {
      "what": "Changes the rights new members get",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "create": {
      "what": "Turns creating off",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "delete": {
      "what": "Turns deleting on",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "xpath": {
      "what": "Changes which rows a role sees",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "add-role": {
      "what": "Gives a rule to one more role",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "remove-role": {
      "what": "Takes a role off a rule",
      "result": "not possible",
      "said": "the suite has no call for it on 11.17.0's kind of connection: prove-version\\11.17.1\\access-remove-role.json (every rule, every member)\n\nSTUDIO PRO STEPS for Josh (Studio Pro 11.17.0 can't take a module role off a rule over the connection (a role list has no handle to remove by), so that change is a Studio Pro step for Josh (SPB-071); no MCP call is offered):\n  1. In Studio Pro, open the MyFirstModule domain model, double-click Customer, Access rules tab, select the rule with roles MyFirstModule.User, MyFirstModule.Manager and XPath (none), Edit\n  2. Module roles: untick MyFirstModule.Manager\n  3. OK, then save (Ctrl+S)\n\nThen: node access-rules.mjs check --snapshot \"C:\\Users\\josh52\\AppData\\Local\\prove-version\\11.17.1\\access-remove-role.json\" --port 7834",
-     "seconds": 0.9
+     "seconds": 0.6
     },
     "new-rule": {
      "what": "Adds a rule",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "remove-rule": {
      "what": "Removes a rule",
      "result": "pass",
      "said": "(\"success\") No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill before calling it done, unless th OK: every intended change landed, nothing else moved, and the error check is clean",
-     "seconds": 3.6
+     "seconds": 3.4
     },
     "level": {
      "what": "How much of this the connection takes matches a level the suite knows",
@@ -240,13 +240,13 @@
    "facts": {
     "accessRules": "script"
    },
-   "finished": "2026-12-25T02:26:16.016Z",
-   "seconds": 124
+   "finished": "2026-12-25T22:42:18.903Z",
+   "seconds": 89
   },
   "microflows": {
    "id": "microflows",
    "title": "Building microflows",
-   "started": "2026-12-25T02:27:50.085Z",
+   "started": "2026-12-25T22:43:04.471Z",
    "checks": {
     "returns": {
      "what": "A new flow keeps its return type",
@@ -263,78 +263,78 @@
     "range": {
      "what": "Whether a retrieve can take a range is known",
      "result": "pass",
-     "said": "{\"$ID\":\"bc097d73-963a-43a1-b8a0-070e5ab60abe\",\"$Type\":\"Microflows$CustomRange\",\"$UnitID\":\"a6f4a1ca-df25-46f4-9659-0a97ff820220\",\"$BaseTypes\":[\"Microflows$Range\"],\"limitExpression\":\"10\",\"offsetExpression\":\"0\"}",
-     "seconds": 3.5
+     "said": "{\"$ID\":\"76d46793-2251-492d-8482-03c59e3aa276\",\"$Type\":\"Microflows$CustomRange\",\"$UnitID\":\"fbbef69b-f1e0-4ce4-964f-5e6c66f12a00\",\"$BaseTypes\":[\"Microflows$Range\"],\"limitExpression\":\"10\",\"offsetExpression\":\"0\"}",
+     "seconds": 2.4
     },
     "steps": {
      "what": "Every kind of step builds, and reads back as asked",
      "result": "pass",
      "said": "{\"MicroflowParameterObject\":2,\"StartEvent\":1,\"CreateVariableAction\":2,\"CreateObjectAction\":2,\"ChangeObjectAction\":1,\"CommitAction\":2,\"RetrieveAction\":3,\"AggregateListAction\":1,\"LogMessageAction\":1,\"MicroflowCallAction\":4,\"ChangeVariableAction\":2,\"ExclusiveSplit\":2,\"EndEvent\":2,\"DeleteAction\":1,\"ExclusiveMerge\":1}; all 24 expressions, names and settings looked for are there",
-     "seconds": 9.4
+     "seconds": 6.6
     },
     "clean": {
      "what": "No errors in what was built",
      "result": "pass",
      "said": "{\"checked\":3,\"clean\":3,\"errors\":0,\"stale\":0,\"unknown\":0,\"lastCheckId\":null,\"results\":[{\"doc\":\"Microflow:ZZ_PV2.ZZ_Void\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null},{\"doc\":\"Microflow:ZZ_PV2.ZZ_Helper\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null},{\"doc\":\"Microflow:ZZ_PV2.ZZ_All\",\"status\":\"CLEAN\",\"errors\":0,\"checkId\":null}]}",
-     "seconds": 22.4
+     "seconds": 15.6
     },
     "queued": {
      "what": "A queued call to a flow that returns a value is refused before anything is written",
      "result": "pass",
      "said": "REFUSED   ZZ_PV2.ZZ_Helper returns an Integer; only a microflow that returns Nothing can run on a task queue (Studio Pro: CE7033). Make it return Nothing, or queue a microflow that calls it and returns Nothing.",
-     "seconds": 0.4
+     "seconds": 0.2
     }
    },
    "facts": {
     "retrieveRange": true
    },
-   "finished": "2026-12-25T02:28:33.192Z",
-   "seconds": 137
+   "finished": "2026-12-25T22:43:36.140Z",
+   "seconds": 77
   },
   "background": {
    "id": "background",
    "title": "Background work: queues and timed jobs",
-   "started": "2026-12-25T02:30:44.515Z",
+   "started": "2026-12-25T22:44:19.122Z",
    "checks": {
     "queue": {
      "what": "Makes and changes a queue",
      "result": "pass",
      "said": "MyFirstModule.ZZ_PV_Q: parallelism 4, cluster-wide, included",
-     "seconds": 0.6
+     "seconds": 0.7
     },
     "use": {
      "what": "Puts a call on it with a retry, and takes it off",
      "result": "pass",
-     "said": "{\"$ID\":\"da2488b8-cc61-427a-b1b4-78948088d2bb\",\"$Type\":\"Queues$QueueFixedRetry\",\"$UnitID\":\"634e6ac9-fb4f-406d-88dc-abf8a512e7d5\",\"$BaseTypes\":[\"Queues$QueueRetry\"],\"retries\":5,\"interval\":30,\"intervalType\":\"Seconds\"}",
-     "seconds": 1.3
+     "said": "{\"$ID\":\"82699c0e-cfb3-403d-893d-1973c416e4aa\",\"$Type\":\"Queues$QueueFixedRetry\",\"$UnitID\":\"634e6ac9-fb4f-406d-88dc-abf8a512e7d5\",\"$BaseTypes\":[\"Queues$QueueRetry\"],\"retries\":5,\"interval\":30,\"intervalType\":\"Seconds\"}",
+     "seconds": 1.4
     },
     "event": {
      "what": "Makes and changes a timed job",
      "result": "pass",
      "said": "MyFirstModule.ZZ_PV_E: runs MyFirstModule.SUB_Order_Target every 2 hour(s) at minute 0, app time zone, enabled",
-     "seconds": 0.6
+     "seconds": 0.8
     },
     "remove": {
      "what": "Deletes both; the flow that used the queue stays",
      "result": "pass",
      "said": "both gone",
-     "seconds": 48.8
+     "seconds": 31
     },
     "clean": {
      "what": "No errors afterwards",
      "result": "pass",
      "said": "The app contains: 0 errors.",
-     "seconds": 21.5
+     "seconds": 14.7
     }
    },
    "facts": {},
-   "finished": "2026-12-25T02:31:57.369Z",
-   "seconds": 204
+   "finished": "2026-12-25T22:45:07.738Z",
+   "seconds": 92
   },
   "json": {
    "id": "json",
    "title": "JSON structures and mappings",
-   "started": "2026-12-25T02:33:27.263Z",
+   "started": "2026-12-25T22:45:52.510Z",
    "checks": {
     "structure": {
      "what": "Makes a JSON structure from a sample",
@@ -346,41 +346,41 @@
      "what": "Makes the import and export mappings, with their entities",
      "result": "pass",
      "said": "Order, Customer, Line",
-     "seconds": 1.1
+     "seconds": 1.3
     },
     "clean": {
      "what": "Studio Pro's own check finds no errors",
      "result": "pass",
      "said": "The app contains: 0 errors.",
-     "seconds": 26.7
+     "seconds": 15.3
     }
    },
    "facts": {},
-   "finished": "2026-12-25T02:33:56.488Z",
-   "seconds": 119
+   "finished": "2026-12-25T22:46:11.037Z",
+   "seconds": 63
   },
   "design": {
    "id": "design",
    "title": "Pages, layouts, snippets, Java actions, nanoflows and rules",
-   "started": "2026-12-25T02:35:15.803Z",
+   "started": "2026-12-25T22:46:55.268Z",
    "checks": {
     "page": {
      "what": "Changes a page, and keeps the rest of it as it was",
      "result": "pass",
      "said": "Page 'Order_Page' patched successfully.",
-     "seconds": 3.2
+     "seconds": 5.7
     },
     "snippet": {
      "what": "Makes a snippet over the connection",
      "result": "pass",
      "said": "Created MyFirstModule.ZZ_PV_Snippet",
-     "seconds": 1.3
+     "seconds": 1
     },
     "layout": {
      "what": "Makes a layout over the connection",
      "result": "pass",
      "said": "Created MyFirstModule.ZZ_PV_Layout",
-     "seconds": 1.1
+     "seconds": 0.9
     },
     "java": {
      "what": "Makes a Java action over the connection",
@@ -392,7 +392,7 @@
      "what": "Makes a nanoflow over the connection, with a step in it",
      "result": "not possible",
      "said": "lisp_run_script: (\"error: 'Microflows$Nanoflow' is not a document type\\n  at line 1, column 9\\n  (create Microflows$Nanoflow MyFirstModule \\\"\\\" (let ((s (StartEvent)) (a (ActionActivity (ShowMessageAction (:text \\\"proof\\\")))) (e (EndEvent))) (Nanoflow \\\"ZZ_PV_Nano\\\" :objects (s a e) :flows ((SequenceFlow (id s) (id a)) (SequenceFlow (id a) (id e))))))\\n          ^^^^^^^^^^^^^^^^^^^\\n  hint: did you mean Microflows$Microflow?\")",
-     "seconds": 1.2
+     "seconds": 0.7
     },
     "rule": {
      "what": "Makes a rule over the connection",
@@ -404,17 +404,17 @@
      "what": "No errors afterwards",
      "result": "pass",
      "said": "The app contains: 0 errors.",
-     "seconds": 31.6
+     "seconds": 24.2
     }
    },
    "facts": {},
-   "finished": "2026-12-25T02:35:54.750Z",
-   "seconds": 118
+   "finished": "2026-12-25T22:47:28.454Z",
+   "seconds": 77
   },
   "session": {
    "id": "session",
    "title": "The suite's watch over a live session",
-   "started": "2026-12-25T02:37:06.888Z",
+   "started": "2026-12-25T22:48:13.126Z",
    "checks": {
     "start": {
      "what": "A session's start says which app and version it's on",
@@ -426,166 +426,207 @@
      "what": "After a change, the session can't finish until it is checked",
      "result": "pass",
      "said": "{\"decision\":\"block\",\"reason\":\"These model documents were written but have not passed the error check: MyFirstModule.SUB_Order_Target. Run the error check on them and fix anything it reports before finishing. On this project's Studio Pro the check is a script command: lisp_run_script with (check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Order_Target) (one script may hold them al",
-     "seconds": 3
+     "seconds": 2.4
     },
     "paid": {
      "what": "Once checked, it can",
-     "result": "fail",
-     "said": "{\"decision\":\"block\",\"reason\":\"These model documents were written but have not passed the error check: MyFirstModule.SUB_Order_Target. Run the error check on them and fix anything it reports before finishing. On this project's Studio Pro the check is a script command: lisp_run_script with (check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Order_Target) (one script may hold them all). An answer of `Could not find '<name>'` is not a pass. If the checker is stale (the same Check ID after a write) or the document waits on a Studio Pro step, park it with skills/studio-pro-authoring/scripts/park.mjs <name> --reason \\\"<what clears it>\\\" and carry on. If Studio Pro is unreachable, say so plainly to Josh instead.\"}",
-     "seconds": 19.7
+     "result": "pass",
+     "said": "let go after 2 error check(s)",
+     "seconds": 14.4
     },
     "other": {
      "what": "A change meant for another app is refused",
      "result": "pass",
      "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\".mcp.json sends this session's connection to port 7835, but .claude/mendix-project.json says mcpPort 7834. Which app port 7835 serves can't be proven against this checkout. Make the two agree (and restart the session), then retry. Check with: node \\\"C:\\\\Users\\\\Josh\\\\code\\\\JoshNorris-Titan\\\\m",
-     "seconds": 0.5
+     "seconds": 0.3
     },
     "commit": {
      "what": "A direct commit is let through only where it's proven",
      "result": "pass",
      "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A",
-     "seconds": 3.1
+     "seconds": 2.8
     }
    },
    "facts": {},
-   "finished": "2026-12-25T02:37:34.027Z",
-   "seconds": 99
+   "finished": "2026-12-25T22:48:33.938Z",
+   "seconds": 65
   },
   "running": {
    "id": "running",
    "title": "Running the app and its tests",
-   "facts": {},
+   "started": "2026-12-25T22:49:16.922Z",
    "checks": {
     "start": {
      "what": "Starts the app, and it answers",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "through the connection: URL FROM  status appUrl | ANSWERS   http://localhost:8234/unittests/status -> 400 | URL=http://localhost:8234/",
+     "seconds": 29.1
     },
     "tests": {
      "what": "Runs the unit tests, and they pass",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "tests=10 failures=0",
+     "seconds": 3.4
     },
     "red": {
      "what": "With the tested flow broken, the same test fails",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Double_Doubles -- One or more assertions failed",
+     "seconds": 26.1
     },
     "stop": {
      "what": "Stops the app",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "App stopped successfully.",
+     "seconds": 0.1
     },
     "compile": {
      "what": "Compiles the app's Java over the connection",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "Compilation succeeded.\n\nCompilation successful.",
+     "seconds": 3.2
     }
-   }
+   },
+   "facts": {},
+   "finished": "2026-12-25T22:50:19.485Z",
+   "seconds": 106
   },
   "sharing": {
    "id": "sharing",
    "title": "Saving, and sharing work",
-   "facts": {},
+   "started": "2026-12-25T22:51:02.901Z",
    "checks": {
     "save": {
      "what": "Saves, and the change is on disk",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "on disk 10 s after the change, before the save was pressed; the save then said: not confirmed: C:\\Users\\josh52\\Mendix\\throwaway-11.17.1\\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (Save All has nothing it can save. A change made through the connection or the model service is on disk already; Studio Pro can still count an open document as unsaved and ask about it before a commit, which save-app.ps1 -ForCommit clears). Name it in your report as not confirmed and carry on; don't ask Josh to save",
+     "seconds": 47.8
     },
     "commit": {
      "what": "Commits and sends to the server, with Studio Pro's note on the commit",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed 87c6a2ac1b on main; pushed; main at 87c6a2ac1b; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 27
     },
     "pull": {
      "what": "Brings in a colleague's work",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "updated | pulled 1 commit(s); main at 1b11b19682; nothing pushed; Studio Pro note: yes | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined)",
+     "seconds": 20.5
     },
     "push": {
      "what": "Sends a commit made earlier",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "pushed through Studio Pro's connection (Push succeeded.) | pushed 1 commit(s) on main | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 9.2
     },
     "direct": {
      "what": "Whether Studio Pro commits and sends without its window is known",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "the suite's own commit: committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed 139f0480d4 on main; pushed; main at 139f0480d4; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 34.9
     },
     "route": {
      "what": "Claude's own commit, then push, over the connection, as the suite tells it to",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "the guard let both through; Committed successfully.; Push succeeded.; 85d22cb05f is on the server with Studio Pro's note (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 23.5
     }
-   }
+   },
+   "facts": {
+    "directCommit": true,
+    "directBy": "suite"
+   },
+   "finished": "2026-12-25T22:53:45.888Z",
+   "seconds": 206
   },
   "nanoflows": {
    "id": "nanoflows",
    "title": "Turning a microflow into a nanoflow and back",
-   "facts": {},
+   "started": "2026-12-25T22:54:37.755Z",
    "checks": {
     "there": {
      "what": "A microflow becomes a nanoflow",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (c91fded2-6c94-4fea-83e5-d22d981a3360); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 78.3
     },
     "back": {
      "what": "And a microflow again, with its steps",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "read back: MyFirstModule.ZZ_PV_Conv is a new microflow (95558437-d8e9-4b79-b27a-841e93791374); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed",
+     "seconds": 79.7
     }
-   }
+   },
+   "facts": {},
+   "finished": "2026-12-25T22:57:24.239Z",
+   "seconds": 218
   },
   "clash": {
    "id": "clash",
    "title": "Two people's changes at once",
-   "facts": {},
+   "started": "2026-12-25T22:58:07.803Z",
    "checks": {
     "combine": {
      "what": "Work on different things is put together and sent",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "committed, combined with the server's 1 commit(s) by rebase and pushed; main at e49c80e836; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 80.5
     },
     "clash": {
      "what": "Work on the same thing is caught: nothing is sent, the file is named, and my change is still here",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "REFUSED: CLASH: you and the server both changed mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (3639a04164) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push. | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined) | (the first try did nothing: REFUSED: Version Control > Commit* is disabled. Nothing was committed: put right what stopped it, then run the commit again.)",
+     "seconds": 124.7
     }
-   }
+   },
+   "facts": {},
+   "finished": "2026-12-25T23:01:37.461Z",
+   "seconds": 253
   },
   "together": {
    "id": "together",
    "title": "Two apps open at once",
-   "facts": {},
+   "started": "2026-12-25T23:02:24.831Z",
    "checks": {
     "beside": {
      "what": "The suite's own launcher opens a second app beside the first",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "the suite's launcher opened throwaway-11.17.1-b on port 8134",
+     "seconds": 41.5
     },
     "own": {
      "what": "Each keeps its own port and its own app",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "ports 7834 and 8134, each with its own app (which-app: PROVEN for both)",
+     "seconds": 5.1
     },
     "taken": {
      "what": "An app whose port is taken isn't opened, and both apps still answer as themselves",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "refused: port 7834 is already listening (pid 4, Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running). Close wha; both apps still answer as themselves",
+     "seconds": 5.1
     },
     "after": {
      "what": "The first still answers when the second is closed",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "closed: throwaway-11.17.1-b (Studio Pro pid 12780); lock present: False",
+     "seconds": 5.1
     },
     "first": {
      "what": "The second still answers, as itself, when the first is closed",
-     "result": "not run",
-     "said": "not reached in this run"
+     "result": "pass",
+     "said": "closed: throwaway-11.17.1 (Studio Pro pid 5832); lock present: False; throwaway-11.17.1-b still answers on port 8134, as itself",
+     "seconds": 48.6
     }
-   }
+   },
+   "facts": {
+    "sideBySide": true
+   },
+   "finished": "2026-12-25T23:04:23.030Z",
+   "seconds": 166
   }
  },
- "restored": "checkout, branches, remote and the app's own database are as found (d1d9602b); Studio Pro's built files are its own to rewrite"
+ "restored": "checkout, branches, remote and the app's own database are as found (d0a84b6f); Studio Pro's built files are its own to rewrite",
+ "finished": "2026-12-25T23:04:25.370Z"
 }
