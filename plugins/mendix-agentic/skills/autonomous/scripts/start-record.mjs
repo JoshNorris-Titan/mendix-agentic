@@ -15,8 +15,9 @@
 // Written whole or not at all (a temporary file, renamed). A record that can't be read is moved aside, never guessed at.
 // Usage: node start-record.mjs before|after    does nothing outside a hands-off run; silent when it worked
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeShared } from "../../../lib/shared-file.mjs";
@@ -24,8 +25,16 @@ import { writeShared } from "../../../lib/shared-file.mjs";
 export const ACTION = /^(javasource|javascriptsource)\/([^/]+)\/actions\/([^/]+)\.(java|js)$/i;
 export const git = (dir, args, opts = {}) => execFileSync("git", ["-C", dir, "--literal-pathspecs", "-c", "core.quotepath=off", ...args], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["pipe", "pipe", "pipe"], ...opts });
 const list = (s) => s.split("\0").filter(Boolean);
-// tracked action files that differ from the last commit
-export const changedFiles = (checkout) => list(git(checkout, ["diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD"])).filter((f) => ACTION.test(f));
+// Tracked action files that differ from the last commit. Read for real, through an index of their own: git's usual one trusts a
+// file's size and time, so a file it could never call unchanged (committed with other line ends than .gitattributes asks
+// for) would count as unchanged now and as changed once a start had written it.
+export function changedFiles(checkout) {
+  const index = path.join(os.tmpdir(), `mx-actions-${process.pid}-${randomUUID()}`), env = { ...process.env, GIT_INDEX_FILE: index };
+  try {
+    git(checkout, ["read-tree", "HEAD"], { env });
+    return list(git(checkout, ["diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD", "--", "javasource", "javascriptsource"], { env })).filter((f) => ACTION.test(f));
+  } finally { for (const f of [index, `${index}.lock`]) fs.rmSync(f, { force: true }); }
+}
 // the last commit's action files: Map file -> blob
 export const committed = (checkout) => new Map(list(git(checkout, ["ls-tree", "-r", "-z", "HEAD", "--", "javasource", "javascriptsource"])).map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t([\s\S]+)$/)).filter((m) => m && ACTION.test(m[2])).map((m) => [m[2], m[1]]));
 export const hash = (checkout, f) => { try { return createHash("sha256").update(fs.readFileSync(path.join(checkout, f))).digest("hex"); } catch (e) { if (e.code === "ENOENT") return "gone"; throw e; } };

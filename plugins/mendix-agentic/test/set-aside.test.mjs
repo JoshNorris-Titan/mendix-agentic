@@ -167,8 +167,8 @@ test("core.autocrlf=true, and names with spaces and other letters", async () => 
 });
 
 test("a file git shows as changed whatever is in the checkout is committed whole, and named", async () => {
-  // committed with CRLF, then declared text
-  const a = app(); a.put(JS("Far"), oldJs("Far", "return 1;").replace(/\n/g, "\r\n")); a.g("commit", "-qam", "crlf"); a.put(".gitattributes", "*.js text\n"); a.g("add", ".gitattributes"); a.g("commit", "-qm", "text");
+  // committed with CRLF, then declared text; an old file time, so that git's own index takes it for unchanged until it is written
+  const a = app(), old = new Date(Date.now() - 3600e3); a.put(JS("Far"), oldJs("Far", "return 1;").replace(/\n/g, "\r\n")); fs.utimesSync(path.join(a.dir, JS("Far")), old, old); a.g("commit", "-qam", "crlf"); a.put(".gitattributes", "*.js text\n"); a.g("add", ".gitattributes"); a.g("commit", "-qm", "text"); assert.deepEqual(a.changed(), []);
   start(a); const r = await setAside(a); assert.equal(r.files.length, 5); assert.match(r.lines[1], new RegExp(`${BOTH}\n.*Far\\.js$`));
 });
 
