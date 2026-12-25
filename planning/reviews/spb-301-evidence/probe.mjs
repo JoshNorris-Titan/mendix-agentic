@@ -4,11 +4,11 @@ const R = "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/
 const { Session, wait, AUTO, AUTHOR } = await import(u(`${R}/session.mjs`)), { Writer } = await import(u(`${R}/writer.mjs`)), { takeTurn, putBackLeft, baselineFile } = await import(u(`${R}/turn.mjs`));
 const [v, steps] = process.argv.slice(2), s = new Session(v), t0 = Date.now(), lines = [], out = path.join(import.meta.dirname, `${path.basename(steps, ".mjs")}-${v}.txt`);
 const say = (m) => { const l = `${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s ${m}`; console.log(l); lines.push(l); fs.writeFileSync(out, lines.join("\n") + "\n"); };
-takeTurn(s, (m) => { console.error(m); process.exit(1); }); await putBackLeft(s);
+const ui = (d) => { const r = s.ps(path.join(import.meta.dirname, "ui-step.ps1"), ["-Mpr", s.mpr, "-Do", d], 200); say(`ui ${d}${r.status ? ` (exit ${r.status})` : ""}\n${r.out}`); return r.out; };
+takeTurn(s, (m) => { console.error(m); process.exit(1); }); if (s.isOpen()) ui("settle"); await putBackLeft(s);
 const base = s.baseline(); fs.writeFileSync(baselineFile(s), JSON.stringify(base));
 // which files under mprcontents hold this text (names and texts are stored plain in the unit files)
 const has = (text) => { const b = Buffer.from(text), hit = []; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { try { if (fs.readFileSync(p).includes(b)) hit.push(`${path.relative(path.join(s.dir, "mprcontents"), p)} ${new Date(fs.statSync(p).mtimeMs).toISOString().slice(11, 23)}`); } catch {} } } }; walk(path.join(s.dir, "mprcontents")); return hit; };
-const ui = (d) => { const r = s.ps(path.join(import.meta.dirname, "ui-step.ps1"), ["-Mpr", s.mpr, "-Do", d], 200); say(`ui ${d}${r.status ? ` (exit ${r.status})` : ""}\n${r.out}`); return r.out; };
 const F = "MyFirstModule.SUB_Number_Double", G = "MyFirstModule.SUB_Order_Target";
 const unit = async (name = F, type = "Microflows$Microflow") => s.model.get((await s.model.list(type)).find((x) => x.$QualifiedName === name).$ID);
 // what git sees changed, as a developer's commit would hold it
@@ -20,5 +20,5 @@ const save = () => { const r = s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.
 let bad = 0;
 try { say(`${v} opened in ${await s.open()} s; tools: ${s.names.join(", ")}`); await (await import(u(path.resolve(steps)))).default({ s, w: new Writer(s), ui, say, change, flow, git, disk, save, has, unit, wait, F, G, AUTO, AUTHOR }); }
 catch (e) { bad = 1; say(`STOPPED ${e.stack}`); }
-finally { try { say(s.close().split("\n").slice(-2).join(" | ")); say(await s.restore(base)); s.portBack(); fs.rmSync(baselineFile(s)); } catch (e) { bad = 1; say(`NOT PUT BACK ${e.message}`); } }
+finally { try { if (s.isOpen()) ui("settle"); say(s.close().split("\n").slice(-2).join(" | ")); say(await s.restore(base)); s.portBack(); fs.rmSync(baselineFile(s)); } catch (e) { bad = 1; say(`NOT PUT BACK ${e.message}`); } }
 process.exit(bad);

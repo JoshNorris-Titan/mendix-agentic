@@ -1,0 +1,19 @@
+  48s 11.12.2 opened in 47 s; tools: pg_read_page, pg_patch_page, search_mendix_knowledge_base, read_skill, glob, read_file, write_file, install_marketplace_module, ped_read_document, ped_get_schema, ped_create_document, ped_create_module, ped_update_document, ped_check_errors, ped_find_document, ped_list_folder, list_modules
+  51s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  61s connection write, before a save: NOT on disk after 8 s
+  66s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr (studiopro pid 13800) at 05:55:38 by File > Save All
+  66s after it: ON DISK (1a\84\1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit 11:55:38.099; now 11:55:38.990)
+  92s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr wasn't saved because File > Save All is greyed out and nothing is unsaved (Studio Pro's commit, cancelled, asked about no document). Name it in your report as not confirmed and carry on; don't ask Josh to save
+  93s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:56:05.208; now 11:56:06.065)
+ 119s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr (studiopro pid 13800) at 05:56:10 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+ 132s ui asks
+NOT ASKED (Sign In)
+ 136s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 138s ui settle
+
+ 143s closing: throwaway-11.12.2, Studio Pro pid 13800 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.2 (Studio Pro pid 13800); lock present: False
+ 145s checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite

@@ -1,23 +1,18 @@
-  51s 11.17.0 opened in 50 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
-  72s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:48:10.032; now 11:48:10.381)
- 113s sign-in boxes declined: 0
- 113s vc_commit: {"ok":false,"text":"Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout."}
+  53s 11.17.0 opened in 49 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  73s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:52:37.555; now 11:52:37.769)
+ 119s sign-in boxes declined: 0
+ 119s vc_commit: {"ok":false,"text":"UNSAVED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Save the app first (save-app.ps1 -ForCommit), then run this again"}
       HEAD: cb75a64 Test app for Studio Pro 11.17.0 (SPB-255)
- 116s ui look
+ 122s ui look
 tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
-  window: Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
- 119s save-app.ps1 -ForCommit exit 1: Studio Pro has a dialog open (Question); close it, then save again
-At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a49de58d19d55d5f7\plugins\mendix-agentic\
-skills\autonomous\scripts\save-app.ps1:39 char:22
-+ ... en.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')) ...
-+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    + CategoryInfo          : OperationStopped: (Studio Pro has ...then save again:String) [], RuntimeException
-    + FullyQualifiedErrorId : Studio Pro has a dialog open (Question); close it, then save again
- 164s sign-in boxes declined: 0
- 164s vc_commit: {"ok":false,"timedOut":true,"text":"tools/call: {\"code\":-32000,\"message\":\"Request timed out\"}"}
-      HEAD: cb75a64 Test app for Studio Pro 11.17.0 (SPB-255)
- 184s HEAD: cb75a64 Test app for Studio Pro 11.17.0 (SPB-255); it holds: Throwaway.mpr, mprcontents/00/88/0088e865-5eb6-4fb0-9d57-26470cc4dff3.mxunit, mprcontents/03/e4/03e4dd2e-1e32-495c-b3db-5c0520151bf9.mxunit, mprcontents/05/c7/05c7d817-fc0b-428c-b7c5-15e256d24b9e.mxunit, mprcontents/0a/3c/0a3cd5b7-3ddd-487d-8580-fdfbf595f580.mxunit, mprcontents/0b/cd/0bcd7b69-9ef7-4078-ad18-96ea6ccc362e.mxunit, mprcontents/0f/e2/0fe267bd-ae32-4e51-8b99-a451359a2acf.mxunit, mprcont
- 185s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
- 190s NOT PUT BACK close-app: closing: throwaway-11.17.0, Studio Pro pid 6460 [Throwaway (Main line ('main'), private server, Git)]
-NOT closed: Studio Pro pid 6460 already shows another window (Question); answer it in Studio Pro first
-NOT answered: 2 windows are open
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 143s save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (studiopro pid 19776) at 05:53:29 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+ 159s sign-in boxes declined: 2
+ 160s vc_commit: {"ok":true,"text":"Committed successfully."}
+      HEAD: 67a97b0 spb-301 probe
+ 180s HEAD: 67a97b0 spb-301 probe; it holds: .gitignore, Throwaway.mpr, mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 180s git: clean
+ 182s ui settle
+
+ 187s closing: throwaway-11.17.0, Studio Pro pid 19776 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 19776); lock present: False
+ 188s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
