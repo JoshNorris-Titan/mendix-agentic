@@ -350,3 +350,13 @@ Changelog lines that change:
 ### 2026-12-25 12:55Z: the hands-off proof's `--out-of-date` reviewed and merged
 - Fresh review: 0 high, 2 medium, 4 low; all fixed: every rewritten file needs its copy in the set-aside folder, the switch lives in the run's record and `settle` refuses a pass without the check, a start that rewrites no action file ends before the paid sessions, other changed files are committed apart. 41 tests pass; the 11.12.2 run's own files read "50 of the 50".
 - All 16 final runs: `prove-hands-off.mjs <v> --out-of-date`, once SPB-301 is merged. Recipe (`new-studio-pro-release.md`) says so too.
+
+### 2026-12-25 14:20Z: SPB-258 proven on a real project; SPB-301 round 2 and SPB-302 together on `spb-302-main-window`
+- **SPB-258 criterion 4 met:** Talon Scheduler copy (`~/Mendix/talon-1118-proof`, bare remote beside it) 11.15.0 to 11.18.0: 0 new errors, opened, read, written, converted, committed, pushed, run, 56 of 56 unit tests; real checkout unchanged. Evidence `spb-258-evidence/real-project/`. A clone doesn't hold private constants. The conversion rewrote 484 of 635 model files: merge branches first.
+- 6a52925a (branch `worktree-agent-a8b840d07aa5cf7e6`): `upgrade.mjs ready` says how much is rewritten and which branches aren't merged. Review: 8 findings, sent back to a8b840d07aa5cf7e6.
+- **SPB-302** (new, mine): a mouse hint was taken for the main window. `main-window.ps1` overrides MainWindowHandle and CloseMainWindow for studiopro (72ef8f39, 86c401c1). First review: the close paths had it too, two of them then force-stop; fixed.
+- **SPB-301 round 2** 7dfd9d28: narrowed (only `save-app.ps1 -ForCommit` opens Commit), all findings fixed, real Commit window seen live on 11.12.6 and 11.17.0. Changelog fragment: "A document open in Studio Pro and changed by a suite script no longer blocks a commit (SPB-301) ... `save-app.ps1 -ForCommit` clears that ... A hands-off run does it before the review is recorded green. Closing the app answers Save and names the documents, and a park keeps copies ... Nothing to do in a project."
+- SPB-302 fragment: "A mouse hint in Studio Pro is no longer taken for its main window: a save was refused with 'Studio Pro has a dialog open', and a request to close could go to the hint, after which it was stopped by force."
+- Merged together as 81d5b80c in worktree `main-window`; fresh review and whole suite running (`scratchpad/suite-301/`). Then: merge, all 16 hands-off runs.
+- SPB-303 (revive.mjs answers Save) filed; SPB-300 has the finding that 11.18.0's vc_commit takes an app with errors.
+- For Josh's final report: SPB-301's agent printed Titan Time's local model-service token (127.0.0.1 only) into its own transcript; it changes at the next launch of that Studio Pro.
