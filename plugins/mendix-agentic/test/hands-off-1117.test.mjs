@@ -38,9 +38,9 @@ test("live: Clear-AppUrl removes the file, and is quiet when there is none", { s
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
-test("11.17.0 is a proven version for hands-off runs, beside 11.12.6 and 11.12.2", () => {
-  assert.deepEqual(versionsWith("handsOff"), ["11.12.2", "11.12.6", "11.17.0"]);
-  assert.equal(fact("11.15.0", "handsOff"), false, "11.15 stays unproven");
+test("hands-off runs are proven on all 16 versions, each by its own run (SPB-261), and on no other", () => {
+  assert.deepEqual(versionsWith("handsOff"), ["11.12.2", "11.12.3", "11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"]);
+  assert.equal(fact("11.18.99", "handsOff"), null, "a version with no row isn't proven");
   assert.match(read("config.mjs"), /proven: fact\(version, "handsOff"\) === true/);
 });
 

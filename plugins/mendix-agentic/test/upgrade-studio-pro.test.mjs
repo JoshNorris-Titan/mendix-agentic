@@ -80,7 +80,10 @@ test("the branches not merged: newest first, one that is pushed once, and what g
 
 test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
   const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
-  assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);
+  assert.deepEqual(know("11.12.6", "11.15.0"), []);
+  // hands-off runs are proven on every row since SPB-261, so a row that lacks them, as a new release's does at first, is played by one
+  const row = VERSIONS["11.15.0"], proven = row.handsOff;
+  try { row.handsOff = null; const k = know("11.12.6", "11.15.0"); assert.equal(k.length, 1); assert.match(k[0], /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/); } finally { row.handsOff = proven; }
   // Every fact in the table is one or the other: something the suite can do, with its line and its values from least to most,
   // or only how a thing is asked. A new fact, or a new value of one, has to be put here, and in LOST when it can be lost.
   const YES = [null, false, true], words = {

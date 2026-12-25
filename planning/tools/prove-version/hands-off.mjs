@@ -292,12 +292,29 @@ export function moved(dir) {
   const text = (c) => (typeof c === "string" ? c : (c ?? []).map((x) => x.text ?? "").join("\n"));
   return [...new Set(logs.flatMap((log) => (read(path.join(dir, log)) ?? "").split("\n").filter((l) => l.includes("MOVED: ")).flatMap((l) => { try { const m = JSON.parse(l), c = m.message?.content; return m.type === "user" && Array.isArray(c) ? c.filter((x) => x.type === "tool_result").flatMap((x) => text(x.content).match(/^MOVED: .*/gm) ?? []) : []; } catch { return []; } })))];
 }
+// the commands of a shell line or script: split where the shell would, not inside quotes or a comment (a heredoc's text isn't told apart)
+function commandsIn(text) {
+  const out = [""], t = text.replace(/[\\`]\r?\n/g, " "); let quote = null;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c === quote) quote = null; out[out.length - 1] += c; continue; }
+    if (c === "#" && (i === 0 || /\s/.test(t[i - 1]))) { while (i + 1 < t.length && t[i + 1] !== "\n") i++; continue; }
+    if (c === '"' || c === "'") quote = c;
+    if (/[;\n|]/.test(c) || (c === "&" && t[i + 1] === "&")) { out.push(""); if (t[i + 1] === c) i++; continue; }
+    out[out.length - 1] += c;
+  }
+  return out;
+}
 // What the suite's test script printed for the new test: from the output of a command that ran it to see that test fail, never
 // from what a session wrote or from a command that only prints a file.
 export function ranRed(command) {
   const set = new Map([...command.matchAll(/(?:^|[\s;])\$?(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;"']+))/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4]]));
   const full = command.replace(/\$(?:\{(\w+)\}|(\w+))/g, (all, a, b) => set.get(a ?? b) ?? all);
-  return full.split(/\r?\n|;|&&|\|\|?/).some((x) => new RegExp(`^[\\s(&]*(?:time\\s+(?:-p\\s+)?)?(?:\\w+=\\S*\\s+)*node(?:\\.exe)?\\s+(?:"[^"]*[\\\\/]run-unit-tests\\.mjs"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s"']*run-unit-tests\\.mjs)\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`).test(x));
+  // what may stand before node: a block, a test, a setting, a timer, a capture
+  const before = "(?:[{(!&]\\s*|(?:if|env|command|time(?:\\s+-p)?|timeout(?:\\s+-\\S+)*\\s+\\d+\\w?)\\s+|\\w+=\"?\\$\\(\\s*|\\w+=(?:\"[^\"]*\"|'[^']*'|[^\\s\"']*)\\s+)*";
+  const node = "(?:\"(?:[^\"]*[\\\\/])?node(?:\\.exe)?\"|(?:[^\\s\"']*[\\\\/])?node(?:\\.exe)?)(?:\\s+--[\\w-]+(?:=\\S+)?)*\\s+", script = "(?:\"[^\"]*[\\\\/]run-unit-tests\\.mjs\"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s\"']*run-unit-tests\\.mjs)";
+  const run = new RegExp(`^\\s*${before}${node}${script}\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`);
+  return commandsIn(full).some((x) => run.test(x));
 }
 export function shownRed(dir) {
   let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")); } catch {}
@@ -358,7 +375,7 @@ export function earlierTries(prev, dir, ticket) {
 export function report(run) {
   const c = Object.values(run.checks ?? {}), cell = (t) => String(t ?? "").replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400);
   return [`# Studio Pro ${run.version}: a ticket with no person`, "", `**${run.unclean ? "Not a clean pass" : run.result === "pass" ? "Pass" : "Fail"}.** ${run.unclean ? cell(run.unclean) : run.result === "pass" ? "From the plan to a pushed ticket branch." : `What stopped it: ${cell(run.stopped)}`}`, "",
-    `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}${run.outOfDate ? ", with the files Studio Pro generates left out of date (--out-of-date)" : ""}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "has no row for this version"}; this run doesn't change it.`,
+    `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}${run.outOfDate ? ", with the files Studio Pro generates left out of date (--out-of-date)" : ""}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "doesn't say yet whether hands-off works here"}; this run doesn't change it.`,
     "", `${run.approved ? `Approve was pressed by this command at ${run.approved}, on the suite's own review page, not by a person: the approval in the plan says so.` : "No plan was approved in this run, by this command or by a person."}${c.length ? " What was found is read from the app's remote, a fresh copy of the branch, the files the suite's scripts wrote and the sessions' logs of what they ran, not from what a session said about it. That catches a session that is wrong, not one set on faking a run." : " Nothing was checked: the run didn't get that far."}`, "",
     ...(run.regenerated ? [`Before the ticket, the app was started once: Studio Pro rewrote ${run.regenerated.count} of its files${run.regenerated.count ? ` (${fewOf(run.regenerated.first, run.regenerated.count)}), ${run.regenerated.left ? "put back as they were, so that it does so again during the ticket" : `committed apart as ${run.regenerated.commit}, before the commit the ticket starts from`}` : ""}.`, ""] : []),
     ...(c.length ? ["| Check | Result | What was found |", "|---|---|---|", ...c.map((x) => `| ${x.what} | ${x.result === "pass" ? "pass" : `**${x.result}**`} | ${cell(x.said)} |`), ""] : []),

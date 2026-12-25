@@ -37,22 +37,22 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   whether a commit over the connection goes through over errors isn't known, on 11.17.0 to 11.18.0 either (SPB-300). On 11.15.0 two earlier tries also ran
   past the connection's 30 s limit behind a Sign In box nobody had answered (SPB-069).
 - **Side by side** was shown in two ways. 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049): either app closed, and the port setting changed
-  under a running Studio Pro. The others: two test apps open, each answering as itself on its own port, and only the second closed. On 11.12.2, 11.12.4,
-  11.14.0 and 11.17.1 the suite's own launcher opened the second, and refused a third that names the first's port, with both
-  still answering as themselves (SPB-261, `version-runs/<version>-together.md`); on the rest the proof's own opener opened it.
-  The second Studio Pro showed its Crash Report box once in two tries on 11.17.1, with no crash in its log. It answers over its connection
+  under a running Studio Pro. On all 16 (2026-12-25): the suite's own launcher opened a second test app, and refused a third that names the first's port, with both
+  still answering as themselves; then either was closed with the other still answering (`version-runs/<version>.md`, or its `-screen.md`).
+  The second Studio Pro has shown its Crash Report box on 11.17.1 (one try in three) and 11.18.0, with no crash in 11.17.1's log. It answers over its connection
   all the same, but can't be closed from outside until the box is closed; Send Report isn't needed.
-- **Hands-off on 11.12.2** is on from a copy of Titan Time. Its run on the test app (`version-runs/11.12.2-hands-off.md`) went to the end but
-  isn't a clean pass: the commit also held 50 generated Marketplace files (SPB-299).
+- **Hands-off runs** passed on all 16 (2026-12-25, `version-runs/<version>-hands-off.md`): one small ticket, a flow and its unit test, from the
+  plan to a pushed branch in 10 to 13 minutes. Studio Pro rewrote 50 generated files as the app started, and none got into a commit
+  (SPB-299). The commit goes through git there. Not shown: a bigger ticket, a screen change, an app with its whole model in one file.
 - **Failed first, passed on a rerun:** turning a microflow into a nanoflow on 11.16.0 (`spb-259-evidence/nanoflows-with-spb-292.md`),
   and the clean check after making a layout on 11.16.1 (`spb-259-evidence/11.16.1-design.md`).
 - **Retiring a rule** as a whole (`[false()]` plus the corrected copy) was tried on 11.12.2 only; on 11.12.3 and 11.13.0 each change it is made of was.
 - **Screen steps** (running the app and its tests, commit, pull, push, two people's changes, a flow to a nanoflow and back,
   two apps open) pass on 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.1 and 11.17.1.
-- **Not tried on any version added here:** a hands-off run, and the Marketplace update.
+- **Not tried on any version added here:** the Marketplace update.
 - **A busy port on 11.13 and later** (Studio Pro then picks another one itself, says Mendix's 11.13.0 release note): `test/busy-port.test.mjs` shows with two
   stand-in apps that the launch refuses or says WRONG, and that a session's write to the other app is refused. The refusal
-  has been seen with real Studio Pros too, on 11.12.2, 11.12.4, 11.14.0 and 11.17.1 (SPB-261); the move hasn't. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
+  has been seen with real Studio Pros too, on all 16 (SPB-261); the move hasn't. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
 
 ## Studio Pro 11.18.0: the version proof's own test app (SPB-258, 2026-12-23)
 
