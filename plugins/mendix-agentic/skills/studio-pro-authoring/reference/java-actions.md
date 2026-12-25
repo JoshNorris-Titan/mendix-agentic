@@ -47,7 +47,8 @@ definition goes back to step 1.
   Until then the file on disk can disagree with the model `(seen on 11.12.2; re-check)`.
 - **The first start of the app each time Studio Pro is opened rewrites the action files that are out of date in the
   checkout**, nothing asked, on the same version too, until the rewritten ones are committed: the text around the hand-written code
-  only (`tested-limits.md`, *Action files a start rewrites*). Don't put them back while that Studio Pro is open.
+  only (`tested-limits.md`, *Action files a start rewrites*). Don't put them back while that Studio Pro is open. Before that start `compile_java`
+  can fail over those files alone (`cannot find symbol` in a module nobody touched): start the app once, then compile.
 - JavaScript actions: `/jsactions/<module, lowercase>/actions/<ActionName>.js`, readable and
   writable with the connection's `read_file` / `write_file`.
 - JARs land in `vendorlib` after Studio Pro syncs dependencies. Pin a library to the version the
