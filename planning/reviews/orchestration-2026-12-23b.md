@@ -240,3 +240,24 @@ Changelog fragment, replacing the earlier one:
 **SPB-258 convert back, review 2:** 0 high, 4 medium, 6 low; sent back as the last, small round. Must be fixed before the merge: a retry could send Esc to one of Studio Pro's own dialogs and lose what was in it. After it reports: rerun `review-258d/probe.ps1` myself, check the queue log, merge.
 
 **SPB-299 review 2:** 2 high, 4 medium, 4 low; not merged, sent back with a different rule. Judging by the text who changed a file can't work: a ticket's own removal outside the marks was undone, and text Studio Pro dropped from a ticket's file was lost unnamed. New rule: record each action file before and after every app start; set aside only a file that equalled the last commit, was changed by a start and is untouched since. No record means commit it whole and name it. A rerun after a failed push should push the commit. After it reports: one more fresh review (the design changed), then merge.
+
+## Version rows round 3 reported: 77c37ae2, clean, not merged; last fresh review running
+All 13 findings dealt with. Live: `together` through the suite's own launcher, with the taken-port refusal, 4 pass on 11.12.2, 11.12.4, 11.14.0 and 11.17.1; both deliberate breaks noticed; 11.17.1's own direct commit reached the server. So `sideBySide` is true on all 16 (SPB-261's live proof) and `directCommit` is true on 11.17.1. One fail on the way: a Crash Report box on the second 11.17.1; the proof tool now closes it, and the rerun passed.
+Not shown live: Claude's own `vc_commit` call through the guard on 11.17.1; closing the first app while the second stays open, on the versions other than 11.12.6, 11.15.0 and 11.17.0.
+The full reruns' `sharing` part also tries the direct commit on 11.15.0, 11.16.0 and 11.16.1.
+
+Suite changelog fragment, replacing the earlier ones:
+> **What a project must do:** nothing. On 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until it is saved; the suite says so after each write and saves it.
+>
+> **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-259, SPB-260, SPB-261).** New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1 and 11.17.1, each by its own run. They no longer take the careful route for everything: the suite knows how each one saves, checks errors, takes access rules and takes a new microflow. Two apps can now be open side by side on all 16, 11.12.2 included. On 11.17.1 commits and pushes go over the connection with no window, as on 11.17.0 and 11.18.0. On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. On 11.16.0 and 11.16.1 Claude can make a Java action and compile it. Hands-off runs and Marketplace updates aren't proven on the new versions, so they stay off there. `tested-limits.md` has the table by version.
+>
+> **Fixed:** the check before a Studio Pro upgrade called a supported version "not proven" when two apps side by side hadn't been shown on it. It now says, a line each, what works on the project's version and isn't proven on the new one: hands-off runs, committing without a window, two apps side by side.
+>
+> **Changed:** the skills' error-check instructions go by what the connection takes (`filters`, `documents` or a script), so they hold on every supported version, not only 11.12 and 11.15.
+
+Tickets to file:
+- The Crash Report box on a second 11.17.1: why, and `close-app.ps1`/`vc.mjs` don't close it, so it could stop a session.
+- 11.16 Java: changing a definition, and one with parameters; then the starter's Java steps could go over the connection.
+- `lib/mpr-settle.mjs`: its 8 s wait against a 12 s write seen once on 11.16.0.
+- Upgrade check: also say when Marketplace updates aren't proven on the target.
+- Unexplained fails: 11.12.6 `clash/combine`, 11.17.0 `nanoflows/there`, 11.18.0 `nanoflows/back` (the full reruns may clear them).
