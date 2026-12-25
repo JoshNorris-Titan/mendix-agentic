@@ -389,3 +389,8 @@ Changelog lines that change:
 - Reruns of 11.12.3 and 11.12.4 pass on e3b7265b. Results in `version-runs/`; rows on; fresh review of the rows: 9 findings, all fixed (ca832c31).
 - Running from `main-check` (eb56670e, don't touch): `prove-version` 11.12.2 and 11.12.6 (`scratchpad/final-prove/`), whole suite (`scratchpad/final-suite/`). SPB-262's agent follows the guide for 11.17.1 in its own worktree; it renames the old test app to `throwaway-11.17.1-before-262`.
 - Release-notes review running on `planning/drafts/changelog-next-release.md`.
+
+**2026-12-25 21:20Z.** Whole version checks on eb56670e: 11.12.2 67 pass / 0 fail / 11 not possible, 11.12.6 70 / 0 / 8
+(`version-runs/*-final.*`, SPB-257 criterion 4). Whole test suite on eb56670e: starter 24/24, tools 174/174, plugin 1783 of 1792 with
+2 fails, both speed limits (`nested-sign-in` 3000 elements 635 ms a look; `screen-demo-present` nodeProcesses 14 ticks); rerun alone queued.
+`convert-ui-search` still queued for the screen. Waiting on: SPB-303's agent (has the screen), SPB-262's agent (next).
