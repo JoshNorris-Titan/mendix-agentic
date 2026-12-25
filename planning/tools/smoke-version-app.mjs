@@ -77,5 +77,5 @@ for (const v of versions) {
   else if (!keep && rec.openSeconds) { const c = ps("close-app.ps1", app); rec.closed = c.status === 0 ? true : (c.stderr || c.stdout).trim(); }
   fs.writeFileSync(path.join(out, `${v}.json`), JSON.stringify(rec, null, 1));
   if (rec.error || !rec.clean || (!keep && rec.closed !== true)) process.exitCode = 1;
-  console.log(`${v}: ${rec.error ? `FAILED ${rec.error}` : `opened in ${rec.openSeconds} s, ${rec.tools.length} tools, ${rec.clean ? (own ? "no Java errors" : "clean") : `CHECK ${JSON.stringify([rec.javaErrors, rec.checks]).slice(0, 500)}`}${rec.pane ? `, pane ${rec.pane.counts.join(", ")}${rec.pane.settled ? "" : " NOT SETTLED"}` : ""}`}; closed ${rec.closed}`);
+  console.log(`${v}: ${rec.error ? `FAILED ${rec.error}` : `opened in ${rec.openSeconds} s, ${rec.tools.length} tools, ${rec.clean ? (own ? "no Java errors" : "clean") : `CHECK ${JSON.stringify([rec.javaErrors, rec.checks]).slice(0, 500)}`}${rec.pane ? `, pane ${rec.pane.counts.join(", ")}${rec.pane.settled ? "" : " NOT SETTLED"}${rec.pane.checked ? "" : " (its Check now button wasn't found, so not a result: run it again)"}` : ""}`}; closed ${rec.closed}`);
 }

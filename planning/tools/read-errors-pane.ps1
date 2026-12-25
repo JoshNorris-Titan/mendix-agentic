@@ -17,7 +17,9 @@ try {
   if (-not $tab) { throw "no Errors tab in the window after $WaitSeconds s" }
   Click-At $p $tab
   # ask for a check, so a count read before the first one has run can't pass for a result
-  $go = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::Button) (Cond $AE::NameProperty 'Check now')) 'Check now' -First
+  # (the pane can still be drawing after the click on its tab: 11.17.1, SPB-262)
+  $look = (Get-Date).AddSeconds(20)
+  do { $go = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::Button) (Cond $AE::NameProperty 'Check now')) 'Check now' -First; if (-not $go) { Start-Sleep -Seconds 1 } } until ($go -or (Get-Date) -gt $look)
   if ($go) { Click-At $p $go; $out.checked = $true }
   $last = $null; $same = 0; $clicks = 1
   do {

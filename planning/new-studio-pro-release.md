@@ -20,6 +20,7 @@ refreshed once a day, and says when that answer is over a week old; the command 
 
 - A new release is **a ticket, not an automatic install**: `node .claude/skills/ticket/ticket.js new --title "Prove and support
   Studio Pro 11.19.0" --type story --priority P2 --epic SPB-253`. One ticket may cover several patches. SPB-259 is a model for its criteria.
+  Then `node .claude/skills/ticket/ticket.js set <ticket> status=in-progress`.
 - Read the release notes, `https://docs.mendix.com/releasenotes/studio-pro/11.19/`, and note in the ticket anything about Maia, MCP,
   version control, `mx`, Java, sign-in, saving or security, and every known issue that would stop a project upgrading.
 - **12.x** is outside this recipe and SPB-253. The command mentions it once it exists; it gets a ticket of its own.
@@ -58,7 +59,8 @@ showed "Eclipse Adoptium 25 (x64) failed; code 1603" because that Java was alrea
 screen and `install.log`; don't stop the installer half way. Afterwards delete `$dir`, and note in the ticket anything else it
 added (11.18.0 brought the Mendix CLI) and whether the Java folders in `C:\Program Files\Eclipse Adoptium` changed.
 
-**Done when** the exit code is 0 and `C:\Program Files\Mendix\11.19.0\modeler\mx.exe` runs.
+**Done when** the installer's exit code is 0 and `C:\Program Files\Mendix\11.19.0\modeler\mx.exe --help` prints its list of commands (its own
+exit code is 1 for `--help`, on a good install too).
 
 ## 2. Make its test app
 
@@ -79,6 +81,7 @@ reads the errors through the connection and in Studio Pro's Errors pane (it take
 - **"needs to be converted" on first open**, though it was just converted (11.16.0 and 11.16.1 did this): open it with
   `powershell -File planning\tools\open-app.ps1 -App throwaway-11.19.0`, choose *Convert in-place*, close it, commit in
   `~/Mendix/throwaway-11.19.0`, push to its own `origin`, and run the smoke test again. Note it for the upgrade skill.
+- **`CHECK` though every count is 0 errors:** the line says why (`NOT SETTLED`, or the *Check now* button wasn't found). Nothing was learnt; run it again.
 - **CE6208 or CE9803** is a wrong Java path in that version's own settings, not the app (SPB-202, SPB-216).
 - **A Sign In box:** *Cancel* or *Sign In Later*. Never type in it.
 - **Starting again:** `make-version-app.mjs` never replaces an app. Close it, look at the folder and its `-remote.git`, delete both, and run it again.
@@ -87,16 +90,18 @@ reads the errors through the connection and in Studio Pro's Errors pane (it take
 
 **Done when** the smoke test ends `clean`, `pane 0 Errors`, `closed true`, exit 0.
 
-## 3. Compare it with the newest proven version
+## 3. Compare it with the nearest proven version
 
-Before the long run, so its answers are read knowing what changed. `planning/reviews/spb-255-evidence/` has every earlier version's tool list:
+Before the long run, so its answers are read knowing what changed. Compare with the version just below it in number (for a patch, the one it
+patches), and with the newest one too when that is another. `planning/reviews/spb-255-evidence/` has the tool lists up to 11.18.0, a later version's
+is in its own ticket's evidence:
 
 ```
 git diff --no-index planning/reviews/spb-255-evidence/11.18.0.tools.json planning/reviews/<ticket>-evidence/11.19.0.tools.json
 ```
 
 - **A new or renamed tool, command or handler** must be sorted into read or write before anything runs: `lib/lisp.mjs`
-  (`READ_COMMANDS`, `WRITE_COMMANDS`) and `hooks/guard-handlers.mjs`. An unsorted write could skip the restore point and the error check.
+  (`READ_COMMANDS`, `WRITE_COMMANDS`) and `lib/handlers.mjs` (`KIND`). An unsorted write could skip the restore point and the error check.
 - **A kind of connection that is neither `ped_*` tools nor one script tool** is a bigger job. Split the ticket.
 - Compare `mx --help` and `mx <command> --help` for `check`, `convert` and `module-import` between the two versions.
 
