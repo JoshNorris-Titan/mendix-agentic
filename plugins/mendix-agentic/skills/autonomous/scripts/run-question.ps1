@@ -9,6 +9,8 @@
 # Usage: powershell -NoProfile -File run-question.ps1 -Mpr <full path to the .mpr>
 param([Parameter(Mandatory = $true)][string]$Mpr)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'ui.ps1')
+try {   # ui.ps1 took the input lock as it loaded, or refused; the finally at the end releases it
 function Get-RunQuestion($p) { Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Question' } | Select-Object -First 1 }
 function Answer-RunQuestion($p) {
   $q = Get-RunQuestion $p
@@ -22,10 +24,7 @@ function Answer-RunQuestion($p) {
   if ($open) { return "ASKED: Studio Pro asks to save $docs before it runs the app, and its question couldn't be answered$why. It is still open in Studio Pro: press Save and continue there" }
   "SAVED: Studio Pro asked to save $docs before it ran the app; answered Save and continue"
 }
-try {
-  . (Join-Path $PSScriptRoot 'ui.ps1')   # takes the input lock, or refuses while another agent holds it
-  $said = Answer-RunQuestion (Get-MprStudioPro $Mpr)
-  if ($said) { [Console]::Out.WriteLine(($said -replace '\s+', ' ')) }
-} catch { [Console]::Out.WriteLine("couldn't look for a question in Studio Pro: $("$($_.Exception.Message)" -replace '\s+', ' ')"); exit 1 }
-finally { if (Get-Command Exit-UiInputLock -ErrorAction SilentlyContinue) { Exit-UiInputLock } }
-exit 0
+$said = Answer-RunQuestion (Get-MprStudioPro $Mpr)
+if ($said) { [Console]::Out.WriteLine(($said -replace '\s+', ' ')) }
+} catch { [Console]::Out.WriteLine("couldn't look for a question in Studio Pro: $("$($_.Exception.Message)" -replace '\s+', ' ')"); exit 1
+} finally { Exit-UiInputLock }   # release the input lock however the script ends

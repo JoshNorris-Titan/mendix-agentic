@@ -185,7 +185,7 @@ function remember(url) {
 function answered() {
   if (process.platform !== "win32" || !checkout || !project.mpr || port !== Number(project.mcpPort)) return false;
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dirname(RUN_APP_PS1), "run-question.ps1"), "-Mpr", resolve(checkout, project.mpr)], { encoding: "utf8", windowsHide: true, timeout: 120000 });
-  const said = String(r.stdout ?? "").trim();
+  const said = `${r.stdout ?? ""}`.trim() || `${r.stderr ?? ""}`.trim().split(/\r?\n/)[0];   // the input lock's refusal comes on stderr
   if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return false; }
   if (said.startsWith("ASKED:")) stop(1, said);
   if (said) say(said);
