@@ -1,0 +1,60 @@
+01:12:15 Studio Pro 11.18.0 opened in 97 s
+01:12:36 
+##### open (exit 0)
+opened by Edit > Preferences*
+windows of Studio Pro's own: 1
+'Preferences' handle 82248724 [0,60 850x788]
+   ControlType.CheckBox 'Enable autosave' toggle=Off length=0
+   ControlType.CheckBox 'Keep active document selected in the App Explorer' toggle=On length=0
+   ControlType.ComboBox '' toggle=Indeterminate length=0
+   ControlType.Edit '' toggle=Indeterminate length=2
+   ControlType.CheckBox 'Highlight shown errors and warnings in the editor' toggle=On length=0
+   ControlType.Edit '' toggle=Indeterminate length=22
+01:12:40 
+##### convert-ui.ps1 (exit 1)
+Not converting: Studio Pro's own window 'Preferences' is open; it was left as it is, deal with it there first
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a0fd49243180c5dbe\plugins\mendix-agentic\
+skills\autonomous\scripts\convert-ui.ps1:455 char:13
++ if ($own) { throw "Not converting: Studio Pro's own window '$own' is  ...
++             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Not converting:... it there first:String) [], RuntimeException
+    + FullyQualifiedErrorId : Not converting: Studio Pro's own window 'Preferences' is open; it was left as it is, dea 
+   l with it there first
+01:12:44 
+##### look (exit 0)
+windows of Studio Pro's own: 1
+'Preferences' handle 82248724 [0,60 850x788]
+   ControlType.CheckBox 'Enable autosave' toggle=Off length=0
+   ControlType.CheckBox 'Keep active document selected in the App Explorer' toggle=On length=0
+   ControlType.ComboBox '' toggle=Indeterminate length=0
+   ControlType.Edit '' toggle=Indeterminate length=2
+   ControlType.CheckBox 'Highlight shown errors and warnings in the editor' toggle=On length=0
+   ControlType.Edit '' toggle=Indeterminate length=22
+01:12:44 the window is as it was: true
+01:12:47 
+##### convert-flow (exit 1)
+saving failed: Studio Pro has a dialog open (Preferences); close it, then save again
+01:12:51 
+##### look (exit 0)
+windows of Studio Pro's own: 1
+'Preferences' handle 82248724 [0,60 850x788]
+   ControlType.CheckBox 'Enable autosave' toggle=Off length=0
+   ControlType.CheckBox 'Keep active document selected in the App Explorer' toggle=On length=0
+   ControlType.ComboBox '' toggle=Indeterminate length=0
+   ControlType.Edit '' toggle=Indeterminate length=2
+   ControlType.CheckBox 'Highlight shown errors and warnings in the editor' toggle=On length=0
+   ControlType.Edit '' toggle=Indeterminate length=22
+01:12:51 still as it was: true
+01:12:52 the microflow is there: true; a nanoflow: false
+01:13:00 
+##### cancel (exit 0)
+windows of Studio Pro's own: 1
+'Preferences' handle 82248724 [0,60 850x788]
+   ControlType.CheckBox 'Enable autosave' toggle=Off length=0
+   ControlType.CheckBox 'Keep active document selected in the App Explorer' toggle=On length=0
+   ControlType.ComboBox '' toggle=Indeterminate length=0
+   ControlType.Edit '' toggle=Indeterminate length=2
+   ControlType.CheckBox 'Highlight shown errors and warnings in the editor' toggle=On length=0
+   ControlType.Edit '' toggle=Indeterminate length=22
+after Cancel: 0 open
+01:13:12 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite
