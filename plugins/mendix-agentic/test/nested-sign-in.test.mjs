@@ -110,7 +110,7 @@ test("every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Fini
   const pull = s.slice(s.indexOf("'pull' {"), s.indexOf("'merge' {"));
   assert.match(pull, /\$all = @\(Get-Dialogs \$p\)[\s\S]*'Sign In'/);
   const close = ui.slice(ui.indexOf("function Close-AfterSignIn"), ui.indexOf("function Get-SignInRefusal"));
-  assert.match(close, /Get-Dialogs \$p \| Where-Object/);
+  assert.match(close, /\$all = @\(Get-Dialogs \$p\)[\s\S]*\$w = @\(\$all \| Where-Object/);
   // the windows inside each dialog, searched in the dialog only (never the main window's whole tree)
   const gd = ui.slice(ui.indexOf("function Get-Dialogs"), ui.indexOf("function Wait-Dialog"));
   assert.match(gd, /foreach \(\$d in \$outer\) \{ \$inner \+= @\(Get-InnerWindows \$d\) \}/);

@@ -5,8 +5,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = path.join(HERE, "..", "skills", "autonomous", "scripts"), read = (...p) => fs.readFileSync(path.join(HERE, "..", ...p), "utf8");
@@ -24,4 +25,17 @@ test("every script that closes Studio Pro loads it first", () => {
     const s = read(...f.split("/")); assert.ok(s.includes(load) && s.indexOf(load) < s.indexOf(close), f);
   }
   assert.match(read("skills", "autonomous", "scripts", "uia.ps1"), /^\. \(Join-Path \$PSScriptRoot 'main-window\.ps1'\)/m);
+});
+// Their load line is in a try, so a wrong path would say nothing: what each really builds, run up to its first look at
+// Studio Pro (the rest is cut off, so nothing is asked to close), under a test lock and with a number that is no process's
+test("revive.mjs's and locked-launch.mjs's own PowerShell really loads it", { skip: process.platform !== "win32" }, async () => {
+  const at = (f) => import(pathToFileURL(path.join(HERE, "..", "skills", "open-studio-pro", "scripts", f)).href), lockName = `Global\\agentic-input-test-mainwin-${process.pid}`;
+  const { closeScript } = await at("revive.mjs"), { lockedLaunch, lockedLaunchScript } = await at("locked-launch.mjs"), CUT = "  $alive = ";
+  const CHECK = "  $me = Get-Process -Id $PID; \"loaded $([bool]('UiaMainWindow' -as [type])) $($me.PSObject.Members['CloseMainWindow'].MemberType) $($me.PSObject.Members['MainWindowHandle'].MemberType)\"\n} finally { Exit-UiInputLock }";
+  for (const [what, text, env] of [["revive", closeScript(0, { lockName }), {}], ["locked-launch", lockedLaunchScript({ withTestLock: true, withClose: true }), lockedLaunch("none", "none", { lockName, closePid: 1 }).env]]) {
+    const i = text.indexOf(CUT); assert.ok(i > 0 && i < text.indexOf("CloseMainWindow()"), what); const head = text.slice(0, i); assert.doesNotMatch(head, /CloseMainWindow|taskkill|LAUNCHER/);
+    const run = (s) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Buffer.from(s + CHECK, "utf16le").toString("base64")], { encoding: "utf8", windowsHide: true, timeout: 60000, cwd: os.tmpdir(), env: { ...process.env, ...env } });
+    const r = run(head); assert.match(r.stdout, /^loaded True ScriptMethod ScriptProperty/m, `${what}: ${r.stdout}${r.stderr}`);
+    assert.match(run(head.replace("main-window.ps1", "no-such.ps1")).stdout, /^loaded False Method Property/m, `${what}: the check sees a wrong path`);
+  }
 });

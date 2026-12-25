@@ -222,17 +222,20 @@ if ($modelPort) {
 }
 $before = @($all.ProcessId)
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. (Join-Path $PSScriptRoot '..\..\plugins\mendix-agentic\skills\autonomous\scripts\main-window.ps1')   # never a mouse hint (SPB-302)
 # SPB-022: Studio Pro may stop at its "Mendix Studio Pro - Sign In" window before opening the app. Click its
 # "Sign In Later" button, but only in a studiopro process that started after this launch (never one that was already
 # running) of this version, and only while waiting for the lock and MCP; if the window never shows, nothing changes.
 function Skip-SignIn {
   # any failure (window closed or replaced mid-look) means "not clicked", never a stop
   try {
-  $p = Get-Process studiopro -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "*\$version\*" } |
-    Where-Object { $before -notcontains $_.Id -and $_.MainWindowTitle -eq 'Mendix Studio Pro - Sign In' } |
-    Select-Object -First 1
-  if (-not $p) { return $false }
-  $w = [System.Windows.Automation.AutomationElement]::FromHandle($p.MainWindowHandle)
+  # the title of that window itself: MainWindowTitle is .NET's window's, which can be the hint
+  $w = $null
+  foreach ($p in Get-Process studiopro -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "*\$version\*" -and $before -notcontains $_.Id }) {
+    $h = $p.MainWindowHandle; if ($h -eq [IntPtr]::Zero) { continue }
+    $e = [System.Windows.Automation.AutomationElement]::FromHandle($h); if ($e.Current.Name -eq 'Mendix Studio Pro - Sign In') { $w = $e; break }
+  }
+  if (-not $w) { return $false }
   $c = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, 'Sign In Later')
   $b = $w.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $c)
   if (-not $b) { return $false }

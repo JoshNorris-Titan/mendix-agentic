@@ -7,9 +7,10 @@
 # Save All greyed out means it has nothing it can save, not that Studio Pro counts nothing as unsaved (SPB-301): a document open
 # in a tab and changed through the model service is on disk, yet Studio Pro asks about it before every commit, run and close.
 # -ForCommit clears that, for just before a commit, pull or push: after one Save All it raises the commit's own question, answers
-# it Save and continue, and cancels the commit (ui.ps1 Save-ByCommitQuestion). It is over within 110 s (a Bash call stops at 120)
-# as long as Studio Pro answers UI Automation, and it sends no key. Exit 0: saved, or a commit asks about nothing, with every window it
-# opened closed; 2: anything else, with the reason and any window left open; 1 as below.
+# it Save and continue, and cancels the commit (ui.ps1 Save-ByCommitQuestion). It is over about
+# 10 s after -Seconds (100, so within the 120 s of a Bash call; a large app may need more) as long as Studio Pro answers UI
+# Automation, and it sends no key. Exit 0: saved, or a commit asks about nothing and Save All was greyed out or saved, with every
+# window it opened closed; 2: anything else, with the reason and, after "LOOK AT STUDIO PRO:", any window left open; 1 as below.
 # Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the
 # menu or the key) and confirms the save by the .mpr's modified time moving; tries twice, then reports.
 # Exit 0 saved, 2 not confirmed (nothing was unsaved, or the save didn't go through), 1 not attempted or refused. A session
@@ -20,8 +21,8 @@
 # -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not (nothingToSave: Save All
 # was greyed out, which lib/error-check.mjs takes as everything being on disk on 11.12.2), so the after-write
 # note stops repeating for the writes it covered; an unconfirmed save is reported, never handed to Josh.
-# Usage: powershell -NoProfile -File save-app.ps1 -Mpr <full path to the .mpr> [-StateDir <workspace>/.claude/state] [-ForCommit]
-param([Parameter(Mandatory = $true)][string]$Mpr, [string]$StateDir, [switch]$ForCommit)
+# Usage: powershell -NoProfile -File save-app.ps1 -Mpr <full path to the .mpr> [-StateDir <workspace>/.claude/state] [-ForCommit [-Seconds 100]]
+param([Parameter(Mandatory = $true)][string]$Mpr, [string]$StateDir, [switch]$ForCommit, [ValidateRange(80, 900)][int]$Seconds = 100)
 $start = Get-Date
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ui.ps1')
@@ -35,7 +36,7 @@ function Stop-NoDesktop([string]$why) {
 try { Assert-DesktopConnected $p } catch { Stop-NoDesktop $_.Exception.Message }
 $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-$saved = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
+$saved = $pressed = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
 function Save-Attempt([bool]$nothing) { if ($StateDir) { try { @{ at = $attempt; saved = $saved; nothingToSave = $nothing } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} } }
 if ($ForCommit) {
   $UiaHungWaitSec = 10   # a search waits this long at most for a Studio Pro that isn't responding, not 300 s
@@ -43,19 +44,26 @@ if ($ForCommit) {
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
   try {
     try {
-      Invoke-Menu $p 'File' 'Save All*'; $until = (Get-Date).AddSeconds(10)
+      Invoke-Menu $p 'File' 'Save All*'; $pressed = $true; $until = (Get-Date).AddSeconds(10)
       do { Start-Sleep -Milliseconds 500; $saved = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before } until ($saved -or (Get-Date) -gt $until)
-    } catch { if (Test-NoDesktop $_) { throw } }   # greyed out, or not found: the commit's question says what is unsaved
-    $asked = Save-ByCommitQuestion $p $Mpr $start.AddSeconds(100)
+      if (-not $saved) { $menuFailed = "it was pressed, but the app's .mpr didn't change within 10 s" }
+    } catch { if (Test-NoDesktop $_) { throw }; $menuFailed = $_.Exception.Message }
+    $asked = Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds)
+    # a Save All that took longer than its 10 s
+    if ($pressed -and -not $saved -and $asked.State -eq 'clean' -and (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before) { $saved = $true; $menuFailed = $null }
   } catch { if (Test-NoDesktop $_) { Stop-NoDesktop $_.Exception.Message }; throw }
+  # greyed out, Save All had nothing it could save. Any other failure leaves open what it would have saved, whatever a commit asks
+  $greyed = $menuFailed -like '* is disabled'; $failed = if ($menuFailed -and -not $greyed) { "File > Save All didn't save: $menuFailed" }
   $by = @(if ($saved) { 'File > Save All' }; if ($asked.State -eq 'saved') { $saved = $true; "Studio Pro's own question before a commit (Save and continue), which named $($asked.Docs)" }) -join ', then '
-  Save-Attempt ($asked.State -eq 'clean' -and -not $saved)
+  Save-Attempt ($asked.State -eq 'clean' -and $greyed)
   $what = if ($asked.State -eq 'unknown') { "$(if ($by) { "saved by $by, but " })whether a commit still asks about unsaved documents couldn't be found out: $($asked.Why)" }
           elseif ($by) { "saved: $Mpr (studiopro pid $($p.Id)) by $by$(if ($asked.State -eq 'clean') { '; a commit asks about no document' })" }
-          else { "nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in $Mpr" }
+          elseif ($failed) { "a commit asks about no document" }
+          else { "nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in $Mpr" }
   if ($asked.Note -and $asked.State -ne 'unknown') { $what = "$what. $($asked.Note)" }
-  if ($asked.State -ne 'unknown' -and -not $asked.Left) { $what; exit 0 }
-  "not confirmed: $what$(if ($asked.Left) { ". LOOK AT STUDIO PRO: $($asked.Left); close it with Cancel, never Commit" })"; exit 2
+  if ($failed) { $what = "$failed. $($what.Substring(0, 1).ToUpper())$($what.Substring(1))" }
+  if ($asked.State -ne 'unknown' -and -not $asked.Left -and -not $failed) { $what; exit 0 }
+  "not confirmed: $what$(if ($asked.Left) { ". LOOK AT STUDIO PRO: $($asked.Left); $(if ($asked.Left -like 'Studio Pro is *ing something*') { 'let it finish' } else { 'close it with Cancel, never Commit' })" })"; exit 2
 }
 foreach ($try in 1, 2) {
   $open = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ Name) })

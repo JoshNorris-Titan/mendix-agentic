@@ -83,9 +83,13 @@ and notes for the ticket.
   the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; QA
   then quotes those `SHOWN RED` lines. If QA still has to change something, have a fresh reviewer check that
   change, then record the review again, then QA. With Studio Pro open, `gate-result.mjs code-reviewer green` first runs
-  `save-app.ps1 -ForCommit` (up to two minutes; Studio Pro's Commit window opens and is cancelled), so that a later start, close or
-  commit has nothing left to save, which would change the app's file. If that save can't be settled the result is red and says why:
-  deal with it (close a window it names with Cancel, never Commit) and run the same command again; the review itself stands.
+  `save-app.ps1 -ForCommit` (Studio Pro's Commit window opens and is cancelled), so that a later start, close or commit has
+  nothing left to save, which would change the app's file. **Give that command a time limit of 300 s** (never under 240): stopped half
+  way it can leave the Commit window open. It comes back red when that save wrote a file besides the `.mpr` ("saved only now, not
+  reviewed"): have a fresh reviewer check the files it names, then record the result again. That can be `.gitignore`, once in an
+  app: Studio Pro adds its own lines to it when its Commit window opens. It is also red when a window it opened is
+  still open: close it with Cancel, never Commit, and run the same command again. When the save couldn't be made, the result is
+  green with a note: carry on, and if `commit.mjs` then says the review passed on other files, record the review and QA again.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
   nanoflows (11.18 has one), scheduled events, private values, converting a flow): use the model-service scripts
   in `reference/tools.md`, never a hand-off.

@@ -26,10 +26,12 @@
 //                                                       reason noted as "qa-tester_note". The reason is one quoted
 //                                                       argument, not starting with "-".
 // Any other words after green are refused.
-// code-reviewer green first saves the app when its Studio Pro is open (save-app.ps1 -ForCommit, SPB-301): a document it takes
+// code-reviewer green first has the app saved when its Studio Pro is open (save-app.ps1 -ForCommit, SPB-301): a document it takes
 // for unsaved, though it is on disk, would be saved by the next start, close or commit, which changes the .mpr and makes the
-// review one of other files. When that save can't be settled the result is red, saying why; nothing about the review is lost:
-// deal with it and run the same command again.
+// review one of other files. That save is a help, never a condition: when it can't be made or settled, the result is green
+// with a note, and commit.mjs still refuses files that changed since. Two things make it red: a file other than the .mpr
+// changed (in an app with everything in its .mpr, that file): it was unsaved, so nobody reviewed it; or a window the save
+// opened is still open. Up to 4 minutes in all.
 // mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
 // (SPB-113). One that can't run makes QA red, saying why.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
@@ -67,6 +69,21 @@ function openIn(mpr) {
   if (!pid) return null;
   const r = spawnSync("tasklist", ["/FI", `PID eq ${pid}`, "/NH", "/FO", "CSV"], { encoding: "utf8", windowsHide: true });
   return r.error || r.status !== 0 || /^"studiopro\.exe"/im.test(r.stdout) ? pid : null; // not known: taken as open
+}
+
+const mprOf = () => path.join(cfg.checkout, fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr")));
+// the files that differ between two fingerprints, as paths in the checkout's folder
+const changedBetween = (a, b) => a === b ? [] : execFileSync("git", ["-C", cfg.checkout, "diff-tree", "-r", "-z", "--no-renames", "--name-only", "--relative", a, b], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\0").filter(Boolean);
+// The save before the review's green: { ok, open, said }. The input lock held by another agent is tried again for 30 s. The script
+// ends by itself about 10 s after -Seconds; the limit here is well past that, so it isn't stopped with the Commit window open
+function saveFirst(mpr) {
+  for (const t0 = Date.now(); ; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000)) {
+    const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "save-app.ps1"), "-Mpr", mpr, "-StateDir", path.join(cfg.workspace, ".claude", "state"), "-ForCommit", "-Seconds", "150"], { encoding: "utf8", windowsHide: true, timeout: 200000 });
+    const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").slice(0, 700);
+    if (r.status !== 0 && /refused: another agent/.test(out) && Date.now() - t0 < 27000) continue;
+    const said = r.error?.code === "ETIMEDOUT" ? `stopped after 200 s, so Studio Pro's Commit window may still be open. ${out}`.trim() : r.error?.message || out || `it said nothing (exit ${r.status})`;
+    return { ok: r.status === 0, open: r.status !== 0 && /LOOK AT STUDIO PRO:|Commit window may still be open/.test(said), said };
+  }
 }
 
 export const gatesFile = (ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
@@ -111,14 +128,12 @@ if (cli) {
         if (u.note) { note = u.note; console.log(note); }
       }
     }
-    if (gate === "code-reviewer" && result === "green") {
-      const mpr = path.join(cfg.checkout, fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr")));
-      if (openIn(mpr)) {
-        const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "save-app.ps1"), "-Mpr", mpr, "-StateDir", path.join(cfg.workspace, ".claude", "state"), "-ForCommit"], { encoding: "utf8", windowsHide: true });
-        const said = (r.error?.message || (r.status === 0 ? r.stdout : `${r.stdout ?? ""}${r.stderr ?? ""}`) || "").trim().replace(/\s+/g, " ");
-        console.log(`save-app.ps1 -ForCommit: ${said || "(it said nothing)"}`);
-        if (r.status !== 0) result = `red: the review isn't recorded green, because the app couldn't be saved first, and a later save would make it a review of other files (save-app.ps1 -ForCommit, exit ${r.status}: ${said.slice(0, 600)}). Deal with that, then run gate-result.mjs code-reviewer green again`;
-      }
+    let before = null;
+    if (gate === "code-reviewer" && result === "green" && openIn(mprOf())) {
+      before = fingerprint();
+      const s = saveFirst(mprOf()); console.log(`save-app.ps1 -ForCommit: ${s.said}`);
+      if (s.open) result = `red: a window the save before this result opened may still be open in Studio Pro: ${s.said}. Close it there with Cancel, never Commit (one that is Committing or Pushing: let it finish), then run gate-result.mjs code-reviewer green again; the review itself stands`;
+      else if (!s.ok) { note = `the app couldn't be saved first (${s.said}). If Studio Pro still counts a document as unsaved, the next start, close or commit saves it, and commit.mjs then refuses: record the review again, and QA after it`; console.log(`note: ${note}`); }
     }
     // QA green also runs the checks that stop a commit: lint when the project turns it on, and its
     // own preCommit.checks. First, so anything they leave behind is in the fingerprint below.
@@ -132,6 +147,13 @@ if (cli) {
     }
     // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
     const aside = async () => (await rewritten(ticketOf(cfg, ticket))).aside, own = await aside(), tree = fingerprint(cfg.checkout, own);
+    // what that save wrote besides the .mpr was only in Studio Pro's memory when the review read the files. Compared after the
+    // result's own fingerprint, so nothing falls between the two
+    if (before) {
+      const single = !fs.existsSync(path.join(cfg.checkout, "mprcontents")), mpr = path.basename(mprOf());
+      const late = changedBetween(before, fingerprint()).filter((f) => single || f !== mpr);
+      if (late.length) { note = null; result = `red: saved only now, not reviewed: ${late.map((f) => f === ".gitignore" ? `${f} (Studio Pro adds its own lines to it when its Commit window opens)` : f).join(", ")}. Review ${late.length === 1 ? "it" : "them"} again, then record the result again${result.startsWith("red: ") ? `. Also: ${result.slice(5)}` : ""}`; }
+    }
     if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result`);
     if (gate === "qa-tester" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));

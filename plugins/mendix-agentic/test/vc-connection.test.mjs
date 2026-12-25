@@ -171,6 +171,7 @@ test("a commit held by the unsaved-changes question is refused as UNSAVED with w
   const mine = await go([], "UNSAVED: Studio Pro has unsaved changes in Page 'M.P' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead");
   assert.deepEqual(mine.asked, [[MPR, "commit"]]); assert.equal(mine.r.ok, false); assert.ok(!mine.r.timedOut); assert.match(mine.r.text, /^UNSAVED: .*save-app\.ps1 -ForCommit\), then run this again$/);
   const theirs = await go(["Question"], "UNSAVED: x"); assert.deepEqual(theirs.asked, [], "a question that was there before is another step's"); assert.equal(theirs.r.timedOut, true);
+  const unknown = await go(undefined, "UNSAVED: x"); assert.deepEqual(unknown.asked, [], "whether one was there before isn't known"); assert.equal(unknown.r.timedOut, true);
   for (const said of ["", "UNSAVED: x. Its Question window is still open in Studio Pro: press Cancel there"]) { const { r } = await go([], said); assert.equal(r.timedOut, true, "it may still land"); assert.match(r.text, /asks a question, which holds it/); }
 });
 
