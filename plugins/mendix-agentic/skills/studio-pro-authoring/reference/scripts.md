@@ -4,7 +4,8 @@ Read this when a step says to run one of these, or when you need to check someth
 asking Josh. All live in `scripts/` next to this skill's `SKILL.md` and run with plain Node (22 or
 later, no installs). They find the workspace from `CLAUDE_PROJECT_DIR` or the current folder, and
 take the port from `mcpPort` in `.claude/mendix-project.json` unless `--mcp-port` is given.
-Only `app-run.mjs` changes anything, and only the running app, never the model. `restructure.mjs`
+Only `app-run.mjs` changes anything: the running app, and documents left unsaved in Studio Pro, which it saves when Studio Pro asks
+before a run (`SAVED` below). `restructure.mjs`
 (below) lives in the `autonomous` skill and changes the model.
 
 ## read-unit.mjs: read a document from disk
@@ -48,7 +49,10 @@ node app-run.mjs --wait unittests
   `deployment/`, and sends `run` a second time when nothing happens within 60 s (Studio Pro
   ignored a run twice on Ameristar).
 - `SAVED: ...`: a document open in a tab was changed and not saved, and Studio Pro asked about it before running. It is
-  answered Save and continue, and the run goes on. `ASKED: ...` (exit 1) is a question it can't answer.
+  answered Save and continue, and the run goes on. That saves a person's unsaved edits in those documents too, as
+  `save-app.ps1` does. `GONE: ...`: it closed without this script's answer, and the run is watched further.
+- `ASKED: ...` (exit 1): a question is open and nothing was pressed: one that was there before the run (a commit and a pull ask
+  the same, and answering would send them on), or another one. It has to be answered in Studio Pro first.
 - The URL comes from the status's `appUrl`, else the Default configuration's runtime port, else
   8080. The port moves when 8080 is taken (8081 on Ameristar).
 - The last line is `URL=<url>`, also written to `.claude/state/app-url` for

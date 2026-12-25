@@ -20,7 +20,8 @@
 // Output: progress lines, then URL=<url> as the last line. The URL is also written to
 // <workspace>/.claude/state/app-url, where run-unit-tests.mjs reads it.
 // Studio Pro asks before a run whether to save a document that is open in a tab and changed, and starts nothing until it
-// is answered: it is answered Save and continue, and the documents are named (SAVED). Another question ends it (ASKED).
+// is answered: it is answered Save and continue, and the documents are named (SAVED). A question that was open before the
+// run, or another one, is left alone and ends it (ASKED).
 // Exit codes: 0 up; 1 did not come up (timeout, no build, ASKED); 2 refused, no connection, a Studio Pro whose
 // connection has no execute_handler (as on 11.12.x: NO HANDLER, saying what runs the app there instead), or an
 // unexpected failure (one FAILED: line, never a stack trace).
@@ -180,17 +181,25 @@ function remember(url) {
   } catch (e) { say(`WARNING   could not write .claude/state/app-url: ${e.message}`); }
 }
 
-// What Studio Pro asks instead of building, or null: run-question.ps1, only in this project's own Studio Pro.
-// SAVED: answered, and the run goes on (true); ASKED: ends here.
-function answered() {
-  if (process.platform !== "win32" || !checkout || !project.mpr || port !== Number(project.mcpPort)) return false;
-  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dirname(RUN_APP_PS1), "run-question.ps1"), "-Mpr", resolve(checkout, project.mpr)], { encoding: "utf8", windowsHide: true, timeout: 120000 });
-  const said = `${r.stdout ?? ""}`.trim() || `${r.stderr ?? ""}`.trim().split(/\r?\n/)[0];   // the input lock's refusal comes on stderr
-  if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return false; }
+// Studio Pro's question about unsaved documents, which it can ask instead of building (run-question.ps1, only in this
+// project's own Studio Pro). lookFirst(), before anything is stopped or run: a question already open belongs to another
+// step, so nothing is pressed and it ends here (ASKED). answered(), after a run nothing came of: Save and continue when
+// that look was clear, else only a look. True: it was answered or has closed (SAVED, GONE), and the run goes on.
+let clear = false;
+function question(...args) {
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dirname(RUN_APP_PS1), "run-question.ps1"), "-Mpr", resolve(checkout, project.mpr), "-Utf8", ...args], { encoding: "utf8", windowsHide: true, timeout: 240000 });
+  // stopped halfway: it may have pressed, so neither "no question" nor another run is safe to go on with
+  if (r.error?.code === "ETIMEDOUT") stop(1, "ASKED: Studio Pro didn't answer within 240 s when it was looked at for a question, so whether one is open is unknown: look at Studio Pro first.");
+  // the input lock's refusal comes on stderr, wrapped over lines, with PowerShell's own position text after it
+  const said = `${r.stdout ?? ""}`.trim() || `${r.stderr ?? ""}`.split(/\r?\n(?=At |\s*\+ )/)[0].replace(/\s+/g, " ").trim();
+  if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return null; }
   if (said.startsWith("ASKED:")) stop(1, said);
   if (said) say(said);
-  return !!said;
+  return said;
 }
+const ours = process.platform === "win32" && checkout && project.mpr && port === Number(project.mcpPort);
+const lookFirst = () => { if (ours) clear = question("-Look") !== null; };
+const answered = () => !!ours && !!question(...(clear ? [] : ["-Look"]));
 
 // ---- Status only ----------------------------------------------------------------------------
 let status = await app("status");
@@ -206,6 +215,7 @@ if (opts.status) {
 
 if (project.allowRunApp !== true) stop(2, "REFUSED: allowRunApp is not true in .claude/mendix-project.json. Ask Josh to run the app, or set it.");
 
+if (opts.restart || !status.running) lookFirst();
 const started = Date.now();
 if (opts.restart && (status.running || status.launching)) {
   say("STOPPING  the running app");

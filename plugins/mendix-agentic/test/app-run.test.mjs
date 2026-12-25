@@ -141,16 +141,29 @@ test("Studio Pro asking about unsaved documents instead of building: answered, t
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const port = server.address().port, settings = { name: "Demo", allowRunApp: true, checkout: "app", mpr: "My App.mpr", mcpPort: port };
   try {
-    fs.writeFileSync(look, "param([string]$Mpr)\n\"ASKED: about $(Split-Path -Leaf $Mpr)\"\nexit 0\n");
-    const r = await runScript(script, port, settings);
+    // before the run: with -Look, what "first" says; after it: what "then" says
+    const says = (first, then) => fs.writeFileSync(look, "param([string]$Mpr, [switch]$Look, [switch]$Utf8)\nif ($Utf8) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }\nif ($Look) { " + first + " } else { " + then + " }\nexit 0\n", "utf8");
+    const go = async (...a) => { runs = 0; return runScript(script, port, settings, ...a); };
+    says("", "\"ASKED: about $(Split-Path -Leaf $Mpr)\"");
+    const r = await go();
     assert.equal(r.status, 1, r.out); assert.equal(runs, 1, "not sent again behind the question"); assert.match(r.out, /^ASKED: about My App\.mpr$/m); assert.doesNotMatch(r.out, /RETRY|NOT STARTED/);
-    runs = 0; up = true; fs.writeFileSync(look, "param([string]$Mpr)\n'SAVED: Microflow M.A'\nexit 0\n");
-    const s = await runScript(script, port, settings);
-    assert.equal(s.status, 0, s.out); assert.equal(runs, 1, "the run it held goes on; no second one"); assert.match(s.out, /^SAVED: Microflow M\.A$/m);
-    runs = 0; up = true; fs.writeFileSync(look, "param([string]$Mpr)\n'the input lock is held'\nexit 1\n");
-    const n = await runScript(script, port, settings);
-    assert.equal(n.status, 0, n.out); assert.match(n.out, /note: the input lock is held/);
-    runs = 0; fs.writeFileSync(look, "param([string]$Mpr)\n'ASKED: another app'\nexit 0\n");
+    says("'ASKED: already'", "'SAVED: never'"); up = true;
+    const first = await go();
+    assert.equal(first.status, 1, first.out); assert.equal(runs, 0, "a question open before the run: nothing is sent"); assert.match(first.out, /^ASKED: already$/m);
+    says("", "\"SAVED: Caf$([char]0xE9)\"");
+    const s = await go();
+    assert.equal(s.status, 0, s.out); assert.equal(runs, 1, "the run it held goes on; no second one"); assert.match(s.out, /^SAVED: Café$/m);
+    // the look before couldn't be made: the one after presses nothing either
+    says("'the input lock is held'; exit 1", "'SAVED: pressed blind'");
+    const n = await go();
+    assert.equal(n.status, 0, n.out); assert.match(n.out, /note: the input lock is held/); assert.doesNotMatch(n.out, /pressed blind/);
+    // the look while it waits, with its 180 s shortened: the first look after the call finds nothing, the next one does
+    const real = fs.readFileSync(script, "utf8"), quick = real.replace("180000 : 60000", "4000 : 4000"); assert.notEqual(quick, real); fs.writeFileSync(script, quick);
+    const mark = path.join(copy, "looked").replace(/\\/g, "/"); up = false;
+    says("", "if (Test-Path '" + mark + "') { 'ASKED: later' } else { New-Item '" + mark + "' | Out-Null }");
+    const later = await go();
+    assert.equal(later.status, 1, later.out); assert.equal(runs, 1, later.out); assert.match(later.out, /^ASKED: later$/m); up = true;
+    runs = 0; says("'ASKED: another app'", "'ASKED: another app'");
     const other = await runScript(script, port, { ...settings, mcpPort: port + 1 });
     assert.equal(other.status, 0, "a port that isn't this project's: its Studio Pro isn't looked at"); assert.doesNotMatch(other.out, /ASKED/);
   } finally { server.close(); fs.rmSync(copy, { recursive: true, force: true }); }
