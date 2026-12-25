@@ -1,8 +1,10 @@
 // SPB-278: runs one small ticket with no person on a Studio Pro version's own test app, from the plan to a pushed ticket
 // branch, and says pass or fail with what stopped it. The longest test of a version: 15 to 25 minutes, and it starts real
 // Claude sessions on this account, so it uses the account's allowance. Everything else is prove-version.mjs.
-//   node planning/tools/prove-hands-off.mjs <version> [--minutes 35] [--out <dir>]
+//   node planning/tools/prove-hands-off.mjs <version> [--minutes 35] [--out <dir>] [--out-of-date]
 //   node planning/tools/prove-hands-off.mjs <version> --restore     after a run that was killed: stops what it left, puts the app back
+// --out-of-date: the files Studio Pro rewrites by itself as the app starts are left as they were before the ticket, not committed, so
+// the run has to keep them out of its own commit (SPB-299); it only passes when it did.
 // Writes <out>/<version>-hands-off.json and .md (default planning/reviews/version-runs). The file says fail from the start and
 // is only turned to pass at the end, so a run that is killed never reads as one that passed. It also lists the version's earlier
 // tries, one line each; every run's log, result and files stay in %LOCALAPPDATA%\prove-version\<version>\hands-off-runs\<ticket>.
@@ -22,7 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { runPart } from "./prove-version/core.mjs";
-import { approver, brokeOff, cleanEnv, closeDown, earlierTries, fewOf, inJob, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, processes, putNote, save, sessionsOf, settle, shownRed, startOnce, stopJob, stopStudioPros, stopThese, testsIn, ticketId, units, unlist, verdict, FLOW } from "./prove-version/hands-off.mjs";
+import { approver, asideCheck, brokeOff, cleanEnv, closeDown, earlierTries, fewOf, inJob, judge, makeWorkspace, moved, namesPath, noteStudioPros, notPassed, pressApprove, processes, putNote, save, sessionsOf, settle, shownRed, startOnce, stopJob, stopStudioPros, stopThese, testsIn, ticketId, units, unlist, verdict, FLOW } from "./prove-version/hands-off.mjs";
 import { runSettings } from "./prove-version/parts/screen.mjs";
 import { AUTO, Session, SUITE, wait } from "./prove-version/session.mjs";
 import { baselineFile, handsOffFile, putBackLeft, takeTurn } from "./prove-version/turn.mjs";
@@ -36,8 +38,8 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); }
 const writeJson = (f, v) => { fs.writeFileSync(`${f}.${process.pid}`, JSON.stringify(v)); fs.renameSync(`${f}.${process.pid}`, f); };   // whole or not at all: a killed command can't leave half of it
 
 if (argv.some((a, i) => a === "--out" && (argv[i + 1] ?? "--").startsWith("--"))) stop("--out needs a folder");
-const restoreOnly = has("--restore"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 35), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
-if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--restore]");
+const restoreOnly = has("--restore"), outOfDate = has("--out-of-date"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 35), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
+if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--out-of-date] [--restore]");
 let s; try { s = new Session(version); } catch (e) { stop(e.message); }
 fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, `${version}-hands-off`), ws = path.join(s.ws, "hands-off"), runs = path.join(s.ws, "hands-off-runs"), noted = handsOffFile(s), owned = path.join(s.ws, "hands-off-processes.json"), died = path.join(s.ws, "hands-off-died"), byHand = path.join(s.ws, "hands-off-stop");
@@ -92,7 +94,7 @@ if (!worker) {
     say(over ? "Ctrl-C: the run itself is over; putting the app back is finished first, then this ends" : "Ctrl-C: the run is being stopped; the app is put back first, then this ends");
   });
   const kept = notPassed(); if (kept.length) say(`not passed on to the run, as what is in it isn't known to be needed or holds a sign-in: ${kept.join(", ")}. If its sessions can't sign in or reach Claude, that is why`);
-  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000, { died, env: cleanEnv() }); working = false;
+  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir, ...(outOfDate ? ["--out-of-date"] : [])], (limit + JUDGING) * 60000, { died, env: cleanEnv() }); working = false;
   let again = false; try { again = await putRight(late ? `the run was ended ${limit + JUDGING} minutes after it began, past its limit of ${limit}` : `the command broke off (exit ${code})`, Date.now()); } catch (e) { again = true; console.error(`NOT PUT BACK: ${e.message}`); }
   const r = readJson(`${file}.json`), done = settle(r, { ticket, code, again }); if (done) record(Object.assign(r, done));
   const v = verdict(r, { ticket, file });
@@ -119,8 +121,8 @@ try {
   step("starting the app once, so that what Studio Pro rewrites by itself is there before the ticket");
   // stop is asked twice: Studio Pro's Run menu doesn't always open at the first
   const press = (action, ...a) => s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", action, "-Port", String(set.port), ...a], 700), app = (action, ...a) => { let r = press(action, ...a); if (r.status !== 0 && action === "stop") { say(`the app didn't stop at the first try: ${r.out.split("\n").at(-1)}`); r = press(action); } if (r.status !== 0) throw new Error(`the app didn't ${action} before the ticket: ${r.out.split("\n").slice(-3).join(" | ")}`); };
-  run.regenerated = await startOnce(s, { start: () => app("start", "-TimeoutSec", "400"), stop: () => app("stop"), close: () => s.close() }, { ready: "Ready for a hands-off test run (SPB-278)", regenerated: "What Studio Pro rewrote when the app was first started (SPB-278)" });
-  record(run); say(`Studio Pro rewrote ${run.regenerated.count} files when the app was started${run.regenerated.count ? `: ${fewOf(run.regenerated.first, run.regenerated.count)}; committed as ${run.regenerated.commit}, before the ticket` : ""}`);
+  run.regenerated = await startOnce(s, { start: () => app("start", "-TimeoutSec", "400"), stop: () => app("stop"), close: () => s.close() }, { ready: "Ready for a hands-off test run (SPB-278)", regenerated: "What Studio Pro rewrote when the app was first started (SPB-278)", leave: outOfDate });
+  record(run); say(`Studio Pro rewrote ${run.regenerated.count} files when the app was started${run.regenerated.count ? `: ${fewOf(run.regenerated.first, run.regenerated.count)}; ${outOfDate ? "put back as they were" : `committed as ${run.regenerated.commit}`}, before the ticket` : ""}`);
   s.git("push", "-q", "origin", `HEAD:refs/heads/${base.branch}`);
   step("checking and reading the app before the ticket");
   const ready = s.mxCheck(); if (ready.errors.length) throw new Error(`the app isn't clean before the run: ${ready.errors[0]}`);
@@ -163,6 +165,7 @@ const logs = path.join(ws, ".claude/state/autonomous/kickoff"); at.sessions = se
 const over = () => { if (hand()) cause("it was stopped by hand, after the ticket's run and before the judging was done"); }; over();
 stage("judging the result");
 if (at.start && !hand()) run.checks = (await runPart(judge(at), { log: console.log })).checks;
+if (run.checks && outOfDate) run.checks.aside = asideCheck(ws, ticket, run.regenerated);
 over();
 const warned = [...(out.match(/^MOVED: .*/gm) ?? []), ...moved(logs), ...s.warnings]; if (warned.length) run.warnings = warned;
 const bad = Object.values(run.checks ?? {}).find((x) => x.result !== "pass");
