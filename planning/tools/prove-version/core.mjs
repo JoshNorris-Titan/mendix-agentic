@@ -69,7 +69,11 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // (an entry holds only for what it was written about: a fail whose words, or a fact whose value, match)
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
+const DIRECT_OFF = "works, but the suite keeps the Commit window here until it's known whether this route commits over errors (SPB-300)";
 export const EXPLAINED = {
+  "11.15.0": { directCommit: { value: true, why: DIRECT_OFF } },
+  "11.16.0": { directCommit: { value: true, why: DIRECT_OFF } },
+  "11.16.1": { directCommit: { value: true, why: DIRECT_OFF } },
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));

@@ -350,13 +350,15 @@ function Get-DialogsShipped($p) {`));
   }
   disk() { // newest unit file, for "did it save itself?"
     let newest = 0, files = 0;
-    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else { const st = fs.statSync(p, { throwIfNoEntry: false }); if (st) { files++; newest = Math.max(newest, st.mtimeMs); } } } }; // Studio Pro's own journal file can go while this looks
+    const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (!/^mprjournal/i.test(e.name)) { const st = fs.statSync(p, { throwIfNoEntry: false }); if (st) { files++; newest = Math.max(newest, st.mtimeMs); } } } }; // Studio Pro's journal is a save still going on, and its files can go while this looks
     walk(path.join(this.dir, "mprcontents")); return { newest, files };
   }
   // what was changed since t0 is on disk: by itself, or through the suite's save where the version doesn't save itself
   async toDisk(t0) {
     for (let i = 0; i < 8; i++, await wait(1)) if (this.disk().newest > t0) { await wait(5); return; }
     const r = this.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", this.mpr, "-StateDir", path.join(this.ws, ".claude/state")]);
+    for (let i = 0; i < 10 && this.disk().newest <= t0; i++) await wait(1);
+    await wait(5);
     if (this.disk().newest <= t0) throw new Error(`the change isn't on disk, and saving didn't put it there: ${r.out}`);
   }
   // everything changed so far is on disk: a last small change of this run's own, then that
