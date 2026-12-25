@@ -63,6 +63,9 @@ test("every version with a row is supported to move to, whatever its row says; o
   const know = (to) => C.judge({ from: "11.12.1", to, installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.1" }).know.join("|");
   assert.ok(Object.values(VERSIONS).some((r) => Object.values(r).includes(null)), "a row with something not known is among them");
   for (const v of Object.keys(VERSIONS)) assert.doesNotMatch(know(v), /hasn't been proven/, v);
+  // nor one whose row knows nothing yet (made up: every real row now has side by side)
+  const was = VERSIONS["11.18.0"]; VERSIONS["11.18.0"] = Object.fromEntries(Object.keys(was).map((k) => [k, null]));
+  try { assert.doesNotMatch(know("11.18.0"), /hasn't been proven/); } finally { VERSIONS["11.18.0"] = was; }
   for (const v of ["11.12.99", "11.99.0", "12.0.0"]) assert.match(know(v), /hasn't been proven/, v);
 });
 test("only the version in the settings' own text changes", () => {
