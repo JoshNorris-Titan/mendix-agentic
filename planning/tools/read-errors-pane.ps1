@@ -1,5 +1,5 @@
-# SPB-255: reads the Errors pane of the Studio Pro that holds one app's .mpr.lock: clicks its Errors tab (the suite's
-# Click-At: input lock, front check, hit test), waits until the counts hold still with no check or Java sync running,
+# SPB-255: reads the Errors pane of the Studio Pro that holds one app's .mpr.lock: clicks its Errors tab, again while
+# the pane doesn't show, and Check now (the suite's Click-At: input lock, front check, hit test), waits until the counts hold still with no check or Java sync running,
 # and prints one JSON object: the counts, the rows shown, and whether it settled. Changes nothing in the app. For what the
 # connection can't check on 11.12 to 11.14: App Settings, where a wrong Java path shows (CE6208, CE9803).
 #   powershell -File planning\tools\read-errors-pane.ps1 -Mpr <full path> [-Shot <png>] [-WaitSeconds 180]
@@ -17,7 +17,10 @@ try {
   if (-not $tab) { throw "no Errors tab in the window after $WaitSeconds s" }
   Click-At $p $tab
   # ask for a check, so a count read before the first one has run can't pass for a result
-  $go = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::Button) (Cond $AE::NameProperty 'Check now')) 'Check now' -First
+  # The button can be missing just after the click (11.17.1, SPB-262): the pane still drawing, or another opened over it. So look
+  # for 20 s, and click the tab again every 5 s of that (this second click hasn't been needed in a live run yet)
+  $look = (Get-Date).AddSeconds(20); $again = (Get-Date).AddSeconds(5)
+  do { $go = Find-Uia $w $Desc (Both (Cond $AE::ControlTypeProperty $CT::Button) (Cond $AE::NameProperty 'Check now')) 'Check now' -First; if (-not $go) { if ((Get-Date) -gt $again) { Click-At $p $tab; $again = (Get-Date).AddSeconds(5) }; Start-Sleep -Seconds 1 } } until ($go -or (Get-Date) -gt $look)
   if ($go) { Click-At $p $go; $out.checked = $true }
   $last = $null; $same = 0; $clicks = 1
   do {

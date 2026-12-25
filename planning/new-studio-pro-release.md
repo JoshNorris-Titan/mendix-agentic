@@ -20,6 +20,7 @@ refreshed once a day, and says when that answer is over a week old; the command 
 
 - A new release is **a ticket, not an automatic install**: `node .claude/skills/ticket/ticket.js new --title "Prove and support
   Studio Pro 11.19.0" --type story --priority P2 --epic SPB-253`. One ticket may cover several patches. SPB-259 is a model for its criteria.
+  Then `node .claude/skills/ticket/ticket.js set <ticket> status=in-progress`.
 - Read the release notes, `https://docs.mendix.com/releasenotes/studio-pro/11.19/`, and note in the ticket anything about Maia, MCP,
   version control, `mx`, Java, sign-in, saving or security, and every known issue that would stop a project upgrading.
 - **12.x** is outside this recipe and SPB-253. The command mentions it once it exists; it gets a ticket of its own.
@@ -58,7 +59,8 @@ showed "Eclipse Adoptium 25 (x64) failed; code 1603" because that Java was alrea
 screen and `install.log`; don't stop the installer half way. Afterwards delete `$dir`, and note in the ticket anything else it
 added (11.18.0 brought the Mendix CLI) and whether the Java folders in `C:\Program Files\Eclipse Adoptium` changed.
 
-**Done when** the exit code is 0 and `C:\Program Files\Mendix\11.19.0\modeler\mx.exe` runs.
+**Done when** the installer's exit code is 0 and `C:\Program Files\Mendix\11.19.0\modeler\mx.exe --help` prints its list of commands (its own
+exit code is 1 for `--help`, on a good install too).
 
 ## 2. Make its test app
 
@@ -79,6 +81,7 @@ reads the errors through the connection and in Studio Pro's Errors pane (it take
 - **"needs to be converted" on first open**, though it was just converted (11.16.0 and 11.16.1 did this): open it with
   `powershell -File planning\tools\open-app.ps1 -App throwaway-11.19.0`, choose *Convert in-place*, close it, commit in
   `~/Mendix/throwaway-11.19.0`, push to its own `origin`, and run the smoke test again. Note it for the upgrade skill.
+- **`CHECK` though every count is 0 errors:** the line says why (`NOT SETTLED`, or the *Check now* button wasn't found). Nothing was learnt; run it again.
 - **CE6208 or CE9803** is a wrong Java path in that version's own settings, not the app (SPB-202, SPB-216).
 - **A Sign In box:** *Cancel* or *Sign In Later*. Never type in it.
 - **Starting again:** `make-version-app.mjs` never replaces an app. Close it, look at the folder and its `-remote.git`, delete both, and run it again.
@@ -87,16 +90,25 @@ reads the errors through the connection and in Studio Pro's Errors pane (it take
 
 **Done when** the smoke test ends `clean`, `pane 0 Errors`, `closed true`, exit 0.
 
-## 3. Compare it with the newest proven version
+## 3. Compare it with the nearest proven version
 
-Before the long run, so its answers are read knowing what changed. `planning/reviews/spb-255-evidence/` has every earlier version's tool list:
+Before the long run, so its answers are read knowing what changed. Compare with the version just below it in number (for a patch, the one it
+patches), and with the newest one too when that is another. `planning/reviews/spb-255-evidence/` has the tool lists up to 11.18.0, a later version's
+is in its own ticket's evidence:
 
 ```
 git diff --no-index planning/reviews/spb-255-evidence/11.18.0.tools.json planning/reviews/<ticket>-evidence/11.19.0.tools.json
 ```
 
-- **A new or renamed tool, command or handler** must be sorted into read or write before anything runs: `lib/lisp.mjs`
-  (`READ_COMMANDS`, `WRITE_COMMANDS`) and `hooks/guard-handlers.mjs`. An unsorted write could skip the restore point and the error check.
+- **A new or renamed tool** that changes the app must be added before the version gets its row: to `MODEL_WRITE_TOOLS` in the suite's
+  `hooks/lib.mjs`, and to the tool names in `hooks/hooks.json`. The hooks know tools by name, so one they don't know gets no restore point and no error check.
+- **A new script command or handler** is sorted into read or write in `lib/lisp.mjs` (`READ_COMMANDS`, `WRITE_COMMANDS`) or
+  `lib/handlers.mjs` (`KIND`). Until then it counts as a change, so nothing is missed: the cost is a restore point and a whole-app error
+  check after what may only be a read, and a read-only agent is refused a script with that command. (Only 11.15.0 and 11.17.0, in `LOOSE_HANDLERS`, let an unknown handler
+  through as no change.) A name that starts with `vc_` or `browser_` is sorted by that alone: look at a new one yourself.
+- The tool list names neither handlers nor commands. **Handlers:** step 4's `reads/jobs` fails on one nobody has sorted, and names every
+  one in the run's `.json` when it passes (the `.md` cuts the list short). Asked by hand just after Studio Pro opened, the list was one short.
+  **Commands:** Studio Pro gives no list. Look in the release notes, and in the hints of its answers.
 - **A kind of connection that is neither `ped_*` tools nor one script tool** is a bigger job. Split the ticket.
 - Compare `mx --help` and `mx <command> --help` for `check`, `convert` and `module-import` between the two versions.
 
@@ -112,8 +124,17 @@ node planning/tools/prove-version.mjs 11.19.0
 ```
 
 It opens the test app, tries every job the suite does, puts the app back, and writes `planning/reviews/version-runs/11.19.0.md`
-and `.json`, with a **suggested row**. If it stops part way, run it again with `--resume`; if it was killed, `--restore` puts
-the test app back. `--parts <a,b>` runs some parts (`--list` names them).
+and `.json`, with a **suggested row**. If it was killed, `--restore` puts the test app back.
+
+**Running some of it again.** This repository's Stop hook commits at the end of every turn, and a result belongs to the commit it was made on:
+
+- `--resume` goes on with the parts that have a `not run`, only on the same commit; after any commit it is refused. (It doesn't try a fail again.)
+  So use it within the turn that started the run, or do the runs in a worktree with no branch (`git worktree add --detach <folder>`), where the hook commits
+  nothing; then copy the results into your branch.
+- `--parts <a,b>` runs the parts named (`--list` names them). On the whole run's commit it puts the answers in the whole result. On another
+  commit it writes `11.19.0-partial.md` beside it, and there a later commit's `--parts` replaces the earlier one's answers: name every part you still need in one run.
+- A `not run` or a fail counts as settled when that check passes in `-partial`; the other parts there say `not run` because they weren't
+  asked for. Take the fact it answers from its suggested row. This settles steps 4 and 5 only: step 6's whole run must have every answer itself.
 
 How it ends: exit **0**, every check passed or isn't possible there, and nothing differs from the table; **1**, a fail, a check
 not run, a warning, or a difference; **2**, refused before it began (the message says why). A version with no row can't differ.
@@ -123,8 +144,8 @@ Read every line that isn't `pass`:
 | Result | What it means | What to do |
 |---|---|---|
 | fail | tried, and it went wrong | step 5 |
-| not possible | Studio Pro says it can't | check the words really say so, then a limit in `tested-limits.md` |
-| not run | nothing was learnt | find out why and run that part again; it never counts as working |
+| not possible | Studio Pro says it can't, or the suite has no way to do it there | check the words really say so, then a limit in `tested-limits.md`, unless it is there already; `sharing/route` is explained below |
+| not run | nothing was learnt | find out why and run that part again (above); it never counts as working |
 
 Then the whole ticket with nobody watching, the only proof that turns `handsOff` on. It uses Claude usage:
 
@@ -133,14 +154,20 @@ node planning/tools/prove-hands-off.mjs 11.19.0 --out-of-date
 ```
 
 `--out-of-date` leaves the action files Studio Pro rewrites by itself as they were, as in a real project, and passes only when
-the run kept every one of them out of its commit.
+the run kept every one of them out of its commit. If Studio Pro rewrites none on this version, it ends as a fail that says "rewrote no action
+file ... nothing to prove", before the ticket starts: run it again without the flag, and don't record `false` for that.
+
+It takes 10 to 13 minutes (it stops itself at 35), and exits **0** for a pass, **1** for a fail, **2** when refused before it began. After a run
+that was killed, `node planning/tools/prove-hands-off.mjs 11.19.0 --restore` stops what it left and puts the test app back.
 
 `directCommit` is `true` in the suggested row only when the suite's own commit went over the connection and arrived: `sharing/direct` runs
 `vc.mjs commit` from a copy of the suite whose table lets this version take that route. Calls to `vc_commit` and `vc_push` that work
 when made by hand prove nothing about it, since they land on every version that has them once the Sign In boxes are declined. `not run`
 there means no answer in time: look at the box, and run `--parts sharing` again. `sharing/route` tries what Claude itself is told to do,
 `vc_commit` then `vc_push` with the suite's guard asked before each; it is "not possible" until the version's row says `directCommit: true`, so
-run `--parts sharing` once more after putting that row in.
+step 6's full run is the one that tries it.
+
+`returnType` and `position` are `null` in the suggested row, and stay so, where the connection is `script`: they say how the `ped_*` tools want them.
 
 Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
 tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also
@@ -148,7 +175,9 @@ have `false` for a few things never tried; the suite treats both alike). So `han
 passing run, `false` after one that showed it can't work, and otherwise stays `null`. `moduleUpdate` stays `null` until `marketplace-update` has been proven on that version by itself
 (as SPB-191 did on 11.17.0), on a copy.
 
-**Done when** `prove-version` has run to the end with 0 not run, every fail is written in the ticket for step 5, and the hands-off run has
+Commit both results.
+
+**Done when** `prove-version` has run to the end with 0 not run (or each one settled in `-partial`), every fail is written in the ticket for step 5, and the hands-off run has
 passed or its failure is written down.
 
 ## 5. Fix what failed
@@ -167,7 +196,7 @@ For each fail, in this order:
    exit code is still 1. Take the entry out when the ticket is fixed.
 
 Commit, then run the parts that failed again (`--parts`), and the same parts on the nearest version already in the table, to show the fix
-broke nothing there. The full run on the final code comes in step 6.
+broke nothing there (with `--out <a folder in the ticket's evidence>`, so that version's own results stay as they are). The full run on the final code comes in step 6.
 
 **Done when** each fail is fixed, or is a written limit or a ticket with its `EXPLAINED` entry.
 
@@ -176,7 +205,8 @@ broke nothing there. The full run on the final code comes in step 6.
 1. Add the row to `VERSIONS` in `plugins/mendix-agentic/lib/studio-pro-versions.mjs`, from the run's suggested row, in version order.
    Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row, and never set `directCommit` to
    `true` from `vc_commit` and `vc_push` called by hand, only from `sharing/direct` passing with the suite's own commit in its answer. `evidence` names the ticket and what was proven.
-2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
+   If the release notes have something an app should know before it moves to this version, add it to `WARNINGS` in the same file: the upgrade skill says it.
+2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`, then `node --test planning/tools/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
    of one with no row, on purpose: update them by hand, from the evidence. Found by adding trial rows (2026-12-23), in `plugins/mendix-agentic/test/`:
 
    | Test file | Breaks when |
@@ -194,13 +224,17 @@ broke nothing there. The full run on the final code comes in step 6.
    Anything else that fails is a finding, not a list to update.
 3. Update what people read: the supported versions in `plugins/mendix-agentic/README.md`, `tested-limits.md`, and `planning/research-notes.md`
    (then `node planning/tools/build-research-notes.mjs`). Search the suite's `.md` files for the previous newest version
-   (`git grep -n "11\.18\.0" -- plugins ':!*CHANGELOG.md'`) and add the new one where the sentence is true of it.
+   (`git grep -n "11\.18\.0" -- plugins ':!*CHANGELOG.md'`) and add the new one where the sentence is true of it. Do the same for the
+   number of versions (`git grep -n "all 16\|16 versions\|16 releases\|16 in all" -- plugins planning/research-notes.md CLAUDE.md`, with the number there is now), and add the version to
+   `planning/reviews/version-runs/README.md`. A patch below the newest version is already inside a range like "11.17.0 to 11.18.0": check that the sentence is true of it.
 4. Commit, then run it all once more on the code that will be released:
 
 ```
 node planning/tools/prove-version.mjs 11.19.0
 node planning/tools/new-releases.mjs
 ```
+
+Commit the result by itself: the run counts for the code only while nothing in `plugins/` changes after it.
 
 **Done when** the first ends with 0 not run and no warning, and either exits 0, or exits 1 with a reason from `EXPLAINED` beside every
 fail and every `DIFFERS` line and `NOT EXPLAINED` nowhere; and the second says `in the table` beside the version (its exit code is 1 while any

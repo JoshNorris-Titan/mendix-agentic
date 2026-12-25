@@ -1,16 +1,28 @@
 {
  "version": "11.17.1",
  "app": "throwaway-11.17.1",
- "ticket": "PROOF-11171-1225165127",
- "commit": "cc3e2b96",
- "started": "2026-12-25T16:51:27.542Z",
+ "ticket": "PROOF-11171-1225220021",
+ "commit": "58499c29",
+ "started": "2026-12-25T22:00:22.084Z",
  "limit": 35,
  "outOfDate": true,
  "table": null,
  "kept": true,
  "result": "pass",
  "stopped": null,
- "earlier": [],
+ "earlier": [
+  {
+   "started": "2026-12-25T16:51:27.542Z",
+   "ticket": "PROOF-11171-1225165127",
+   "commit": "cc3e2b96",
+   "result": "pass",
+   "reason": "",
+   "minutes": 10.3,
+   "cost": "$2.89",
+   "kept": true,
+   "outOfDate": true
+  }
+ ],
  "regenerated": {
   "count": 50,
   "first": [
@@ -76,17 +88,17 @@
   "left": true,
   "apart": []
  },
- "approved": "2026-12-25T16:55:51.516Z",
+ "approved": "2026-12-25T22:04:26.971Z",
  "sessions": [
   {
-   "log": "PROOF-11171-1225165127-20261225-105447.jsonl",
+   "log": "PROOF-11171-1225220021-20261225-160316.jsonl",
    "started": true,
    "model": "claude-opus-5-6",
    "claude": "2.1.358",
    "plugins": [
     {
      "name": "mendix-agentic",
-     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic"
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a544a7de4be85ca02\\plugins\\mendix-agentic"
     },
     {
      "name": "rust-analyzer-lsp",
@@ -124,18 +136,18 @@
    "mcp": "connected",
    "result": "success",
    "turns": 24,
-   "costUsd": 0.9126384000000001,
-   "seconds": 51
+   "costUsd": 0.9905184,
+   "seconds": 57
   },
   {
-   "log": "PROOF-11171-1225165127-20261225-105551.jsonl",
+   "log": "PROOF-11171-1225220021-20261225-160428.jsonl",
    "started": true,
    "model": "claude-opus-5-6",
    "claude": "2.1.358",
    "plugins": [
     {
      "name": "mendix-agentic",
-     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic"
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a544a7de4be85ca02\\plugins\\mendix-agentic"
     },
     {
      "name": "rust-analyzer-lsp",
@@ -172,64 +184,64 @@
    ],
    "mcp": "connected",
    "result": "success",
-   "turns": 55,
-   "costUsd": 1.9731911000000006,
-   "seconds": 322
+   "turns": 39,
+   "costUsd": 1.7302267999999992,
+   "seconds": 355
   }
  ],
  "checks": {
   "suite": {
    "what": "Every session used the suite from this checkout, and no other copy",
    "result": "pass",
-   "said": "2 sessions, C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic, claude-opus-5-6",
+   "said": "2 sessions, C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a544a7de4be85ca02\\plugins\\mendix-agentic, claude-opus-5-6",
    "seconds": 0
   },
   "approved": {
    "what": "The plan was approved on the suite's review page, and the approval says a test pressed it",
    "result": "pass",
-   "said": "- **plan** approved 2026-12-25T16:55:49.184Z on the review page · sha256 `5806535ced62936e` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
+   "said": "- **plan** approved 2026-12-25T22:04:24.611Z on the review page · sha256 `018b151afd9c8239` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
    "seconds": 0
   },
   "itself": {
    "what": "The run went to its end by itself, in time",
    "result": "pass",
-   "said": "done: ticket/PROOF-11171-1225165127 pushed at 39cb5963e2; summary http://127.0.0.1:8934/PROOF-11171-1225165127/summary.html",
+   "said": "done: ticket/PROOF-11171-1225220021 pushed at 2d0acc2a20; summary http://127.0.0.1:8934/PROOF-11171-1225220021/summary.html",
    "seconds": 0
   },
   "branch": {
    "what": "The ticket's branch is on the app's own remote, with work on it",
    "result": "pass",
-   "said": "39cb596 PROOF-11171-1225165127: Triple a number",
+   "said": "2d0acc2 PROOF-11171-1225220021: Triple a number",
    "seconds": 0.2
   },
   "base": {
    "what": "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
    "result": "pass",
-   "said": "main is at 6ce6f182e0",
+   "said": "main is at 2ca93739cc",
    "seconds": 0.1
   },
   "documents": {
    "what": "It holds the flow and its test, and changes nothing else in the model",
    "result": "pass",
    "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
-   "seconds": 6.4
+   "seconds": 6.8
   },
   "files": {
    "what": "What it pushed changes the ticket's own files and no other, of any kind",
    "result": "pass",
-   "said": "3 files, all the ticket's: Throwaway.mpr, mprcontents/0d/8c/0d8c9a6b-6c34-4201-879b-54c3fbbb76f2.mxunit, mprcontents/1e/0d/1e0da157-ede8-434b-a855-13a4640175b2.mxunit",
+   "said": "3 files, all the ticket's: Throwaway.mpr, mprcontents/0a/de/0ade5407-7cf1-46a7-b171-0f3301503e88.mxunit, mprcontents/f9/dc/f9dc4eb6-9318-4955-8930-f50500b70bd3.mxunit",
    "seconds": 0.1
   },
   "clean": {
    "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
    "result": "pass",
    "said": "The app contains: 0 errors.",
-   "seconds": 7.8
+   "seconds": 8.9
   },
   "tested": {
    "what": "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
    "result": "pass",
-   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed (the test script's run at 2026-12-25T16:57:19.761Z); then 11 tests, 0 failures, at 2026-12-25T16:59:39.896Z; 10 before the ticket",
+   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed (the test script's run at 2026-12-25T22:06:40.426Z); then 11 tests, 0 failures, at 2026-12-25T22:08:57.408Z; 10 before the ticket",
    "seconds": 0
   },
   "aside": {
@@ -238,7 +250,7 @@
    "said": "50 of the 50 rewritten before the ticket were left out"
   }
  },
- "minutes": 10.3,
- "finished": "2026-12-25T17:01:45.217Z",
- "restored": "checkout, branches, remote and the app's own database are as found (d1d9602b); Studio Pro's built files are its own to rewrite"
+ "minutes": 10.5,
+ "finished": "2026-12-25T22:10:54.241Z",
+ "restored": "checkout, branches, remote and the app's own database are as found (d0a84b6f); Studio Pro's built files are its own to rewrite"
 }
