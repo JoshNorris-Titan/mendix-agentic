@@ -8,6 +8,7 @@ import { ASK_RULES } from "../../../plugins/mendix-agentic/lib/git-ask.mjs";
 import { NotRun } from "./core.mjs";
 import { homeDir } from "../apps.mjs";
 import { realPath, samePath, SUITE, wait } from "./session.mjs";
+import { ACTION } from "../../../plugins/mendix-agentic/skills/autonomous/scripts/start-record.mjs";
 
 export const FLOW = "MyFirstModule.SUB_Number_Triple", TEST = "MyFirstModule.UT_SUB_Number_Triple_Triples";
 export const PRESSED_BY = "prove-hands-off.mjs test run, pressed by the command, no person looked";
@@ -216,7 +217,7 @@ export const fewOf = (files, all = files.length, n = 5) => `${files.slice(0, n).
 
 // ---- the app started once before the ticket ----
 // A version's first start of an app can rewrite Marketplace source it generated under another version. That is no ticket's work,
-// so it is done, waited for and committed before the commit the ticket starts from.
+// so it is done, waited for and committed before the commit the ticket starts from, or left for the run to deal with (leave).
 const changedIn = (s) => [["diff", "--name-only", "-z", "HEAD"], ["ls-files", "-o", "--exclude-standard", "-z"]].flatMap((a) => s.git("--no-optional-locks", ...a).split("\0").filter(Boolean)).sort();
 // what differs from the last commit, and when each was last written: the same for a while means nothing is being written any more
 export const lookOf = (s) => changedIn(s).map((f) => { try { return `${f} ${fs.statSync(path.join(s.dir, f)).mtimeMs}`; } catch { return `${f} gone`; } }).join("\n");
@@ -228,18 +229,26 @@ export async function settled(look, { quiet = 15, seconds = 300, every = 1 } = {
   }
 }
 // Two commits: what was changed to get the app ready, and what starting it changed on top. app: { start, stop, close }, each of
-// which throws when it doesn't work. Git only writes once Studio Pro is closed. With leave, the second isn't made: those files
-// go back to how they were, so Studio Pro rewrites them again during the ticket, as in a project whose files are out of date
+// which throws when it doesn't work. Git only writes once Studio Pro is closed. With leave, the action files
+// Studio Pro generated go back to how they were, so it rewrites them again during the ticket, as in a project whose files are out
+// of date; anything else it changed is still the second commit, since a run can't leave that out
 export async function startOnce(s, app, { ready, regenerated, leave = false, ...o }) {
   const setup = changedIn(s); await app.start(); await settled(() => lookOf(s), o); await app.stop(); app.close();
   const commit = (m, which) => { s.git("add", "-A", ...(which ? ["--", ...which] : [])); const files = s.git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0").filter(Boolean); if (files.length) s.git("commit", "-q", "-m", m); return files; };
   if (setup.length) commit(ready, setup);
   if (leave) {
-    s.git("add", "-A"); const back = s.git("diff", "--cached", "--name-only", "--no-renames", "-z").split("\0").filter(Boolean); s.git("reset", "-q", "--hard");
-    return { count: back.length, first: back.slice(0, 5), commit: null, left: true };
+    const back = changedIn(s).filter((f) => ACTION.test(f)), rest = changedIn(s).filter((f) => !ACTION.test(f)); if (rest.length) commit(regenerated, rest);
+    s.git("add", "-A"); s.git("reset", "-q", "--hard"); return { count: back.length, first: back.slice(0, 5), files: back, commit: null, left: true, apart: rest };
   }
   const files = commit(regenerated);
   return { count: files.length, first: files.slice(0, 5), commit: files.length ? s.git("rev-parse", "--short=10", "HEAD") : null };
+}
+// Those files, and the copies the run keeps of what it left out of its commit (set-aside.mjs; a second version of a file is
+// <file>.2): each must be there, so that it was the suite that kept them out, and not a session that put them back itself
+export function asideCheck(ws, ticket, was) {
+  const root = path.join(ws, ".claude/state/autonomous/tickets", `${ticket}-set-aside`), copies = fs.existsSync(root) ? fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(root, path.join(e.parentPath ?? e.path, e.name)).replace(/\\/g, "/").replace(/(\.(?:java|js))\.\d+$/i, "$1").toLowerCase()) : [];
+  const have = new Set(copies), files = was?.files ?? [], missing = files.filter((f) => !have.has(f.toLowerCase()));
+  return { what: "The files Studio Pro rewrote as the app started were left out of the commit by the run", result: files.length && !missing.length ? "pass" : "fail", said: !files.length ? "Studio Pro rewrote no action file before the ticket, so there was nothing to leave out" : `${files.length - missing.length} of the ${files.length} rewritten before the ticket were left out${missing.length ? `; not ${fewOf(missing)}` : ""}` };
 }
 
 const read = (f) => { try { return fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"); } catch { return null; } };
@@ -328,6 +337,7 @@ export const putNote = (run, error) => ({ restored: error ? `NOT PUT BACK: ${err
 // the pass. So one that breaks off before that never leaves a pass behind. Only this run's own file counts, not an earlier one's
 export function settle(run, { ticket, code, again }) {
   if (run?.ticket !== ticket || run.judged !== "pass") return null;
+  if (run.outOfDate && run.checks?.aside?.result !== "pass") return { stopped: "it was judged a pass, but it was asked for with --out-of-date and nothing shows that the rewritten files were left out" };
   if (code === 0 && !again) return { result: "pass", stopped: null, judged: undefined };
   return { stopped: `it was judged a pass, but ${code === 96 ? "something it had started couldn't be ended" : code !== 0 ? `the command then ended with exit ${code}` : "the app wasn't put back at the first try"}` };
 }
@@ -338,12 +348,7 @@ export function verdict(run, { ticket, file }) {
 
 // One line for a run, and those of the version's runs before this one: from the result it takes the place of, and from the results
 // kept on this machine, whichever --out they were written to. What the result says goes first, as it may have been corrected since.
-// With the files left out of date: the run's own copies of the ones it left out of the commit (set-aside.mjs). None is no proof
-export function asideCheck(ws, ticket, was) {
-  const root = path.join(ws, ".claude/state/autonomous/tickets", `${ticket}-set-aside`), n = fs.existsSync(root) ? fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length : 0;
-  return { what: "Files Studio Pro rewrote as the app started stayed out of the commit", result: n && was.count ? "pass" : "fail", said: was.count ? `${n} left out by the run; ${was.count} were rewritten when the app was started before the ticket` : "Studio Pro rewrote nothing before the ticket, so there was nothing to leave out" };
-}
-export const tryOf = (r) => ({ started: r.started, ticket: r.ticket, commit: r.commit, result: r.result, reason: r.stopped ?? r.unclean ?? "", minutes: r.minutes ?? null, cost: costOf(r.sessions), kept: r.kept });
+export const tryOf = (r) => ({ started: r.started, ticket: r.ticket, commit: r.commit, result: r.result, reason: r.stopped ?? r.unclean ?? "", minutes: r.minutes ?? null, cost: costOf(r.sessions), kept: r.kept, ...(r.outOfDate ? { outOfDate: true } : {}) });
 export function earlierTries(prev, dir, ticket) {
   let kept = []; try { kept = fs.readdirSync(dir); } catch {}
   const here = kept.map((n) => { try { return tryOf(JSON.parse(read(path.join(dir, n, "result.json")))); } catch { return null; } }).filter(Boolean), all = new Map();
@@ -353,12 +358,12 @@ export function earlierTries(prev, dir, ticket) {
 export function report(run) {
   const c = Object.values(run.checks ?? {}), cell = (t) => String(t ?? "").replace(/\s+/g, " ").replace(/\|/g, "\\|").slice(0, 400);
   return [`# Studio Pro ${run.version}: a ticket with no person`, "", `**${run.unclean ? "Not a clean pass" : run.result === "pass" ? "Pass" : "Fail"}.** ${run.unclean ? cell(run.unclean) : run.result === "pass" ? "From the plan to a pushed ticket branch." : `What stopped it: ${cell(run.stopped)}`}`, "",
-    `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "has no row for this version"}; this run doesn't change it.`,
+    `Run ${run.started} on ${run.app}, ticket ${run.ticket}, suite commit ${run.commit}${run.outOfDate ? ", with the files Studio Pro generates left out of date (--out-of-date)" : ""}. ${run.minutes ?? "?"} minutes (limit ${run.limit}). The suite's table ${run.table === true ? "says hands-off is proven here" : run.table === false ? "says hands-off isn't proven here" : "has no row for this version"}; this run doesn't change it.`,
     "", `${run.approved ? `Approve was pressed by this command at ${run.approved}, on the suite's own review page, not by a person: the approval in the plan says so.` : "No plan was approved in this run, by this command or by a person."}${c.length ? " What was found is read from the app's remote, a fresh copy of the branch, the files the suite's scripts wrote and the sessions' logs of what they ran, not from what a session said about it. That catches a session that is wrong, not one set on faking a run." : " Nothing was checked: the run didn't get that far."}`, "",
     ...(run.regenerated ? [`Before the ticket, the app was started once: Studio Pro rewrote ${run.regenerated.count} of its files${run.regenerated.count ? ` (${fewOf(run.regenerated.first, run.regenerated.count)}), ${run.regenerated.left ? "put back as they were, so that it does so again during the ticket" : `committed apart as ${run.regenerated.commit}, before the commit the ticket starts from`}` : ""}.`, ""] : []),
     ...(c.length ? ["| Check | Result | What was found |", "|---|---|---|", ...c.map((x) => `| ${x.what} | ${x.result === "pass" ? "pass" : `**${x.result}**`} | ${cell(x.said)} |`), ""] : []),
     ...(run.sessions?.length ? ["| Session | Model | Turns | Minutes | Cost (list price) |", "|---|---|---|---|---|", ...run.sessions.map((x) => `| ${x.log} | ${x.model ?? "?"} | ${x.turns ?? "not finished"} | ${x.seconds ? Math.round(x.seconds / 6) / 10 : "?"} | ${x.costUsd == null ? "?" : `$${x.costUsd.toFixed(2)}`} |`), `| All | | | | ${costOf(run.sessions)} |`, ""] : []),
     ...(run.warnings ?? []).flatMap((w) => [`**Warning:** ${w}`, ""]), `Test app put back: ${run.restored ?? "**not yet** (prove-hands-off.mjs <version> --restore)"}`, "",
-    ...(run.earlier?.length ? ["## Earlier tries of this version", "", "A run marked * has its own log and files kept under its ticket's name, on the machine it ran on.", "", "| Started | Ticket | Commit | Result | Reason | Minutes | Cost |", "|---|---|---|---|---|---|---|", ...run.earlier.map((x) => `| ${x.started} | ${x.ticket}${x.kept ? " *" : ""} | ${x.commit} | ${x.result} | ${cell(x.reason)} | ${x.minutes ?? "?"} | ${x.cost ?? "none"} |`), ""] : [])].join("\n");
+    ...(run.earlier?.length ? ["## Earlier tries of this version", "", "A run marked * has its own log and files kept under its ticket's name, on the machine it ran on.", "", "| Started | Ticket | Commit | Result | Reason | Minutes | Cost |", "|---|---|---|---|---|---|---|", ...run.earlier.map((x) => `| ${x.started} | ${x.ticket}${x.kept ? " *" : ""}${x.outOfDate ? " (--out-of-date)" : ""} | ${x.commit} | ${x.result} | ${cell(x.reason)} | ${x.minutes ?? "?"} | ${x.cost ?? "none"} |`), ""] : [])].join("\n");
 }
 export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1) + "\n"); fs.writeFileSync(`${file}.md`, report(run)); };

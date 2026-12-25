@@ -38,8 +38,8 @@ const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); }
 const writeJson = (f, v) => { fs.writeFileSync(`${f}.${process.pid}`, JSON.stringify(v)); fs.renameSync(`${f}.${process.pid}`, f); };   // whole or not at all: a killed command can't leave half of it
 
 if (argv.some((a, i) => a === "--out" && (argv[i + 1] ?? "--").startsWith("--"))) stop("--out needs a folder");
-const restoreOnly = has("--restore"), outOfDate = has("--out-of-date"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 35), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
-if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--out-of-date] [--restore]");
+const restoreOnly = has("--restore"), asked = has("--out-of-date"), worker = opt("--worker"), limit = Number(opt("--minutes") ?? 35), JUDGING = 8, outDir = path.resolve(opt("--out") ?? path.join(import.meta.dirname, "../reviews/version-runs")), [version] = argv;
+if (!version || argv.length > 1 || worker === "" || !(limit > 0 && limit <= 120)) stop("usage: node planning/tools/prove-hands-off.mjs <version> [--minutes <up to 120>] [--out <dir>] [--out-of-date], or <version> --restore");
 let s; try { s = new Session(version); } catch (e) { stop(e.message); }
 fs.mkdirSync(outDir, { recursive: true });
 const file = path.join(outDir, `${version}-hands-off`), ws = path.join(s.ws, "hands-off"), runs = path.join(s.ws, "hands-off-runs"), noted = handsOffFile(s), owned = path.join(s.ws, "hands-off-processes.json"), died = path.join(s.ws, "hands-off-died"), byHand = path.join(s.ws, "hands-off-stop");
@@ -85,7 +85,7 @@ if (!worker) {
   const ticket = ticketId(version), commit = execFileSync("git", ["-C", import.meta.dirname, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), changed = execFileSync("git", ["-C", path.resolve(SUITE, "../.."), "status", "--porcelain", "plugins/mendix-agentic", "planning/tools"], { encoding: "utf8" }).trim();
   const mine = path.join(runs, ticket), log = path.join(mine, "command.log"); fs.mkdirSync(mine, { recursive: true });
   for (const o of [process.stdout, process.stderr]) { const write = o.write.bind(o); o.write = (d, ...a) => { try { fs.appendFileSync(log, d); } catch {} return write(d, ...a); }; }   // the work's output passes through here too
-  const began = Date.now(), run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date(began).toISOString(), limit, table: VERSIONS[version]?.handsOff ?? null, kept: true, result: "fail", stopped: "it never finished: the command was stopped, or is still going", earlier: earlierTries(readJson(`${file}.json`), runs, ticket) };
+  const began = Date.now(), run = { version, app: s.app, ticket, commit: `${commit}${changed ? " with changes not committed" : ""}`, started: new Date(began).toISOString(), limit, ...(asked ? { outOfDate: true } : {}), table: VERSIONS[version]?.handsOff ?? null, kept: true, result: "fail", stopped: "it never finished: the command was stopped, or is still going", earlier: earlierTries(readJson(`${file}.json`), runs, ticket) };
   record(run); writeJson(baselineFile(s), base); for (const f of [owned, died, byHand]) fs.rmSync(f, { force: true });
   writeJson(noted, { ticket, file, at: began, own: { ticket, since: began, file: owned, mpr: s.mpr } });
   // Ctrl-C reaches only this one. It is always answered: the work is told and ends the run, or, once the run is over, goes on to put the app back
@@ -94,7 +94,7 @@ if (!worker) {
     say(over ? "Ctrl-C: the run itself is over; putting the app back is finished first, then this ends" : "Ctrl-C: the run is being stopped; the app is put back first, then this ends");
   });
   const kept = notPassed(); if (kept.length) say(`not passed on to the run, as what is in it isn't known to be needed or holds a sign-in: ${kept.join(", ")}. If its sessions can't sign in or reach Claude, that is why`);
-  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir, ...(outOfDate ? ["--out-of-date"] : [])], (limit + JUDGING) * 60000, { died, env: cleanEnv() }); working = false;
+  const { code, late } = await inJob(ticket, [import.meta.filename, version, "--worker", ticket, "--minutes", String(limit), "--out", outDir], (limit + JUDGING) * 60000, { died, env: cleanEnv() }); working = false;
   let again = false; try { again = await putRight(late ? `the run was ended ${limit + JUDGING} minutes after it began, past its limit of ${limit}` : `the command broke off (exit ${code})`, Date.now()); } catch (e) { again = true; console.error(`NOT PUT BACK: ${e.message}`); }
   const r = readJson(`${file}.json`), done = settle(r, { ticket, code, again }); if (done) record(Object.assign(r, done));
   const v = verdict(r, { ticket, file });
@@ -102,6 +102,7 @@ if (!worker) {
 }
 
 const run = readJson(`${file}.json`), base = readJson(baselineFile(s)), ticket = worker; if (run?.ticket !== ticket || !base || readJson(noted)?.ticket !== ticket) stop("--worker is for this command itself");
+const outOfDate = !!run.outOfDate;   // as asked for, from the run's own record: settle refuses a pass that has it and no check of it
 const t0 = Date.parse(run.started), by = t0 + limit * 60000, own = readJson(noted).own;
 // what it is at and what it has running, as it goes: all there is to go by if it is killed. A look that fails is no reason to stop
 let now; const mark = () => writeJson(noted, { ...readJson(noted), stage: now, at: Date.now() }), beat = () => { try { noteStudioPros(own); } catch {} mark(); };
@@ -118,11 +119,12 @@ try {
   // ticket starts, so the ticket's branch holds the ticket's work and nothing of this.
   step("opening the app"); say(`opened in ${await s.open()} s`); step("setting the app up for its tests");
   const wrote = Date.now(); await wait(1); const set = await runSettings(s); await s.toDisk(wrote);
-  step("starting the app once, so that what Studio Pro rewrites by itself is there before the ticket");
+  step(`starting the app once, ${outOfDate ? "to see what Studio Pro rewrites by itself, which is then put back" : "so that what Studio Pro rewrites by itself is there before the ticket"}`);
   // stop is asked twice: Studio Pro's Run menu doesn't always open at the first
   const press = (action, ...a) => s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", action, "-Port", String(set.port), ...a], 700), app = (action, ...a) => { let r = press(action, ...a); if (r.status !== 0 && action === "stop") { say(`the app didn't stop at the first try: ${r.out.split("\n").at(-1)}`); r = press(action); } if (r.status !== 0) throw new Error(`the app didn't ${action} before the ticket: ${r.out.split("\n").slice(-3).join(" | ")}`); };
   run.regenerated = await startOnce(s, { start: () => app("start", "-TimeoutSec", "400"), stop: () => app("stop"), close: () => s.close() }, { ready: "Ready for a hands-off test run (SPB-278)", regenerated: "What Studio Pro rewrote when the app was first started (SPB-278)", leave: outOfDate });
   record(run); say(`Studio Pro rewrote ${run.regenerated.count} files when the app was started${run.regenerated.count ? `: ${fewOf(run.regenerated.first, run.regenerated.count)}; ${outOfDate ? "put back as they were" : `committed as ${run.regenerated.commit}`}, before the ticket` : ""}`);
+  if (outOfDate && !run.regenerated.count) throw new Error("--out-of-date was asked for, but Studio Pro rewrote no action file when the app was started, so there is nothing to prove");
   s.git("push", "-q", "origin", `HEAD:refs/heads/${base.branch}`);
   step("checking and reading the app before the ticket");
   const ready = s.mxCheck(); if (ready.errors.length) throw new Error(`the app isn't clean before the run: ${ready.errors[0]}`);
