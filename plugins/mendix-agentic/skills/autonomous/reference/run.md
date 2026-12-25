@@ -49,16 +49,18 @@ and notes for the ticket.
   `node <scripts>/commit.mjs` in Phase C.
 - **Action files Studio Pro rewrote by itself.** Starting the app can make Studio Pro write the generated Java and
   JavaScript action files again (`javasource/*/actions/`, `javascriptsource/*/actions/`; Marketplace modules, mostly), with
-  the hand-written code in them the same. They aren't the ticket's and nothing has to be decided about them: `commit.mjs`
-  leaves them out by itself, keeps a copy of each, and prints `SET ASIDE <n> generated file(s)` with their names
-  (`node <scripts>/set-aside.mjs` lists them before that). Never park, ask or review over them, and never put them back
-  yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). A file is the ticket's, and is
-  committed whole, when its hand-written code changed, when it has a line outside the `USER CODE` and `EXTRA CODE` marks
-  that Studio Pro doesn't write (a constant, an import, another parameter), or when the ticket changed its action in the
-  model. Text outside the marks that Studio Pro only dropped is named apart (`LOST OUTSIDE THE MARKS`): the commit still has
-  it, the app you started didn't, so check that nothing depends on it. Changing one of these files after the review or QA
-  makes that result stale; a start that writes them for the first time doesn't. Known limit: when only an action's
-  documentation or a parameter's type was changed in the model by an earlier commit, its JavaScript file is still left out.
+  the hand-written code in them the same. `run-app.ps1` and `app-run.mjs` note what each start did, and `commit.mjs` goes
+  by that: a file that was as committed, that a start changed and nobody has changed since is left out, a copy kept, and
+  named (`SET ASIDE <n> generated file(s)`). Nothing has to be decided about them: never park, ask or review over them, and never put them back
+  yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). So start the app only with those
+  two scripts, let the start end by itself (give the command at least 10 minutes; one that is killed isn't on record), and
+  don't edit an action file while it runs.
+  Every other changed action file is the ticket's and is committed whole, and a `note:` names it with the reason. A start
+  drops what somebody wrote outside the `USER CODE` and `EXTRA CODE` marks (a constant, a default value). In a file that is
+  committed whole that text would be gone for good, so it is named: `LOST OUTSIDE THE MARKS`. Run
+  `node <scripts>/set-aside.mjs` after the start at QA and again before the commit; for each such line, look whether the action needs
+  it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
+  is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
@@ -185,7 +187,7 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
   box: it may still land once answered, so never commit again. On 11.17 any push that fails after
   Studio Pro's commit (timed out, held by the box, or refused outright) refuses the same way:
-  "Never commit again; park". A refusal after generated files were put back: close Studio Pro and open it again before
+  "Never commit again; park". An outright refused push may be tried once more by running `commit.mjs` again (Phase C, step 5). A refusal after generated files were put back: close Studio Pro and open it again before
   the app is started, or that start fails.
 
 ## Phase A — Project Manager and Solution Architect: the plan
@@ -242,7 +244,10 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 5. **Commit:** `node <scripts>/commit.mjs`. It checks every result, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
    means the build didn't land: park, never go on to the summary. Copy its `SET ASIDE` lines (the count, the names, where
-   the copies are), its `LOST OUTSIDE THE MARKS` lines, or its `note:` that none was left out, into the summary. A refusal
+   the copies are), its `LOST OUTSIDE THE MARKS` and `NOT IN THE STARTED APP` lines and its `note:` lines about action files into the summary.
+   A refusal that says the commit was made but isn't known to be on the remote: run `commit.mjs` once more. It pushes that
+   commit, makes no other, and prints the same lines again. If that fails too, park: `park.mjs` keeps the commit under a name of its
+   own and says how to get it back. A refusal
    that says files were put back needs nothing undone: fix the cause and run `commit.mjs` again, which names all of them
    again. If Studio Pro was open (`commitVia: studio-pro`), close it and open it again before anything starts the app.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for

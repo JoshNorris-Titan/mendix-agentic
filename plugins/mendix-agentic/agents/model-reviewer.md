@@ -213,9 +213,10 @@ path that answers the question.
   JavaScript actions (`javascriptsource/`), widgets, theme and styling (`themesource/`, `theme/`),
   docs, and deployment files (pipeline and deploy configuration, `Dockerfile`, `.github/`).
 - In a hands-off run, leave out the files `node "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/set-aside.mjs"` lists
-  (read-only; run it in the workspace): Studio Pro rewrote them by itself, their hand-written code is unchanged and the
-  run's commit doesn't take them. Say how many under NOTED; they are no finding, against a criterion either. Text it names under `LOST OUTSIDE THE
-  MARKS` goes under NOTED too, with its file.
+  under `NOT THE TICKET'S` (read-only; run it in the workspace): Studio Pro rewrote them by itself as the app started, nobody
+  changed them since and the run's commit doesn't take them. Say how many under NOTED; they are no finding, against a criterion
+  either. The files its `note:` lines name are committed whole, so read them. Text under `LOST OUTSIDE THE MARKS` is gone from
+  the commit: a finding when the action needs it, else NOTED with its file.
 - **None changed: write `TEXT FILES none` and skip the block.** Don't run a review to be told so.
 - Otherwise read each diff line by line: correct against the requirements; every external call
   has its error handling; a Java action's body is no longer the generated stub; nothing hard-codes

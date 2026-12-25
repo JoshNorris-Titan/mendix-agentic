@@ -29,10 +29,9 @@
 // mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
 // (SPB-113). One that can't run makes QA red, saying why.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
-// box-commit refuses a result recorded before the app last changed. The generated action files Studio Pro rewrote by itself
-// count as they are in the last commit (set-aside.mjs, SPB-299): commit.mjs puts them back, so a start between two
-// results, which writes them again, doesn't make the first one stale. What each held is recorded beside the result
-// (<role>_own), and commit.mjs refuses one that has changed since.
+// box-commit refuses a result recorded before the app last changed. A generated action file that a start wrote
+// by itself, and nobody changed since, counts as it is in the last commit (set-aside.mjs, SPB-299), so a start between two
+// results doesn't make the first one stale. Any other change to one does.
 import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -40,7 +39,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES, GATES_VERSION, GATE_NAMES } from "./gates-file.mjs";
-import { contents, rewritten } from "./set-aside.mjs";
+import { rewritten, ticketOf } from "./set-aside.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -111,8 +110,8 @@ if (cli) {
       }
     }
     // the fingerprint is of the files the check saw: taken before mx check, and red if they changed while it ran
-    const own = (await rewritten(cfg.checkout)).files, tree = fingerprint(cfg.checkout, own), held = contents(cfg.checkout, own);
-    if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result; commit.mjs leaves them out`);
+    const aside = async () => (await rewritten(ticketOf(cfg, ticket))).aside, own = await aside(), tree = fingerprint(cfg.checkout, own);
+    if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result`);
     if (gate === "qa-tester" && result === "green") {
       const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
       const mx = { mx: cfg.mx, from: cfg.mxFrom, missing: cfg.mxMissing };
@@ -121,13 +120,13 @@ if (cli) {
       const r = mx.missing ? { status: null, error: new Error(mx.missing) } : spawnSync(mx.mx, ["check", path.join(cfg.checkout, mpr)], { encoding: "utf8" });
       const last = r.error ? r.error.message : `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().split("\n").pop();
       if (r.status !== 0) result = `red: mx check failed (exit ${r.status}): ${last}`;
-      else if (fingerprint(cfg.checkout, own) !== tree || JSON.stringify(contents(cfg.checkout, own)) !== JSON.stringify(held)) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
+      else if (fingerprint(cfg.checkout, await aside()) !== tree) result = "red: the files changed while mx check ran (is Studio Pro still writing?); run QA again";
       else console.log(`mx check: ${last}`);
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
     // a file from an older version is started afresh, so an old result can never stand in for another role's
     const gates = old && old.version === GATES_VERSION ? old : { version: GATES_VERSION };
-    Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree, [`${gate}_own`]: held });
+    Object.assign(gates, { [gate]: result, [`${gate}_at`]: new Date().toISOString(), [`${gate}_tree`]: tree });
     if (note) gates[`${gate}_note`] = note; else delete gates[`${gate}_note`];
     fs.writeFileSync(file, JSON.stringify(gates, null, 2) + "\n");
     console.log(`${ticket} ${GATE_NAMES[gate]}: ${result} (files ${gates[`${gate}_tree`].slice(0, 10)})`);

@@ -10,6 +10,7 @@
 param([string]$App, [Parameter(Mandatory)][ValidateSet('start', 'stop')][string]$Action,
       [int]$TimeoutSec = 300, [int]$Port = 0)
 $ErrorActionPreference = 'Stop'
+$recording = $false
 $pressed = ''   # what this run has already pressed, for a later failure's message (Front)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'run-app-ui.ps1')
@@ -24,6 +25,14 @@ function Fail([string]$msg) {
   # Stop was pressed and the app is gone, though it couldn't be confirmed: its address mustn't be used by a later step
   if ($pressed -and -not (& $listening)) { $null = Clear-AppUrl }
   exit 1
+}
+
+# start-record.mjs before|after: true when it worked, else its warning is shown and the start goes on
+function Write-StartRecord([string]$step) {
+  $ErrorActionPreference = 'Continue'
+  $said = & node --no-warnings (Join-Path $PSScriptRoot 'start-record.mjs') $step 2>&1 | ForEach-Object { "$_" }
+  if ($LASTEXITCODE -eq 0) { return $true }
+  [Console]::Out.WriteLine("$said"); $false
 }
 
 # the Studio Pro that holds this app's lock
@@ -110,6 +119,9 @@ if ($Action -eq 'start') {
   $ask = try { @(Get-ProgramsThatAsk | Where-Object { $_ -like '*\java*.exe' }) } catch { @() }
   if ($ask.Count) { "note: Windows may ask about Java as the app starts (no firewall rule yet for $($ask -join '; ')); windows-prompt.ps1 -Action rules lists them for Josh" }
   Front
+  # a hands-off run notes what this start does to the generated action files, so its commit can leave those out
+  # (start-record.mjs, SPB-299); the finally at the end notes the rest, however the start ends
+  if ($env:MENDIX_AUTONOMOUS_RUN) { $recording = Write-StartRecord 'before' }
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
   if (-not (Test-StopEnabled)) {
@@ -161,4 +173,4 @@ if (& $listening) { Fail "the app was still running after $TimeoutSec s (listeni
 # still enabled (Studio Pro still stopping the runtime)
 if ($uiaMissed) { Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
 Fail "this app's port closed, but Run > Stop was still enabled after $TimeoutSec s"
-} finally { Exit-UiInputLock }   # release the input lock however the script ends
+} finally { if ($recording) { $null = Write-StartRecord 'after' }; Exit-UiInputLock }   # release the input lock however the script ends

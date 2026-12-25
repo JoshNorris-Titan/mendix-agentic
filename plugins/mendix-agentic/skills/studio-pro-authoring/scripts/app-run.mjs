@@ -23,6 +23,7 @@
 // connection has no execute_handler (11.12.x: NO HANDLER, saying what runs the app there instead), or an
 // unexpected failure (one FAILED: line, never a stack trace).
 
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -218,6 +219,11 @@ if (!status.running) {
     // 11.17 refuses a run while the model has errors, and says so: running again changes nothing
     if (r && /Cannot run the app[^.]*model error/i.test(String(r.raw ?? r.message ?? JSON.stringify(r)))) stop(1, `MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (${String(r.raw ?? "").slice(0, 160)}). Run check-all or check-errors, fix them, then run again.`);
     if (r && r.appUrl) status.appUrl = r.appUrl;
+  }
+  // a hands-off run notes what this start does to the generated action files, before it and however it ends (SPB-299)
+  if (process.env.MENDIX_AUTONOMOUS_RUN && project.autonomous) {
+    const record = (step) => { const r = spawnSync(process.execPath, ["--no-warnings", resolve(dirname(RUN_APP_PS1), "start-record.mjs"), step], { cwd: root, encoding: "utf8" }); if (r.status !== 0) console.error((r.stderr || r.error?.message || "warn: this start isn't recorded").trim()); return r.status === 0; };
+    if (record("before")) process.on("exit", () => record("after"));
   }
   await run();
   let built = false;

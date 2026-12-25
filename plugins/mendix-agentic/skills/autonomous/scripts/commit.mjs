@@ -14,6 +14,7 @@
 //     (Studio Pro closed or settled first)
 // The generated action files Studio Pro rewrote by itself aren't the ticket's: once every check has passed they are put
 // back, copies kept, and named (SET ASIDE, set-aside.mjs, SPB-299). The commit takes everything else in the checkout.
+// Run again after a push that failed, it pushes the commit it made then (<id>-commit.json) instead of refusing.
 // Two ways to commit, after the same checks:
 //   default            Studio Pro is closed first (a model write reaches the .mpr ~5 s after the call returns,
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
@@ -39,7 +40,8 @@ import { fingerprint } from "./gate-result.mjs";
 import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
-import { contents, copiesFor, rewritten, setAside } from "./set-aside.mjs";
+import { rewritten, setAside, ticketOf } from "./set-aside.mjs";
+import { writeWhole } from "./start-record.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -114,15 +116,49 @@ if (viaStudioPro) {
   // Studio Pro closed, so the last write is on disk and nothing changes under git
   console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));
 }
-if (!git("status", "--porcelain")) refuse("nothing to commit");
-// The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count
-const own = (await rewritten(cfg.checkout)).files, now = fingerprint(cfg.checkout, own), held = contents(cfg.checkout, own);
-if (now === git("rev-parse", "HEAD^{tree}")) refuse("nothing to commit: the only changes are generated files Studio Pro rewrote by itself");
+// A commit this script made whose push didn't get through is pushed now, never made again. madeFile says which commit that
+// is: its sha once it was seen, or, when this script was stopped first, the commit it was made on and the files it was made of.
+const madeFile = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-commit.json`);
+const AGAIN = "Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit";
+const onRemote = () => git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
+const unpushed = () => {
+  let m; try { m = JSON.parse(fs.readFileSync(madeFile, "utf8")); } catch { return null; }
+  const at = git("rev-parse", "HEAD"); if (head !== want) return null;
+  if (m?.sha ? m.sha === at : m?.parent && m.parent === git("rev-parse", "HEAD^") && m.tree === git("rev-parse", "HEAD^{tree}")) return { sha: at, lines: Array.isArray(m.lines) ? m.lines : [] };
+  return null;
+};
+async function pushMade({ sha, lines }) {
+  for (const line of lines) console.log(line);
+  if (onRemote() === sha) console.log(`${sha.slice(0, 10)} was already on the remote`);
+  else try {
+    if (!viaStudioPro) git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
+    else {
+      const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
+      if (conn) { const stop = pushRefusal(await conn.push(), sha.slice(0, 10)); if (stop) refuse(stop); }
+      else console.log(ps(path.join(here, "sp-merge.ps1"), "-Step", "push", "-App", cfg.app));
+    }
+  } catch (e) { refuse(`the commit ${sha.slice(0, 10)}, made earlier, still isn't pushed: ${`${e.stderr || e.message}`.trim()}\nPark, which keeps the commit`); }
+  finish("an earlier try's commit, pushed now: ");
+  process.exit(0);
+}
+// what the remote and Studio Pro's note say once it is pushed, then the side repo
+function finish(how) {
+  const local = git("rev-parse", "HEAD"), remote = onRemote(), by = viaStudioPro ? "Studio Pro committed" : "pushed";
+  if (local !== remote) refuse(`${by}, but the remote ${want} is ${remote}, not ${local}`);
+  let note = "";
+  if (viaStudioPro) { try { note = git("notes", "--ref=mx_metadata", "show", local); } catch {} if (!note) refuse(`Studio Pro's commit ${local.slice(0, 10)} has no mx_metadata note`); }
+  console.log(`${how}committed and pushed ${local.slice(0, 10)} to ${want}${viaStudioPro ? ` through Studio Pro; note: ${note.slice(0, 120)}` : ""}`);
+  for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line);
+}
+const nothing = async (why) => { const made = unpushed(); if (made) await pushMade(made); refuse(why); };
+
+if (!git("status", "--porcelain")) await nothing("nothing to commit");
+// The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count. A
+// generated file a start wrote and nobody touched since is left out of both; any other change to one counts
+const at = ticketOf(cfg, ticket), judged = await rewritten(at), now = fingerprint(cfg.checkout, judged.aside);
+if (now === git("rev-parse", "HEAD^{tree}")) await nothing("nothing to commit: the only changes are generated files Studio Pro rewrote by itself");
 const stale = GATES.filter((g) => gates[`${g}_tree`] !== now);
 if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
-// nor on a generated file that was already written again then and has changed since; one a later start wrote is fine
-const edited = own.filter((f) => GATES.some((g) => gates[`${g}_own`]?.[f] && gates[`${g}_own`][f] !== held[f]));
-if (edited.length) refuse(`${GATES.filter((g) => edited.some((f) => gates[`${g}_own`]?.[f] && gates[`${g}_own`][f] !== held[f])).map((g) => GATE_NAMES[g]).join(" and ")} passed before ${edited.join(", ")} changed; run it again`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
 if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
 const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
@@ -130,46 +166,36 @@ if (check.error) refuse(`mx check didn't run: ${check.error}`);
 if (check.status !== 0) refuse(`mx check failed (exit ${check.status}):\n${check.out.split("\n").slice(-8).join("\n")}`);
 console.log(`mx check: ${check.out.split("\n").pop()}`);
 
-const copies = copiesFor(cfg, ticket), putBack = (files) => { if (files.length) after = `\nBefore this, ${files.length} generated file(s) Studio Pro rewrote were put back as the last commit has them: ${files.join(", ")}. The rewritten ones are kept in ${copies}.${viaStudioPro
+const putBack = (files) => { if (files.length) after = `\nBefore this, ${files.length} generated file(s) Studio Pro rewrote were put back as the last commit has them: ${files.join(", ")}. The rewritten ones are kept in ${at.copies}.${viaStudioPro
   ? " Studio Pro is still open and won't write them again: close it and open it again (close-app.ps1, then open-app.ps1) before the app is started, or that start fails (Compilation of Java actions failed)." : ""}`; };
-try { const r = await setAside(cfg.checkout, copies); for (const l of r.lines) console.log(l); putBack(r.files); } catch (e) { putBack(e.putBack ?? []); refuse(`${e.message}. Nothing was committed or pushed`); }
+let lines = [];
+try { const r = await setAside(at); lines = r.lines; for (const l of lines) console.log(l); putBack(r.files); } catch (e) { putBack(e.putBack ?? []); refuse(`${e.message}. Nothing was committed or pushed`); }
 // a step that fails from here on (a commit hook, the push, Studio Pro's window) is refused too, so that it says the above
-const was = git("rev-parse", "HEAD");
-process.on("uncaughtException", (e) => { let at = was; try { at = git("rev-parse", "HEAD"); } catch {}
-  refuse(`${e.message.trim()}\n${at === was ? "No commit was made" : `The commit ${at.slice(0, 10)} was made here; check that it reached the remote`}`); });
+const was = git("rev-parse", "HEAD"), made = { parent: was, tree: fingerprint(cfg.checkout), lines };
+writeWhole(madeFile, made);
+// the commit there is now, noted for the next try; "" when none was made
+const committedNow = () => { const sha = git("rev-parse", "HEAD"); if (sha === was) return ""; writeWhole(madeFile, { ...made, sha }); return sha.slice(0, 10); };
+process.on("uncaughtException", (e) => { let sha = ""; try { sha = committedNow(); } catch {}
+  refuse(`${e.message.trim()}\n${sha ? `The commit ${sha} was made here, but it isn't known to be on the remote. ${AGAIN}` : "No commit was made"}`); });
 
-const commitSides = () => { for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line); };
 if (viaStudioPro) {
   // the connection looks for Studio Pro's sign-in box (read-only) before its commit and push, by this .mpr (SPB-074)
   const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
   if (conn) {
-    const before = git("rev-parse", "HEAD");
-    const c = await conn.commit(`${ticket}: ${title}`);
-    const made = git("rev-parse", "HEAD") !== before;
-    if (!made && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
-    if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
+    const c = await conn.commit(`${ticket}: ${title}`), sha = committedNow();
+    if (!sha && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
+    if (!sha) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await conn.push();
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
-    // any push that didn't succeed parks: timed out (it may still land), the sign-in box, or an outright failure (SPB-085)
-    const stop = pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10));
-    if (stop) refuse(stop);
-  } else {
-    console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
-  }
-  const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
-  if (local !== remote) refuse(`Studio Pro committed, but the remote ${want} is ${remote}, not ${local}`);
-  let note = "";
-  try { note = git("notes", "--ref=mx_metadata", "show", local); } catch {}
-  if (!note) refuse(`Studio Pro's commit ${local.slice(0, 10)} has no mx_metadata note`);
-  console.log(`committed and pushed ${local.slice(0, 10)} to ${want} through Studio Pro; note: ${note.slice(0, 120)}`);
-  commitSides();
-  process.exit(0);
+    // any push that didn't succeed is refused: timed out (it may still land), the sign-in box, or an outright failure (SPB-085)
+    const stop = pushRefusal(p, sha);
+    if (stop) refuse(p.signIn || p.timedOut ? stop : `Studio Pro committed ${sha}, but its push didn't go: ${p.text}. Never commit again. ${AGAIN}`);
+  } else console.log(ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Message", `${ticket}: ${title}`));
+} else {
+  if (head === "main") git("switch", "-c", want);
+  git("add", "-A");
+  git("commit", "-q", "-m", `${ticket}: ${title}`, "-m", GIT_NOTE);
+  git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
 }
-if (head === "main") git("switch", "-c", want);
-git("add", "-A");
-git("commit", "-q", "-m", `${ticket}: ${title}`, "-m", GIT_NOTE);
-git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
-const local = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", `refs/heads/${want}`).split(/\s/)[0];
-if (local !== remote) refuse(`pushed, but the remote ${want} is ${remote}, not ${local}`);
-console.log(`committed and pushed ${local.slice(0, 10)} to ${want}`);
-commitSides();
+committedNow();
+finish("");
