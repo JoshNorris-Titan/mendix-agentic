@@ -1,0 +1,26 @@
+v1 [
+  "note: 6 Java or JavaScript action file(s) may be Studio Pro's own rewriting, but the model's changes can't be read (C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\review-299\\mx-aside-lLwsL4\\main has no mprcontents folder: not an MPR v2 checkout), so none is left out and the commit holds them\n" +
+    '  javascriptsource/other/actions: Defined.js\n' +
+    '  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js\n' +
+    '  javasource/tools/actions: Check.java'
+]
+locked 1 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+REFUSED: 1 of 5 generated file(s) Studio Pro rewrote couldn't be put back: javascriptsource/tools/actions/Near.js (error: unable to unlink old 'javascriptsource/tools/actions/Near.js': Invalid argument). Nothing was committed or pushed
+Before this, 4 generated file(s) Studio Pro rewrote were put back as the last commit has them: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javasource/tools/actions/Check.java. The rewritten ones are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\review-299\mx-aside-0Ejpxu\.claude\state\autonomous\tickets\T-1-set-aside.
+
+rerun 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself; the ticket's commit leaves them out. Their hand-written code is the same as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\review-299\mx-aside-0Ejpxu\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+LOST OUTSIDE THE MARKS in 4 of them: Studio Pro dropped this text, which only the committed file still has; the app was started without it
+  javascriptsource/other/actions/Defined.js: unit = "KILOMETER"
+  javascriptsource/tools/actions/Defined.js: unit = "KILOMETER"
+  javascriptsource/tools/actions/Far.js: unit = "KILOMETER"
+  javascriptsource/tools/actions/Near.js: unit = "KILOMETER"
+committed and pushed a058cb7290 to ticket/T-1
+
