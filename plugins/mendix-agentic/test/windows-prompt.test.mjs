@@ -216,11 +216,11 @@ test("a question met after Run > Stop was pressed says so; one open after a star
 
 test("saving with Save All greyed out and a question on show is 'nothing to save', not an unsaved-work alarm", { skip }, (t) => {
   const d = copy(t);
-  fs.appendFileSync(path.join(d, "ui.ps1"), "\nfunction Get-MprStudioPro($m) { [pscustomobject]@{ Id = $PID; SessionId = 1; MainWindowHandle = $AE::RootElement.Current.NativeWindowHandle } }\nfunction Get-Dialogs($p) { }\nfunction Assert-DesktopConnected { }\nfunction Find-TopMenu { }\nfunction Invoke-Menu { throw $env:MENU }\nfunction Assert-Front { throw 'BLOCKED-BY-PROMPT: x' }\n");
+  fs.appendFileSync(path.join(d, "ui.ps1"), "\nfunction Get-MprStudioPro($m) { [pscustomobject]@{ Id = $PID; SessionId = 1; MainWindowHandle = $AE::RootElement.Current.NativeWindowHandle } }\nfunction Get-Dialogs($p) { }\nfunction Assert-DesktopConnected { }\nfunction Find-TopMenu { }\nfunction Invoke-Menu { throw $env:MENU }\nfunction Assert-Front { throw 'BLOCKED-BY-PROMPT: x' }\nfunction Save-ByCommitQuestion($p) { [pscustomobject]@{ State = 'clean'; Docs = ''; Why = ''; Left = '' } }\n");
   const save = (menu) => run(["-File", path.join(d, "save-app.ps1"), "-Mpr", path.join(d, "App.mpr")], { MENU: menu });
   const grey = save("File > Save All* is disabled");
   assert.equal(grey.status, 2, grey.stderr);
-  assert.match(grey.stdout, /a Windows question is open on the screen, so Ctrl\+S/);
+  assert.match(grey.stdout, /greyed out and nothing is unsaved/);
   const other = save("File > Save All* not found");
   assert.equal(other.status, 1);
   assert.match(other.stderr, /^NOT SAVED: BLOCKED-BY-PROMPT/);

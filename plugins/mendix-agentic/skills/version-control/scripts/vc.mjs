@@ -268,7 +268,7 @@ async function afterSignIn(kind, before, branch, failed, opts = {}) {
 const landedOpen = (a, extra = "") => { console.log(`${a.text}.${extra}\n${a.note}`); process.exit(1); };
 const SIGNED_OUT = "Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be open";
 // SPB-294: what to run when Studio Pro stopped a step to ask about unsaved changes (ui.ps1 Get-QuestionRefusal), else ""
-const saveFirst = (failed) => /\bUNSAVED:/.test(failed) ? ` Save the app first: powershell -NoProfile -File "${SAVE_APP}" -Mpr "${mpr}"` : "";
+const saveFirst = (failed) => /\bUNSAVED:/.test(failed) ? ` Save the app first: powershell -NoProfile -File "${SAVE_APP}" -Mpr "${mpr}" -ForCommit` : "";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`

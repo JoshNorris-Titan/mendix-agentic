@@ -260,6 +260,57 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
   "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. Its $open window is still open in Studio Pro: press Cancel there"
 }
 
+# SPB-301: a document open in a tab and changed through the model service is on disk at once, but Studio Pro goes on taking it
+# for unsaved: its tab never shown since the app opened (11.12.6), or any tab (11.17.0), and File > Save All stays greyed
+# out. Its commit asks about it then, every time. So the commit's own question is raised and answered Save and continue, which
+# saves every document it names, and the Commit window that follows is cancelled: nothing is committed or fetched into the app.
+# Only save-app.ps1 calls this. A pull, a push and a run ask the same question, so it is only answered when no window at all was
+# open just before the menu was pressed. Returns { State; Docs; Why }: 'saved' (Docs), 'clean' (Studio Pro asked nothing), or
+# 'unknown' (Why). Left: a window that may still be open, whatever the state.
+function Save-ByCommitQuestion($p) {
+  $r = { param($state, $docs = '', $why = '', $left = '') [pscustomobject]@{ State = $state; Docs = $docs; Why = $why; Left = $left } }
+  $steps = 'Question', 'Commit', 'Warning', 'Error', 'Sign In'
+  $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''
+  try {
+    $open = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name })
+    if ($open.Count) { return & $r 'unknown' '' "Studio Pro has a window open ($($open -join ', '))" }
+    # greyed out for a moment while Studio Pro reads the checkout's state (seen on 11.17.0 just after it opened)
+    $until = (Get-Date).AddSeconds(30)
+    while ($true) { try { Invoke-Menu $p 'Version Control' 'Commit*'; $menu = $true; break } catch { if ("$($_.Exception.Message)" -notlike '* is disabled' -or (Get-Date) -gt $until) { throw }; Start-Sleep -Seconds 3 } }
+    $first = Wait-Dialog $p { (Read-Uia $_ Name) -in $steps } 90
+    if (-not $first) { return & $r 'unknown' '' 'Studio Pro''s Commit showed no window within 90 s' 'Prepare commit' }
+    $name = Read-Uia $first Name
+    if ($name -eq 'Question') {
+      $raw = "$(Get-Message $first)"
+      if ($raw -notlike '*contain unsaved changes*') { return & $r 'unknown' '' "Studio Pro asks something else: '$(($raw -replace '\s+', ' ').Trim())'" 'Question' }
+      $docs = if ($raw -match '(?s)continue\?(.*)$') { @($Matches[1] -replace '_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
+      if (-not $docs) { $docs = 'documents it didn''t name' }
+      Press (Find-Button $first 'Save and continue') 'the question''s Save and continue'
+      $until = (Get-Date).AddSeconds(60)
+      do { Start-Sleep -Milliseconds 500; $still = @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Question' }).Count } until (-not $still -or (Get-Date) -gt $until)
+      if ($still) { return & $r 'unknown' $docs "Studio Pro's question about $docs is still open 60 s after Save and continue was pressed" 'Question' }
+      $state = 'saved'
+      $first = Wait-Dialog $p { (Read-Uia $_ Name) -in $steps } 90
+      $name = if ($first) { Read-Uia $first Name }
+    } elseif ($name -ne 'Warning') { $state = 'clean' }   # the question comes before any of these (seen on 11.12.6 and 11.17.0)
+    # an app with errors: answered No, as before any commit; whether it comes before the question isn't known, so it says nothing
+    if ($name -eq 'Warning') { $said = Get-CommitWarningRefusal $p $first; if ($state -ne 'saved') { $why = $said } }
+  } catch {
+    if (Test-NoDesktop $_) { throw }
+    if ($state -ne 'saved') { $state = 'unknown' }
+    $why = "$($_.Exception.Message)"
+  }
+  # the commit goes no further: its window, or the Sign In box and what follows it, is cancelled
+  # 11.12.2 with no sign-in saved can't show its Commit window after the cancelled box: "Oops! ... (Parameter 'fileChanges')",
+  # which only tells that, and would hold Studio Pro; its Close is pressed
+  $shut = { "$((Close-AfterSignIn $p -quiet $(if ($name -in 'Commit', 'Warning') { 3 } else { 15 })).Why)" }
+  $left = if ($first) { try {
+      $w = & $shut; $oops = if ($w) { Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Oops!' -and "$(Get-Message $_)" -like '*fileChanges*' } | Select-Object -First 1 }
+      if ($oops) { Press (Find-Button $oops 'Close') 'the Oops! box''s Close'; $name = 'Commit'; $w = & $shut }
+      $w } catch { 'Studio Pro''s Commit window may be still open' } } elseif ($menu) { 'Studio Pro''s Commit window may still open' }
+  & $r $state $docs $why $left
+}
+
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.
 Add-Type @'
 using System; using System.Runtime.InteropServices;

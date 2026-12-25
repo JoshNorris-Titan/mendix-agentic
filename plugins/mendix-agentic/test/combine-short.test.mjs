@@ -357,7 +357,7 @@ test("vc.mjs pull whose local commit left something on disk: the pull stops and 
 test("vc.mjs commit, unsaved changes on the second push or with the box stuck: the save command is there too", { skip }, async (t) => {
   const save = /Save the app first: powershell [^\n]*save-app\.ps1"/;
   const a = await vcRun(t, COMBINED + FAILS("UNSAVED: Studio Pro has unsaved changes in Page 'M.P'. The work is combined here by rebase, not pushed"));
-  assert.equal(a.status, 1); assert.match(a.stderr, save); assert.match(a.stderr, /App\.mpr"\. Then: Push it \(vc\.mjs push\)/);
+  assert.equal(a.status, 1); assert.match(a.stderr, save); assert.match(a.stderr, /App\.mpr" -ForCommit\. Then: Push it \(vc\.mjs push\)/);
   const b = await vcRun(t, FAILS("UNSAVED: Studio Pro has unsaved changes in Page 'M.P'. Its Question window is still open in Studio Pro: press Cancel there"));
   assert.equal(b.status, 1); assert.match(b.stderr, save); assert.equal(b.head, b.before);
 });

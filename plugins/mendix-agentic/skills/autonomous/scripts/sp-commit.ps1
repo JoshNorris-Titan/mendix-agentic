@@ -59,7 +59,7 @@ function Get-CommitButton($dlg, [string]$Message) {
     $dlgName = Read-Uia $dlg Name 'the commit dialog''s name'
     if ($dlgName -eq 'Error') { $as = "Studio Pro: $(Get-Message $dlg)"; throw $as }
     if ($dlgName -eq 'Warning') { $as = Get-CommitWarningRefusal $p $dlg; throw $as }
-    if ($dlgName -eq 'Question') { $as = "$(Get-QuestionRefusal $p $dlg). Nothing was committed: save the app (save-app.ps1), then commit again"; throw $as }   # SPB-294
+    if ($dlgName -eq 'Question') { $as = "$(Get-QuestionRefusal $p $dlg). Nothing was committed: save the app (save-app.ps1 -ForCommit), then commit again"; throw $as }   # SPB-294
     $changes = (Find-Uia $dlg $Desc $Any "the Commit window's change counts" { (Read-Uia $_ Name) -match '^Changes (in model|on disk) \(\d+\)$' } | ForEach-Object { Read-Uia $_ Name }) -join ', '
     "commit window: $changes"
     Set-CommitMessage $dlg $Message

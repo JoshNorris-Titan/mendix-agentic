@@ -86,7 +86,8 @@ current record is `reference/tested-limits.md`.
   set, the after-write note names the unsaved documents and gives the save command: run it at once,
   after every write, `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. It presses File › Save All in the Studio Pro that holds the checkout
   through UI Automation (under the input lock; Studio Pro may come to the front for a moment; it saves Josh's own
-  unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
+  unsaved edits too). With Save All greyed out it opens Version Control › Commit, answers Studio Pro's unsaved-changes question
+  Save and continue, and cancels the commit (SPB-301); if a menu route fails it falls back to Ctrl+S. It confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
   `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and

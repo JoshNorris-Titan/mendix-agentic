@@ -110,7 +110,7 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   with an error in the last `mx check` is always compared again. `access-rules.mjs check` does the
   same.
 - Where a write can wait for a save (11.12.2 to 11.12.4, 11.13.0, 11.14.0, or a version not in the suite's table), save first;
-  the answer says so. `save-app.ps1` finding Save All greyed out will do.
+  the answer says so. `save-app.ps1` answering that nothing is unsaved (Save All greyed out, and a commit asks about nothing) will do.
 - `STALE`: the error listing repeated the previous `Check ID` although a write was made since that
   number was last seen, so the errors under it are possibly old. It re-checks once after 5 s
   (`--retries`, `--wait`). Run it again: it is said once for a write, as one that changed nothing

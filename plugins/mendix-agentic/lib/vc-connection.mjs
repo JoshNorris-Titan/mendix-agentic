@@ -15,7 +15,11 @@
 //   Before each, Studio Pro's version-control sign-in box is looked for (lib/sign-in-box.mjs, read-only, by `mpr`):
 //   showing, the step isn't sent and is { ok: false, signIn: true, text: "answer Studio Pro's sign-in box first: …" };
 //   a look that fails is a warning and the step goes ahead (SPB-074). A step that times out is looked again, and
-//   carries signIn: true and the box named in its text when the box is what held it.
+//   carries signIn: true and the box named in its text when the box is what held it. When Studio Pro's question about
+//   unsaved documents held it, one that wasn't there before the step, it is answered Cancel and the step is
+//   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301).
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
@@ -24,7 +28,10 @@ const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
 // a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
 export const provenVersion = (version) => fact(version, "directCommit") === true;
 
-export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, warn = (m) => console.error(m) } = {}) {
+const RUN_QUESTION = fileURLToPath(new URL("../skills/autonomous/scripts/run-question.ps1", import.meta.url));
+const cancelQuestion = (mpr, step) => (spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: 180000, windowsHide: true }).stdout ?? "").trim();
+
+export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, unsaved = cancelQuestion, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
@@ -46,14 +53,22 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     if (box.state !== "absent") warn(`note: couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${STEP[name]}`);
     const r = await send(name, payload);
     // what held a step that timed out: a box showing now is named, so nobody waits on it blind
-    if (r.timedOut && signIn(mpr).state === "present") return { ...r, signIn: true, text: `${r.text}; Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it` };
+    const now = r.timedOut ? signIn(mpr) : null;
+    if (now?.state === "absent" && now.windows?.includes("Question") && box.windows && !box.windows.includes("Question")) {
+      const said = unsaved(mpr, STEP[name]);
+      if (/^UNSAVED:/.test(said) && !/ still open /.test(said)) return { ok: false, text: `${said}. Save the app first (save-app.ps1 -ForCommit), then run this again` };
+      return { ...r, text: `${r.text}; Studio Pro asks a question, which holds it${said ? ` (${said})` : ""}` };
+    }
+    if (now?.state === "present") return { ...r, signIn: true, text: `${r.text}; Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it` };
     return r;
   }
   async function send(name, payload) {
     try {
       const res = await c.rpc("tools/call", { name: "execute_handler", arguments: { name, payload } });
       const text = resultText(res).trim();
-      return { ok: !res.isError && OK[name].test(text), text };
+      const ok = !res.isError && OK[name].test(text);
+      // Studio Pro's own 30 s limit comes as an answer too: "Request did not receive a response within the configured timeout"
+      return !ok && res.isError && /timed out|within the configured timeout/i.test(text) ? { ok, timedOut: true, text } : { ok, text };
     } catch (e) {
       const msg = String(e.message || e);
       return { ok: false, timedOut: /timed out|timeout|aborted/i.test(msg), text: msg };
