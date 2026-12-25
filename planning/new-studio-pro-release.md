@@ -129,8 +129,11 @@ Read every line that isn't `pass`:
 Then the whole ticket with nobody watching, the only proof that turns `handsOff` on. It uses Claude usage:
 
 ```
-node planning/tools/prove-hands-off.mjs 11.19.0
+node planning/tools/prove-hands-off.mjs 11.19.0 --out-of-date
 ```
+
+`--out-of-date` leaves the action files Studio Pro rewrites by itself as they were, as in a real project, and passes only when
+the run kept every one of them out of its commit.
 
 `directCommit` is `true` in the suggested row only when the suite's own commit went over the connection and arrived: `sharing/direct` runs
 `vc.mjs commit` from a copy of the suite whose table lets this version take that route. Calls to `vc_commit` and `vc_push` that work
