@@ -47,11 +47,11 @@ won't launch. It writes and starts nothing. Give Josh its output.
   from an elevated session, such as an agent's on the studio boxes, starts Studio Pro at normal level through a one-off
   Task Scheduler task, so it doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to
   an elevated start, which it warns about: when this user has no session on the machine (signed in over SSH only), the
-  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.5 to 11.12.9, or 11.13.0 to 11.18.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`): there two apps open
+  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.2 to 11.18.0, every version with a row of its own** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`): there two apps open
   side by side, each on its own `mcpPort`. On 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049) either of the two was closed with the other still answering, and a
   running Studio Pro was shown to read the port only as it starts and never follow a later write. On the others two
-  test apps were open at once, each answering as itself on its own port, but the second was opened by the proof's own opener and only the second
-  was closed (`prove-version.mjs` now uses this launcher, for the next runs). Every other version keeps this refusal until a run has shown it. Two workspaces on one version need different `mcpPort`s; the listening-port check
+  test apps were open at once, each answering as itself on its own port, and only the second was closed; this launcher opened it on 11.12.2,
+  11.12.4, 11.14.0 and 11.17.1 (SPB-261), the proof's own opener on the rest. Every other version keeps this refusal until a run has shown it. Two workspaces on one version need different `mcpPort`s; the listening-port check
   below catches a clash while the other is open.
 - **The port is already listening.** A Studio Pro started on a taken port doesn't serve on it:
   up to 11.12 it serves nothing, and from 11.13 it picks another free port by itself, says Mendix's 11.13.0 release note (not seen here, SPB-260), while the

@@ -40,7 +40,7 @@ function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", 
 
 test("provenVersion: only the versions it was proven on, a build number allowed", () => {
   assert.deepEqual(["11.17.0", "11.17.0.98765", "11.18.0", "11.17.1", "11.17.99", "11.16.1", "11.15.0", "11.12.6", "", null, "x"].map(provenVersion),
-    [true, true, true, false, false, false, false, false, false, false, false]);
+    [true, true, true, true, false, false, false, false, false, false, false]);
 });
 
 test("nothingToCommit: both of Studio Pro's lists empty", () => {

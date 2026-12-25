@@ -122,7 +122,7 @@ silently. No `Events` folder: there are no event handlers.
   11.12 to 11.17 it can't read or write them.
 - Ignore `microflow-common`'s output format ("a single completion line"). The starter's gates
   decide what you report.
-- Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17.0 and 11.18.0 (the guard checks
+- Commits and pushes of the app: `vc_commit` then `vc_push` yourself on 11.17.0, 11.17.1 and 11.18.0 (the guard checks
   first); on any other version the `version-control` skill (`vc.mjs`).
 
 ## After the write

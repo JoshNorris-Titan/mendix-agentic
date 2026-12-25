@@ -1,6 +1,6 @@
 // Commit and push through Studio Pro's connection (its vc_commit and vc_push handlers), for vc.mjs and the hands-off
 // commit.mjs. On Studio Pro 11.17 these commit and push with no window: the commit carries Studio Pro's own
-// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09; 11.18.0: SPB-258). Everywhere else
+// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09; 11.17.1: SPB-261; 11.18.0: SPB-258). Everywhere else
 // this is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1): up to 11.14 the connection has no
 // handlers, and on 11.15.0 both tries, on one day, waited behind a Sign In box past the connection's 30 s limit; the commit landed
 // once the box was cancelled (SPB-069; the retry is SPB-079). Which versions: studio-pro-versions.mjs.

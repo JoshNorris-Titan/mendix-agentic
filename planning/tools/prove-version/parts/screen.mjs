@@ -145,7 +145,7 @@ export const sharing = {
       assert.equal(r.status, 0, `${made}: ${r.out}`); assert.ok(over, `the suite didn't commit and push over the connection: ${r.out}`);
       assert.notEqual(now, before, `it said "${r.out}", but there is no commit`); assert.equal(s.git("log", "-1", "--format=%s"), title); assert.match(s.git("show", "--name-only", "--format=", "HEAD"), /\.mxunit/, "the commit has no model change in it");
       assert.equal(onServer(s), now, `the server doesn't have it: ${r.out}`); assert.ok(note(s, now), "Studio Pro's note is missing");
-      return { said: `the suite's own commit${turned ? ", from a copy whose table lets this version take that route," : ""}: ${tail(r.out)}`, facts: { directCommit: true, directBy: "suite" } };
+      return { said: `the suite's own commit${turned ? ", from a copy whose table lets this version take that route" : ""}: ${tail(r.out)}`, facts: { directCommit: true, directBy: "suite" } };
     });
   },
 };
