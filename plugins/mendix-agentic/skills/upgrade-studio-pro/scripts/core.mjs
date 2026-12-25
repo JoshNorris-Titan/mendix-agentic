@@ -1,17 +1,42 @@
 // The decisions of an upgrade to a newer Studio Pro, apart from the machine (SPB-192), so the tests can reach them.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
 import { fact, factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
-// How many of the app's documents (mprcontents, format 2) the conversion wrote anew: { documents, rewrites }, or {} where
-// the model is one file.
-export function rewritten(was, now) {
-  if (!fs.existsSync(was)) return {};
-  const all = fs.readdirSync(was, { recursive: true }).map(String).filter((f) => f.endsWith(".mxunit"));
-  const alike = (f) => { const at = path.join(now, f); return fs.existsSync(at) && fs.readFileSync(at).equals(fs.readFileSync(path.join(was, f))); };
-  return { documents: all.length, rewrites: all.filter((f) => !alike(f)).length };
+// The app's model files (mprcontents, format 2; settings and texts have theirs too) as { file: hash }, or null where the
+// model is one file.
+export function modelFiles(mpr) {
+  const dir = path.join(path.dirname(mpr), "mprcontents"); if (!fs.existsSync(dir)) return null;
+  return Object.fromEntries(fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith(".mxunit")).map((f) => [f, createHash("sha256").update(fs.readFileSync(path.join(dir, f))).digest("hex")]));
+}
+export const rewritten = (was, now) => ({ files: Object.keys(was).length, rewrites: Object.keys(was).filter((f) => now?.[f] !== was[f]).length });
+// The branches git doesn't see as merged into head, newest first, or null when git didn't answer. One that is here and on a
+// server at the same commit is named once. git: runs git in the app's folder, null when it fails.
+export function openBranches(git, head) {
+  const out = git("for-each-ref", "--sort=-committerdate", "--format=%(refname)%09%(objectname)%09%(symref)", "--no-merged", head, "refs/heads", "refs/remotes"), servers = git("remote");
+  if (out === null || servers === null) return null;
+  const refs = out.split("\n").filter(Boolean).map((l) => l.split("\t")).filter(([, , sym]) => !sym), here = new Set(refs.map(([r, c]) => `${r} ${c}`));
+  const local = (r) => servers.split("\n").filter((s) => s && r.startsWith(`refs/remotes/${s}/`)).map((s) => `refs/heads/${r.slice(`refs/remotes/${s}/`.length)}`);
+  return refs.filter(([r, c]) => !local(r).some((l) => here.has(`${l} ${c}`))).map(([r]) => r.replace(/^refs\/(heads|remotes)\//, ""));
+}
+const SHOWN = 6;
+function branchWords(b) {
+  if (!b) return "Which branches aren't merged into this one couldn't be told: git didn't answer";
+  const which = "Branches git doesn't see as merged into this one, as far as this machine has fetched";
+  if (!b.length) return `${which}: none seen`;
+  return `${which}, newest first: ${b.slice(0, SHOWN).join(", ")}${b.length > SHOWN ? ` and ${b.length - SHOWN} more ("git branch -a --no-merged" in the app's folder lists them all)` : ""} (a squash merge, or a branch deleted on the server since, shows here too)`;
+}
+// What the move does to work on other branches, or null when it writes no model file anew.
+// f: singleFile, or files and rewrites, or rewritesWhy (why they couldn't be counted); unmerged: openBranches' answer
+function clashes(f) {
+  const first = "merge what is wanted first", rest = "start nothing new until the upgrade is merged";
+  const say = f.singleFile ? `the app's model is one file, and the move writes it anew, so any other branch that changes the model will clash with it: ${first}, and ${rest}`
+    : f.rewritesWhy ? `couldn't tell how many of the app's model files the move writes anew (${f.rewritesWhy}); it can be most of them, and work on another branch then clashes with it: ${first}`
+    : f.rewrites ? `the move writes ${f.rewrites} of the app's ${f.files} model files anew, so work on another branch will probably clash with it wherever it touches one of those: ${first}${f.rewrites * 2 >= f.files ? `, and ${rest}` : ""}` : null;
+  return say && `${say}. ${branchWords(f.unmerged)}`;
 }
 export const branchFor = (to) => `upgrade/studio-pro-${to}`;
 
@@ -87,7 +112,7 @@ export function judge(f) {
   if (!f.savedBy) know.push(`couldn't read which Studio Pro last saved the app${f.savedByWhy ? ` (${f.savedByWhy})` : ""}; its settings say ${f.from}`);
   if (f.behind === null) know.push("couldn't compare the checkout with the server; pull before converting");
   // supported means it has a row of its own; what the project has now and would do without there is said by name
-  if (f.rewrites) know.push(`the move writes ${f.rewrites} of the app's ${f.documents} documents anew, so work on another branch will clash with it in nearly every document it touches: merge what is wanted first, and start nothing new until the upgrade is merged${f.unmerged?.length ? `. Not merged into this branch now: ${f.unmerged.slice(0, 6).join(", ")}${f.unmerged.length > 6 ? ` and ${f.unmerged.length - 6} more` : ""}` : ""}`);
+  const clash = clashes(f); if (clash) know.push(clash);
   if (!factsFor(f.to)) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);
   know.push(...lost(f.from, f.to));
   for (const w of warningsFor(f.to)) know.push(`on ${f.to}, ${w}`);

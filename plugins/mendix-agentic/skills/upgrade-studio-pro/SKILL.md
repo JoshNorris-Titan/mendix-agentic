@@ -17,7 +17,7 @@ errors, so the report is what will happen, not a guess. Tell Josh in plain words
 - how many new errors, in which parts, and what probably mends each group (often one Marketplace module that is behind);
 - which modules are behind on that version, what is newly deprecated, the Java version, and every `KNOW` line. If it says
   the suite isn't proven on that version, say that first;
-- the `KNOW` line about other branches: the conversion writes most documents anew, so wanted work is merged before it;
+- the `KNOW` line about other branches: the conversion can write most model files anew, so wanted work is merged before it;
 - `NOT YET` lines: what has to be settled before.
 
 **Stop there.** Going on needs his yes. Say what it means for the team: everybody on the branch needs the new Studio Pro,

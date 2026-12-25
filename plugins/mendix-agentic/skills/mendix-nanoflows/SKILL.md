@@ -201,8 +201,6 @@ become a nanoflow:
 
 - Call Java action
 - Download file, Show home page, Synchronize to device
-- Log message (on 11.18.0 it converts and checks clean, but its log node name is lost, and back as a microflow that is an
-  error, CE0098, until `node` is set again)
 - Send email
 - Generate document
 - Call ML model
@@ -212,6 +210,9 @@ become a nanoflow:
 - All workflow activities
 - External object activities: Send external object, Delete external object
 - The **Error event** — nanoflows have Start, End, Continue and Break only
+
+**Log message: avoid it too.** On 11.18.0 it does convert, and the nanoflow checks clean, but its log node name is lost: after
+converting back to a microflow the step's `node` has to be set again (until then it is an error, CE0098).
 
 **Activities that only a nanoflow can hold** — never add these to a proxy microflow, and treat
 them as round-trip blockers in an existing nanoflow: Call JavaScript action, Call nanoflow,
