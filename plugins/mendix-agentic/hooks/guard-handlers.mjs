@@ -10,7 +10,8 @@
 //     commit.mjs), and to a subagent (version control is the main session's).
 //   * Any other vc_* handler: denied; pull, combine and branch changes go through version-control (vc.mjs).
 //   * mendix_app run / stop: allowed when the workspace says so (allowRunApp: true in
-//     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise refused, not asked (SPB-284). status passes.
+//     .claude/mendix-project.json; Josh's choice, 2026-10-22), otherwise refused, not asked (SPB-284). status passes. A hands-off run's
+//     direct run is refused: run-app.ps1 and app-run.mjs record what the start rewrites (SPB-299).
 //   * Anything else (translation, knowledge base, Marketplace search/install) passes here; one that changes the app, or
 //     that lib/handlers.mjs doesn't know, gets the restore point, the which-app check and the error check from the
 //     write hooks (pre-write.mjs, after-tool.mjs).
@@ -32,6 +33,8 @@ if (!event) {
 const input = event.tool_input || {};
 const name = String(input.name || "").trim().toLowerCase();
 const action = String((input.payload && input.payload.action) || "").trim().toLowerCase();
+// the action a hands-off run asks mendix_app for, also when its payload is sent as JSON text
+const asked = () => { let p = input.payload; if (typeof p === "string") try { p = JSON.parse(p); } catch {} return String((p && p.action) || "").trim().toLowerCase(); };
 const VIA_VC = "Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push";
 
 if (!name) {
@@ -57,6 +60,9 @@ if (!name) {
   }
 } else if (/^vc_/.test(name)) {
   out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. ${VIA_VC}; don't call the handler directly.`);
+} else if (name === "mendix_app" && process.env.MENDIX_AUTONOMOUS_RUN && !["status", "stop"].includes(asked())) {
+  // everything that isn't known to start nothing; those two note what the start does to the generated action files, which the run's commit needs (SPB-299)
+  out("deny", "BLOCKED: a hands-off run starts the app with its own run-app.ps1 -Action start (or app-run.mjs), not 'mendix_app' directly. Nothing was run.");
 } else if (name === "mendix_app" && action !== "status") {
   const project = loadProject(projectDir(event));
   if (!(project && project.allowRunApp === true)) {

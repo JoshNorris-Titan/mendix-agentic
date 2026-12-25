@@ -196,9 +196,9 @@ test("pushRefusal: ok:false, timed out and the sign-in box all park; a successfu
     const r = pushRefusal(p, sha);
     assert.ok(r, name);
     assert.match(r, /^Studio Pro committed abc1234567, but its push/, name);
-    assert.match(r, /Never commit again; park/, name);
+    assert.match(r, /Never commit again; (run commit\.mjs again, which only pushes that commit, and )?park/, name);
   }
-  assert.match(pushRefusal(cases.failed, sha), /its push didn't go: Push failed: the remote rejected it \(non-fast-forward\)\. Never commit again; park$/);
+  assert.match(pushRefusal(cases.failed, sha), /its push didn't go: Push failed: the remote rejected it \(non-fast-forward\)\. Never commit again; run commit\.mjs again, which only pushes that commit, and park if that fails too$/);
 });
 
 test("a push the connection answers without success (no timeout, no box) comes back ok:false and parks", async () => {
@@ -207,6 +207,6 @@ test("a push the connection answers without success (no timeout, no box) comes b
     const c = await open(sp.port, { signIn: () => ({ state: "absent", detail: "" }) });
     const p = await c.push();
     assert.deepEqual(p, { ok: false, text: "Push failed: rejected by the remote" });
-    assert.match(pushRefusal(p, "abc"), /^Studio Pro committed abc, but its push didn't go: Push failed: rejected by the remote\. Never commit again; park$/);
+    assert.match(pushRefusal(p, "abc"), /^Studio Pro committed abc, but its push didn't go: Push failed: rejected by the remote\. Never commit again; run commit\.mjs again, which only pushes that commit, and park if that fails too$/);
   } finally { sp.close(); }
 });

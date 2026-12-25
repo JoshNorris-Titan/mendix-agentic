@@ -81,7 +81,7 @@ export function pushRefusal(p, sha) {
   const box = p.signIn ? "; only Josh can sign in" : "";
   return p.timedOut
     ? `Studio Pro committed ${sha}, but its push over the connection didn't finish (${p.text}); it may still land once Studio Pro is answered. Never commit again; park${box}, and check the remote's branch before pushing`
-    : `Studio Pro committed ${sha}, but its push didn't go: ${p.text}. Never commit again; park${box ? " (only Josh can sign in, then push)" : ""}`;
+    : `Studio Pro committed ${sha}, but its push didn't go: ${p.text}. Never commit again; ${box ? "park (only Josh can sign in, then push)" : "run commit.mjs again, which only pushes that commit, and park if that fails too"}`;
 }
 
 // Nothing for Studio Pro to commit: its own list of changes is empty on both counts.

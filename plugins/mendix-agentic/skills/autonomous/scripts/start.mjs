@@ -48,4 +48,11 @@ const state = { ticket, checkout: cfg.checkout, restore: git("rev-parse", "HEAD"
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, `${ticket}.json`), JSON.stringify(state, null, 2) + "\n");
 fs.writeFileSync(cfg.currentTicketFile, ticket);
+// an earlier try's: what its starts did and the files they were kept in (start-record.mjs, set-aside.mjs), and the commit it
+// made (commit.mjs). Moved aside, so that this try doesn't take them for its own and nothing kept is lost
+const stamp = Date.now(), names = ["-starts.json", "-commit.json", "-starts", "-set-aside"].map((x) => `${ticket}${x}`);
+const old = fs.readdirSync(dir).filter((f) => names.includes(f) || (f.startsWith(`${ticket}-starts.json.damaged-`) && !f.includes(".earlier-")));
+for (const f of old) try { fs.renameSync(path.join(dir, f), path.join(dir, `${f}.earlier-${stamp}`)); }
+  catch (e) { console.error(`FAILED: ${ticket} is started, but ${path.join(dir, f)}, an earlier try's, couldn't be moved aside (${e.message}). Move it away before going on, or this try takes it for its own`); process.exit(1); }
+if (old.length) console.log(`an earlier try's files moved aside: ${old.map((f) => `${f}.earlier-${stamp}`).join(", ")}`);
 console.log(`started ${ticket}: restore point ${state.restore.slice(0, 10)} on ${state.branch}`);

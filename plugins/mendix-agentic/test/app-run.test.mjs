@@ -33,12 +33,13 @@ function fakeStudioPro(tools, callable = tools) {
 
 const HANDS_OFF = { name: "Demo", allowRunApp: true, autonomous: { app: "demo" } };
 
-function run(port, settings, ...args) {
+function run(port, settings, ...args) { return runScript(SCRIPT, port, settings, ...args); }
+function runScript(script, port, settings, ...args) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-apprun-"));
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [SCRIPT, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    const p = spawn(process.execPath, [script, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
     let out = "";
     p.stdout.on("data", (c) => (out += c));
     p.stderr.on("data", (c) => (out += c));
@@ -114,4 +115,56 @@ test("a run call that times out is not a failure: the build is watched until the
     const r = await run(server.address().port, { name: "Demo", allowRunApp: true });
     assert.equal(r.status, 0, r.out); assert.equal(asked, 1); assert.match(r.out, /isn't a failure/); assert.match(r.out, /URL=http/);
   } finally { server.close(); }
+});
+
+test("Studio Pro asking about unsaved documents instead of building: answered, the run goes on; a question it can't answer ends it at once", { skip: process.platform !== "win32" }, async () => {
+  // the suite's own files, but for the script that looks in Studio Pro: what it says is this test's
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-")), plugin = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  for (const d of ["lib", "hooks", "skills/studio-pro-authoring/scripts", "skills/autonomous/scripts"]) fs.cpSync(path.join(plugin, d), path.join(copy, d), { recursive: true });
+  const look = path.join(copy, "skills/autonomous/scripts/run-question.ps1"), script = path.join(copy, "skills/studio-pro-authoring/scripts/app-run.mjs");
+  let runs = 0, up = false;
+  const server = http.createServer((req, res) => {
+    if (req.method === "GET") { res.writeHead(200); return res.end("ok"); }
+    let body = ""; req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const m = JSON.parse(body || "{}");
+      res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" });
+      if (m.id === undefined) return res.end("");
+      const text = (o) => res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: JSON.stringify(o) }] } }));
+      if (m.method === "initialize") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: {} }));
+      if (m.method === "tools/list") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } }));
+      if (m.params.name === "query_handlers") return text({ handlers: [{ inputSchema: { properties: { action: { enum: ["run", "stop", "status"] } } } }] });
+      if (m.params.arguments.payload.action === "run") { runs++; return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: "Request timed out" } })); }
+      text({ running: up && runs > 0, launching: false, appUrl: `http://127.0.0.1:${server.address().port}/` });
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const port = server.address().port, settings = { name: "Demo", allowRunApp: true, checkout: "app", mpr: "My App.mpr", mcpPort: port };
+  try {
+    // before the run: with -Look, what "first" says; after it: what "then" says
+    const says = (first, then) => fs.writeFileSync(look, "param([string]$Mpr, [switch]$Look, [switch]$Utf8)\nif ($Utf8) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }\nif ($Look) { " + first + " } else { " + then + " }\nexit 0\n", "utf8");
+    const go = async (...a) => { runs = 0; return runScript(script, port, settings, ...a); };
+    says("", "\"ASKED: about $(Split-Path -Leaf $Mpr)\"");
+    const r = await go();
+    assert.equal(r.status, 1, r.out); assert.equal(runs, 1, "not sent again behind the question"); assert.match(r.out, /^ASKED: about My App\.mpr$/m); assert.doesNotMatch(r.out, /RETRY|NOT STARTED/);
+    says("'ASKED: already'", "'SAVED: never'"); up = true;
+    const first = await go();
+    assert.equal(first.status, 1, first.out); assert.equal(runs, 0, "a question open before the run: nothing is sent"); assert.match(first.out, /^ASKED: already$/m);
+    says("", "\"SAVED: Caf$([char]0xE9)\"");
+    const s = await go();
+    assert.equal(s.status, 0, s.out); assert.equal(runs, 1, "the run it held goes on; no second one"); assert.match(s.out, /^SAVED: Café$/m);
+    // the look before couldn't be made: the one after presses nothing either
+    says("'the input lock is held'; exit 1", "'SAVED: pressed blind'");
+    const n = await go();
+    assert.equal(n.status, 0, n.out); assert.match(n.out, /note: the input lock is held/); assert.doesNotMatch(n.out, /pressed blind/);
+    // the look while it waits, with its 180 s shortened: the first look after the call finds nothing, the next one does
+    const real = fs.readFileSync(script, "utf8"), quick = real.replace("180000 : 60000", "4000 : 4000"); assert.notEqual(quick, real); fs.writeFileSync(script, quick);
+    const mark = path.join(copy, "looked").replace(/\\/g, "/"); up = false;
+    says("", "if (Test-Path '" + mark + "') { 'ASKED: later' } else { New-Item '" + mark + "' | Out-Null }");
+    const later = await go();
+    assert.equal(later.status, 1, later.out); assert.equal(runs, 1, later.out); assert.match(later.out, /^ASKED: later$/m); up = true;
+    runs = 0; says("'ASKED: another app'", "'ASKED: another app'");
+    const other = await runScript(script, port, { ...settings, mcpPort: port + 1 });
+    assert.equal(other.status, 0, "a port that isn't this project's: its Studio Pro isn't looked at"); assert.doesNotMatch(other.out, /ASKED/);
+  } finally { server.close(); fs.rmSync(copy, { recursive: true, force: true }); }
 });
