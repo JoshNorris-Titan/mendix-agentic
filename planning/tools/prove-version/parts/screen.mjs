@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { AUTHOR, AUTO, wait } from "../session.mjs";
+import { AUTHOR, AUTO, SUITE, wait } from "../session.mjs";
 import { NotPossible, NotRun } from "../core.mjs";
 import { fact } from "../../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 
@@ -106,6 +106,7 @@ export const sharing = {
   checks: {
     save: "Saves, and the change is on disk", commit: "Commits and sends to the server, with Studio Pro's note on the commit", pull: "Brings in a colleague's work", push: "Sends a commit made earlier",
     direct: "Whether Studio Pro commits and sends without its window is known",
+    route: "Claude's own commit, then push, over the connection, as the suite tells it to",
   },
   async run({ s, w }, check) {
     const N = "MyFirstModule.SUB_Order_Target", T = "Microflows$Microflow";
@@ -146,6 +147,30 @@ export const sharing = {
       assert.notEqual(now, before, `it said "${r.out}", but there is no commit`); assert.equal(s.git("log", "-1", "--format=%s"), title); assert.match(s.git("show", "--name-only", "--format=", "HEAD"), /\.mxunit/, "the commit has no model change in it");
       assert.equal(onServer(s), now, `the server doesn't have it: ${r.out}`); assert.ok(note(s, now), "Studio Pro's note is missing");
       return { said: `the suite's own commit${turned ? ", from a copy whose table lets this version take that route" : ""}: ${tail(r.out)}`, facts: { directCommit: true, directBy: "suite" } };
+    });
+    // What the suite's text has Claude do where the table says yes (SPB-153): vc_commit, then vc_push, each let through by the
+    // guard first and told by the hook after it, from git, how it ended. The shipped suite, nothing switched on.
+    await check("route", async () => {
+      if (fact(s.version, "directCommit") !== true) throw new NotPossible(`the table doesn't let Claude commit over the connection on ${s.version}, so the suite's guard refuses it there`);
+      const hook = (name, event) => s.node(path.join(SUITE, "hooks", `${name}.mjs`), [], { input: JSON.stringify({ session_id: "prove-version", cwd: s.ws, ...event }) });
+      const step = async (name, payload, ended) => {
+        const e = { tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload }, tool_use_id: `${name}-${Date.now()}` }, pre = hook("guard-handlers", { hook_event_name: "PreToolUse", ...e });
+        assert.equal(pre.status, 0, pre.out); assert.doesNotMatch(pre.out, /"deny"/, `the guard refused ${name}: ${pre.out}`); assert.match(pre.out, /passed the suite's checks/, `the guard didn't say it checked ${name}: ${pre.out}`);
+        const r = await s.raw("execute_handler", { name, payload }).catch((x) => ({ text: x.message, error: true }));
+        const post = hook("after-vc", { hook_event_name: r.error ? "PostToolUseFailure" : "PostToolUse", ...e, ...(r.error ? { error: r.text } : { tool_response: [{ type: "text", text: r.text }] }) }), said = `${r.text}; ${post.out}`;
+        if (/timed out|timeout/i.test(r.text)) throw new NotRun(`${name}: no answer in time: ${said}`);
+        assert.ok(!r.error, `${name}: ${said}`); assert.equal(post.status, 0, post.out); assert.match(post.out, ended, `${name}: ${said}`); return r.text.trim();
+      };
+      // one watch over both: a box that comes just after the commit answered would have the guard refuse the push
+      const title = "Proof commit by Claude's own call", done = s.watch(); let n = null;
+      const signIns = () => ((n ??= done()) ? ` (no sign-in is saved for this Windows user: ${n} Sign In box(es) declined)` : "");
+      try {
+        await w.documentation(T, N, `route ${Date.now()}`); await wait(8); const before = s.git("rev-parse", "HEAD");
+        const one = await step("vc_commit", { message: title }, /after-vc: committed /), now = s.git("rev-parse", "HEAD");
+        assert.notEqual(now, before, `it said "${one}", but there is no commit`); assert.equal(s.git("log", "-1", "--format=%s"), title); assert.match(s.git("show", "--name-only", "--format=", "HEAD"), /\.mxunit/, "the commit has no model change in it");
+        const two = await step("vc_push", {}, /after-vc: pushed: /); assert.equal(s.git("rev-parse", "HEAD"), now, "the push changed the commit"); assert.equal(onServer(s), now, `the server doesn't have it: ${two}`); assert.ok(note(s, now), "Studio Pro's note is missing");
+        return { said: `the guard let both through; ${one}; ${two}; ${now.slice(0, 10)} is on the server with Studio Pro's note${signIns()}` };
+      } catch (x) { x.message += signIns(); throw x; }
     });
   },
 };

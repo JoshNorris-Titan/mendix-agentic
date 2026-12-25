@@ -1,6 +1,6 @@
 // The decisions of an upgrade to a newer Studio Pro, apart from the machine (SPB-192), so the tests can reach them.
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
-import { factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
+import { fact, factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
 export const branchFor = (to) => `upgrade/studio-pro-${to}`;
@@ -39,19 +39,29 @@ export function group(problems, modules = null) {
   });
 }
 
-// Reasons not to go on, and things to know. facts: see ready() in upgrade.mjs
-// What the suite does on the version the project is on and hasn't been shown on the one it goes to, a plain line each. By the
-// rows alone, so it says what works there now, not that this project has used it.
+// What the suite does on the version the project is on and doesn't, or hasn't been shown to, on the one it goes to: a plain line
+// each. By the rows alone, so it says what works there now, not that this project has used it. The rows' other facts (which
+// connection, the shape of a call) are only how a thing is asked, never something lost; the test sorts every fact into one of the two.
 const LOST = {
   handsOff: (from, to) => `hands-off runs work on Studio Pro ${from} and aren't proven on ${to}: they stay off there until they are`,
   directCommit: (from, to) => `on ${from} the suite commits and pushes without a window, and that isn't proven on ${to}: there it goes through Studio Pro's own Commit window`,
   sideBySide: (from, to) => `two apps can be open side by side on ${from}, and that isn't proven on ${to}: there one has to be closed before another opens`,
+  moduleUpdate: (from, to) => `on ${from} the suite updates a Marketplace module and keeps the project's changes in it, and that isn't proven on ${to}: there the update is done by hand in Studio Pro`,
+  savesWrites: (from, to) => `on ${from} what Claude changes is saved by itself, and on ${to} it isn't, or that isn't proven: there it is on disk only once Studio Pro saves, which the suite asks it to`,
+  accessRules: (from, to) => (fact(to, "accessRules") === "script"
+    ? `on ${from} Claude can take a role off an access rule, and on ${to} it can't: there that is done by hand in Studio Pro; every other change to a rule still works`
+    : `on ${from} Claude can change ${fact(from, "accessRules") === "script" ? "an access rule in place, all but taking a role off it" : "an access rule in place"}, and on ${to} it can't, or that isn't proven: there ${fact(to, "accessRules") === "retire" ? "the old rule is switched off and a corrected copy added, or it is done by hand in Studio Pro" : "it is done by hand in Studio Pro"}`),
+  retrieveRange: (from, to) => `on ${from} Claude can set how many rows a retrieve fetches, and on ${to} it can't, or that isn't proven: there that is set by hand in Studio Pro`,
 };
+// how much a value lets the suite do: yes over no and not known, and the access rules' three levels
+const RANK = { accessRules: ["retire", "script", "full"] };
+const worth = (k, v) => (RANK[k] ? RANK[k].indexOf(v) : v === true ? 0 : -1);
 export function lost(from, to) {
   const a = factsFor(from), b = factsFor(to); if (!a || !b) return [];
-  return Object.keys(LOST).filter((k) => a[k] === true && b[k] !== true).map((k) => LOST[k](from, to));
+  return Object.keys(LOST).filter((k) => worth(k, a[k]) > worth(k, b[k])).map((k) => LOST[k](from, to));
 }
 
+// Reasons not to go on, and things to know. facts: see ready() in upgrade.mjs
 export function judge(f) {
   const stop = [], know = [];
   if (!/^\d+\.\d+\.\d+$/.test(String(f.to ?? ""))) stop.push(`"${f.to}" isn't a Studio Pro version like 11.17.0`);

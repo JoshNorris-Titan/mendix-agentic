@@ -50,13 +50,26 @@ test("reasons to stop, and things to know", () => {
 test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
   const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
   assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);
-  // every pair, by the rows: said when it is lost, and only then
-  const words = { handsOff: /^hands-off runs/, directCommit: /without a window/, sideBySide: /side by side/ }, all = Object.keys(VERSIONS);
-  for (const [i, from] of all.entries()) for (const to of all.slice(i + 1)) for (const [fact, re] of Object.entries(words))
-    assert.equal(know(from, to).filter((x) => re.test(x)).length, VERSIONS[from][fact] === true && VERSIONS[to][fact] !== true ? 1 : 0, `${fact} ${from} to ${to}`);
-  // a row that says no to all three (made up: the real ones may all come to say yes)
-  const was = VERSIONS["11.18.0"]; VERSIONS["11.18.0"] = { ...was, handsOff: null, directCommit: false, sideBySide: null };
-  try { assert.deepEqual(C.lost("11.17.0", "11.18.0").map((x) => Object.keys(words).find((k) => words[k].test(x))), ["handsOff", "directCommit", "sideBySide"]); } finally { VERSIONS["11.18.0"] = was; }
+  // Every fact in the table is one or the other: something the suite can do, with its line and its values from least to most,
+  // or only how a thing is asked. A new fact, or a new value of one, has to be put here, and in LOST when it can be lost.
+  const YES = [null, false, true], words = {
+    handsOff: [/^hands-off runs/, YES], directCommit: [/without a window/, YES], sideBySide: [/side by side/, YES], moduleUpdate: [/Marketplace module/, YES],
+    savesWrites: [/saved by itself/, YES], accessRules: [/access rule/, [null, "retire", "script", "full"]], retrieveRange: [/how many rows a retrieve/, YES],
+  }, form = ["connection", "errorCheck", "returnType", "position", "evidence"], all = Object.keys(VERSIONS);
+  for (const v of all) assert.deepEqual(Object.keys(VERSIONS[v]).sort(), [...Object.keys(words), ...form].sort(), v);
+  const less = (k, a, b) => { const [, order] = words[k], at = (x) => { const i = order.indexOf(x); assert.notEqual(i, -1, `${k} has a value this doesn't know: ${x}`); return order === YES ? +(x === true) : i; }; return at(b) < at(a); };
+  const named = (from, to) => C.lost(from, to).map((x) => { const k = Object.keys(words).filter((n) => words[n][0].test(x)); assert.equal(k.length, 1, x); assert.ok(x.includes(from) && x.includes(to), x); return k[0]; }).sort();
+  const wanted = (from, to) => Object.keys(words).filter((k) => less(k, VERSIONS[from][k], VERSIONS[to][k])).sort();
+  for (const from of all) for (const to of all) assert.deepEqual(named(from, to), wanted(from, to), `${from} to ${to}`);
+  for (const [i, from] of all.entries()) for (const to of all.slice(i + 1)) for (const x of C.lost(from, to)) assert.ok(know(from, to).includes(x), x);
+  // a row with every value there is, one at a time (made up: the real ones may all come to say yes)
+  const was = VERSIONS["11.18.0"];
+  try {
+    for (const k of Object.keys(words)) for (const v of words[k][1]) { VERSIONS["11.18.0"] = { ...was, [k]: v }; for (const from of all.slice(0, -1)) assert.deepEqual(named(from, "11.18.0"), wanted(from, "11.18.0"), `${k} ${v} from ${from}`); }
+  } finally { VERSIONS["11.18.0"] = was; }
+  // what the access rules' line says is what is left there
+  assert.match(C.lost("11.12.6", "11.17.1").join("|"), /take a role off an access rule.*every other change to a rule still works/);
+  assert.match(C.lost("11.12.6", "11.13.0").join("|"), /the old rule is switched off and a corrected copy added/); assert.match(C.lost("11.17.0", "11.17.1").join("|"), /Marketplace module/);
   assert.deepEqual(C.lost("11.12.6", "11.99.0"), []);   // no row at all is its own line
 });
 test("every version with a row is supported to move to, whatever its row says; one without is announced as not proven", () => {

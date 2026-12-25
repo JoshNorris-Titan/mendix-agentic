@@ -172,7 +172,7 @@ export const clash = {
 // launcher, from a workspace of its own, as a project is; the third names the first's port and must be refused.
 export const together = {
   id: "together", title: "Two apps open at once", screen: true,
-  checks: { beside: "The suite's own launcher opens a second app beside the first", own: "Each keeps its own port and its own app", taken: "An app whose port is taken isn't opened, and both apps still answer as themselves", after: "The first still answers when the second is closed" },
+  checks: { beside: "The suite's own launcher opens a second app beside the first", own: "Each keeps its own port and its own app", taken: "An app whose port is taken isn't opened, and both apps still answer as themselves", after: "The first still answers when the second is closed", first: "The second still answers, as itself, when the first is closed" },
   async run({ s, w }, check) {
     const no = (text) => Object.assign(new Error(text), { facts: { sideBySide: false } });
     // a change made only in the first app is read in the first and not in the second, both ways in, and the suite finds each on its own port
@@ -180,19 +180,23 @@ export const together = {
       const text = `only in the first ${Date.now()}`; await w.documentation(MF, TARGET, text); await wait(3);
       const got = { first: await s.textIn(s.first, MF, TARGET), second: await s.textIn(b, MF, TARGET) };
       if (Object.values(got.first).some((v) => v !== text) || Object.values(got.second).some((v) => v === text)) throw no(`a change made only in the first app reads as ${JSON.stringify(got)}`);
-      for (const o of [s.first, b]) {
-        const r = s.whichApp(o); if (r.status === 0 && /^PROVEN$/m.test(r.out)) continue;
-        // only its own words are a no: it also ends with 1 when it breaks off, and that says nothing about the app
-        if (/^WRONG APP/m.test(r.out)) throw no(`${o.app} on port ${o.port}: ${r.out}`);
-        if (r.status === 0) throw new Error(`which-app.mjs ended well without saying PROVEN for ${o.app} on port ${o.port}: ${r.out.slice(-600)}`);
-        throw new NotRun(`which app is on port ${o.port} couldn't be told: ${r.out.slice(-600)}`);
-      }
+      for (const o of [s.first, b]) itself(o);
+      return text;
     };
+    const itself = (o) => {
+      const r = s.whichApp(o); if (r.status === 0 && /^PROVEN$/m.test(r.out)) return;
+      // only its own words are a no: it also ends with 1 when it breaks off, and that says nothing about the app
+      if (/^WRONG APP/m.test(r.out)) throw no(`${o.app} on port ${o.port}: ${r.out}`);
+      if (r.status === 0) throw new Error(`which-app.mjs ended well without saying PROVEN for ${o.app} on port ${o.port}: ${r.out.slice(-600)}`);
+      throw new NotRun(`which app is on port ${o.port} couldn't be told: ${r.out.slice(-600)}`);
+    };
+    // closed by the close, not found gone: "not open" is an app that ended by itself, a crash with the other one open
+    const closed = (said, app) => { assert.match(said, /^(discarded and )?closed: /m, `${app} wasn't closed, it was gone already: ${said}`); return said.split("\n").at(-1); };
     // ended from here, or no answer in time, may only be slow; Windows not saying whose port it is says nothing either
     const unsure = (out) => /ETIMEDOUT|GB of memory is free|MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port|Timed out after \d+ s \(lock wait|held its launch lock/.test(out);
     try {
       const [b, c] = s.makeOthers();
-      const beside = await check("beside", async () => {
+      const openSecond = async () => {
         const r = await s.openAsProject(b), said = r.out.slice(-1200);
         if (r.status === 0 && !s.heldOpen(b)) throw new Error(`the launcher ended well, but no Studio Pro has ${b.app} open: ${said}`);
         if (r.status === 0) return { said: `the suite's launcher${s.turnedOn ? ", from a copy whose only change is that this version may run side by side," : ""} opened ${b.app} on port ${b.port}` };
@@ -200,7 +204,8 @@ export const together = {
         // it opened, and its port turned out to be another's: that is the answer, not a failure of the test
         if (/isn't served by the Studio Pro that opened/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
         throw new Error(said);
-      });
+      };
+      const beside = await check("beside", openSecond);
       const own = await check("own", async () => { need(beside, "the second app"); await themselves(b); return { said: `ports ${s.port} and ${b.port}, each with its own app (which-app: PROVEN for both)` }; });
       const taken = await check("taken", async () => {
         need(own, "two apps, each its own"); const was = s.portNow(), r = await s.openAsProject(c), said = r.out.slice(-1200);
@@ -214,7 +219,14 @@ export const together = {
         if (!other) assert.equal(s.portNow(), was, "the refused launch changed Studio Pro's port setting");
         await themselves(b); return { said: `refused: ${why.slice(0, 200)}; both apps still answer as themselves${other}` };
       });
-      await check("after", async () => { need(own, "two apps, each its own"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1), ...(taken && { facts: { sideBySide: true } }) }; });
+      const after = await check("after", async () => { need(own, "two apps, each its own"); const said = closed(s.close(b.app, ["-Config", b.config]), b.app); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said }; });
+      // the other way round, with the second opened again beside the first. Last, so nothing after it needs the first
+      await check("first", async () => {
+        need(after, "the second closed and the first answering"); await openSecond(); const text = await themselves(b), said = closed(s.aside(), s.app);
+        assert.ok(s.heldOpen(b), `${b.app} went with it: ${said}`); const got = await s.textIn(b, MF, TARGET);
+        if (Object.values(got).some((v) => v === text)) throw no(`with the first closed, the second reads the first's change: ${JSON.stringify(got)}`);
+        itself(b); return { said: `${said}; ${b.app} still answers on port ${b.port}, as itself`, ...(taken && { facts: { sideBySide: true } }) };
+      });
     } finally { s.dropOthers(); }
   },
 };

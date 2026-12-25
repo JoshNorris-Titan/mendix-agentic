@@ -199,12 +199,15 @@ function Get-DialogsShipped($p) {`));
     c.unref(); fs.closeSync(fd);
     return () => { fs.writeFileSync(stop, ""); return (fs.readFileSync(out, "utf8").match(/declined a Sign In box/g) ?? []).length; };
   }
+  // This app is closed while the part goes on without it (parts/rare.mjs together), so that it isn't open is no crash
+  aside() { this.meant = true; return this.close(); }
+  gone() { return !this.meant && !this.isOpen(); }
   isOpen() { return heldBy(`${this.mpr}.lock`) !== null; }
   heldOpen(o) { return heldBy(`${o.mpr}.lock`) !== null; }
   async open() {
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
-    this.opened = Math.round((Date.now() - t0) / 1000);
+    this.opened = Math.round((Date.now() - t0) / 1000); this.meant = false;
     await this.connect(); this.model = copyClient(this.app);
     return this.opened;
   }
@@ -256,7 +259,10 @@ function Get-DialogsShipped($p) {`));
       const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", mpr], 300);
       if (d.status === 0) return `${r.out}\n${d.out}`;
       if (d.status !== 3) { r.out += `\n${d.out}`; break; }
-      const did = d.out.split("\n")[0]; answered.push(did); this.log(`  closing: ${did}`); r = go();
+      const did = d.out.split("\n")[0]; answered.push(did); this.log(`  closing: ${did}`);
+      // Studio Pro crashed at some point before this, whoever asked for the close: that is in the result, not only on the screen
+      if (/Crash Report/.test(did)) this.warnings.push(`Studio Pro showed a Crash Report box when ${app} was closed${this.part ? `, in or after ${this.part}` : ""}; ${did}`);
+      r = go();
     }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
     return answered.length ? `${r.out} (first ${answered.join("; ")})` : r.out;

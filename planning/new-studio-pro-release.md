@@ -135,7 +135,9 @@ node planning/tools/prove-hands-off.mjs 11.19.0
 `directCommit` is `true` in the suggested row only when the suite's own commit went over the connection and arrived: `sharing/direct` runs
 `vc.mjs commit` from a copy of the suite whose table lets this version take that route. Calls to `vc_commit` and `vc_push` that work
 when made by hand prove nothing about it, since they land on every version that has them once the Sign In boxes are declined. `not run`
-there means no answer in time: look at the box, and run `--parts sharing` again.
+there means no answer in time: look at the box, and run `--parts sharing` again. `sharing/route` tries what Claude itself is told to do,
+`vc_commit` then `vc_push` with the suite's guard asked before each; it is "not possible" until the version's row says `directCommit: true`, so
+run `--parts sharing` once more after putting that row in.
 
 Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
 tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also

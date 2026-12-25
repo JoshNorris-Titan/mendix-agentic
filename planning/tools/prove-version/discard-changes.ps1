@@ -14,7 +14,17 @@ try {
   $p = Get-MprStudioPro $Mpr
   $open = @(Get-Dialogs $p)
   $report = $open | Where-Object { (Read-Uia $_ Name) -eq 'Crash Report' } | Select-Object -First 1
-  if ($report) { $report.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close(); Start-Sleep -Seconds 2; 'closed the Crash Report box, unsent'; exit 3 }
+  if ($report) {
+    # its window is closed; none of its buttons is pressed, since one of them sends the report
+    $report.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
+    foreach ($i in 1..10) {
+      Start-Sleep -Seconds 1
+      # Studio Pro may end with the box; a look that fails says nothing, so it looks again
+      $left = try { if ($p.HasExited) { 0 } else { @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Crash Report' }).Count } } catch { $null }
+      if ($left -eq 0) { 'closed the Crash Report box, unsent'; exit 3 }
+    }
+    'NOT answered: the Crash Report box was asked to close and still shows, or the windows could not be read'; exit 1
+  }
   if ($open.Count -ne 1) { "NOT answered: $($open.Count) windows are open"; exit 1 }
   $text = Get-Message $open[0]
   $other = if ($text -like 'The following documents contain unsaved changes.*') { 'Cancel' } elseif ($text -like 'The commit has been made, but updating the app has failed.*') { 'OK' }

@@ -110,4 +110,6 @@ export function report(run) {
   return l.join("\n");
 }
 
+// what an earlier run of this result warned of, then what this one has so far
+export const withWarnings = (run, had, now) => { if (had.length + now.length) run.warnings = [...had, ...now]; return run; };
 export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1)); fs.writeFileSync(`${file}.md`, report(run)); };

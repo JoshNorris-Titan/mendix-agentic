@@ -86,7 +86,7 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: false, handsOff: false,
-    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; the retry is SPB-079), SPB-093 (side by side); hands-off not tried (SPB-261)",
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; prove-version.mjs's sharing/direct tries it again on each run), SPB-093 (side by side); hands-off not tried (SPB-261)",
   },
   "11.16.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
@@ -110,7 +110,7 @@ export const VERSIONS = {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
     directCommit: true, moduleUpdate: null, handsOff: null,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); SPB-261 (11.17.1-direct.md: the suite's own commit and push went through the connection; 11.17.1-together.md, side by side: the second app opened by the suite's own launcher and a third on the first's port refused, only the second app closed); not tried yet: the Marketplace update, a hands-off run",
+    evidence: "SPB-259 (planning/reviews/version-runs/11.17.1-partial.md and 11.17.1-screen.md); SPB-261 (11.17.1-direct.md: the suite's own commit and push went through the connection, with the 4 Sign In boxes Studio Pro showed declined, since this Windows user has no sign-in saved for it; 11.17.1-together.md, side by side: the second app opened by the suite's own launcher and a third on the first's port refused, only the second app closed; a first try failed there because Studio Pro showed a Crash Report box when the second app was to be closed); not tried yet: the Marketplace update, a hands-off run",
   },
   "11.18.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
