@@ -1,0 +1,36 @@
+++ git clone -q --no-hardlinks -c core.longpaths=true 'C:/Users/Josh/Mendix/Talon Scheduler/main' C:/Users/josh52/Mendix/talon-1118-proof/main
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main fetch -q origin refs/notes/mx_metadata:refs/notes/mx_metadata
+++ git init -q --bare -b main C:/Users/josh52/Mendix/talon-1118-proof-remote.git
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main remote set-url origin C:/Users/josh52/Mendix/talon-1118-proof-remote.git
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main push -q origin main refs/notes/mx_metadata
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main fetch -q --prune origin
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main remote -v
+origin	C:/Users/josh52/Mendix/talon-1118-proof-remote.git (fetch)
+origin	C:/Users/josh52/Mendix/talon-1118-proof-remote.git (push)
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main branch -avv
+++ cut -c1-90
+* main                1a3dab3 [origin/main] TS-14 One writer for the field-change history,
+  remotes/origin/HEAD -> origin/main
+  remotes/origin/main 1a3dab3 TS-14 One writer for the field-change history, with its test
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main status --short
+++ wc -l
+0
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main for-each-ref '--format=%(refname) %(objectname:short)'
+refs/heads/main 1a3dab3
+refs/notes/mx_metadata 0b689a8
+refs/remotes/origin/HEAD 1a3dab3
+refs/remotes/origin/main 1a3dab3
+refs/tags/1.0.0.11d60b5e 279c5a7
+refs/tags/1.0.0.479f7410 fbc40bc
+refs/tags/1.0.0.7aebe440 0052f19
+refs/tags/1.0.0.932680ff e55d7a0
+++ ls -a C:/Users/josh52/Mendix/talon-1118-proof/main/.gitmodules
+ls: cannot access 'C:/Users/josh52/Mendix/talon-1118-proof/main/.gitmodules': No such file or directory
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main config --get-regexp '^(remote|branch|url|submodule)\.'
+remote.origin.url C:/Users/josh52/Mendix/talon-1118-proof-remote.git
+remote.origin.fetch +refs/heads/*:refs/remotes/origin/*
+branch.main.remote origin
+branch.main.merge refs/heads/main
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof-remote.git config --get-regexp '^(remote|branch|url|submodule)\.'
+++ git -C C:/Users/josh52/Mendix/talon-1118-proof/main log -1 --format=%h
+1a3dab3
