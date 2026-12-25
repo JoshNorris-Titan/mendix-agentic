@@ -86,8 +86,10 @@ and notes for the ticket.
   `save-app.ps1 -ForCommit` (Studio Pro's Commit window opens and is cancelled), so that a later start, close or commit has
   nothing left to save, which would change the app's file. **Give that command a time limit of 300 s** (never under 240): stopped half
   way it can leave the Commit window open. It comes back red when that save wrote a file besides the `.mpr` ("saved only now, not
-  reviewed"): have a fresh reviewer check the files it names, then record the result again. (The lines Studio Pro adds to
-  `.gitignore` as its Commit window opens are taken back.) It is also red when a window it opened is
+  reviewed"): have a fresh reviewer check the files it names, then record the result again. (Studio Pro adds
+  ignore lines to `.gitignore` as its Commit window opens. They are cut off again when the file ignored `*.mpr.lock` and
+  `*.mpr.bak` before and nothing else was added; when it is named all the same, they can be Studio Pro's own. A commit through
+  Studio Pro's window adds them again and takes them along: name them in the summary.) It is also red when a window it opened is
   still open: close it with Cancel, never Commit, and run the same command again. When the save couldn't be made, the result is
   green with a note: carry on, and if `commit.mjs` then says the review passed on other files, record the review and QA again.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,

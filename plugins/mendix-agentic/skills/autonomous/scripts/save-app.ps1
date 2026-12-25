@@ -7,7 +7,8 @@
 # Save All greyed out means it has nothing it can save, not that Studio Pro counts nothing as unsaved (SPB-301): a document open
 # in a tab and changed through the model service is on disk, yet Studio Pro asks about it before every commit, run and close.
 # -ForCommit clears that, for just before a commit, pull or push: after one Save All it raises the commit's own question, answers
-# it Save and continue, and cancels the commit (ui.ps1 Save-ByCommitQuestion). It is over about
+# it Save and continue, and cancels the commit (ui.ps1 Save-ByCommitQuestion). The ignore lines Studio Pro adds to .gitignore as
+# that window opens are cut off again (Undo-IgnoreLines). It is over about
 # 10 s after -Seconds (100, so within the 120 s of a Bash call; a large app may need more) as long as Studio Pro answers UI
 # Automation, and it sends no key. Exit 0: saved, or a commit asks about nothing and Save All was greyed out or saved, with every
 # window it opened closed; 2: anything else, with the reason and, after "LOOK AT STUDIO PRO:", any window left open; 1 as below.
@@ -38,21 +39,30 @@ $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $saved = $pressed = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
 function Save-Attempt([bool]$nothing) { if ($StateDir) { try { @{ at = $attempt; saved = $saved; nothingToSave = $nothing } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $StateDir 'save-attempt.json') -Encoding utf8 } catch {} } }
-# Studio Pro adds its own lines to the app's .gitignore as its Commit window opens. This commit is cancelled, so they are taken
-# back: only when the file is what it was plus nothing but those lines (seen: the first two on 11.12.2 to 11.18.0, the third on 11.18.0)
-$ignore = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; $app = Split-Path -Leaf $Mpr; $theirs = "/$app.bak", "/$app.lock", '/maia/attachments/'
+# Studio Pro adds the ignore lines it misses to the app's .gitignore as its Commit window opens. This commit is cancelled, so they
+# are cut off again: only when the file is what it was plus nothing but such lines, and only when it ignored the app's lock and
+# backup files before (else leaving them out would make those two part of the ticket). Seen on 11.12.2 to 11.18.0, and in the
+# history of three apps; any other line leaves the file alone, and gate-result.mjs then names it.
+$ignore = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; $app = Split-Path -Leaf $Mpr
+$theirs = "/$app.bak", "/$app.lock", '/maia/attachments/', '/*.launch', '/.classpath', '/.project', '/.svn/', '.DS_Store', '/modeler-merge-marker',
+  '/project-settings.user.json', '/deployment/', '/packages/', '/releases/', '/.mendix-cache/', '/nativemobile/builds/', '/vendorlib/temp/', '/mprcontents/mprjournal*',
+  '/javasource/*/proxies/', '/javasource/system/', 'modules/javasource/*/proxies/*', 'modules/javasource/system/*', '/**/node_modules/', '!/javascriptsource/**/node_modules/',
+  'theme-cache/web/theme.compiled.css', 'theme-cache/web/theme.compiled.css.map'
 function Undo-IgnoreLines([byte[]]$was) {
+  $s = $null
   try {
-    $now = [IO.File]::ReadAllBytes($ignore); if ($now.Length -le $was.Length) { return }
-    $l1 = [Text.Encoding]::GetEncoding(28591)   # a character a byte
-    $text = $l1.GetString($now); $old = $l1.GetString($was); if (-not $text.StartsWith($old, [StringComparison]::Ordinal)) { return }
-    $added = $text.Substring($old.Length); if ($old -and $old[-1] -ne "`n" -and $added -notmatch '^\r?\n') { return }   # it went on in the last line
-    $lines = @($added -split '\r?\n' | Where-Object { $_ }); if (@($lines | Where-Object { $_ -notin $theirs }).Count) { return }
-    [IO.File]::WriteAllBytes($ignore, $was)
-  } catch {}   # left as it is: gate-result.mjs then names it
+    $s = New-Object IO.FileStream($ignore, 'Open', 'ReadWrite', 'Read'); if ($s.Length -le $was.Length) { return }
+    $now = New-Object byte[] $s.Length; $at = 0; while ($at -lt $now.Length -and ($n = $s.Read($now, $at, $now.Length - $at))) { $at += $n }
+    for ($i = 0; $i -lt $was.Length; $i++) { if ($now[$i] -ne $was[$i]) { return } }
+    $utf8 = [Text.Encoding]::UTF8; $old = @($utf8.GetString($was) -split '\r?\n'); $added = $utf8.GetString($now, $was.Length, $now.Length - $was.Length)
+    foreach ($x in 'lock', 'bak') { if (-not @($old | Where-Object { $_.Trim() -in "*.mpr.$x", "/*.mpr.$x", "$app.$x", "/$app.$x" }).Count) { return } }
+    if ($old[-1] -and $added -notmatch '^\r?\n') { return }   # it went on in the last line
+    $lines = @($added -split '\r?\n' | Where-Object { $_ }); if (-not $lines.Count -or @($lines | Where-Object { $_ -notin $theirs }).Count) { return }
+    $s.SetLength($was.Length)
+  } catch {} finally { if ($s) { $s.Dispose() } }   # read-only, hidden or held open: left as it is
 }
 if ($ForCommit) {
-  $wasIgnore = try { [IO.File]::ReadAllBytes($ignore) } catch { $null }
+  $wasIgnore = $null; try { $wasIgnore = [IO.File]::ReadAllBytes($ignore) } catch {}   # not $x = try: that makes an empty file $null
   $UiaHungWaitSec = 10   # a search waits this long at most for a Studio Pro that isn't responding, not 300 s
   $open = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ Name) })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
