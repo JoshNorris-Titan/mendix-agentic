@@ -55,6 +55,18 @@ function Press-CommitButton {
     throw "pressing Commit and Push failed ($($_.Exception.Message)): the commit and push may still go through and Studio Pro's Commit window may be still open; read git log and look at Studio Pro before anything else"
   }
 }
+# told after the button: the commit is made, its push didn't go (11.12.6, SPB-299). Its box is closed, or Studio Pro could be
+# neither closed nor used for the push that commit.mjs, run again, makes. Any other Warning: $null
+function Get-NotSentRefusal($w) {
+  $m = try { "$(Get-Message $w)" -replace '\s+', ' ' } catch { '' }
+  if ($m -notlike '*committed successfully*could not be sent*') { return $null }
+  try { $b = Find-Button $w 'OK'; if (-not $b) { $b = Find-Button $w 'Close' }; Press $b 'the Warning''s button' } catch {}
+  $openNow = { try { [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name) -eq 'Warning' }) } catch { $true } }
+  $until = (Get-Date).AddSeconds(15)
+  while ((& $openNow) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 500 }
+  $left = if (& $openNow) { '. Its Warning is still open in Studio Pro: close it there' } else { '' }
+  "Studio Pro made the commit, but its push didn't go$left (it said: $m)"
+}
 $script:CommitButton = $null
 Get-CommitButton $dlg $Message
 Press-CommitButton
@@ -65,6 +77,7 @@ do {
   $err = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
   $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
+  if ($warn -and ($unsent = Get-NotSentRefusal $warn)) { throw $unsent }
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
   Stop-OnSignIn -Started
   $open = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Commit', 'Committing', 'Pushing' }
