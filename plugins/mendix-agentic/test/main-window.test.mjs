@@ -20,7 +20,7 @@ test("a nameless window in front isn't the main window, for Studio Pro; another 
   assert.deepEqual([o.closed, o.asked], [true, "main 1, hint 0"], "the main window is asked to close"); assert.equal(o.held, false, "held by a dialog"); assert.equal(o.askedOther, "main 1, hint 1", "not Studio Pro: .NET's own");
 });
 test("every script that closes Studio Pro loads it first", () => {
-  for (const [f, load, close] of [["skills/autonomous/scripts/close-app.ps1", "'main-window.ps1'"], ["skills/open-studio-pro/scripts/revive.mjs", '"main-window.ps1"'], ["skills/open-studio-pro/scripts/locked-launch.mjs", "'main-window.ps1'"], ["skills/marketplace-update/scripts/module-ui.ps1", "ui.ps1"]].map((x) => [...x, "$p.CloseMainWindow()"])) {
+  for (const [f, load, close] of [["skills/autonomous/scripts/close-app.ps1", "'ui.ps1'"], ["skills/open-studio-pro/scripts/revive.mjs", '"main-window.ps1"'], ["skills/open-studio-pro/scripts/locked-launch.mjs", "'main-window.ps1'"], ["skills/marketplace-update/scripts/module-ui.ps1", "ui.ps1"]].map((x) => [...x, "$p.CloseMainWindow()"])) {
     const s = read(...f.split("/")); assert.ok(s.includes(load) && s.indexOf(load) < s.indexOf(close), f);
   }
   assert.match(read("skills", "autonomous", "scripts", "uia.ps1"), /^\. \(Join-Path \$PSScriptRoot 'main-window\.ps1'\)/m);

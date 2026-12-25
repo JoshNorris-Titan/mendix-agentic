@@ -1,5 +1,5 @@
 # Studio Pro's main window (SPB-302). Dot-source it: it defines a type and two members, and drives nothing by itself. uia.ps1
-# loads it; so does a script that closes Studio Pro without the rest (revive.mjs, locked-launch.mjs, close-app.ps1).
+# loads it; so does a script that closes Studio Pro without the rest (revive.mjs, locked-launch.mjs, planning/tools/close-app.ps1).
 # .NET's main window is the first visible one without an owner, front to back, and a mouse hint (nameless, 43x26, no owner;
 # seen on 11.18.0) is one: the real window was then taken for an open dialog and a save was refused, and a request to close
 # went to the hint. So for a process named studiopro, once this is loaded, MainWindowHandle is .NET's answer when that window

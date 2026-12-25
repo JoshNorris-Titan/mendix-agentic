@@ -10,7 +10,7 @@ import { open, provenVersion, nothingToCommit, pushRefusal } from "../lib/vc-con
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // A stand-in Studio Pro connection: answers initialize with `version`, lists `tools`, and answers the handlers.
-function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {}, delayMs = 0 }) {
+function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {}, delayMs = 0, isError = false }) {
   const calls = [];
   const server = http.createServer((req, res) => {
     let body = "";
@@ -29,7 +29,7 @@ function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", 
         if (name === "query_handlers") text = JSON.stringify({ handlers: handlers.map((h) => ({ name: h })) });
         else if (name === "read_file") text = JSON.stringify(answers.changes ?? { changedDocuments: [], changedFiles: [] });
         else if (name === "execute_handler") text = answers[args.name] ?? (args.name === "vc_commit" ? "Committed successfully." : "Push succeeded.");
-        result = { content: [{ type: "text", text }], isError: false };
+        result = { content: [{ type: "text", text }], isError: isError && name === "execute_handler" };
       }
       res.writeHead(200, { "Content-Type": "application/json", "Mcp-Session-Id": "s1" });
       res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
@@ -157,6 +157,28 @@ test("a commit that times out with the box showing by then says so, and stays 't
     assert.equal(r.signIn, true);
     assert.match(r.text, /Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it/);
   } finally { sp.close(); }
+});
+
+test("a commit held by the unsaved-changes question is refused as UNSAVED with what clears it, only when the question is this step's own (SPB-301)", async () => {
+  const go = async (before, said) => {
+    const sp = await fakeStudioPro({ version: "11.17.0", delayMs: 1500 }), asked = [];
+    try {
+      let n = 0;
+      const c = await open(sp.port, { mpr: MPR, timeoutMs: 500, signIn: () => ({ state: "absent", detail: "", windows: n++ ? ["Question"] : before }), unsaved: (...a) => { asked.push(a); return said; } });
+      return { r: await c.commit("TT-1: x"), asked };
+    } finally { sp.close(); }
+  };
+  const mine = await go([], "UNSAVED: Studio Pro has unsaved changes in Page 'M.P' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead");
+  assert.deepEqual(mine.asked, [[MPR, "commit"]]); assert.equal(mine.r.ok, false); assert.ok(!mine.r.timedOut); assert.match(mine.r.text, /^UNSAVED: .*save-app\.ps1 -ForCommit\), then run this again$/);
+  const theirs = await go(["Question"], "UNSAVED: x"); assert.deepEqual(theirs.asked, [], "a question that was there before is another step's"); assert.equal(theirs.r.timedOut, true);
+  for (const said of ["", "UNSAVED: x. Its Question window is still open in Studio Pro: press Cancel there"]) { const { r } = await go([], said); assert.equal(r.timedOut, true, "it may still land"); assert.match(r.text, /asks a question, which holds it/); }
+});
+
+test("Studio Pro's own time limit, which comes as an error answer (seen on 11.17.0), is a time-out too: the step may still land", async () => {
+  for (const [text, timedOut] of [["Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout.", true], ["Error: nothing to commit", undefined], ["Error: Your changes could not be sent to the remote repository. fatal: unable to access: Operation timed out", undefined]]) {
+    const sp = await fakeStudioPro({ version: "11.17.0", isError: true, answers: { vc_commit: text } });
+    try { const r = await (await open(sp.port, { mpr: MPR, signIn: () => ({ state: "absent", detail: "", windows: [] }) })).commit("x"); assert.deepEqual([r.ok, r.timedOut, r.text], [false, timedOut, text]); } finally { sp.close(); }
+  }
 });
 
 test("vc.mjs and commit.mjs turn the box into a refusal that names it", () => {

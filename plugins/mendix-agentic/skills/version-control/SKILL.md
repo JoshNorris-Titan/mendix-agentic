@@ -134,6 +134,12 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   commit itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: the commit times out,
   the refusal names the box, and the commit may still land once he answers it, so never run it again. If the commit was made, only the push is missing:
   once he has signed in, run `push`, never commit twice.
+- **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
+  that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
+  that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own
+  `vc_commit` the same question shows only as a call that timed out: `node "${CLAUDE_PLUGIN_ROOT}/lib/sign-in-box.mjs" <the .mpr>`
+  then lists a `Question` window. Close it with `skills/autonomous/scripts/run-question.ps1 -Mpr <the .mpr> -Refuse commit`, save the
+  same way, and commit again once `git log` shows no new commit.
 - **An app with errors isn't committed through Studio Pro's Commit window** (SPB-050). When the app has errors,
   Studio Pro's Commit (seen on 11.15) asks "The project contains errors. Do you still want to commit?". Where
   `vc.mjs` uses that window (every version but 11.17.0, 11.17.1 and 11.18.0), it answers **No** (before the window or after its button), nothing

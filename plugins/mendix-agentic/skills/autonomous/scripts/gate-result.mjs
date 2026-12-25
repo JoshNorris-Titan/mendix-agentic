@@ -26,6 +26,10 @@
 //                                                       reason noted as "qa-tester_note". The reason is one quoted
 //                                                       argument, not starting with "-".
 // Any other words after green are refused.
+// code-reviewer green first saves the app when its Studio Pro is open (save-app.ps1 -ForCommit, SPB-301): a document it takes
+// for unsaved, though it is on disk, would be saved by the next start, close or commit, which changes the .mpr and makes the
+// review one of other files. When that save can't be settled the result is red, saying why; nothing about the review is lost:
+// deal with it and run the same command again.
 // mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
 // (SPB-113). One that can't run makes QA red, saying why.
 // Each result is pinned to a fingerprint of the checkout's files (tracked and untracked, ignored ones left out), so
@@ -55,6 +59,14 @@ export function fingerprint(checkout = cfg.checkout, asCommitted = []) {
     if (asCommitted.length) execFileSync("git", ["-C", checkout, "--literal-pathspecs", "restore", "--staged", "--source=HEAD", "--pathspec-from-file=-", "--pathspec-file-nul"], { env, input: asCommitted.join("\0") });
     return execFileSync("git", ["-C", checkout, "write-tree"], { env, encoding: "utf8" }).trim();
   } finally { fs.rmSync(index, { force: true }); }
+}
+
+// the pid of the Studio Pro that has this app open, or null
+function openIn(mpr) {
+  let pid; try { pid = Number(JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8").replace(/^\uFEFF/, "")).ProcessId); } catch { return null; }
+  if (!pid) return null;
+  const r = spawnSync("tasklist", ["/FI", `PID eq ${pid}`, "/NH", "/FO", "CSV"], { encoding: "utf8", windowsHide: true });
+  return r.error || r.status !== 0 || /^"studiopro\.exe"/im.test(r.stdout) ? pid : null; // not known: taken as open
 }
 
 export const gatesFile = (ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-gates.json`);
@@ -97,6 +109,15 @@ if (cli) {
       else {
         if (u.info) console.log(u.info);
         if (u.note) { note = u.note; console.log(note); }
+      }
+    }
+    if (gate === "code-reviewer" && result === "green") {
+      const mpr = path.join(cfg.checkout, fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr")));
+      if (openIn(mpr)) {
+        const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "save-app.ps1"), "-Mpr", mpr, "-StateDir", path.join(cfg.workspace, ".claude", "state"), "-ForCommit"], { encoding: "utf8", windowsHide: true });
+        const said = (r.error?.message || (r.status === 0 ? r.stdout : `${r.stdout ?? ""}${r.stderr ?? ""}`) || "").trim().replace(/\s+/g, " ");
+        console.log(`save-app.ps1 -ForCommit: ${said || "(it said nothing)"}`);
+        if (r.status !== 0) result = `red: the review isn't recorded green, because the app couldn't be saved first, and a later save would make it a review of other files (save-app.ps1 -ForCommit, exit ${r.status}: ${said.slice(0, 600)}). Deal with that, then run gate-result.mjs code-reviewer green again`;
       }
     }
     // QA green also runs the checks that stop a commit: lint when the project turns it on, and its
