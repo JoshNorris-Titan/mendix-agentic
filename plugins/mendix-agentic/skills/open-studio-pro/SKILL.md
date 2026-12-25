@@ -153,8 +153,11 @@ could be opened again (the launch checks; no other Studio Pro of the version, ex
 version; the port held by nothing but this Studio Pro); any refusal stops it there with nothing closed. Then it
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
-does. After 20 s it
-force-stops it, because a hung one won't close, and opens the app again on the same port: through
+does. When Studio Pro asks whether to save a document, it answers Save, never Discard, names the document, and gives
+the save up to 50 s more (SPB-303; the same code as `close-app.ps1`). One that doesn't answer, as a hung one doesn't, is
+force-stopped after 20 s. One that does answer but is held open by another window, or by a save question that was open
+before, is left as it is: the window is named, nothing is stopped or reopened, and it exits 1 for Josh to answer it.
+Once it is closed, it opens the app again on the same port: through
 `open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
 Both steps hold the machine-wide input lock: while another agent holds it, nothing is closed or opened and it
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
@@ -162,8 +165,9 @@ the lock is let go between them, so another agent taking it then leaves Studio P
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
 every wait at its limit about 46 minutes (50 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
-**It force-stops Studio Pro, and anything unsaved in it is lost** (unless `--no-force`). Only the starter's setup of a new
-app runs it on its own: its model-structure step runs it after every module creation; its workspace check 3 runs it once
+**It force-stops a Studio Pro that doesn't answer, and any unsaved edit in that one is lost** (it says so; never with
+`--no-force`). Only the starter's setup of a new app
+runs it on its own: its model-structure step runs it after every module creation; its workspace check 3 runs it once
 with `--model-service` before Sitting A; on resume new-mendix-project runs `--model-service --dry-run`, and for real
 only while Sitting A isn't handed out yet; and its final pass runs `--model-service --dry-run`, then, once Josh has
 confirmed his work is saved, `--model-service --no-force` (SPB-097). In any other project, or
@@ -177,8 +181,9 @@ model-service settings. The starter's workspace step runs it once, before Sittin
 Studio Pro. It is asked 3 times, 20 s apart, like MCP, and Studio Pro is closed only when the app check (lock and port)
 proves it is this app's.
 
-**`--no-force` (the starter's final pass).** Close politely only: a Studio Pro still open after 20 s (a save prompt,
-or someone still in it) is left as it is, nothing is reopened, and it says to hand it to Josh (exit 1). Use it
+**`--no-force` (the starter's final pass).** Close politely only, and answer nothing, the save prompt included: a Studio
+Pro still open after 20 s (a save prompt, or someone still in it) is left as it is, nothing is reopened,
+and it says to hand it to Josh (exit 1). Use it
 whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved. What it prints then is
 "studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was
 force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt

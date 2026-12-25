@@ -324,7 +324,7 @@ test("--no-force: the close step asks only; a target still open is left running 
   const { spawn } = await import("node:child_process");
   const crypto = await import("node:crypto");
   const s = closeScript(4242, { polite: true });
-  assert.ok(s.indexOf("NOT-CLOSED") > s.indexOf("CloseMainWindow") && s.indexOf("NOT-CLOSED") < s.indexOf("taskkill"), "it gives up before any force-stop");
+  assert.ok(s.indexOf("NOT-CLOSED") > s.indexOf("Close-AnsweringSave $p") && s.indexOf("NOT-CLOSED") < s.indexOf("taskkill"), "it gives up before any force-stop");
   const target = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120000)"], { windowsHide: true, stdio: "ignore" });
   try {
     const said = [];

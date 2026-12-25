@@ -167,7 +167,7 @@ const DRIVE_FORMS = [
   // launch-core.ps1's steps that act on Studio Pro: starting it, and setting its version's MCP port
   /\bStart-AppInStudioPro\b|\bSet-VersionPort\b/,
   // the suite's UI helpers, wherever a command can start: a line, after ; { ( | = or return
-  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front)\b/,
+  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front|Close-AnsweringSave)\b/,
   // open-studio-pro.ps1 doesn't take the lock (Josh runs it at the keyboard), so running it unattended is driving
   /\bopen-studio-pro\.ps1\b/,
   // review round 2: .NET's Process.Start of Studio Pro; WMI/CIM process methods (Terminate); importing open-on-start's
@@ -302,6 +302,8 @@ const REGISTRY = {
   [`${AUTO}run-app-ui.ps1`]: { kind: "locks-on-load" },
   // SPB-118: the bounded UI Automation helpers ui.ps1, run-app-ui.ps1, close-app.ps1 and lib/sign-in-box.ps1 load
   [`${AUTO}uia.ps1`]: { kind: "library" },
+  // SPB-303: asks Studio Pro to close and answers its save question; close-app.ps1 and closeStep call it under the lock
+  [`${AUTO}close-save.ps1`]: { kind: "library" },
   // defines the type and the two members only; whoever calls CloseMainWindow() has the lock, and is listed for that call
   [`${AUTO}main-window.ps1`]: { kind: "not-studio-pro", proof: "it defines a type and two members, and drives nothing by itself",
     allow: ['static extern bool PostMessage(', 'public static bool Close(IntPtr h)', "if ($this.PSBase.ProcessName -eq 'studiopro') { [UiaMainWindow]::Close("] },
@@ -467,7 +469,7 @@ test("every file in the plugin that drives Studio Pro is listed, and each listin
   }
   // locked-launch.mjs's own PowerShell takes the lock before the launcher runs and releases it in a finally
   const ll = await import(pathToFileURL(path.join(ROOT, OSP, "locked-launch.mjs")).href);
-  for (const s of Array.of(ll.lockedLaunchScript(), ll.lockedLaunchScript({ withTestLock: true }), ll.lockedLaunchScript({ withClose: true }))) {
+  for (const s of Array.of(ll.lockedLaunchScript(), ll.lockedLaunchScript({ withTestLock: true }), ll.lockedLaunchScript({ withClose: true }), ll.lockedLaunchScript({ withClose: true, polite: true }))) {
     const take = s.indexOf("Assert-UiInputLock"), launch = s.indexOf("& $env:");
     assert.ok(take > 0 && take < launch && /\n\} finally \{ Exit-UiInputLock \}$/.test(s), s);
     assert.deepEqual(lockOrderProblems(s), [], s);
@@ -707,7 +709,7 @@ test("the order check judges the main body: a helper defined above it may drive 
   assert.ok(bad.search(DRIVES) >= 0);
 });
 
-// revive.mjs's close step (CloseMainWindow, then taskkill /T /F) holds the lock. The target here is a windowless
+// revive.mjs's close step (Close-AnsweringSave, then taskkill /T /F) holds the lock. The target here is a windowless
 // node process this test starts, never a Studio Pro.
 const REVIVE = path.join(ROOT, "skills", "open-studio-pro", "scripts", "revive.mjs");
 const loadRevive = () => import(pathToFileURL(REVIVE).href);
@@ -717,7 +719,7 @@ const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { re
 test("revive's close step takes the lock before it closes or kills anything and releases it after", async () => {
   const { closeScript } = await loadRevive();
   const s = closeScript(4242);
-  const take = s.indexOf("Assert-UiInputLock"), close = s.indexOf("CloseMainWindow"), kill = s.indexOf("taskkill");
+  const take = s.indexOf("Assert-UiInputLock"), close = s.indexOf("Close-AnsweringSave $p"), kill = s.indexOf("taskkill");
   assert.ok(take > 0 && take < close && close < kill, "lock, then close, then force-stop");
   assert.match(s, /\} finally \{ Exit-UiInputLock \}$/);
   assert.match(s, /\. '[^']*autonomous\\scripts\\input-lock\.ps1'/);

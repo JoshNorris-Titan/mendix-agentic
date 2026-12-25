@@ -4,7 +4,8 @@
 // out, the window couldn't be read, and only closing it helped. It could not be made to happen again on purpose, so
 // the defence is this check after each module creation in the starter's setup.
 //
-// It force-stops a Studio Pro (unless --no-force), so anything unsaved in it is lost. Only the starter's setup of a new
+// It force-stops a Studio Pro that doesn't answer (unless --no-force), and anything unsaved in that one
+// is lost. Only the starter's setup of a new
 // app runs it on its own (after each module creation, at workspace check 3, on a resumed
 // setup before Sitting A, and in the final pass); anywhere else it runs
 // only when Josh asks for it.
@@ -20,9 +21,13 @@
 //      (except on a side-by-side version, launch.mjs SIDE_BY_SIDE_VERSIONS: SPB-049), and not the app open in another
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
-//   3. Asks the holder to close; after 20 s force-stops that process and its children (with --no-force it never force-stops: one
-//      still open after 20 s is left as it is, nothing is reopened, exit 1; one that closed is reopened as usual). A hung Studio Pro doesn't
-//      close when asked. This step holds the machine-wide input lock: while another agent holds it, it
+//   3. Asks the holder to close (closeStep in locked-launch.mjs). When it asks whether to save a document, that is answered Save,
+//      never Discard, the document is named, and the save gets up to 50 s more (SPB-303). One that doesn't answer is force-stopped
+//      after 20 s with its children, and it says any unsaved edit in it is lost; a hung Studio Pro doesn't close when asked. One that
+//      answers but is held open by any other window, or by a question that was open before, is left as it is: the window is named, nothing is
+//      reopened, exit 1. With --no-force it only asks, answers nothing and never force-stops: one still open after 20 s is left as it
+//      is, nothing is reopened, exit 1; one that closed is reopened as usual.
+//      This step holds the machine-wide input lock: while another agent holds it, it
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
 //      (MENDIX_AUTONOMOUS_RUN, with an "autonomous" block) with autonomous/scripts/open-app.ps1 and the run's own
@@ -37,7 +42,7 @@
 //
 //   node revive.mjs [--workspace <dir>] [--dry-run] [--model-service] [--no-force]
 // --no-force (the starter's final pass, SPB-097): close politely only. A Studio Pro still open after 20 s (a save prompt,
-// or Josh still in it) is left as it is, nothing is reopened, and it says to hand it to Josh; exit 1.
+// left for Josh to answer, or Josh still in it) is left as it is, nothing is reopened, and it says to hand it to Josh; exit 1.
 // --model-service (the starter's setup, SPB-097): answering also means the model service answers (autonomous.app and
 // autonomous.modelPort, its token from the suite's launch). A Studio Pro whose MCP answers but whose model service
 // doesn't (Josh opened it himself, at the new app's kickoff) is closed and reopened the same way, which starts it.
@@ -57,7 +62,8 @@ import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings, LOCK_WAIT_MAX_MINUTES } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
 import { portOwner, proveApp, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
-import { lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
+import { closeSaid, closeStep, lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
+export { notClosed } from "./locked-launch.mjs";
 import { readModelToken } from "../../../lib/model-token.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -70,7 +76,9 @@ const PINGS = 3;
 // so the reopen is never killed while it holds the input lock; open-on-start's LOCK_MS (no close) does too.
 const NETSH_S = NETSH_SLOW_MS / 1000;
 export const REOPEN_STEPS_S = {
-  close: 120,                        // the close and force-stop (closeStudioPro's own limit; in locked-launch ~45)
+  // the close and force-stop: closeStudioPro's own limit. closeStep fits in it (about 105): loading 10, the ask and the
+  // saves 70 (20 with no save), a last look and the kill 5, the kill's wait 20
+  close: 120,
   powershell: 10,                    // starting PowerShell and dot-sourcing the launcher
   launchChecks: 2 * 45,              // launch.mjs before and again inside the lock (~39 s seen each)
   launchLock: 120 + 2,               // the version's launch lock under the input lock (Get-LaunchWaitSeconds), one poll over
@@ -167,18 +175,7 @@ export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = f
     lockName ? `$script:InputLockName = ${q(lockName)}` : "",
     "try { Assert-UiInputLock } catch { if ($_.Exception.Message -like 'refused: another agent*') { 'LOCK-HELD'; exit 3 }; \"LOCK-ERROR $($_.Exception.Message)\"; exit 4 }",
     "try {",
-    `  $id = ${Number(pid)}`,
-    `  try { . ${q(path.join(path.dirname(INPUT_LOCK), "main-window.ps1"))} } catch {}`,   // the real main window, not a mouse hint (SPB-302)
-    "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
-    "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
-    `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
-    "  if (-not (& $alive)) { 'CLOSED'; exit 0 }",
-    polite ? "  'NOT-CLOSED'; exit 1" : "",
-    "  'FORCING'",
-    "  $null = & taskkill.exe /PID $id /T /F 2>&1",
-    `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
-    "  if (-not (& $alive)) { 'FORCED'; exit 0 }",
-    "  'STILL-RUNNING'; exit 1",
+    ...closeStep({ id: String(Number(pid)), seconds: String(2 * n), dir: q(path.dirname(INPUT_LOCK)), polite }),
     "} finally { Exit-UiInputLock }",
   ].filter(Boolean).join("\n");
 }
@@ -191,11 +188,10 @@ export async function closeStudioPro(pid, say, opts = {}) {
   if (lines.includes("LOCK-HELD")) { say(`not closing studiopro pid ${pid}: input lock held by another agent (another agent is using the mouse and keyboard)`); return false; }
   const err = lines.find((l) => l.startsWith("LOCK-ERROR"));
   if (err) { say(`not closing studiopro pid ${pid}: ${err.replace(/^LOCK-ERROR /, "")}`); return false; }
-  if (lines.includes("CLOSED")) { say(`closed: studiopro pid ${pid}`); return true; }
-  if (lines.includes("NOT-CLOSED")) { say(notClosed(pid)); return false; }
-  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
-  if (lines.includes("FORCED")) { say(`force-stopped: studiopro pid ${pid}`); return true; }
-  say(`studiopro pid ${pid} is still running after the force-stop${lines.length ? "" : " (the close step printed nothing)"}`);
+  for (const l of lines) { const m = closeSaid(l, pid); if (m) say(m); }
+  if (lines.includes("CLOSED") || lines.includes("FORCED")) return true;
+  // the step's own limit ended it part way, or it said nothing
+  if (!lines.some((l) => /^(?:NOT-CLOSED|HELD|NO-HELPERS|STILL-RUNNING)/.test(l))) say(`the close of studiopro pid ${pid} didn't finish${lines.length ? "" : " (the close step printed nothing)"}; look at that Studio Pro`);
   return false;
 }
 
@@ -259,9 +255,6 @@ async function proveHolder(project) {
   return proveApp({ ...project, identity: undefined }, { owner: (port) => portOwner(port, undefined, NETSH_SLOW_MS) });
 }
 
-// a polite close that didn't close: nothing was force-stopped or reopened, and it is handed to Josh
-export const notClosed = (pid) => `studiopro pid ${pid} didn't close when asked (a save prompt, or someone still working in it); nothing was force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it by hand), then run this again`;
-
 export async function revive(ws, { dryRun = false, say = console.log, pause = 20000, procs = studioPros, reopenCheck = reopenProblems, modelService = false, pingModel = modelPing, prove = proveHolder, polite = false } = {}) {
   const project = readSettings(ws);
   if (!project) { say(`no .claude/mendix-project.json in ${ws}`); return 2; }
@@ -307,7 +300,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   }
   const mprName = path.basename(project.mprPath);
   if (dryRun) {
-    say(holder ? `dry run: would close studiopro pid ${holder.pid} (${polite ? "asking only, never force-stopping it" : "force-stopping it after 20 s"}), then open the app again with ${launcher}`
+    say(holder ? `dry run: would close studiopro pid ${holder.pid} (${polite ? "asking only, never force-stopping it" : "answering Save if it asks to save, force-stopping it if it doesn't answer"}), then open the app again with ${launcher}`
                : `dry run: ${mprName} isn't open in Studio Pro; would open it with ${launcher}`);
     return 1;
   }
@@ -327,11 +320,8 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   for (const line of String(open.stdout || "").split(/\r?\n/)) {
     const l = line.trim();
     if (!l || /^Open\. A session started before this/.test(l)) continue;
-    if (!handsOff && holder && l === "CLOSED") say(`closed: studiopro pid ${holder.pid}`);
-    else if (!handsOff && holder && l === "NOT-CLOSED") say(notClosed(holder.pid));
-    else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
-    else if (!handsOff && holder && l === "FORCED") say(`force-stopped: studiopro pid ${holder.pid}`);
-    else if (!handsOff && holder && l === "STILL-RUNNING") say(`studiopro pid ${holder.pid} is still running after the force-stop`);
+    const closing = !handsOff && holder ? closeSaid(l, holder.pid) : null;
+    if (closing) say(closing);
     else say(`  ${line}`);
   }
   if (!handsOff && open.status === STILL_RUNNING_EXIT) return 1;
