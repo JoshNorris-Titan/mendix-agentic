@@ -1,0 +1,42 @@
+  84s 11.12.6 opened in 83 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+  90s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 102s Studio Pro's own check: errors
+ 102s --- 1. errors and a document taken for unsaved
+ 116s save-app.ps1 -ForCommit exit 0 in 14 s: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 14832) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'. The app has errors: a commit warns of them (answered No here)
+declined a Sign In box
+      HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); server: a132685c
+ 116s --- 2. errors, nothing unsaved: the Warning is the first window
+ 127s save-app.ps1 -ForCommit exit 0 in 11 s: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr. The app has errors: a commit warns of them (answered No here)
+declined a Sign In box
+      HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); server: a132685c
+ 130s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 131s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 13:16:51.752; now 13:16:52.371)
+ 139s --- 3. no errors, the document taken for unsaved: the real Commit window after the question
+ 151s save-app.ps1 -ForCommit exit 0 in 12 s: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 14832) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'
+declined a Sign In box
+      HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); server: a132685c
+ 151s --- 4. nothing unsaved: the real Commit window first
+ 164s save-app.ps1 -ForCommit exit 0 in 12 s: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr
+declined a Sign In box
+      HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); server: a132685c
+ 168s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 168s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 168s --- 5. the real commit
+ 189s sp-commit.ps1 exit 0: commit window: Changes in model (1), Changes on disk (1)
+committed and pushed through Studio Pro
+declined a Sign In box
+declined a Sign In box
+declined a Sign In box
+      HEAD: f4f11e8 spb-301 round two; server: f4f11e85
+ 189s it holds: .gitignore, Throwaway.mpr, mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 189s git: clean
+ 194s ui settle
+
+ 199s closing: throwaway-11.12.6, Studio Pro pid 14832 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.6 (Studio Pro pid 14832); lock present: False
+ 205s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,22 @@
+  76s 11.12.6 opened in 74 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+  81s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  92s Studio Pro's own check: errors: ERRORS 1   Microflow:MyFirstModule.SUB_Number_Double
+           - Undefined variable 'Nothing'. (at locations: /objectCollection/objects/1)
+{"checked":1,"clean":0,"errors":1,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Microflow:MyFirstModule.SUB_Number_Double","status":"ERRORS","errors":1,"checkId":null}]}
+  92s --- 1. errors and a document taken for unsaved
+ 116s ui seq
+0s Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
+ 141s save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 19756) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'
+ 141s --- 2. errors, nothing unsaved
+ 170s ui seq
+1s Prepare commit: Checking working copy...
+  3s Sign In: Please enter the username and password for the version control server. App repository address Username Password Keep me signed in Yes No
+  4s Prepare commit: Checking for errors...
+  5s Warning: The project contains errors. Do you still want to commit?
+ 192s save-app.ps1 -ForCommit exit 0: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr
+ 195s ui settle
+
+ 200s closing: throwaway-11.12.6, Studio Pro pid 19756 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.6 (Studio Pro pid 19756); lock present: False
+ 202s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

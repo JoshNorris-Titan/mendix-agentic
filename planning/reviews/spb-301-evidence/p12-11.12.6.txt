@@ -1,0 +1,32 @@
+  65s 11.12.6 opened in 64 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+  71s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  74s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 12:50:02.907; now 12:50:04.553)
+  74s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+  74s --- 1. commit with it taken for unsaved
+  84s sp-commit.ps1 exit 1: UNSAVED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' and asked to save them before 
+the commit. It was answered Cancel, so the commit didn't go ahead. Nothing was committed: save the app (save-app.ps1 
+-ForCommit), then commit again
+At C:\Users\josh52\AppData\Local\prove-version\11.12.6\suite\skills\autonomous\scripts\sp-commit.ps1:68 char:24
++   } catch { if ($as) { throw $as }; throw (Close-CommitUnpressed $p $ ...
++                        ~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (UNSAVED: Studio...en commit again:String) [], RuntimeException
+    + FullyQualifiedErrorId : UNSAVED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' a 
+   nd asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Nothing was commit  
+  ted: save the app (save-app.ps1 -ForCommit), then commit again
+      HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); server: a132685c
+ 115s --- 2. save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 19368) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'. Studio Pro's commit then showed Progress: 'Refreshing status information...'
+ 115s --- 3. commit again
+ 153s sp-commit.ps1 exit 0: commit window: Changes in model (1), Changes on disk (1)
+committed and pushed through Studio Pro
+declined a Sign In box
+declined a Sign In box
+declined a Sign In box
+      HEAD: 27ddb63 spb-301 through sp-commit.ps1; server: 27ddb63d
+ 153s it holds: .gitignore, Throwaway.mpr, mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 153s git: clean
+ 161s ui settle
+
+ 167s closing: throwaway-11.12.6, Studio Pro pid 19368 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.6 (Studio Pro pid 19368); lock present: False
+ 173s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

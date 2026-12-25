@@ -28,3 +28,4 @@ If this isn't done, those versions keep needing an unlocked, connected screen to
 - [ ] Claude's own commit and push pass on the three versions (`sharing/route`), and their rows and the docs that name the versions say so
 
 ## Notes
+- **2026-12-25: 11.18.0's `vc_commit` doesn't refuse an app with errors.** On a copy of Talon Scheduler it committed and pushed with a CE0098 in the app (`planning/reviews/spb-258-evidence/real-project/07b-convert-save-commit.txt`, commit 806520e in the copy). So the second criterion applies to 11.18 at least, where the route is on today. The comments in `lib/direct-vc.mjs` and `lib/private-constants.mjs` (`NOTE_ONLY`) still call it unproven.

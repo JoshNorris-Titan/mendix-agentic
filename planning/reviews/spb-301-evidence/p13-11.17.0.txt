@@ -1,0 +1,21 @@
+  87s 11.17.0 opened in 86 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  92s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 103s Studio Pro's own check: errors: ERRORS 1   Microflow:MyFirstModule.SUB_Number_Double  (Check ID 1)
+           - [error] Undefined variable 'Nothing'.
+{"checked":1,"clean":0,"errors":1,"stale":0,"unknown":0,"lastCheckId":1,"results":[{"doc":"Microflow:MyFirstModule.SUB_Number_Double","status":"ERRORS","errors":1,"checkId":1}]}
+ 103s --- 1. errors and a document taken for unsaved
+ 128s ui seq
+0s Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'
+ 149s save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (studiopro pid 16832) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'
+ 149s --- 2. errors, nothing unsaved
+ 175s ui seq
+1s Prepare commit: Checking working copy...
+  2s Sign In: Please enter the username and password for the version control server. App repository address Username Password Keep me signed in Yes No
+  3s Warning: The project contains errors. Do you still want to commit?
+ 196s save-app.ps1 -ForCommit exit 0: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr
+ 199s ui settle
+
+ 205s closing: throwaway-11.17.0, Studio Pro pid 16832 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 16832); lock present: False
+ 207s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
