@@ -308,7 +308,18 @@ test("Studio Pro's box after a commit whose push didn't go is closed and said so
     const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
   const said = "Your local changes have been committed successfully, but they could not be sent to the remote repository.";
   assert.equal(play(said, ["Close"]), `[Close] Studio Pro made the commit, but its push didn't go (it said: ${said})`); assert.match(play(said, ["OK", "Close"]), /^\[OK\] /);
-  assert.match(play(said, ["OK"], true), /^\[OK\] .*didn't go\. Its Warning is still open in Studio Pro: close it there/); assert.equal(play("The project contains errors. Do you still want to commit?", ["Yes", "No", "OK"]), "[]");
+  assert.match(play(said, ["OK"], true), /^\[OK\] .*didn't go\. Its box is still open in Studio Pro: close it there/); assert.match(play("Your changes could not be sent to the remote repository. Please see details", ["Close"]), /^\[Close\] Studio Pro made the commit, but its push didn't go \(it said: Your changes/); // 11.17.0's Error box, over the connection
+  assert.ok(t.indexOf("if ($Unsent) {") > 0 && t.indexOf("if ($Unsent) {") < t.indexOf("Invoke-Menu $p 'Version Control' 'Commit*'"), "-Unsent ends before anything is committed"); assert.match(t, /if \(\$Unsent\) \{[^\n]*\n[^\n]*\n  exit 0\n\}/);
+  assert.equal(play("The project contains errors. Do you still want to commit?", ["Yes", "No", "OK"]), "[]");
+});
+
+test("a push over the connection that gets no answer: Studio Pro's failed-push box is looked for and closed, and only then is the push known to have failed (commit.mjs, played)", async () => {
+  const t = fs.readFileSync(path.join(SCRIPTS, "commit.mjs"), "utf8").replace(/\r\n/g, "\n"), fn = t.match(/async function pushOver\(conn\) \{[\s\S]*?\n\}\n/)[0]; assert.equal(t.match(/conn\.push\(/g).length, 1, "every push goes through it");
+  const play = async (answer, box) => { const asked = [], ps = (...a) => { asked.push(a.slice(1).join(" ")); if (box instanceof Error) throw box; return box; }; return { p: await new Function("ps", "path", "here", "cfg", `${fn} return pushOver`)(ps, path, "x", { app: "A" })({ push: async () => answer }), asked }; };
+  const late = { ok: false, timedOut: true, text: "Request timed out" };
+  let r = await play(late, "Studio Pro made the commit, but its push\r\ndidn't go"); assert.deepEqual(r, { p: { ok: false, text: "Studio Pro made the commit, but its push didn't go" }, asked: ["-App A -Unsent"] });
+  for (const box of ["", new Error("the desktop is locked")]) assert.equal((await play(late, box)).p, late, "without that box it may still land");
+  for (const a of [{ ok: true, text: "Pushed" }, { ok: false, text: "rejected" }, { ...late, signIn: true }]) { r = await play(a, "never read"); assert.equal(r.p, a); assert.deepEqual(r.asked, []); }
 });
 
 test("a park keeps a commit that wasn't pushed, and says where; without one it says nothing of it", WIN, () => {

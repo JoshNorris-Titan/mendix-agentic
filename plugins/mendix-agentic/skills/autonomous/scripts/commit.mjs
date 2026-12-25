@@ -127,6 +127,13 @@ const unpushed = () => {
   if (m?.sha ? m.sha === at : m?.parent && m.parent === git("rev-parse", "HEAD^") && m.tree === git("rev-parse", "HEAD^{tree}")) return { sha: at, lines: Array.isArray(m.lines) ? m.lines : [] };
   return null;
 };
+// Studio Pro answers a push only once its box is closed: a push that didn't go shows an Error box, and the call times out.
+// That box is closed here, so that it is known to have failed and Studio Pro can be used and closed again
+async function pushOver(conn) {
+  const p = await conn.push(); if (p.ok || p.signIn || !p.timedOut) return p;
+  let said = ""; try { said = ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Unsent"); } catch {}
+  return said ? { ok: false, text: said.replace(/\s+/g, " ") } : p;
+}
 async function pushMade({ sha, lines }) {
   for (const line of lines) console.log(line);
   if (onRemote() === sha) console.log(`${sha.slice(0, 10)} was already on the remote`);
@@ -134,7 +141,7 @@ async function pushMade({ sha, lines }) {
     if (!viaStudioPro) git("push", "-q", "origin", `HEAD:refs/heads/${want}`);
     else {
       const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
-      if (conn) { const stop = pushRefusal(await conn.push(), sha.slice(0, 10)); if (stop) refuse(stop); }
+      if (conn) { const stop = pushRefusal(await pushOver(conn), sha.slice(0, 10)); if (stop) refuse(stop); }
       else console.log(ps(path.join(here, "sp-merge.ps1"), "-Step", "push", "-App", cfg.app));
     }
   } catch (e) { refuse(`the commit ${sha.slice(0, 10)}, made earlier, still isn't pushed: ${`${e.stderr || e.message}`.trim()}\nPark, which keeps the commit`); }
@@ -185,7 +192,7 @@ if (viaStudioPro) {
     const c = await conn.commit(`${ticket}: ${title}`), made = committedNow();
     if (!made && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
     if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
-    const p = await conn.push();
+    const p = await pushOver(conn);
     console.log(`Studio Pro's connection: ${c.text} ${p.text}`);
     // any push that didn't succeed is refused: timed out (it may still land), the sign-in box, or an outright failure (SPB-085)
     const stop = pushRefusal(p, git("rev-parse", "HEAD").slice(0, 10));
