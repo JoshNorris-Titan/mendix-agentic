@@ -40,7 +40,7 @@ import { fingerprint } from "./gate-result.mjs";
 import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { addedTestFiles, commitSide } from "./side-repos.mjs";
-import { rewritten, setAside, ticketOf } from "./set-aside.mjs";
+import { lostText, rewritten, setAside, ticketOf } from "./set-aside.mjs";
 import { writeWhole } from "./start-record.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
 
@@ -157,15 +157,24 @@ function finish(how) {
   console.log(`${how}committed and pushed ${local.slice(0, 10)} to ${want}${viaStudioPro ? ` through Studio Pro; note: ${note.slice(0, 120)}` : ""}`);
   for (const line of commitSide(ticket, side, `${ticket}: ${title}`)) console.log(line);
 }
-const nothing = async (why) => { const made = unpushed(); if (made) await pushMade(made); refuse(why); };
+const at = ticketOf(cfg, ticket), judged = await rewritten(at);
+// what a start took out of the ticket's files: it may be why a result is stale, or why there is nothing to commit
+const erased = lostText(judged).map((l) => `\n${l}`).join("");
+// commits here that the remote doesn't have, when the note of the one this script made is gone or damaged
+const waiting = () => {
+  const sha = git("rev-parse", "HEAD"); if (head !== want || onRemote() === sha) return "";
+  const n = git("log", "--oneline", "HEAD", "--not", "--remotes"); if (!n) return "";
+  return `, but ${want} has commits here that aren't on the remote, and ${fs.existsSync(madeFile) ? `the note of the one this script made is damaged or of another commit (${madeFile})` : "there is no note that this script made one"}, so nothing was pushed:\n${n}\nPark, which keeps them`;
+};
+const nothing = async (why) => { const made = unpushed(); if (made) await pushMade(made); refuse(`${why}${waiting()}${erased}`); };
 
 if (!git("status", "--porcelain")) await nothing("nothing to commit");
 // The review and QA must have passed on exactly these files: a result recorded before a later change doesn't count. A
 // generated file a start wrote and nobody touched since is left out of both; any other change to one counts
-const at = ticketOf(cfg, ticket), judged = await rewritten(at), now = fingerprint(cfg.checkout, judged.aside);
+const now = fingerprint(cfg.checkout, judged.aside);
 if (now === git("rev-parse", "HEAD^{tree}")) await nothing("nothing to commit: the only changes are generated files Studio Pro rewrote by itself");
 const stale = GATES.filter((g) => gates[`${g}_tree`] !== now);
-if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again`);
+if (stale.length) refuse(`${stale.map((g) => GATE_NAMES[g]).join(" and ")} passed on other files than these (recorded ${stale.map((g) => (gates[`${g}_tree`] ?? "none").slice(0, 10)).join(", ")}, now ${now.slice(0, 10)}); run it again${erased}`);
 if (cfg.mxMissing) refuse(`mx check can't run: ${cfg.mxMissing}`);
 if (cfg.mxFrom === "MENDIX_MX") console.log(`mx: ${MX} (from MENDIX_MX)`);
 const check = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);

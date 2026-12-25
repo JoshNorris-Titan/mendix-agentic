@@ -89,9 +89,9 @@ test("only what a start wrote and nobody touched goes back; the ticket's code, i
   assert.deepEqual([...r.files].sort(), [...back].sort());
   assert.match(r.lines[0], /^SET ASIDE 4 generated file\(s\) Studio Pro rewrote by itself/);
   assert.match(r.lines[0], /^ {2}javascriptsource\/tools\/actions: Far\.js, Near\.js$/m); assert.match(r.lines[0], /^ {2}javasource\/tools\/actions: Check\.java$/m);
-  assert.match(r.lines.splice(1, 1)[0], new RegExp(`whole: ${NOBODY}.*\n.*helper\\.js$`));
+  assert.match(r.lines.splice(1, 1)[0], new RegExp(`whole: ${NOBODY}.*\n.*helper\\.js, New\\.js$`));
   assert.match(r.lines[1], new RegExp(`^note: 1 changed action file\\(s\\) are committed whole: ${BOTH}\n.*Mine\\.js$`)); assert.match(r.lines[2], new RegExp(`whole: ${MODEL}\n.*Defined\\.js$`));
-  assert.match(r.lines[3], /^LOST OUTSIDE THE MARKS in 2 file\(s\) committed whole/); assert.match(r.lines[3], /actions\/Mine\.js: \* Mine \| async function Mine\(unit = "KILOMETER"\) \{$/m);
+  assert.match(r.lines[3], /^LOST OUTSIDE THE MARKS in 2 file\(s\): /); assert.match(r.lines[3], /actions\/Mine\.js: \* Mine \| async function Mine\(unit = "KILOMETER"\) \{$/m);
   assert.match(r.lines[4], /^NOT IN THE STARTED APP, in 4 file/); assert.match(r.lines[4], /actions\/Far\.js: async function Far\(unit = "KILOMETER"\) \{$/m, "program text only: no documentation, no export line"); assert.equal(r.lines.length, 5);
   assert.deepEqual(a.changed(), [JS("Defined"), JS("Mine"), JS("New"), JS("helper"), `mprcontents/33/33/${FLOW}.mxunit`, `mprcontents/44/44/${DEFINED}.mxunit`].sort());
   assert.match(a.get(JS("Mine")), /return 42;/); assert.match(a.get(JS("Defined")), /export async function/, "whole, as Studio Pro wrote it");
@@ -153,7 +153,50 @@ test("no record, a damaged one, or a start that was killed: committed whole and 
 
 test("an action file a start makes or removes", async () => {
   const a = app(); recorded(a, () => { a.put(JS("Fresh"), newJs("Fresh", "return 1;")); fs.rmSync(path.join(a.dir, JS("Far"))); });
-  const r = await setAside(a); assert.deepEqual(r.files, [JS("Far")]); assert.match(r.lines.join("\n"), /committed whole: a start wrote them.*\n.*Fresh\.js/); assert.deepEqual(a.changed(), [JS("Fresh")]);
+  const r = await setAside(a), said = r.lines.join("\n"); assert.deepEqual(r.files, []); assert.match(said, /committed whole: a start wrote them.*\n.*Fresh\.js/); assert.match(said, /1 changed action file\(s\) are committed whole: a start removed them.*\n.*Far\.js/); assert.doesNotMatch(said, /LOST/); assert.deepEqual(a.changed(), [JS("Far"), JS("Fresh")]);
+  assert.deepEqual((await rewritten(a)).aside, [], "a removal counts for the review and QA");
+  // an edit of the ticket's in a file a start then removed: named, with where it is
+  const b = app(); b.put(JS("Far"), outside(oldJs("Far", "return 1;"), "const LIMIT = 5;")); recorded(b, () => fs.rmSync(path.join(b.dir, JS("Far")))); const x = await rewritten(b);
+  assert.deepEqual(x.lost, { [JS("Far")]: ["the whole file, which that start removed"] }); assert.match(fs.readFileSync(x.kept[JS("Far")], "utf8"), /LIMIT = 5/);
+});
+
+test("a renamed action, and a renamed module: the old files go and the new ones come, in one commit", async () => {
+  const a = app(); a.unit(JAVA, { $Type: "JavaActions$JavaAction", Name: "CheckAll", Documentation: "" }); recorded(a, () => { fs.rmSync(path.join(a.dir, JV("Check"))); a.put(JV("CheckAll"), java("CheckAll", "return true;")); });
+  assert.deepEqual((await setAside(a)).files, []); assert.deepEqual(a.changed().filter((f) => /source\//.test(f)), [JV("Check"), JV("CheckAll")]);
+  const b = app(); b.unit(MODULE, { $Type: "Projects$ModuleImpl", Name: "Tools2" }); recorded(b, () => fs.renameSync(path.join(b.dir, "javasource/tools"), path.join(b.dir, "javasource/tools2")));
+  assert.deepEqual((await setAside(b)).files, []); assert.ok(!fs.existsSync(path.join(b.dir, JV("Check"))));
+});
+
+test("a ticket's edit outside the marks that a start wrote back to just what is committed is named, with its copy; so is a line the ticket took out", async () => {
+  const js = newJs("Near", "return 1;"), current = () => { const a = app(); a.put(JS("Near"), js); a.g("commit", "-qam", "current"); return a; };
+  let a = current(); a.put(JS("Near"), outside(js, "const LIMIT = 5;")); recorded(a, () => a.put(JS("Near"), js)); assert.deepEqual(a.changed(), []);
+  let r = await setAside(a), said = r.lines.join("\n"); assert.deepEqual(r.files, []); assert.match(said, /^LOST OUTSIDE THE MARKS in 1 file[^]*Near\.js: const LIMIT = 5;\n    as it was before that start: (.*)$/); assert.match(fs.readFileSync(said.match(/that start: (.*)$/)[1], "utf8"), /LIMIT = 5/);
+  recorded(a, () => {}); assert.match((await setAside(a)).lines.join("\n"), /LIMIT/, "still after another start");
+  a.put(JS("Near"), js.replace("// BEGIN EXTRA CODE\r\n", "// BEGIN EXTRA CODE\r\nconst LIMIT = 5;\r\n")); assert.doesNotMatch((await setAside(a)).lines.join("\n"), /LOST/, "put between the marks it is there again");
+  a = current(); a.put(JS("Near"), js.replace('import { Big } from "big.js";\r\n', "")); recorded(a, () => a.put(JS("Near"), js)); assert.match((await setAside(a)).lines.join("\n"), /^LOST[^]*Near\.js: the ticket's whole change: the file is as the last commit has it\n    as it was/);
+  // a change of the ticket's own that a start left there and the ticket committed is nobody's loss
+  a = current(); const base = a.g("rev-parse", "HEAD"), mine = newJs("Near", "return 2;"); a.put(JS("Near"), mine.replace("export async", "export  async")); recorded(a, () => a.put(JS("Near"), mine)); a.g("commit", "-qam", "the ticket's"); assert.deepEqual((await rewritten({ ...a, base })).lost, {});
+});
+
+test("a new action file no recorded start wrote is named: a start that was killed, no record, or the ticket's own; an ignored one isn't", async () => {
+  const a = app(); starting(a.checkout, a.record); a.put(JS("Fresh"), newJs("Fresh", "return 1;")); a.put(JS("Hidden"), "x"); a.put(".gitignore", "Hidden.js\n");
+  const wants = [["no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way", [JS("Fresh")]]]; assert.deepEqual((await rewritten(a)).whole.map((w) => [w.why, w.files]), wants);
+  a.g("add", JS("Fresh")); assert.deepEqual((await rewritten(a)).whole.map((w) => [w.why, w.files]), wants, "git add'ed too");
+  const b = app(); b.put(JS("Fresh"), "x"); assert.deepEqual((await rewritten(b)).whole, [{ why: "no start of the app was recorded", files: [JS("Fresh")] }]);
+});
+
+test("a start that was killed, or whose record was damaged, still has what it took out of the ticket's files named; also after the next start", async () => {
+  const js = newJs("Near", "return 1;"), edited = outside(js, "const LIMIT = 5;"), current = () => { const a = app(); a.put(JS("Near"), js); a.g("commit", "-qam", "current"); a.put(JS("Near"), edited); a.put(JS("Mine"), outside(a.get(JS("Mine")), "const TOP = 9;")); return a; };
+  let a = current(); starting(a.checkout, a.record); assert.doesNotMatch((await setAside(a)).lines.join("\n"), /LOST/); a.put(JS("Near"), js); a.put(JS("Mine"), newJs("Mine", "return 1;"));
+  const check = async () => { const r = await setAside(a), said = r.lines.join("\n"); assert.deepEqual(r.files, []); assert.match(said, /LOST OUTSIDE THE MARKS in 2 file/); assert.match(said, /Near\.js: const LIMIT = 5;\n    as it was before that start: /); assert.match(said, /Mine\.js: .*const TOP = 9;/); };
+  await check(); recorded(a, () => {}); await check();
+  a = current(); starting(a.checkout, a.record); a.put(JS("Near"), js); fs.writeFileSync(a.record, "{"); const said = async () => (await setAside(a)).lines.join("\n");
+  assert.match(await said(), /note: a record of the starts was damaged.* are in .*starts$/); recorded(a, () => {}); assert.match(await said(), /note: a record of the starts was damaged/);
+});
+
+test("a file whose name differs from git's only in case is one file", async () => {
+  const a = app(); if (a.g("config", "core.ignorecase") !== "true") return; a.g("mv", JS("Far"), JS("x")); a.g("mv", JS("x"), JS("far")); a.g("commit", "-qm", "case"); fs.renameSync(path.join(a.dir, JS("far")), path.join(a.dir, JS("Far")));
+  recorded(a, () => a.put(JS("Far"), newJs("Far", "return 1;"))); const r = await setAside(a); assert.deepEqual(r.files, [JS("far")]); assert.doesNotMatch(r.lines.join("\n"), /note:/); assert.deepEqual(a.changed(), []);
 });
 
 test("a Java action the ticket gave a parameter stays, though its code is the same; also when the ticket committed the model's half earlier", async () => {
@@ -327,12 +370,34 @@ test("a park keeps a commit that wasn't pushed, and says where; without one it s
   a.green(); refusing(a); assert.equal(a.script("commit.mjs", "--via", "git").status, 1); const sha = a.g("rev-parse", "HEAD");
   const p = a.script("park.mjs", "--step", "the commit", "--why", "the push failed"); assert.equal(p.status, 0, p.out); assert.match(p.stdout, new RegExp(`kept in the checkout under refs/mendix-agentic/parked/T-1-${sha.slice(0, 10)}: git branch`));
   assert.equal(a.g("rev-parse", `refs/mendix-agentic/parked/T-1-${sha.slice(0, 10)}`), sha); assert.equal(a.g("rev-parse", "HEAD"), a.g("rev-parse", "main")); assert.match(fs.readFileSync(path.join(a.ws, "work/plans/T-1.md"), "utf8"), /are kept in the checkout under refs/);
+  const plan = () => fs.readFileSync(path.join(a.ws, "work/plans/T-1.md"), "utf8"); a.g("update-ref", `refs/mendix-agentic/parked/T-1-2-${sha.slice(0, 10)}`, sha);
+  const again = a.script("park.mjs", "--step", "the commit", "--why", "the push failed"); assert.equal(again.status, 0, again.out); assert.ok(plan().includes(`under refs/mendix-agentic/parked/T-1-${sha.slice(0, 10)}: git branch`), "a second park"); assert.doesNotMatch(plan() + again.stdout, /T-1-2-/, "another ticket's");
+  assert.match(JSON.parse(fs.readFileSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-1-parked.json"), "utf8")).discarded, /refs\/mendix-agentic\/parked\/T-1-/);
   const b = ticketRun(); b.w(".claude/state/autonomous/tickets/T-1.json", JSON.stringify({ ticket: "T-1", checkout: b.dir, restore: b.g("rev-parse", "main"), branch: "ticket/T-1", side: [] }));
   const q = b.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(q.status, 0, q.out); assert.doesNotMatch(q.stdout, /are kept in/); assert.equal(b.g("for-each-ref", "refs/mendix-agentic"), "");
 });
 
+test("a ticket's edit a start erased: set-aside.mjs and commit.mjs say so, in the stale refusal, with nothing else to commit, and as it commits", WIN, () => {
+  const LOST = /LOST OUTSIDE THE MARKS[^]*Near\.js: const LIMIT = 5;\s+as it was before that start: \S+/, js = newJs("Near", "return 1;"), a = run(); a.put(JS("Near"), js); a.g("commit", "-qam", "current"); a.g("push", "-q", "origin", "HEAD");
+  a.put(JS("Near"), outside(js, "const LIMIT = 5;")); a.green(); recorded(a, () => a.put(JS("Near"), js));
+  a.env.MENDIX_AUTONOMOUS_RUN = "T-1"; assert.match(a.script("set-aside.mjs").stdout, LOST); delete a.env.MENDIX_AUTONOMOUS_RUN;
+  let c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 1); assert.match(c.stderr, /REFUSED: nothing to commit\n/); assert.match(c.stderr, LOST);
+  a.unit(FLOW, { $Type: "Microflows$Microflow", Name: "SUB_New" }); c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 1); assert.match(c.stderr, /passed on other files/); assert.match(c.stderr, LOST);
+  a.green(); c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 0, c.out); assert.match(c.stdout, LOST);
+});
+
+test("a commit that isn't pushed and whose note is damaged or gone: said to be there, not pushed, and not just 'nothing to commit'", WIN, () => {
+  for (const x of ["{", "null", "[]", '{"parent":5}', '{"sha":null}', null]) {
+    const a = ticketRun(); a.green(); const open = refusing(a); assert.equal(a.script("commit.mjs", "--via", "git").status, 1); open(); if (x === null) fs.rmSync(a.made); else fs.writeFileSync(a.made, x);
+    const c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 1); assert.ok(c.stderr.includes(a.g("rev-parse", "--short", "HEAD")), c.stderr); assert.match(c.stderr, /nothing to commit, but ticket\/T-1 has commits here that aren't on the remote/); assert.match(c.stderr, x === null ? /there is no note/ : /is damaged/); assert.equal(onRemote(a), "");
+  }
+});
+
 test("starting a ticket over forgets what its earlier try's starts did and the commit it made", () => {
-  const a = run(); for (const f of [a.record, a.made]) fs.writeFileSync(f, "{}"); const r = a.script("start.mjs", "T-1", "--restart"); assert.equal(r.status, 0, r.out); for (const f of [a.record, a.made]) assert.equal(fs.existsSync(f), false);
+  const a = run(), folders = [a.record.replace(/\.json$/, ""), a.copies]; for (const f of [a.record, a.made]) fs.writeFileSync(f, "{}"); for (const d of folders) { fs.mkdirSync(path.join(d, path.dirname(JS("Far"))), { recursive: true }); fs.writeFileSync(path.join(d, JS("Far")), "kept"); }
+  const r = a.script("start.mjs", "T-1", "--restart"); assert.equal(r.status, 0, r.out); for (const f of [a.record, a.made, ...folders]) assert.equal(fs.existsSync(f), false, f);
+  const dir = path.dirname(a.record), aside = fs.readdirSync(dir).filter((f) => /\.earlier-\d+$/.test(f)); assert.equal(aside.length, 4); assert.equal(aside.filter((f) => fs.existsSync(path.join(dir, f, JS("Far")))).length, 2, "moved, not deleted");
+  a.env.MENDIX_AUTONOMOUS_RUN = "T-1"; assert.equal(a.script("set-aside.mjs").stdout.trim(), "no action file changed");
 });
 
 test("start-record.mjs, as the two starting scripts call it: a hands-off run's only, silent; what goes wrong is one warning", () => {
@@ -378,14 +443,15 @@ test("run-app.ps1 notes its start right before it presses Run Locally and howeve
   const play = () => spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1], { cwd: a.ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: a.ws, MENDIX_MX: process.execPath, MENDIX_AUTONOMOUS_RUN: "T-1" } });
   const r = play(); assert.equal(r.status, 1); assert.equal(r.stdout.trim(), "recording True", r.stderr); assert.deepEqual(Object.keys(readRecord(a.record).rec.files), [JS("Far")]); assert.equal(readRecord(a.record).rec.open, null);
   fs.rmSync(path.join(a.dir, ".git"), { recursive: true }); const bad = play(); assert.match(bad.stdout, /^warn: what this start does .*\r?\nrecording False/);
-  const hook = (action, hands) => spawnSync(process.execPath, [path.join(PLUGIN, "hooks/guard-handlers.mjs")], { encoding: "utf8", input: JSON.stringify({ tool_input: { name: "mendix_app", payload: { action } }, cwd: a.ws }), env: { ...process.env, CLAUDE_PROJECT_DIR: a.ws, MENDIX_AUTONOMOUS_RUN: hands } }).stdout;
+  const hook = (action, hands) => spawnSync(process.execPath, [path.join(PLUGIN, "hooks/guard-handlers.mjs")], { encoding: "utf8", input: JSON.stringify({ tool_input: { name: "mendix_app", payload: typeof action === "string" && action.startsWith("{") ? action : { action } }, cwd: a.ws }), env: { ...process.env, CLAUDE_PROJECT_DIR: a.ws, MENDIX_AUTONOMOUS_RUN: hands } }).stdout;
   const f = path.join(a.ws, ".claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), allowRunApp: true }));
-  assert.match(hook("run", "T-1"), /"deny".*run-app\.ps1 -Action start/); assert.equal(hook("status", "T-1"), ""); assert.equal(hook("run", ""), "", "Josh's session as before");
+  assert.match(hook("run", "T-1"), /"deny".*run-app\.ps1 -Action start/); assert.equal(hook("status", "T-1"), ""); assert.equal(hook("stop", "T-1"), "");
+  for (const x of ["restart", "", "launch", '{"action":"run"}', '{"action":"restart"}', "{bad"]) assert.match(hook(x, "T-1"), /"deny".*run-app\.ps1 -Action start/, x); assert.equal(hook('{"action":"status"}', "T-1").includes("run-app.ps1"), false); assert.equal(hook("run", ""), "", "Josh's session as before");
 });
 
 test("only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told", () => {
   const users = execFileSync("git", ["-C", PLUGIN, "grep", "-l", "--untracked", "set-aside\\.mjs", "--", "skills", "hooks", "lib"], { encoding: "utf8" }).trim().split("\n").filter((f) => /\.(mjs|ps1)$/.test(f)).sort();
-  assert.deepEqual(users, ["commit", "gate-result", "set-aside", "start-record"].map((f) => `skills/autonomous/scripts/${f}.mjs`));
+  assert.deepEqual(users, ["commit", "gate-result", "set-aside", "start-record", "start"].map((f) => `skills/autonomous/scripts/${f}.mjs`));
   const read = (f) => fs.readFileSync(path.join(PLUGIN, f), "utf8");
   assert.match(read("skills/autonomous/reference/run.md"), /never park, ask or review over them, and never put them back\s+yourself/);
   assert.match(read("agents/model-reviewer.md"), /In a hands-off run, leave out the files `node "\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/autonomous\/scripts\/set-aside\.mjs"` lists/);
