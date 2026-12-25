@@ -1,0 +1,43 @@
+whole-commit of a ticket file: exit 0
+not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-7BiRP4\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Mine.js
+LOST OUTSIDE THE MARKS in 1 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Mine.js: const LIMIT = 1; | * Mine | async function Mine(unit = "KILOMETER") {
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+committed and pushed 179cbf1be8 to ticket/T-1
+
+LIMIT const in HEAD~1/HEAD: true false named: true
+push fail tail: f85T\main push -q origin HEAD:refs/heads/ticket/T-1
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-2Bf85T\origin.git
+ ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\mx-aside-2Bf85T\origin.git'
+The commit 7a508c2464 was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+Before this, 5 generated file(s) Studio Pro rewrote were put back as the last commit has them: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java. The rewritten ones are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-2Bf85T\.claude\state\autonomous\tickets\T-1-set-aside.
+
+only a @param type hand-edited: {
+  files: [],
+  aside: [],
+  whole: [ { why: 'no start of the app was recorded', files: [Array] } ],
+  lost: {},
+  back: []
+}
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17510.2988

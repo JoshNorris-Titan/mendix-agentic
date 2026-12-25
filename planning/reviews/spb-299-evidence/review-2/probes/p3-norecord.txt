@@ -1,0 +1,38 @@
+whole-commit of a ticket file: exit 0
+not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 6 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+committed and pushed 89c08a4add to ticket/T-1
+
+LIMIT const in HEAD~1/HEAD: true false named: false
+push fail tail: ned.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-wS2mvr\origin.git
+ ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\mx-aside-wS2mvr\origin.git'
+REFUSED: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\mx-aside-wS2mvr\main push -q origin HEAD:refs/heads/ticket/T-1
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-wS2mvr\origin.git
+ ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\mx-aside-wS2mvr\origin.git'
+The commit 8d36f90596 was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+
+only a @param type hand-edited: {
+  files: [],
+  aside: [],
+  whole: [ { why: 'no start of the app was recorded', files: [Array] } ],
+  lost: {},
+  back: []
+}
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14608.3095
