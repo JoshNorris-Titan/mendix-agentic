@@ -168,6 +168,7 @@ export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = f
     "try { Assert-UiInputLock } catch { if ($_.Exception.Message -like 'refused: another agent*') { 'LOCK-HELD'; exit 3 }; \"LOCK-ERROR $($_.Exception.Message)\"; exit 4 }",
     "try {",
     `  $id = ${Number(pid)}`,
+    `  try { . ${q(path.join(path.dirname(INPUT_LOCK), "main-window.ps1"))} } catch {}`,   // the real main window, not a mouse hint (SPB-302)
     "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
     "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
     `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,
@@ -192,7 +193,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
   if (err) { say(`not closing studiopro pid ${pid}: ${err.replace(/^LOCK-ERROR /, "")}`); return false; }
   if (lines.includes("CLOSED")) { say(`closed: studiopro pid ${pid}`); return true; }
   if (lines.includes("NOT-CLOSED")) { say(notClosed(pid)); return false; }
-  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children`);
+  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
   if (lines.includes("FORCED")) { say(`force-stopped: studiopro pid ${pid}`); return true; }
   say(`studiopro pid ${pid} is still running after the force-stop${lines.length ? "" : " (the close step printed nothing)"}`);
   return false;
@@ -328,7 +329,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
     if (!l || /^Open\. A session started before this/.test(l)) continue;
     if (!handsOff && holder && l === "CLOSED") say(`closed: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "NOT-CLOSED") say(notClosed(holder.pid));
-    else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children`);
+    else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
     else if (!handsOff && holder && l === "FORCED") say(`force-stopped: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "STILL-RUNNING") say(`studiopro pid ${holder.pid} is still running after the force-stop`);
     else say(`  ${line}`);

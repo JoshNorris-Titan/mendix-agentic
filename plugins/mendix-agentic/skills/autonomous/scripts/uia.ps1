@@ -15,6 +15,7 @@ $Desc = [Windows.Automation.TreeScope]::Descendants
 $Kids = [Windows.Automation.TreeScope]::Children
 $Any = [Windows.Automation.Condition]::TrueCondition
 $CT = [Windows.Automation.ControlType]
+. (Join-Path $PSScriptRoot 'main-window.ps1')   # a studiopro process's MainWindowHandle and CloseMainWindow(), never a mouse hint (SPB-302)
 function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
 function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 

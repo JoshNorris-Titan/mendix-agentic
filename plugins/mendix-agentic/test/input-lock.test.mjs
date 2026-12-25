@@ -302,6 +302,9 @@ const REGISTRY = {
   [`${AUTO}run-app-ui.ps1`]: { kind: "locks-on-load" },
   // SPB-118: the bounded UI Automation helpers ui.ps1, run-app-ui.ps1, close-app.ps1 and lib/sign-in-box.ps1 load
   [`${AUTO}uia.ps1`]: { kind: "library" },
+  // defines the type and the two members only; whoever calls CloseMainWindow() has the lock, and is listed for that call
+  [`${AUTO}main-window.ps1`]: { kind: "not-studio-pro", proof: "it defines a type and two members, and drives nothing by itself",
+    allow: ['static extern bool PostMessage(', 'public static bool Close(IntPtr h)', "if ($this.PSBase.ProcessName -eq 'studiopro') { [UiaMainWindow]::Close("] },
   [`${OSP}launch-core.ps1`]: { kind: "library" },
   // builds the locked launch's PowerShell (close step included) and runs nothing itself: its text is order-checked
   [`${OSP}locked-launch.mjs`]: { kind: "builder" },

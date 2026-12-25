@@ -142,6 +142,8 @@ function Find-Button($d, [string]$name) {
 # $also: the step's own windows that ask before anything is done (Commit, Merge, Revert), closed the same way.
 # $only: close just these instead. Once a step is under way the callers pass -only 'Sign In', so Studio Pro's own
 # windows (Commit, Committing, Pushing, Pull, Rebase complete...) are never pressed mid-operation.
+# $stop: windows of an operation somebody started (Committing, Pushing): once one is seen nothing more is pressed, and it is named.
+# A Question passed in $also is only the unsaved-changes one; any other is left, and named.
 # A Warning is never closed here: its answer is Get-CommitWarningRefusal's (never Yes); one left open is only named.
 # Returns { Left; Why }: Left names what may still be open, Why says why (empty only when no window of that Studio Pro
 # is open at all). Never clean when it can't be sure: any of its windows still open, listed or not (named, nothing
@@ -149,14 +151,17 @@ function Find-Button($d, [string]$name) {
 # Studio Pro not answering UI Automation; Studio Pro closing meanwhile. A window opening later than $quiet after the
 # last one isn't seen (the known limit, studio-pro-authoring tested-limits.md).
 # sp-commit.ps1 and sp-merge.ps1 share it.
-function Close-AfterSignIn($p, [string[]]$also = @(), [int]$quiet = 15, [int]$seconds = 60, [string[]]$only = @()) {
+function Close-AfterSignIn($p, [string[]]$also = @(), [int]$quiet = 15, [int]$seconds = 60, [string[]]$only = @(), [string[]]$stop = @()) {
   $names = @('Sign In', 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Error') + @($also | Where-Object { $_ })
   if ($only) { $names = @($only) }
   $names = @($names | Where-Object { $_ -ne 'Warning' })
   $until = (Get-Date).AddSeconds($seconds); $calm = (Get-Date).AddSeconds($quiet); $last = $null; $capped = $false
   try {
     do {
-      $w = @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in $names })
+      $all = @(Get-Dialogs $p)
+      $going = @($all | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -in $stop } | Select-Object -Unique)
+      if ($going) { return [pscustomobject]@{ Left = $going; Why = "Studio Pro is $($going -join ' and ') something this didn't start, so nothing more was pressed" } }
+      $w = @($all | Where-Object { ($n = Read-Uia $_ Name) -in $names -and ($n -ne 'Question' -or "$(Get-Message $_)" -like '*contain unsaved changes*') })
       foreach ($d in $w) {
         $last = Read-Uia $d Name
         $c = Find-In $d 'Cancel' $CT::Button; if (-not $c) { $c = Find-Button $d 'OK' }
@@ -258,6 +263,90 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
   if ($pressed -and -not $open) { return "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. It was answered Cancel, so the $what didn't go ahead" }
   if (-not $open) { $open = 'Question' }
   "UNSAVED: Studio Pro has unsaved changes$named and asked to save them before the $what. Its $open window is still open in Studio Pro: press Cancel there"
+}
+
+# SPB-301: a document open in a tab and changed through the model service is on disk at once, but Studio Pro goes on taking it
+# for unsaved: its tab never shown since the app opened (11.12.6), or any tab (11.17.0), and File > Save All stays greyed
+# out. Its commit asks about it then, every time. So the commit's own question is raised and answered Save and continue, which
+# saves every document it names, and the Commit window that follows is cancelled: nothing is committed or fetched into the app.
+# Only save-app.ps1 -ForCommit calls this. A pull, a push and a run ask the same question, so it is only answered when no window
+# at all was open just before the menu was pressed. $by: when all of it is over, the closing too, as long as Studio Pro answers
+# UI Automation; the menu isn't pressed later than 65 s before it. Returns { State; Docs; Why; Left; Note }: 'saved' (Docs; the
+# question went and $mpr changed after the press), 'clean' (Studio Pro asked nothing), or 'unknown' (Why). Left: a window that
+# may still be open, whatever the state. Note: an Error after a save, or that the app has errors. A session without a desktop is thrown.
+function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by) {
+  $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''
+  # any window but the progress ones before the Commit window: none was open, so it comes from this commit
+  $next = { param([datetime]$until) Wait-Dialog $p { (Read-Uia $_ Name) -notin 'Prepare commit', 'Progress' } ([int][Math]::Max(1, ($until - (Get-Date)).TotalSeconds)) }
+  $says = { param($d) ("$(Get-Message $d)" -replace '\s+', ' ').Trim() }
+  # with no desktop its windows can't be seen or closed: that is no answer
+  $desktop = { try { Assert-DesktopConnected $p } catch { throw "$($_.Exception.Message)$(if ($menu) { '. Studio Pro''s Commit window may still be open there: close it with Cancel, never Commit' })" } }
+  try {
+    # a save's own Progress window goes by itself (still there just after Save All on 11.12.2): waited for, so none is open then either
+    $wait = (Get-Date).AddSeconds(15)
+    while ($true) {
+      $open = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name })
+      if (-not $open.Count -or @($open | Where-Object { $_ -ne 'Progress' }).Count -or (Get-Date) -gt $wait) { break }
+      Start-Sleep -Milliseconds 500
+    }
+    if ($open.Count) { throw "Studio Pro has a window open ($($open -join ', '))" }
+    # greyed out for a moment while Studio Pro reads the checkout's state (seen on 11.17.0 just after it opened)
+    while ($true) {
+      if ((Get-Date) -gt $by.AddSeconds(-65)) { throw "Studio Pro's Commit couldn't be opened in time$(if ($why) { " ($why)" })" }
+      try { Invoke-Menu $p 'Version Control' 'Commit*'; $menu = $true; $why = ''; break } catch { $why = "$($_.Exception.Message)"; if ($why -notlike '* is disabled') { throw }; Start-Sleep -Seconds 3 }
+    }
+    $first = & $next $by.AddSeconds(-45)
+    if (-not $first) { & $desktop; $why = 'Studio Pro''s Commit showed no window in time' }
+    else { $name = Read-Uia $first Name }
+    $raw = if ($name -eq 'Question') { "$(Get-Message $first)" }
+    if ($raw -like '*contain unsaved changes*') {
+      $docs = if ($raw -match '(?s)continue\?(.*)$') { @($Matches[1] -replace '_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
+      if (-not $docs) { $docs = 'documents it didn''t name' }
+      $was = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc
+      Press (Find-Button $first 'Save and continue') 'the question''s Save and continue'
+      $gone = $null
+      do {
+        Start-Sleep -Milliseconds 500
+        if (-not $gone -and -not @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Question' }).Count) { $gone = Get-Date }
+        $moved = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc -gt $was
+      } until (($gone -and ($moved -or (Get-Date) -gt $gone.AddSeconds(10))) -or (Get-Date) -gt $by.AddSeconds(-30))
+      if (-not $gone) { $why = "Studio Pro's question about $docs is still open after Save and continue was pressed" }
+      else {
+        if ($moved) { $state = 'saved' } else { $why = "Studio Pro's question about $docs went after Save and continue, but the app's .mpr didn't change" }
+        $first = & $next $by.AddSeconds(-20); $name = if ($first) { Read-Uia $first Name } else { '' }
+        if (-not $first) { & $desktop }
+        elseif ($name -notin 'Commit', 'Sign In', 'Warning') { $note = "Studio Pro's commit then showed $name`: '$(& $says $first)'"; if (-not $moved) { $why = "$why. $note" } }
+      }
+    }
+    elseif ($name -in 'Commit', 'Sign In') { $state = 'clean' }   # the question comes before these, at once (11.12.6, 11.15.0 and 11.17.0)
+    elseif ($name -and $name -ne 'Warning') { $why = "Studio Pro's commit showed $name`: '$(& $says $first)'" }
+    # Studio Pro looks for errors last, after its question and its sign-in, so this Warning first means it had nothing to ask
+    if ($name -eq 'Warning') {
+      $said = Get-CommitWarningRefusal $p $first; $errors = $said -like 'ERRORS:*'
+      if ($errors) { $note = 'The app has errors: a commit warns of them (answered No here)' }
+      if (-not $docs) { if ($errors) { $state = 'clean' } else { $why = $said } }
+    }
+  } catch {
+    if (Test-NoDesktop $_) { throw }
+    if ($state -ne 'saved') { $state = 'unknown' }
+    $why = "$($_.Exception.Message)"
+  }
+  # the commit goes no further: its window, or the Sign In box and what follows it, is cancelled, and an Error closed; also when no
+  # window was seen in time, since one can still come (its question then gets Cancel). Any other window is left, and named; so is a commit or push somebody started meanwhile
+  $left = ''
+  if ($menu) { try {
+      $shut = { $s = [int][Math]::Max(5, ($by - (Get-Date)).TotalSeconds); $c = Close-AfterSignIn $p -stop 'Committing', 'Pushing' -also $(if (-not $first) { 'Question' }) -quiet ([Math]::Min($s - 1, $(if ($name -in 'Commit', 'Warning') { 3 } else { 15 }))) -seconds $s; $script:going = [bool]($c.Left | Where-Object { $_ -in 'Committing', 'Pushing' }); "$($c.Why)" }
+      $left = & $shut
+      # the errors Warning can come after the cancelled Sign In box: answered No
+      $warns = if ($left -and -not $script:going) { Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1 }
+      if ($warns) { $null = Get-CommitWarningRefusal $p $warns; $name = 'Warning'; $left = & $shut }
+      # 11.12.2 with no sign-in saved can't show its Commit window after the cancelled box: "Oops! ... (Parameter 'fileChanges')",
+      # which only tells that, and would hold Studio Pro; its Close is pressed
+      $oops = if ($left -and -not $script:going) { Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Oops!' -and "$(Get-Message $_)" -like '*fileChanges*' } | Select-Object -First 1 }
+      if ($oops) { Press (Find-Button $oops 'Close') 'the Oops! box''s Close'; $name = 'Commit'; $left = & $shut }
+    } catch { $left = 'Studio Pro''s Commit window may be still open' }
+    & $desktop }   # dropped meanwhile, its windows only looked closed
+  [pscustomobject]@{ State = $state; Docs = $docs; Why = $why; Left = $left; Note = $note }
 }
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.

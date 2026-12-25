@@ -44,6 +44,7 @@ export function lockedLaunchScript({ withTestLock = false, withClose = false, po
     "try {",
     ...(withClose ? [
       `  $id = [int]$env:${E}CLOSE_PID; $n = [int]$env:${E}CLOSE_TRIES`,
+      `  try { . (Join-Path (Split-Path -Parent $env:${E}INPUT_LOCK) 'main-window.ps1') } catch {}`,   // the real main window, not a mouse hint (SPB-302)
       "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
       "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
       "  for ($i = 0; $i -lt $n -and (& $alive); $i++) { Start-Sleep -Seconds 2 }",

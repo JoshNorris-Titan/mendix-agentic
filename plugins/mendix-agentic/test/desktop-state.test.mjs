@@ -121,7 +121,7 @@ test("save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-ou
   assert.equal(r.recorded, false);
   const g = save(t, "locked", locked("File > Save All* is disabled"));
   assert.equal(g.status, 2, g.stderr);
-  assert.match(g.stdout, /^not confirmed: .*greyed out.*nothing unsaved/);
+  assert.match(g.stdout, /^not confirmed: .*greyed out: it has nothing it can save \(the screen is locked/);
   assert.equal(g.nothingToSave, true);
   assert.equal(g.recorded, true);
 });
