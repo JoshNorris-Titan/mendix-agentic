@@ -141,7 +141,7 @@ browser, give the path, and wait for approval.
   already open, a Studio Pro whose version can't be read, the app's model token served by another Studio Pro, another
   Studio Pro of the same version open unless that version runs side by side) and `launch.mjs` machineProblems (the
   MCP port already listening, less than 1.5 GB of memory free), run before and again inside the version's launch
-  lock. On a side-by-side version (11.12.6, 11.15.0 and 11.17.0) it opens beside another of the version with the port guard on, then proves the
+  lock. On a side-by-side version (all 16 from 11.12.2 to 11.18.0; the suite's table, `lib/studio-pro-versions.mjs`, is the list) it opens beside another of the version with the port guard on, then proves the
   port is the new Studio Pro's and the others kept theirs. It doesn't make the suite's workspace checks (branch,
   saved-by version).
   A copied checkout must keep a git remote: point it at a local bare repo
