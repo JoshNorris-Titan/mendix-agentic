@@ -33,12 +33,13 @@ function fakeStudioPro(tools, callable = tools) {
 
 const HANDS_OFF = { name: "Demo", allowRunApp: true, autonomous: { app: "demo" } };
 
-function run(port, settings, ...args) {
+function run(port, settings, ...args) { return runScript(SCRIPT, port, settings, ...args); }
+function runScript(script, port, settings, ...args) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-apprun-"));
   fs.mkdirSync(path.join(ws, ".claude"));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(settings));
   return new Promise((resolve) => {
-    const p = spawn(process.execPath, [SCRIPT, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
+    const p = spawn(process.execPath, [script, "--mcp-port", String(port), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
     let out = "";
     p.stdout.on("data", (c) => (out += c));
     p.stderr.on("data", (c) => (out += c));
@@ -114,4 +115,40 @@ test("a run call that times out is not a failure: the build is watched until the
     const r = await run(server.address().port, { name: "Demo", allowRunApp: true });
     assert.equal(r.status, 0, r.out); assert.equal(asked, 1); assert.match(r.out, /isn't a failure/); assert.match(r.out, /URL=http/);
   } finally { server.close(); }
+});
+
+test("Studio Pro asking about unsaved documents instead of building ends the run at once, with what to do; a look that fails doesn't", { skip: process.platform !== "win32" }, async () => {
+  // the suite's own files, but for the script that looks in Studio Pro: what it says is this test's
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-")), plugin = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+  for (const d of ["lib", "hooks", "skills/studio-pro-authoring/scripts", "skills/autonomous/scripts"]) fs.cpSync(path.join(plugin, d), path.join(copy, d), { recursive: true });
+  const look = path.join(copy, "skills/autonomous/scripts/run-question.ps1"), script = path.join(copy, "skills/studio-pro-authoring/scripts/app-run.mjs");
+  let runs = 0, up = false;
+  const server = http.createServer((req, res) => {
+    if (req.method === "GET") { res.writeHead(200); return res.end("ok"); }
+    let body = ""; req.on("data", (c) => (body += c));
+    req.on("end", () => {
+      const m = JSON.parse(body || "{}");
+      res.writeHead(200, { "content-type": "application/json", "mcp-session-id": "s1" });
+      if (m.id === undefined) return res.end("");
+      const text = (o) => res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: JSON.stringify(o) }] } }));
+      if (m.method === "initialize") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: {} }));
+      if (m.method === "tools/list") return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } }));
+      if (m.params.name === "query_handlers") return text({ handlers: [{ inputSchema: { properties: { action: { enum: ["run", "stop", "status"] } } } }] });
+      if (m.params.arguments.payload.action === "run") { runs++; return res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, error: { code: -32000, message: "Request timed out" } })); }
+      text({ running: up && runs > 0, launching: false, appUrl: `http://127.0.0.1:${server.address().port}/` });
+    });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const port = server.address().port, settings = { name: "Demo", allowRunApp: true, checkout: "app", mpr: "My App.mpr", mcpPort: port };
+  try {
+    fs.writeFileSync(look, "param([string]$Mpr)\n\"UNSAVED: asked about $(Split-Path -Leaf $Mpr)\"\nexit 0\n");
+    const r = await runScript(script, port, settings);
+    assert.equal(r.status, 1, r.out); assert.equal(runs, 1, "not sent again behind the question"); assert.match(r.out, /^UNSAVED: asked about My App\.mpr$/m); assert.doesNotMatch(r.out, /RETRY|NOT STARTED/);
+    runs = 0; up = true; fs.writeFileSync(look, "param([string]$Mpr)\n'the input lock is held'\nexit 1\n");
+    const n = await runScript(script, port, settings);
+    assert.equal(n.status, 0, n.out); assert.match(n.out, /note: the input lock is held/);
+    runs = 0; fs.writeFileSync(look, "param([string]$Mpr)\n'UNSAVED: another app'\nexit 0\n");
+    const other = await runScript(script, port, { ...settings, mcpPort: port + 1 });
+    assert.equal(other.status, 0, "a port that isn't this project's: its Studio Pro isn't looked at"); assert.doesNotMatch(other.out, /UNSAVED/);
+  } finally { server.close(); fs.rmSync(copy, { recursive: true, force: true }); }
 });

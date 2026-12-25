@@ -38,7 +38,9 @@ Then read the result:
    deployment/` and `RUNNING`, ending with the `URL=` line; `run-app.ps1 -Action start` as its
    `started: <url> answered 200` line. `app-run.mjs`'s `WARNING ... previous build` is not a fresh
    build: stop the app and start it again. Report `ERROR CHECK` as that result, quoting the lines.
-2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
+2. **`UNSAVED:`** (either script): a document open in a tab was changed and not saved, and Studio Pro asked before
+   running. The question is answered Cancel already. Save with the `save-app.ps1` line it gives, then start the app again (in a hands-off run too: this alone isn't red).
+3. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
    `FAILED:`, which names a Studio Pro window such as "... contains errors"): look for errors
    first, because the scripts can't always tell a refusal over errors from other trouble. Where
    `ped_check_errors` takes `filters`, one call with none (`{}`) lists every error; where the connection has
@@ -55,7 +57,7 @@ Then read the result:
    **`BLOCKED-BY-PROMPT` in the line** is none of this: a Windows question is open on the screen.
    Run the command the line gives, if it gives one, then start again; otherwise tell Josh what it
    says (a hands-off run parks). The app, the change and the machine's memory aren't the cause.
-3. **No error found, no "contains errors", and still no start** (a port in use, another dialog,
+4. **No error found, no "contains errors", and still no start** (a port in use, another dialog,
    a timeout), or `app-run.mjs` ending another way (`NO CONNECTION`, `NO PORT`, `HANDLER CHANGED`):
    nothing was built, so nothing was checked. Fix that and start again. In a session Josh drives,
    the fallback below is the other way out, saying why; with no connection at all, `ERROR CHECK`

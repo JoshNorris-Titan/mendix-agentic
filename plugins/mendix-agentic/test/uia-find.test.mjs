@@ -181,7 +181,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
 test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
   // SPB-118: every script that searches, not only the run-app ones
   const all = ["uia.ps1", "ui.ps1", "run-app-ui.ps1", "run-app.ps1", "convert-ui.ps1", "private-value.ps1", "probe-background.ps1",
-    "save-app.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
+    "save-app.ps1", "run-question.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
   for (const f of all) {
     const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout

@@ -47,6 +47,8 @@ node app-run.mjs --wait unittests
 - It checks the `mendix_app` handler's actions first, confirms a fresh build under
   `deployment/`, and sends `run` a second time when nothing happens within 60 s (Studio Pro
   ignored a run twice on Ameristar).
+- `UNSAVED: ...` (exit 1): a document open in a tab was changed and not saved, and Studio Pro asked about it instead of
+  running. The question is answered Cancel; save with the `save-app.ps1` line it gives, then run it again.
 - The URL comes from the status's `appUrl`, else the Default configuration's runtime port, else
   8080. The port moves when 8080 is taken (8081 on Ameristar).
 - The last line is `URL=<url>`, also written to `.claude/state/app-url` for
