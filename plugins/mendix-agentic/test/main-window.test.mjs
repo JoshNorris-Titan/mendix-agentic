@@ -4,14 +4,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const SCRIPTS = path.join(HERE, "..", "skills", "autonomous", "scripts"), read = (...p) => fs.readFileSync(path.join(HERE, "..", ...p), "utf8");
 test("a nameless window in front isn't the main window, for Studio Pro; another program keeps .NET's answer", { skip: process.platform !== "win32" }, () => {
-  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(HERE, "fixtures", "main-window-harness.ps1"), "-Uia", path.join(HERE, "..", "skills", "autonomous", "scripts", "uia.ps1")], { encoding: "utf8" });
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(HERE, "fixtures", "main-window-harness.ps1"), "-Scripts", SCRIPTS], { encoding: "utf8", windowsHide: true, timeout: 60000 });
   assert.equal(r.status, 0, r.stdout + r.stderr); const o = JSON.parse(r.stdout);
-  assert.equal(o.alone, o.main, "only the main window"); assert.equal(o.net, o.hint, "the harness shows the fault: .NET takes the hint");
-  assert.equal(o.withHint, o.main); assert.equal(o.refreshed, o.main, "after Refresh, and for a process looked up again");
+  assert.equal(o.alone, o.main, "only the main window"); assert.equal(o.withToast, o.main, "a titled window it owns, in front"); assert.equal(o.net, o.hint, "the harness shows the fault: .NET takes the hint");
+  assert.equal(o.withHint, o.main); assert.equal(o.refreshed, o.main, "after Refresh, and for a process looked up again"); assert.equal(o.kept, o.main, ".NET's answer stands when it is good");
   assert.equal(o.fromHint, o.main, ".NET's answer is the hint"); assert.equal(o.noTitled, o.hint, "nothing better: .NET's answer"); assert.equal(o.other, o.hint, "not Studio Pro");
+  assert.equal(o.dialogs, "", "the real window isn't listed as a dialog");
+  assert.deepEqual([o.closed, o.asked], [true, "main 1, hint 0"], "the main window is asked to close"); assert.equal(o.held, false, "held by a dialog"); assert.equal(o.askedOther, "main 1, hint 1", "not Studio Pro: .NET's own");
+});
+test("every script that closes Studio Pro loads it first", () => {
+  for (const [f, load, close] of [["skills/autonomous/scripts/close-app.ps1", "'main-window.ps1'"], ["skills/open-studio-pro/scripts/revive.mjs", '"main-window.ps1"'], ["skills/open-studio-pro/scripts/locked-launch.mjs", "'main-window.ps1'"], ["skills/marketplace-update/scripts/module-ui.ps1", "ui.ps1"]].map((x) => [...x, "$p.CloseMainWindow()"])) {
+    const s = read(...f.split("/")); assert.ok(s.includes(load) && s.indexOf(load) < s.indexOf(close), f);
+  }
+  assert.match(read("skills", "autonomous", "scripts", "uia.ps1"), /^\. \(Join-Path \$PSScriptRoot 'main-window\.ps1'\)/m);
 });

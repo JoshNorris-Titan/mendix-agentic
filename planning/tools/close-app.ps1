@@ -82,6 +82,7 @@ $proc = try { Get-Process -Id $id -ErrorAction Stop } catch { "not open: $App (S
 $started = try { $proc.StartTime } catch { $null }
 if (-not $started -or -not $p.CreationDate -or [math]::Abs(($started - $p.CreationDate).TotalSeconds) -gt 1) { Stop-CloseApp "Studio Pro pid $id can't be shown to be the process that was checked (started $started, listed as started $($p.CreationDate)); not closing it" }
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+. (Join-Path $PSScriptRoot '..\..\plugins\mendix-agentic\skills\autonomous\scripts\main-window.ps1')   # never a mouse hint (SPB-302)
 $AE = [Windows.Automation.AutomationElement]
 # The windows of the process other than its main window: a "save changes?" prompt, a message box (the suite's close-app.ps1)
 function Get-OtherWindows {

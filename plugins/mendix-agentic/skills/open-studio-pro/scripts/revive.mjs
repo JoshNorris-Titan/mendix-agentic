@@ -168,6 +168,7 @@ export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = f
     "try { Assert-UiInputLock } catch { if ($_.Exception.Message -like 'refused: another agent*') { 'LOCK-HELD'; exit 3 }; \"LOCK-ERROR $($_.Exception.Message)\"; exit 4 }",
     "try {",
     `  $id = ${Number(pid)}`,
+    `  try { . ${q(path.join(path.dirname(INPUT_LOCK), "main-window.ps1"))} } catch {}`,   // the real main window, not a mouse hint (SPB-302)
     "  $alive = { [bool](Get-Process -Id $id -ErrorAction SilentlyContinue) }",
     "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; if ($p) { $null = $p.CloseMainWindow() }",
     `  for ($i = 0; $i -lt ${n} -and (& $alive); $i++) { Start-Sleep -Seconds 2 }`,

@@ -15,31 +15,7 @@ $Desc = [Windows.Automation.TreeScope]::Descendants
 $Kids = [Windows.Automation.TreeScope]::Children
 $Any = [Windows.Automation.Condition]::TrueCondition
 $CT = [Windows.Automation.ControlType]
-# Studio Pro's main window (SPB-302). .NET's MainWindowHandle is the first visible window without an owner, front to back,
-# and a mouse hint (nameless, 43x26, no owner; seen on 11.18.0) is one: the real window was then taken for an open dialog,
-# and a save was refused. So for a studiopro process, in every script that loads this, MainWindowHandle is .NET's answer when
-# that window has a title and no owner, else the first visible window of the process that has; without one, .NET's answer.
-if (-not ('UiaMainWindow' -as [type])) { Add-Type @'
-using System; using System.Runtime.InteropServices;
-public static class UiaMainWindow {
-  delegate bool Each(IntPtr h, IntPtr l);
-  [DllImport("user32.dll")] static extern bool EnumWindows(Each cb, IntPtr l);
-  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
-  [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
-  [DllImport("user32.dll")] static extern int GetWindowTextLength(IntPtr h);
-  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-  static bool Is(IntPtr h, uint pid) { uint p; GetWindowThreadProcessId(h, out p); return p == pid && IsWindowVisible(h) && GetWindow(h, 4) == IntPtr.Zero && GetWindowTextLength(h) > 0; }
-  public static IntPtr Of(int pid, IntPtr net) {
-    if (net != IntPtr.Zero && Is(net, (uint)pid)) return net;
-    IntPtr found = IntPtr.Zero;
-    EnumWindows((h, l) => { if (!Is(h, (uint)pid)) return true; found = h; return false; }, IntPtr.Zero);
-    return found != IntPtr.Zero ? found : net;
-  }
-}
-'@ }
-Update-TypeData -TypeName System.Diagnostics.Process -MemberType ScriptProperty -MemberName MainWindowHandle -Force -Value {
-  $net = $this.PSBase.MainWindowHandle; if ($this.PSBase.ProcessName -eq 'studiopro') { [UiaMainWindow]::Of($this.PSBase.Id, $net) } else { $net }
-}
+. (Join-Path $PSScriptRoot 'main-window.ps1')   # a studiopro process's MainWindowHandle and CloseMainWindow(), never a mouse hint (SPB-302)
 function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
 function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 

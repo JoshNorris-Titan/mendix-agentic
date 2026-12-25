@@ -14,6 +14,7 @@ $lock = "$($a.mpr).lock"
 $id = try { (Get-Content -LiteralPath $lock -Raw -ErrorAction Stop | ConvertFrom-Json).ProcessId } catch { $null }
 $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq 'studiopro' } }
 if (-not $p) { "not open: $App"; exit 0 }
+try { . (Join-Path $PSScriptRoot 'main-window.ps1') } catch {}   # asks the real main window, not a mouse hint; without it, .NET's
 $deadline = (Get-Date).AddMinutes(2); $asked = [datetime]::MinValue
 do {
   if (((Get-Date) - $asked).TotalSeconds -ge 15) { $p.Refresh(); $null = $p.CloseMainWindow(); $asked = Get-Date }
