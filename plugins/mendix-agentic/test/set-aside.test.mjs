@@ -130,6 +130,9 @@ test("start after start: still nobody's but the starts'; with an edit in between
   recorded(a, () => writes(a)); recorded(a, () => other(a)); recorded(a, () => {}); assert.equal((await rewritten(a)).files.length, 6);
   const b = app(); recorded(b, () => writes(b)); b.put(JS("Near"), `${b.get(JS("Near"))}\r\n`); recorded(b, () => other(b)); assert.deepEqual(whys(await rewritten(b)), [[BOTH, [JS("Near")]]]);
   const c = app(); recorded(c, () => writes(c, "return 42;")); assert.deepEqual(whys(await rewritten(c)), [[BOTH, [JS("Mine")]]]);
+  // what the text looks like doesn't matter: another layout, documentation, a header of an older generator, an annotation gone
+  const e = app(); e.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String a" }).replace("Studio Pro", "Modeler").replace("public class", "@Deprecated\npublic class")); e.g("commit", "-qam", "older");
+  recorded(e, () => e.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String a" }).replace("(IContext context, java.lang.String a)", "(\n\t\tIContext context,\n\t\tjava.lang.String _a\n\t)").replace("public class", "/**\n * Documented.\n */\npublic class"))); assert.deepEqual((await rewritten(e)).files, [JV("Check")]);
   // the last commit has moved on since: not judged by the old one
   const d = app(); recorded(d, () => writes(d)); const was = d.get(JS("Near")); d.put(JS("Near"), oldJs("Near", "return 7;")); d.g("add", JS("Near")); d.g("commit", "-qm", "x"); d.put(JS("Near"), was); assert.ok(!(await rewritten(d)).files.includes(JS("Near")));
 });
