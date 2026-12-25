@@ -22,3 +22,9 @@ start-keeps killed ✖ only a run's own scripts use it: Josh's sessions commit a
 gate-second-look killed ✖ files that change while mx check runs make QA red: the ticket's own and the rewritten on | ✖ only a run's own scripts use it: Josh's sessions commit as before; the run and the revie
 apprun-no-after killed ✖ app-run.mjs notes its start in a hands-off run, however it ends, and not in Josh's sessi | ✖ only a run's own scripts use it: Josh's sessions commit as before; the run and the revie
 hook-open killed ✖ a file git shows as changed whatever is in the checkout is committed whole, and named (7 | ✖ only a run's own scripts use it: Josh's sessions commit as before; the run and the revie | ✖ run-app.ps1 notes its start right before it presses Run Locally and however it ends; a h
+box-not-pressed KILLED
+any-box KILLED
+still-open-unsaid KILLED
+unsent-commits KILLED
+timeout-is-failure KILLED
+box-not-looked-for KILLED
