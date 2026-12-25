@@ -27,3 +27,12 @@ front to back:
 12060400 owner=73401492 'Notification Stack' 636,20 400x692
 73401492 owner=0 'Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)' -8,-8 1040x736
 save-app.ps1: exit 2 not confirmed: C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and c
+-- after-90s
+MainWindowHandle=73401492 title='Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)'
+front to back:
+12060400 owner=73401492 'Notification Stack' 636,20 400x692
+73401492 owner=0 'Talon Scheduler (upgrade/studio-pro-11.18.0, private server, Git)' -8,-8 1040x736
+save-app.ps1: exit 2 not confirmed: C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and c
+close-app.ps1: exit 0 closed: talon-1118-proof (studiopro pid 8456); lock present: False
+still open: false
+

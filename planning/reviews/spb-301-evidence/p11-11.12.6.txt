@@ -1,0 +1,6 @@
+  59s 11.12.6 opened in 58 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+  63s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  63s --- 1. plain save-app.ps1, a document changed and taken for unsaved: no Commit opened
+  63s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 12:31:54.960; now 12:31:55.463)

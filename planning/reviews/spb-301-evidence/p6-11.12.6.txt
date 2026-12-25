@@ -12,7 +12,7 @@ NOT ASKED (Sign In)
   82s --- 2. nothing unsaved
  102s save-app.ps1  exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr wasn't saved because File > Save All is greyed out and nothing is unsaved (Studio Pro's commit, cancelled, asked about no document). Name it in your report as not confirmed and carry on; don't ask Josh to save
        { "saved": false, "nothingToSave": true, "at": 1798198416179 } 
- 102s --- 3. the same, -ForCommit after a Save All that had something to save
+ 102s --- 3. -ForCommit with two documents changed, Save All greyed out
  124s save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 10220) at 05:33:59 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Order_Target', Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
        { "saved": true, "nothingToSave": false, "at": 1798198437648 } 
  137s ui asks
