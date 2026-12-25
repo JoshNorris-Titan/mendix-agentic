@@ -398,3 +398,9 @@ Changelog lines that change:
 **2026-12-25, later.** The suite's two fails pass alone; `convert-ui-search` 31/31. Both agents reported; each branch is with a fresh reviewer:
 - SPB-262 `worktree-agent-a544a7de4be85ca02` (6 commits on eb56670e): guide followed on 11.17.1, final run 75 pass / 0 fail / 3 not possible. Merge whole; the net change to the row is its evidence text. Old test app kept as `throwaway-11.17.1-before-262` + `throwaway-11.17.1-remote.git-before-262` (its remote points at the new app's: don't push from it). Not redone: the silent install.
 - SPB-303 `worktree-agent-ae10977e39df3a421` (cb9b95be, d108c8fc, 0a4fc0c0 on f01e01ed): live on 11.17.0 both closes answer Save; forced stop with stand-ins only. A Studio Pro held open by another window is left alone, exit 1. Starter text changed too (goes in 3.1.2). Changelog fragment is in its report: revive and hands-off close answer Save; merge refusal gives the save command; server messages name the git sign-in.
+
+**2026-12-25, SPB-262 merged (5a13d0d5)**, 8 review findings fixed, live pane read passes, worktree gone. At closing: criterion 4 isn't met as worded (the silent
+install and the release weren't exercised in the trial); say so, and split what's left.
+**SPB-303 review, round 1:** criterion 2 not met. A Studio Pro that still answers was force-stopped, also in the middle of a slow save; a save error box with no
+owner was closed unread; one blocked look could pass the 120 s limit. Back with the same agent. Rule set: force only one that doesn't answer (or has no window left); otherwise leave it open, exit 1.
+Reviewer's probes: scratchpad `review-303/`. After this round, rerun the probes myself.
