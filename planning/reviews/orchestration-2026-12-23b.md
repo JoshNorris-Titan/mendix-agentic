@@ -322,3 +322,7 @@ Changelog lines that change:
 
 ### 11.17.0 `running/red` fails every time (4 of 4)
 - Probable cause: SUB_Number_Double open in a tab, so the model service's change is unsaved, and Run raises "The following documents contain unsaved changes ... continue?". RED-LOOK run records the windows (`scratchpad/red/windows.txt`). If so: `app-run.mjs` (and `run-app.ps1`) must save or answer that box.
+
+### 2026-12-25 10:35Z: SPB-299 fresh review of 2b339f58; the 11.17.0 run fail
+- Review: hold for finding 1 (an edit outside the marks that a start erases completely isn't named) and 2 (a renamed action's old file is put back); 3 to 6 small. All sent back to the same agent; then I rerun the reviewer's probes (`scratchpad/review-299c/`, p1..p4) myself, merge. Merge with main tried on `spb-299-merge` (worktree merge-299, a81f94b8): only research-notes conflicted.
+- 11.17.0 `running/red`: confirmed, Studio Pro's Question about the open SUB_Number_Double holds the run. Branch `spb-257-run-unsaved` (on top of a81f94b8): `run-question.ps1`, called by app-run.mjs and run-app.ps1, answers Cancel and names the documents. Live: named at once, but after save-app.ps1 the question came again; looking at what the save does (`scratchpad/red/run2.log`, `out2`).
