@@ -360,3 +360,7 @@ Changelog lines that change:
 - Merged together as 81d5b80c in worktree `main-window`; fresh review and whole suite running (`scratchpad/suite-301/`). Then: merge, all 16 hands-off runs.
 - SPB-303 (revive.mjs answers Save) filed; SPB-300 has the finding that 11.18.0's vc_commit takes an app with errors.
 - For Josh's final report: SPB-301's agent printed Titan Time's local model-service token (127.0.0.1 only) into its own transcript; it changes at the next launch of that Studio Pro.
+
+### 2026-12-25 15:10Z: SPB-301 last round; SPB-258's notice merged
+- 5a430070: `upgrade.mjs ready` names the rewrite and the unmerged branches (9ce2ea11, all 8 findings fixed, 51 of 51 tests). Fragments: "Before a move to a newer Studio Pro, `ready` says what it does to work on other branches (SPB-258) ..." and "Converting flows with a log step: avoid it; on 11.18.0 the log node name is lost."
+- Review of 81d5b80c (SPB-301 round 2 + SPB-302; probes `scratchpad/review-301b/`): blocker: the save before `code-reviewer green` could record unreviewed content as reviewed. Decision: that save is a help, never a condition: red only when files other than the .mpr changed or something of ours is left open; else green with a note (commit.mjs still refuses changed files). Nothing presses Commit and Push. Sent to a49de58d19d55d5f7 as the last round, with short live runs on 11.12.2 and one more; it merges spb-302-main-window first. After it: rerun the probes myself, whole suite, merge, all 16 hands-off runs.
