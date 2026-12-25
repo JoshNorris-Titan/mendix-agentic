@@ -7,7 +7,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
 
 **Supported Studio Pro versions:** 11.12.2 to 11.18.0, all 16 releases (11.12.2 to 11.12.9, 11.13.0, 11.14.0, 11.15.0,
 11.16.0, 11.16.1, 11.17.0, 11.17.1, 11.18.0). Each has a row in `lib/studio-pro-versions.mjs` from a run on that version;
-what a run hasn't shown is unknown there and takes the careful route, and hands-off runs are proven on fewer (below).
+what a run hasn't shown is unknown there and takes the careful route.
 The table by version is in `skills/studio-pro-authoring/reference/tested-limits.md`. Any other version is careful throughout.
 
 ## What it does
@@ -88,10 +88,9 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
   environment after it is deployed, into one evidence file (off unless a project turns it on).
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
-  anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
-  (SPB-076, an Ameristar copy, committing through Studio Pro's connection), though 11.12.2's run on a test app
-  wasn't clean: 50 generated Marketplace files too many in its commit (SPB-299); other versions, 11.15
-  included, are refused until a project's onboarding proves them.
+  anything with no route is parked and shown. Proven on all 16 supported versions, each by one small ticket (a flow and its unit
+  test) on a test app, and on copies of real projects on 11.12.2 and 11.17.0; any other version is refused
+  until a project's onboarding proves it.
   It binds only a run's own sessions, and a project's own rule files win over the role skills
   (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,

@@ -48,8 +48,8 @@ project: `--commit-via studio-pro` when a command-line commit would break its de
 load it and Josh's own sessions there never do.
 
 The no-person Studio Pro routes are proven per Studio Pro version (`handsOff` in
-`lib/studio-pro-versions.mjs`), so far **11.12.6, 11.12.2 and 11.17.0**, not the 11.15 the rest of the starter targets.
-11.12.2's run on a test app went to the end but wasn't clean: its commit also held 50 generated Marketplace files (SPB-299). On any
+`lib/studio-pro-versions.mjs`): **all 16 from 11.12.2 to 11.18.0**, each by one small ticket on a test app that went from the
+plan to a pushed branch holding the ticket's own files only. On any
 other version `kickoff.ps1` and `run.mjs` refuse until the project's onboarding has proven them;
 its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
 

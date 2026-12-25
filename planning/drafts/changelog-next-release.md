@@ -1,7 +1,7 @@
 # Draft: the next release's changelog (not released)
 
 Suite: next free version after 3.5.0 (the Portal session plans 3.6.0: whoever is second takes the next). Starter: next patch, `^3.5.0`.
-`<HANDS-OFF>` waits for the 16 runs. Before release: compare with `git diff <3.5.0's commit> main -- plugins`, then a fresh reviewer.
+Before release: compare with `git diff <3.5.0's commit> main -- plugins`, then a fresh reviewer.
 
 ## Suite
 
@@ -13,7 +13,7 @@ On 11.12.2, 11.12.3, 11.12.4, 11.13.0 and 11.14.0 a change isn't on disk until i
 
 **Every Studio Pro release from 11.12.2 to 11.18.0 is supported, 16 in all (SPB-257, SPB-258, SPB-259, SPB-260, SPB-261)**
 - New: 11.12.3, 11.12.4, 11.12.5, 11.12.7, 11.12.8, 11.12.9, 11.13.0, 11.14.0, 11.16.0, 11.16.1, 11.17.1 and 11.18.0, each by its own run on a test app; 11.18.0 also on a copy of a real project moved from 11.15.0. The suite knows how each one saves, checks errors, takes access rules and takes a new microflow. `tested-limits.md` has the table.
-- Hands-off runs: <HANDS-OFF>
+- Hands-off runs work on all 16 (SPB-261), 11.15.0 included, where they used to be refused. Each was shown by one small ticket on a test app; a project still switches them on itself.
 - Two apps can be open side by side on all 16. On 11.17.0, 11.17.1 and 11.18.0 commits and pushes go over the connection with no window.
 - On 11.12.3 and 11.13.0 an access rule is changed by retiring the old one, and a retrieve's range is set in Studio Pro. On 11.16.0 and 11.16.1 Claude can make a Java action and compile it. On 11.18.0 nanoflows and rules are made over the connection, with no Convert step.
 - The Marketplace update that keeps a project's changes is still proven on 11.17.0 only.

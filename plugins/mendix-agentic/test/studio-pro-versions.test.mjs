@@ -24,22 +24,22 @@ test("the versions proven first answer as in 3.1.0, the others as their own runs
     "11.12.2": ["documents", "documents", false, true, true, "retire", false, true, false],
     // 11.12.3 to 11.12.9 (SPB-257): saving by itself began in 11.12.5, changing a rule in place in 11.12.4; side by side
     // is on only where a run has shown it
-    "11.12.3": ["documents", "documents", false, true, true, "retire", false, false, false],
-    "11.12.4": ["documents", "documents", false, true, true, "full", false, false, false],
-    "11.12.5": ["documents", "documents", true, false, true, "full", false, false, false],
+    "11.12.3": ["documents", "documents", false, true, true, "retire", false, true, false],
+    "11.12.4": ["documents", "documents", false, true, true, "full", false, true, false],
+    "11.12.5": ["documents", "documents", true, false, true, "full", false, true, false],
     "11.12.6": ["documents", "documents", true, false, true, "full", false, true, false],
-    "11.12.7": ["documents", "documents", true, false, true, "full", false, false, false],
-    "11.12.8": ["documents", "documents", true, false, true, "full", false, false, false],
-    "11.12.9": ["documents", "documents", true, false, true, "full", false, false, false],
+    "11.12.7": ["documents", "documents", true, false, true, "full", false, true, false],
+    "11.12.8": ["documents", "documents", true, false, true, "full", false, true, false],
+    "11.12.9": ["documents", "documents", true, false, true, "full", false, true, false],
     // SPB-260: both behind 11.12.6 in saving, 11.13.0 in access rules too
-    "11.13.0": ["documents", "documents", false, true, true, "retire", false, false, false],
-    "11.14.0": ["documents", "documents", false, true, true, "full", false, false, false],
-    "11.15.0": ["documents", "filters", true, false, true, "full", false, false, false],
-    "11.16.0": ["documents", "filters", true, false, true, "full", false, false, false],
-    "11.16.1": ["documents", "filters", true, false, true, "full", false, false, false],
+    "11.13.0": ["documents", "documents", false, true, true, "retire", false, true, false],
+    "11.14.0": ["documents", "documents", false, true, true, "full", false, true, false],
+    "11.15.0": ["documents", "filters", true, false, true, "full", false, true, false],
+    "11.16.0": ["documents", "filters", true, false, true, "full", false, true, false],
+    "11.16.1": ["documents", "filters", true, false, true, "full", false, true, false],
     "11.17.0": ["script", "script", true, false, true, "script", true, true, true],
-    "11.17.1": ["script", "script", true, false, true, "script", true, false, false],
-    "11.18.0": ["script", "script", true, false, true, "script", true, false, false],
+    "11.17.1": ["script", "script", true, false, true, "script", true, true, false],
+    "11.18.0": ["script", "script", true, false, true, "script", true, true, false],
   };
   assert.deepEqual(Object.keys(VERSIONS), Object.keys(was));
   for (const [v, want] of Object.entries(was)) for (const x of [v, `${v}.12345`]) assert.deepEqual(answers(x), want, x);

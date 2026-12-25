@@ -24,8 +24,8 @@ const read = (f) => fs.readFileSync(f, "utf8");
 test("side by side is on only where two Studio Pros of the version were shown open together; every other version keeps the refusal", async () => {
   const { SIDE_BY_SIDE_VERSIONS, sideBySide, launchSettings } = await load(path.join(OSP, "launch.mjs"));
   // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch).
-  // The others: two test apps open at once, each on its own port, and only the second closed; opened by the suite's own launcher
-  // on 11.12.2, 11.12.4, 11.14.0 and 11.17.1 (SPB-261), by the proof's own opener on the rest.
+  // All 16 (2026-12-25): the suite's own launcher opened a second test app and refused a third on a taken port, and either was closed
+  // with the other still answering as itself (planning/reviews/version-runs/).
   // 11.18.0: SPB-258; 11.12.3 to 11.12.5, 11.12.7 to 11.12.9: SPB-257; 11.13.0 and 11.14.0: SPB-260; 11.16.0, 11.16.1 and 11.17.1: SPB-259
   const proven = ["11.12.2", "11.12.3", "11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"];
   assert.deepEqual(SIDE_BY_SIDE_VERSIONS, proven);

@@ -9,4 +9,6 @@ The last full round is from 2026-12-25 (suite commit 21747c09, `planning/tools/p
 | 11.16.1, 11.17.1, 11.18.0 | `<version>.md`: the steps without the screen, one fail, `session/paid`, a check of the proof that was out of date | `<version>-screen.md`: that part again and the steps that take the screen, all pass |
 | 11.17.0 | `11.17.0.md`: one fail, `running/red` | `11.17.0-recheck.md`: passes. The suite didn't answer Studio Pro's question about an unsaved document |
 
-Other files (`-together`, `-direct`, `-partial`, older `-screen`) are earlier runs, kept because tickets and the version table name them. `-hands-off` files are `prove-hands-off.mjs` runs.
+Other files (`-together`, `-direct`, `-partial`, older `-screen`) are earlier runs, kept because tickets and the version table name them. `-hands-off` files are `prove-hands-off.mjs --out-of-date` runs
+of 2026-12-25 (suite commit cc3e2b96; 11.12.3 and 11.12.4 e3b7265b, which differs in the proof command only): all 16 pass. Where they say the suite's table "has no row
+for this version", the row was there and only hands-off was still unknown in it; the words are corrected since.
