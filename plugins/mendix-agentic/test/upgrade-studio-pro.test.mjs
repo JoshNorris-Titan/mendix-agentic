@@ -47,6 +47,18 @@ test("reasons to stop, and things to know", () => {
   for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
   assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
 });
+test("ready says how many documents the move writes anew, and which branches would clash with it (SPB-258)", (t) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "up-rewritten-")); t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  const put = (f, x) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), x); };
+  put("was/aa/1.mxunit", "one"); put("was/bb/2.mxunit", "two"); put("was/bb/3.mxunit", "three"); put("was/note.txt", "x");
+  put("now/aa/1.mxunit", "one"); put("now/bb/2.mxunit", "TWO"); put("now/cc/4.mxunit", "new");
+  assert.deepEqual(C.rewritten(path.join(d, "was"), path.join(d, "now")), { documents: 3, rewrites: 2 });
+  assert.deepEqual(C.rewritten(path.join(d, "none"), path.join(d, "now")), {});
+  const know = (f) => C.judge({ from: "11.12.6", to: "11.17.0", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6", ...f }).know.join("|");
+  assert.match(know({ documents: 3, rewrites: 2, unmerged: ["ticket/a"] }), /2 of the app's 3 documents anew.*Not merged into this branch now: ticket\/a/);
+  assert.doesNotMatch(know({ documents: 3, rewrites: 2, unmerged: [] }), /Not merged/); assert.doesNotMatch(know({ documents: 3, rewrites: 0, unmerged: ["x"] }), /documents anew/);
+});
+
 test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
   const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
   assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);

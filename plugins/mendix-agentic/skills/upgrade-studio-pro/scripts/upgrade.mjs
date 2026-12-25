@@ -261,6 +261,8 @@ async function ready(opts) {
     const before = problemsOf(oldMx, copy);
     f.javaBefore = javaOf(oldMx, copy);
     const t = convertIn(newMx, path.dirname(copy), copy, to);
+    Object.assign(f, C.rewritten(path.join(path.dirname(ws.mpr), "mprcontents"), path.join(path.dirname(copy), "mprcontents")));
+    f.unmerged = (tryGit(ws, "for-each-ref", "--format=%(refname:short) %(symref)", "--no-merged", head, "refs/heads", "refs/remotes") || "").split("\n").map((x) => x.trim()).filter((x) => x && !x.includes(" "));
     f.java = javaOf(newMx, copy); f.jdk = !!f.java && jdkFor(f.java);
     const { modules, why } = modulesFor(ws, to);
     const fresh = C.added(before.errors, t.problems.errors), dep = C.added(before.deprecations, t.problems.deprecations);

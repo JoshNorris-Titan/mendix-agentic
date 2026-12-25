@@ -1,8 +1,18 @@
 // The decisions of an upgrade to a newer Studio Pro, apart from the machine (SPB-192), so the tests can reach them.
+import fs from "node:fs";
+import path from "node:path";
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
 import { fact, factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
+// How many of the app's documents (mprcontents, format 2) the conversion wrote anew: { documents, rewrites }, or {} where
+// the model is one file.
+export function rewritten(was, now) {
+  if (!fs.existsSync(was)) return {};
+  const all = fs.readdirSync(was, { recursive: true }).map(String).filter((f) => f.endsWith(".mxunit"));
+  const alike = (f) => { const at = path.join(now, f); return fs.existsSync(at) && fs.readFileSync(at).equals(fs.readFileSync(path.join(was, f))); };
+  return { documents: all.length, rewrites: all.filter((f) => !alike(f)).length };
+}
 export const branchFor = (to) => `upgrade/studio-pro-${to}`;
 
 // One result file of `mx check -j`: each problem as { code, message, module, document, element }
@@ -77,6 +87,7 @@ export function judge(f) {
   if (!f.savedBy) know.push(`couldn't read which Studio Pro last saved the app${f.savedByWhy ? ` (${f.savedByWhy})` : ""}; its settings say ${f.from}`);
   if (f.behind === null) know.push("couldn't compare the checkout with the server; pull before converting");
   // supported means it has a row of its own; what the project has now and would do without there is said by name
+  if (f.rewrites) know.push(`the move writes ${f.rewrites} of the app's ${f.documents} documents anew, so work on another branch will clash with it in nearly every document it touches: merge what is wanted first, and start nothing new until the upgrade is merged${f.unmerged?.length ? `. Not merged into this branch now: ${f.unmerged.slice(0, 6).join(", ")}${f.unmerged.length > 6 ? ` and ${f.unmerged.length - 6} more` : ""}` : ""}`);
   if (!factsFor(f.to)) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);
   know.push(...lost(f.from, f.to));
   for (const w of warningsFor(f.to)) know.push(`on ${f.to}, ${w}`);

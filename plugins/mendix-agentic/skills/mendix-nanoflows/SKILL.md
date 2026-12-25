@@ -201,7 +201,8 @@ become a nanoflow:
 
 - Call Java action
 - Download file, Show home page, Synchronize to device
-- Log message
+- Log message (on 11.18.0 it converts and checks clean, but its log node name is lost, and back as a microflow that is an
+  error, CE0098, until `node` is set again)
 - Send email
 - Generate document
 - Call ML model
