@@ -318,3 +318,8 @@ test("what a run made for the other apps goes with them: its suite copies, and t
   s.dropOthers(); assert.deepEqual([fs.existsSync(s.tokenOf(b)), fs.existsSync(s.tokenOf(c))], [false, true]); for (const x of COPIES) assert.equal(fs.existsSync(path.join(s.ws, x)), false, x);
   fs.mkdirSync(path.join(s.ws, "suite")); s.dropOthers(); assert.equal(fs.existsSync(path.join(s.ws, "suite")), false, "also when no other app was made");
 });
+test("Studio Pro's Crash Report box is closed unsent before closing, and that is said", (t) => {
+  const asked = [], s = ofB(t, { ps(file) { asked.push(path.basename(file)); if (/discard/.test(file)) return { status: 3, out: "closed the Crash Report box, unsent" }; return asked.length < 3 ? { status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Crash Report); answer it in Studio Pro first" } : { status: 0, out: "closed: b" }; } });
+  assert.equal(s.close(s.second.app), "closed: b (first closed the Crash Report box, unsent)"); assert.deepEqual(asked, ["close-app.ps1", "discard-changes.ps1", "close-app.ps1"]);
+  assert.throws(() => ofB(t, { ps: () => ({ status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Something else); answer it in Studio Pro first" }) }).close(), /Something else/);
+});

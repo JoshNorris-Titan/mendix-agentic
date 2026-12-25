@@ -70,7 +70,6 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
 export const EXPLAINED = {
-  "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));

@@ -160,7 +160,7 @@ export class Session {
   ps(file, args, timeout = 900) {
     if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync("powershell", ["-NoProfile", "-File", file, ...args], { cwd: this.ws, env: this.env, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
-    return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
+    return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? `\n${r.error.message}` : ""}`.trim() };
   }
   node(file, args, { input, timeout = 300, cwd = this.ws, env = this.env } = {}) {
     if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
@@ -249,16 +249,17 @@ function Get-DialogsShipped($p) {`));
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered
     // so does an app that was still starting when its launcher gave up: it is waited for, 10 minutes, then closed like any other
     for (let i = 0; r.status !== 0 && ((i < 12 && /another window \((Rebase|Merge|Pull|Push|Commit)\)/i.test(r.out)) || (i < 60 && STARTING.test(r.out))); i++) { this.nap(10); r = go(); }
+    const answered = [];
     // a version that doesn't save by itself asks about the changes, and a commit that stopped short leaves its question or
     // warning up; they are test changes, put back from git next
-    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)/.test(r.out); i++) {
+    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)|(is asking: |another window \()[^)\r\n]*Crash Report/.test(r.out); i++) {
       const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", mpr], 300);
       if (d.status === 0) return `${r.out}\n${d.out}`;
       if (d.status !== 3) { r.out += `\n${d.out}`; break; }
-      this.log(`  closing: ${d.out.split("\n")[0]}`); r = go();
+      const did = d.out.split("\n")[0]; answered.push(did); this.log(`  closing: ${did}`); r = go();
     }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
-    return r.out;
+    return answered.length ? `${r.out} (first ${answered.join("; ")})` : r.out;
   }
 
   // ---- the other apps (parts/rare.mjs together) ----
