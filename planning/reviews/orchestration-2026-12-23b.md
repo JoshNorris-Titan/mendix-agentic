@@ -384,3 +384,8 @@ Changelog lines that change:
 - Branch `hands-off-rows` (worktree of that name): rows `handsOff: true` on all 16, tests, README, tested-limits, research notes, results index, draft changelog. **Merge only when both reruns pass.** Then copy the results into `version-runs/`.
 - Follow-ups filed: SPB-304 to SPB-311 (grouped).
 - Left after that: `prove-version` on 11.12.2 and 11.12.6 on the release code (SPB-257), a fresh agent follows `new-studio-pro-release.md` for 11.17.1 (SPB-262), whole suite, release, close tickets.
+
+### 2026-12-25 19:55Z: all 16 hands-off runs pass; merged eb56670e; last checks going
+- Reruns of 11.12.3 and 11.12.4 pass on e3b7265b. Results in `version-runs/`; rows on; fresh review of the rows: 9 findings, all fixed (ca832c31).
+- Running from `main-check` (eb56670e, don't touch): `prove-version` 11.12.2 and 11.12.6 (`scratchpad/final-prove/`), whole suite (`scratchpad/final-suite/`). SPB-262's agent follows the guide for 11.17.1 in its own worktree; it renames the old test app to `throwaway-11.17.1-before-262`.
+- Release-notes review running on `planning/drafts/changelog-next-release.md`.
