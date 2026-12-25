@@ -394,3 +394,7 @@ Changelog lines that change:
 (`version-runs/*-final.*`, SPB-257 criterion 4). Whole test suite on eb56670e: starter 24/24, tools 174/174, plugin 1783 of 1792 with
 2 fails, both speed limits (`nested-sign-in` 3000 elements 635 ms a look; `screen-demo-present` nodeProcesses 14 ticks); rerun alone queued.
 `convert-ui-search` still queued for the screen. Waiting on: SPB-303's agent (has the screen), SPB-262's agent (next).
+
+**2026-12-25, later.** The suite's two fails pass alone; `convert-ui-search` 31/31. Both agents reported; each branch is with a fresh reviewer:
+- SPB-262 `worktree-agent-a544a7de4be85ca02` (6 commits on eb56670e): guide followed on 11.17.1, final run 75 pass / 0 fail / 3 not possible. Merge whole; the net change to the row is its evidence text. Old test app kept as `throwaway-11.17.1-before-262` + `throwaway-11.17.1-remote.git-before-262` (its remote points at the new app's: don't push from it). Not redone: the silent install.
+- SPB-303 `worktree-agent-ae10977e39df3a421` (cb9b95be, d108c8fc, 0a4fc0c0 on f01e01ed): live on 11.17.0 both closes answer Save; forced stop with stand-ins only. A Studio Pro held open by another window is left alone, exit 1. Starter text changed too (goes in 3.1.2). Changelog fragment is in its report: revive and hands-off close answer Save; merge refusal gives the save command; server messages name the git sign-in.
