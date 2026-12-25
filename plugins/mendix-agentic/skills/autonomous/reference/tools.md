@@ -35,9 +35,10 @@ sees connection tools:
   gate check first, so an end racing a start still wins; if it can't make it, it says the approval is NOT ended and to
   make that file by hand (or delete `.claude/state/setup-approval.json`), then check that `status` says closed.
 
-Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
-studio-pro-box research) and 11.12.2 (on a copy of Titan Time); on another version, prove each
-before relying on it.
+Run them from the workspace root. On all 16 versions from 11.12.2 to 11.18.0 a run has opened the app, built, run it,
+tested, and committed and pushed through git. The rest (layouts, scheduled events, private values, JSON mappings,
+converting a flow, `commitVia: studio-pro`) wasn't part of those runs: `studio-pro-authoring/reference/tested-limits.md` says where each
+was tried. Where it names no run on your version, check the result before relying on it.
 
 - **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
   service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.

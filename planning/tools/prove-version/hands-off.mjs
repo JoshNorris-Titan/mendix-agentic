@@ -292,12 +292,29 @@ export function moved(dir) {
   const text = (c) => (typeof c === "string" ? c : (c ?? []).map((x) => x.text ?? "").join("\n"));
   return [...new Set(logs.flatMap((log) => (read(path.join(dir, log)) ?? "").split("\n").filter((l) => l.includes("MOVED: ")).flatMap((l) => { try { const m = JSON.parse(l), c = m.message?.content; return m.type === "user" && Array.isArray(c) ? c.filter((x) => x.type === "tool_result").flatMap((x) => text(x.content).match(/^MOVED: .*/gm) ?? []) : []; } catch { return []; } })))];
 }
+// the commands of a shell line or script: split where the shell would, not inside quotes or a comment (a heredoc's text isn't told apart)
+function commandsIn(text) {
+  const out = [""], t = text.replace(/[\\`]\r?\n/g, " "); let quote = null;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (quote) { if (c === quote) quote = null; out[out.length - 1] += c; continue; }
+    if (c === "#" && (i === 0 || /\s/.test(t[i - 1]))) { while (i + 1 < t.length && t[i + 1] !== "\n") i++; continue; }
+    if (c === '"' || c === "'") quote = c;
+    if (/[;\n|]/.test(c) || (c === "&" && t[i + 1] === "&")) { out.push(""); if (t[i + 1] === c) i++; continue; }
+    out[out.length - 1] += c;
+  }
+  return out;
+}
 // What the suite's test script printed for the new test: from the output of a command that ran it to see that test fail, never
 // from what a session wrote or from a command that only prints a file.
 export function ranRed(command) {
   const set = new Map([...command.matchAll(/(?:^|[\s;])\$?(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;"']+))/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4]]));
   const full = command.replace(/\$(?:\{(\w+)\}|(\w+))/g, (all, a, b) => set.get(a ?? b) ?? all);
-  return full.split(/\r?\n|;|&&|\|\|?/).some((x) => new RegExp(`^[\\s(&]*(?:time\\s+(?:-p\\s+)?)?(?:\\w+=\\S*\\s+)*node(?:\\.exe)?\\s+(?:"[^"]*[\\\\/]run-unit-tests\\.mjs"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s"']*run-unit-tests\\.mjs)\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`).test(x));
+  // what may stand before node: a block, a test, a setting, a timer, a capture
+  const before = "(?:[{(!&]\\s*|(?:if|env|command|time(?:\\s+-p)?|timeout(?:\\s+-\\S+)*\\s+\\d+\\w?)\\s+|\\w+=\"?\\$\\(\\s*|\\w+=(?:\"[^\"]*\"|'[^']*'|[^\\s\"']*)\\s+)*";
+  const node = "(?:\"(?:[^\"]*[\\\\/])?node(?:\\.exe)?\"|(?:[^\\s\"']*[\\\\/])?node(?:\\.exe)?)(?:\\s+--[\\w-]+(?:=\\S+)?)*\\s+", script = "(?:\"[^\"]*[\\\\/]run-unit-tests\\.mjs\"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s\"']*run-unit-tests\\.mjs)";
+  const run = new RegExp(`^\\s*${before}${node}${script}\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`);
+  return commandsIn(full).some((x) => run.test(x));
 }
 export function shownRed(dir) {
   let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")); } catch {}

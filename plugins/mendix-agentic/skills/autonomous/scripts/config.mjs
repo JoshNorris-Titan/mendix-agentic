@@ -16,7 +16,7 @@ import { mxPath } from "../../../lib/mx-path.mjs";
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 import { fact } from "../../../lib/studio-pro-versions.mjs";
 
-// Studio Pro versions every no-person route here has been proven on: "handsOff" in lib/studio-pro-versions.mjs.
+// Studio Pro versions a whole hands-off ticket has been proven on (reference/tools.md says what those runs covered): "handsOff" in lib/studio-pro-versions.mjs.
 // kickoff.ps1 and run.mjs refuse a hands-off run on any other until a project's onboarding proves it and its row says so.
 // this folder: the scripts that run as commands, and setup.mjs, which writes the "autonomous" block
 const HERE = path.dirname(fileURLToPath(import.meta.url));

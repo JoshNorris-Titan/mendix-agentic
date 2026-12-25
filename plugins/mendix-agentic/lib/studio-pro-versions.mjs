@@ -74,7 +74,7 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "retire",
     returnType: "string", position: "xy", retrieveRange: false,
     directCommit: false, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-260 (planning/reviews/version-runs/11.13.0-partial.md and 11.13.0-screen.md); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.13.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
+    evidence: "SPB-260 (planning/reviews/version-runs/11.13.0.md and 11.13.0-recheck.md); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.13.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
   },
   "11.14.0": {
     connection: "documents", errorCheck: "documents", savesWrites: false, sideBySide: true, accessRules: "full",
@@ -92,7 +92,7 @@ export const VERSIONS = {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
     directCommit: false, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-259 (planning/reviews/spb-259-evidence/11.16.0.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.0.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
   },
   "11.16.1": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
@@ -116,7 +116,7 @@ export const VERSIONS = {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,
     directCommit: true, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-258 (planning/reviews/version-runs/11.18.0.md; its commit and push went through the connection); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.18.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
+    evidence: "SPB-258 (planning/reviews/version-runs/11.18.0.md and 11.18.0-screen.md; its commit and push went through the connection); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.18.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
   },
 };
 
