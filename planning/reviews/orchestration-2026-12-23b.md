@@ -285,3 +285,6 @@ Changelog lines that change:
 - Starter, *Fixed*: "Installing the Unit Testing module goes by whether the connection has the install tool, not by the Studio Pro version."
 
 **Whole suite on 19ffd839 (SPB-258 convert back):** 1732 pass, 0 fail, 7 skipped (31 min while other work ran); planning/tools 143 of 143. The same on 34da5f44 (version rows) is queued: `scratchpad/main-rows-suite.log`, `main-rows-tools.log`, and the starter's.
+
+**Whole suite on 34da5f44 (version rows):** 1740 pass, 1 fail, 7 skipped; planning/tools 170 of 170; starter 24 of 24. The fail, `screen-demo-live.test.mjs`'s SPB-211 title card timing, came with a full rerun going at the same time and passed alone.
+**Full reruns, first find:** `session/paid` failed on 11.18.0 and 11.17.1. The proof was out of date, not the suite: since SPB-293 the first clean answer after an open clears nothing and the hook says to ask again (or save first), and the proof asked once. Fixed in 21747c09 (planning/tools only; the suite's code is the same as in 34da5f44). 11.18.0, 11.17.1 and 11.16.1 started before it, so their `session` part runs again and lands, with their screen half, in `<v>-partial`.
