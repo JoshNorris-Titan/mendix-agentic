@@ -384,3 +384,17 @@ Changelog lines that change:
 - Branch `hands-off-rows` (worktree of that name): rows `handsOff: true` on all 16, tests, README, tested-limits, research notes, results index, draft changelog. **Merge only when both reruns pass.** Then copy the results into `version-runs/`.
 - Follow-ups filed: SPB-304 to SPB-311 (grouped).
 - Left after that: `prove-version` on 11.12.2 and 11.12.6 on the release code (SPB-257), a fresh agent follows `new-studio-pro-release.md` for 11.17.1 (SPB-262), whole suite, release, close tickets.
+
+### 2026-12-25 19:55Z: all 16 hands-off runs pass; merged eb56670e; last checks going
+- Reruns of 11.12.3 and 11.12.4 pass on e3b7265b. Results in `version-runs/`; rows on; fresh review of the rows: 9 findings, all fixed (ca832c31).
+- Running from `main-check` (eb56670e, don't touch): `prove-version` 11.12.2 and 11.12.6 (`scratchpad/final-prove/`), whole suite (`scratchpad/final-suite/`). SPB-262's agent follows the guide for 11.17.1 in its own worktree; it renames the old test app to `throwaway-11.17.1-before-262`.
+- Release-notes review running on `planning/drafts/changelog-next-release.md`.
+
+**2026-12-25 21:20Z.** Whole version checks on eb56670e: 11.12.2 67 pass / 0 fail / 11 not possible, 11.12.6 70 / 0 / 8
+(`version-runs/*-final.*`, SPB-257 criterion 4). Whole test suite on eb56670e: starter 24/24, tools 174/174, plugin 1783 of 1792 with
+2 fails, both speed limits (`nested-sign-in` 3000 elements 635 ms a look; `screen-demo-present` nodeProcesses 14 ticks); rerun alone queued.
+`convert-ui-search` still queued for the screen. Waiting on: SPB-303's agent (has the screen), SPB-262's agent (next).
+
+**2026-12-25, later.** The suite's two fails pass alone; `convert-ui-search` 31/31. Both agents reported; each branch is with a fresh reviewer:
+- SPB-262 `worktree-agent-a544a7de4be85ca02` (6 commits on eb56670e): guide followed on 11.17.1, final run 75 pass / 0 fail / 3 not possible. Merge whole; the net change to the row is its evidence text. Old test app kept as `throwaway-11.17.1-before-262` + `throwaway-11.17.1-remote.git-before-262` (its remote points at the new app's: don't push from it). Not redone: the silent install.
+- SPB-303 `worktree-agent-ae10977e39df3a421` (cb9b95be, d108c8fc, 0a4fc0c0 on f01e01ed): live on 11.17.0 both closes answer Save; forced stop with stand-ins only. A Studio Pro held open by another window is left alone, exit 1. Starter text changed too (goes in 3.1.2). Changelog fragment is in its report: revive and hands-off close answer Save; merge refusal gives the save command; server messages name the git sign-in.

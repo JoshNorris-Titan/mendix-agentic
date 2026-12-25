@@ -2,7 +2,7 @@
 id: SPB-303
 title: Closing a Studio Pro that only asks to save is a forced stop in revive.mjs
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: SPB-253
 estimate: 
