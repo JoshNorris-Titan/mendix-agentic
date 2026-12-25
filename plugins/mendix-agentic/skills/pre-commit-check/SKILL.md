@@ -47,10 +47,10 @@ fixes are in; a test written for logic the review is about to change is wasted.
 
 ## Rules
 
-- **This check never commits.** On 11.12.6, 11.15.0, 11.17.0 and 11.18.0 the change is already saved. Once the check is clean,
+- **This check never commits.** On 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0 the change is already saved. Once the check is clean,
   the commit and push go through the `version-control` skill (`vc.mjs`, no ask needed; a hands-off run:
   `commit.mjs`), never plain `git add`, `commit` or `push` on the checkout by hand.
-- **Where writes aren't known to save themselves (11.12.2, and any version the suite isn't proven on), the checks
+- **Where writes aren't known to save themselves (11.12.2 to 11.12.4, 11.13.0, 11.14.0, and any version the suite isn't proven on), the checks
   that read disk need a save first.** A change made over the connection may stay in Studio Pro until then. Save it
   yourself before step 0's disk read and step L (`save-app.ps1`, `reference/change-set-and-tests.md`), never asking
   Josh; if the save can't be confirmed, report each of them as **NOT RUN: waiting for a save**, never
@@ -70,7 +70,7 @@ fixes are in; a test written for logic the review is about to change is wasted.
 ## L. Lint and the project's own checks
 
 One script runs what stops a commit, in order: lint when `lint.enabled`, then each of the project's
-`preCommit.checks`. It reads the saved model, so on 11.12 it needs the save first.
+`preCommit.checks`. It reads the saved model, so where writes don't save themselves it needs the save first.
 
 ```
 node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/project-checks.mjs" [--base <commit>]
@@ -115,7 +115,7 @@ if the Release Manager has already given it, point at that one).
 
 ## Running the tests
 
-Not on a project with `tests.unit: false`. The app must be running with the change in it (on 11.15 and 11.17 it is saved, so a run picks it up):
+Not on a project with `tests.unit: false`. The app must be running with the change in it (once it is saved, a run picks it up):
 `execute_handler` → `mendix_app` where `allowRunApp` allows, then
 
 ```

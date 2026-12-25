@@ -12,7 +12,7 @@
 //            (an array of ped_update_document arguments: send them in order, one call each,
 //            re-reading before the first). Without --out both are printed.
 // --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
-//            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055); and positions: relativeMiddlePoint
+//            return type's shape: an object or a string, by the version's returnType (SPB-055); and positions: relativeMiddlePoint
 //            on 11.12.2 and 11.12.6, x and y on 11.15.0 (SPB-056, SPB-134). A version with no row in
 //            lib/studio-pro-versions.mjs is asked whether it takes scripts; if not, it is refused, exit 2, and
 //            --version with a proven one builds that one's shape. On 11.12.2 a retrieve with a range

@@ -2,14 +2,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { execFileSync, spawn } from "node:child_process";
-import { EXPLAINED, explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow } from "./prove-version/core.mjs";
-import { clearGitLocks, gitLocks, holders, refusal, Session } from "./prove-version/session.mjs";
+import { pathToFileURL } from "node:url";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { EXPLAINED, explain, noticed, NotPossible, NotRun, count, report, runPart, settled, suggestRow, withWarnings } from "./prove-version/core.mjs";
+import { clearGitLocks, COPIES, gitLocks, holders, processes, refusal, Session, SUITE, TOOLS } from "./prove-version/session.mjs";
 import { Writer } from "./prove-version/writer.mjs";
 import { writes } from "./prove-version/parts/everyday.mjs";
-import { design, session } from "./prove-version/parts/rare.mjs";
+import { design, session, together } from "./prove-version/parts/rare.mjs";
+import { sharing } from "./prove-version/parts/screen.mjs";
+import { fact, VERSIONS } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { PARTS } from "./prove-version/parts.mjs";
 
 const part = (checks, run) => ({ id: "p", title: "P", checks: Object.fromEntries(checks.map((c) => [c, c])), run });
@@ -149,4 +153,265 @@ test("a layout passes only with exactly one placeholder Main, and a refused type
   const Main = { $Type: "Pages$Placeholder", name: "Main" };
   assert.equal(await layout([Main]), "pass"); assert.equal(await layout([]), "fail"); assert.equal(await layout([Main, Main]), "fail"); assert.equal(await layout([{ ...Main, name: "Other" }]), "fail");
   assert.equal(await layout([], "ERROR: 'x': Document type 'Pages$Layout' cannot be created."), "not possible"); assert.equal(await layout([], "ERROR: 'x': Validation errors in form {path: message}: {}"), "fail");
+});
+
+// ---- two apps at once (SPB-260, SPB-261): a stand-in session; what opens is what the suite's launcher was asked to open ----
+const REFUSED = (port) => ({ status: 1, out: `== c\n  REFUSE  port ${port} is already listening (pid 4, Windows' HTTP listener). Close what holds it first\nNot launching c (1 reason(s) above).` });
+const pair = (o = {}) => { const docs = { a: "", b: "" }, said = [];
+  return Object.assign(Object.create(Session.prototype), { faked: 0, version: "11.16.0", app: "a", port: 1, dir: "C:\\x\\a", ws: "C:\\ws", mpr: "C:\\x\\a\\Throwaway.mpr", entry: { modelPort: 1000 }, docs, said,
+    makeOthers() { return this.others; }, dropOthers() { said.push("dropped"); }, portNow: () => 301, heldOpen: (x) => x.app === "a-b",
+    openAsProject(x) { said.push(`open ${x.app}`); return x.app === "a-b" ? { status: 0, out: "Open." } : REFUSED(x.port); }, whichApp: () => ({ status: 0, out: "== a\nPROVEN" }),
+    async textIn(x) { const d = docs[x.app === "a" ? "a" : "b"]; return { model: d, connection: d }; }, close: (x) => { said.push(`close ${x ?? "a"}`); return `closed: ${x ?? "a"} (Studio Pro pid 5); lock present: False`; }, async connect() {}, async call() { return "MyFirstModule"; } }, o); };
+const twoApps = async (t, s) => { t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const going = runPart(together, { s, w: { documentation: async (_, __, text) => { s.docs.a = text; await s.wrote?.(text); } } }).finally(() => { done = true; });
+  while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); } t.mock.timers.reset(); return going; };
+const results = (p) => Object.fromEntries(Object.entries(p.checks).map(([k, c]) => [k, c.result]));
+test("two apps: opened by the suite's launcher from a workspace each, a third on the first's port refused, then the fact is learnt", async (t) => {
+  const s = pair(), p = await twoApps(t, s);
+  assert.deepEqual(results(p), { beside: "pass", own: "pass", taken: "pass", after: "pass", first: "pass" }, JSON.stringify(p.checks)); assert.deepEqual(p.facts, { sideBySide: true });
+  assert.deepEqual(s.said, ["open a-b", "open a-c", "close a-b", "open a-b", "close a", "dropped"]); assert.equal(s.third.port, s.port); assert.notEqual(s.second.port, s.port); assert.match(p.checks.taken.said, /port 1 is already listening/);
+});
+test("two apps: one on the other's port, by its text or by which-app, is the answer no", async (t) => {
+  for (const o of [{ wrote(text) { this.docs.b = text; } }, { whichApp: () => ({ status: 1, out: "WRONG APP: do not write" }) }]) {
+    const p = await twoApps(t, pair(o)); assert.equal(p.checks.own.result, "fail"); assert.deepEqual(p.facts, { sideBySide: false }); assert.deepEqual([p.checks.taken.result, p.checks.after.result, p.checks.first.result], ["not run", "not run", "not run"]);
+  }
+  // it couldn't tell, or broke off with the same exit code as a wrong app: nothing is learnt
+  for (const r of [{ status: 2, out: "NOT PROVEN" }, { status: 1, out: "Error: EBUSY\n    at Object.readFileSync" }]) { const p = await twoApps(t, pair({ whichApp: () => r })); assert.equal(p.checks.own.result, "not run"); assert.deepEqual(p.facts, {}); }
+});
+test("two apps: the taken port fails when the app opens, is refused for something else, moves the setting, or leaves an app not itself", async (t) => {
+  const third = (r) => ({ openAsProject: (x) => (x.app === "a-b" ? { status: 0, out: "" } : r) });
+  let n = 0, asked = 0;   // moved: from the second app's port to the one the refused app names, which only that launch would write
+  for (const [o, why] of [[third({ status: 0, out: "Open." }), /it was opened though port 1 is a's/], [third({ status: 1, out: "  REFUSE  only 1.0 GB of memory is free" }), /wasn't refused over its port/], [third(REFUSED(99)), /wasn't refused over its port/],
+    [{ heldOpen: () => true }, /is open all the same/], [{ portNow: () => (n++ ? 1 : 301) }, /changed Studio Pro's port setting/], [{ whichApp: () => (++asked > 2 ? { status: 1, out: "WRONG APP" } : { status: 0, out: "PROVEN" }) }, /WRONG APP/]]) {
+    const p = await twoApps(t, pair(o)); assert.equal(p.checks.taken.result, "fail", String(why)); assert.match(p.checks.taken.said, why); assert.notEqual(p.facts.sideBySide, true); assert.equal(p.checks.after.result, "pass");
+  }
+});
+test("two apps: too little memory, or no answer in time, is not run; a port that turned out another's is no", async (t) => {
+  const said = async (out) => { const p = await twoApps(t, pair({ openAsProject: () => ({ status: 1, out }) })); return [p.checks.beside.result, p.facts]; };
+  assert.deepEqual(await said("  free RAM:   1.0 GB (needs 1.5 GB)\n  REFUSE  only 1.0 GB of memory is free and a launch needs 1.5 GB."), ["not run", {}]);
+  assert.deepEqual(await said("Studio Pro is open but its MCP server on 301 didn't answer with the app open."), ["not run", {}]);
+  assert.deepEqual(await said("Timed out after 600 s (lock wait 10 min): a-b's .mpr.lock wasn't rewritten"), ["not run", {}]);
+  assert.deepEqual(await said("waiting: another launch of Studio Pro 11.16.0 is setting its portspawnSync powershell ETIMEDOUT"), ["not run", {}]);
+  const third = await twoApps(t, pair({ openAsProject: (x) => (x.app === "a-b" ? { status: 0, out: "" } : { status: null, out: "spawnSync powershell ETIMEDOUT" }) })); assert.equal(third.checks.taken.result, "not run"); assert.deepEqual(third.facts, {});
+  assert.deepEqual(await said("WRONG: port 301 isn't served by the Studio Pro that opened a-b (pid 5)"), ["not possible", { sideBySide: false }]);
+  assert.deepEqual(await said("  free RAM:   9.0 GB (needs 1.5 GB)\n  REFUSE  something else"), ["fail", {}]);
+});
+test("two apps: a launcher or a which-app that says it worked and did nothing is a fail, and is noticed", async (t) => {
+  const broken = { status: 0, out: "done (broken on purpose: nothing was run)" };
+  const a = await twoApps(t, pair({ heldOpen: () => false, openAsProject() { this.faked++; return broken; } })); assert.equal(a.checks.beside.result, "fail"); assert.match(a.checks.beside.said, /no Studio Pro has a-b open/); assert.deepEqual(noticed(run(a)).failed, ["together/beside"]);
+  const b = await twoApps(t, pair({ whichApp() { this.faked++; return broken; } })); assert.equal(b.checks.own.result, "fail"); assert.match(b.checks.own.said, /without saying PROVEN/); assert.deepEqual(noticed(run(b)), { failed: ["together/own"], passed: [] }); assert.deepEqual([a.facts, b.facts], [{}, {}]);
+});
+test("two apps: another Studio Pro of the version writing its own port meanwhile isn't the refused launch's doing", async (t) => {
+  let n = 0; const p = await twoApps(t, pair({ portNow: () => (n++ ? 7782 : 301) }));
+  assert.equal(p.checks.taken.result, "pass"); assert.match(p.checks.taken.said, /went from 301 to 7782 meanwhile, which isn't a-c's port/); assert.deepEqual(p.facts, { sideBySide: true });
+});
+test("two apps: one found gone when it is closed is a fail, not a close; so is a second that goes, or can't tell itself, once the first is closed", async (t) => {
+  const GONE = "not open: a-b (the lock names pid 5, which isn't a running Studio Pro; the file is left as it is) (first closed the Crash Report box, unsent)";
+  const NOT = "closing: a\nNOT closed: Studio Pro pid 5 already shows another window (Crash Report); answer it\nnot open: a";
+  for (const [said, app, id] of [[GONE, "a-b", "after"], [NOT, "a-b", "after"], [GONE, undefined, "first"]]) {
+    const p = await twoApps(t, pair({ close: (x) => (x === app ? said : `closed: ${x}`) })); assert.equal(p.checks[id].result, "fail"); assert.match(p.checks[id].said, /wasn't closed, it was gone already/); assert.deepEqual(p.facts, {});
+  }
+  // a version that asks about unsaved changes: closed by Discard, which is a close all the same
+  const kept = await twoApps(t, pair({ close: () => "closing: a\nNOT closed: Studio Pro pid 5 is asking: Question\ndiscarded and closed: Studio Pro pid 5" })); assert.deepEqual([kept.checks.after.result, kept.checks.first.result], ["pass", "pass"]);
+  // with the first closed: the second went too, shows the first's change, or its port answers as another app
+  const later = (o) => pair({ off: false, close(x) { if (x === undefined) { this.off = true; this.then?.(); } return `closed: ${x ?? "a"}`; }, ...o });
+  for (const [o, why, facts] of [[{ heldOpen(x) { return x.app === "a-b" && !this.off; } }, /went with it/, {}], [{ then() { this.docs.b = this.docs.a; } }, /reads the first's change/, { sideBySide: false }],
+    [{ whichApp() { return this.off ? { status: 1, out: "WRONG APP" } : { status: 0, out: "PROVEN" }; } }, /WRONG APP/, { sideBySide: false }]]) {
+    const s = later(o), p = await twoApps(t, s); assert.equal(p.checks.after.result, "pass"); assert.equal(p.checks.first.result, "fail", String(why)); assert.match(p.checks.first.said, why); assert.deepEqual(p.facts, facts);
+  }
+  let n = 0; const slow = await twoApps(t, pair({ openAsProject: (x) => (x.app === "a-c" ? REFUSED(x.port) : n++ ? { status: 1, out: "only 1.0 GB of memory is free" } : { status: 0, out: "" }) })); assert.equal(slow.checks.first.result, "not run"); assert.deepEqual(slow.facts, {});
+});
+test("the first app closed on purpose isn't a crash; gone any other time it is, and opening it again ends the exception", async (t) => {
+  let open = true; const s = ofB(t, { isOpen: () => open, ps: () => ({ status: 0, out: "closed: a" }), launch: async () => ({ status: 0, out: "" }), async connect() {} });
+  assert.equal(s.gone(), false); open = false; assert.equal(s.gone(), true); open = true; s.aside(); open = false; assert.equal(s.gone(), false);
+  const r = await runPart(part(["x", "y"], async (_, check) => { await check("x", async () => { throw new Error("the second went"); }); await check("y", async () => {}); }), { s, gone: () => s.gone() }); assert.deepEqual([r.checks.x.result, r.checks.y.result], ["fail", "pass"]);
+  s.app = "throwaway-0.0.0"; await s.open().catch(() => {}); assert.equal(s.meant ?? false, false); assert.equal(s.gone(), true);
+});
+const tmpWs = (t) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), "prove-two-")); t.after(() => fs.rmSync(d, { recursive: true, force: true })); return d; };
+test("the suite's launcher as shipped on a proven version; elsewhere a copy whose table alone says yes for that version", async (t) => {
+  const s = pair({ ws: tmpWs(t) }); assert.equal(fact("11.16.0", "sideBySide"), true); assert.equal(s.besideSuite(), SUITE);
+  const rel = "lib/studio-pro-versions.mjs", table = (at, k) => import(`${pathToFileURL(path.join(at, rel)).href}?${k}`);
+  // whatever the rows say one day: a no, a "not known" and a version with no row each become yes, for that one fact only
+  const with_ = (name, value) => Object.keys(VERSIONS).find((v) => VERSIONS[v][name] === value);
+  for (const [v, name] of [[with_("directCommit", false), "directCommit"], [with_("moduleUpdate", null), "moduleUpdate"], ["11.99.0", "sideBySide"]]) {
+    s.version = v; const at = path.join(s.ws, `turned-${v}`); fs.cpSync(path.join(SUITE, "lib"), path.join(at, "lib"), { recursive: true }); s.turnOn(at, name);
+    const now = await table(at, v); assert.equal(now.fact(v, name), true); for (const x of Object.keys(VERSIONS)) assert.deepEqual(now.VERSIONS[x], x === v ? { ...VERSIONS[x], [name]: true } : VERSIONS[x], x);
+  }
+  for (const v of ["11.99.0"]) {
+    s.version = v; const at = s.besideSuite(); assert.notEqual(at, SUITE);
+    assert.equal((await table(at, "beside")).fact(v, "sideBySide"), true);
+    const files = (d) => fs.readdirSync(d, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => path.relative(d, path.join(e.parentPath, e.name))).sort();
+    assert.deepEqual(files(at), files(SUITE)); for (const f of files(at)) if (f !== path.normalize(rel)) assert.ok(fs.readFileSync(path.join(at, f)).equals(fs.readFileSync(path.join(SUITE, f))), f);
+  }
+});
+test("commit over the connection: the suite's own route, from a copy whose table lets the version take it, with the Sign In box declined", async (t) => {
+  const s = pair({ ws: tmpWs(t), version: "11.99.0" }), at = s.vcSuite({ direct: true }), now = await import(pathToFileURL(path.join(at, "lib/studio-pro-versions.mjs")).href);
+  assert.equal(now.fact("11.99.0", "directCommit"), true); assert.match(fs.readFileSync(path.join(at, "skills/autonomous/scripts/ui.ps1"), "utf8"), /declined a Sign In box/);
+  const plain = s.vcSuite(); assert.notEqual(plain, at); assert.ok(fs.readFileSync(path.join(plain, "lib/studio-pro-versions.mjs")).equals(fs.readFileSync(path.join(SUITE, "lib/studio-pro-versions.mjs"))), "every other step runs on the table as it ships");
+  for (const c of COPIES) assert.ok(s.suites(path.join(s.ws, c, "x.mjs")), `--break doesn't reach ${c}`);
+});
+// a stand-in vc.mjs: commits for real in a small repository, and says what it is told to
+const direct = async (t, o = {}) => {
+  const home = tmpWs(t), dir = path.join(home, "app"), remote = path.join(home, "remote.git"), git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", stdio: "pipe" }).trim(), asked = [];
+  execFileSync("git", ["init", "-q", "--bare", "-b", "main", remote]); execFileSync("git", ["init", "-q", "-b", "main", dir]); git("config", "user.name", "t"); git("config", "user.email", "t@example.invalid"); git("remote", "add", "origin", remote); fs.writeFileSync(path.join(dir, "a.mxunit"), "0"); git("add", "."); git("commit", "-qm", "x"); git("push", "-q", "-u", "origin", "main");
+  const made = () => { fs.writeFileSync(path.join(dir, "a.mxunit"), "1"); git("commit", "-qam", o.title ?? "Proof commit with no window"); git("notes", "--ref=mx_metadata", "add", "-m", "{}", "HEAD"); git("push", "-q", "origin", "main"); };
+  const s = pair({ dir, remote, ws: home, version: "11.17.1", names: ["execute_handler"], git, watch: () => () => 0, vcSuite: (x) => { asked.push(x); return path.join(home, "suite"); },
+    raw: async () => ({ text: JSON.stringify({ handlers: (o.has ?? ["vc_commit", "vc_push"]).map((name) => ({ name })) }) }), node: (f) => { if (/guard-vc/.test(f)) return { status: 0, out: "" }; if (o.lands !== false) made(); return { status: 0, out: "committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)\ncommitted 1 on main; pushed", ...o.vc }; } });
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const going = runPart({ ...sharing, checks: { direct: "d" }, run: (c, check) => sharing.run(c, async (i, fn) => (i === "direct" ? check(i, fn) : undefined)) }, { s, w: { documentation: async () => {} } }).finally(() => { done = true; });
+  while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); } t.mock.timers.reset(); const p = await going; return { p, c: p.checks.direct, asked };
+};
+const learnt = (p) => suggestRow({ version: "11.17.1", parts: { p } }).row.directCommit;
+test("commit over the connection is a yes only when the suite's own commit went that way and arrived", async (t) => {
+  const yes = await direct(t); assert.equal(yes.c.result, "pass", yes.c.said); assert.equal(learnt(yes.p), true); assert.deepEqual(yes.asked, [{ direct: true }]);
+  const other = await direct(t, { vc: { out: "committed through Studio Pro's window\ncommitted 1 on main; pushed" } }); assert.equal(other.c.result, "fail"); assert.match(other.c.said, /didn't commit and push over the connection/); assert.equal(learnt(other.p), null);
+  const said = await direct(t, { lands: false }); assert.equal(said.c.result, "fail"); assert.match(said.c.said, /there is no commit/); assert.equal(learnt(said.p), null);
+  const late = await direct(t, { lands: false, vc: { status: 1, out: "REFUSED: Studio Pro's commit over its connection didn't finish (Request timed out)" } }); assert.equal(late.c.result, "not run"); assert.equal(learnt(late.p), null);
+  const none = await direct(t, { has: [] }); assert.equal(none.c.result, "pass"); assert.equal(learnt(none.p), false); assert.deepEqual(none.asked, []);
+});
+// Claude's own route: the suite's real guard is stood in for by its words; the calls commit and push for real in a small repository
+const route = async (t, o = {}) => {
+  const home = tmpWs(t), dir = path.join(home, "app"), remote = path.join(home, "remote.git"), git = (...a) => execFileSync("git", ["-C", dir, ...a], { encoding: "utf8", stdio: "pipe" }).trim(), asked = [];
+  execFileSync("git", ["init", "-q", "--bare", "-b", "main", remote]); execFileSync("git", ["init", "-q", "-b", "main", dir]); git("config", "user.name", "t"); git("config", "user.email", "t@example.invalid"); git("remote", "add", "origin", remote); fs.writeFileSync(path.join(dir, "a.mxunit"), "0"); git("add", "."); git("commit", "-qm", "x"); git("push", "-q", "-u", "origin", "main");
+  const s = pair({ dir, remote, ws: home, version: o.version ?? "11.17.1", names: ["execute_handler"], git, watch: () => () => o.boxes ?? 0,
+    node(f, _, { input }) { const e = JSON.parse(input), n = path.basename(f, ".mjs"), name = e.tool_input.name; asked.push(`${n} ${name}`); assert.equal(e.agent_id, undefined);
+      const said = n === "guard-handlers" ? (o.guard?.[name] ?? `guard-handlers: the ${name} on main passed the suite's checks.`) : (o.after?.[name] ?? (e.hook_event_name === "PostToolUseFailure" ? "after-vc: didn't answer in time" : name === "vc_commit" ? `after-vc: committed ${git("rev-parse", "HEAD").slice(0, 10)} on main` : "after-vc: pushed: the server's main is level")); return { status: 0, out: said }; },
+    async raw(tool, { name, payload }) { asked.push(`${tool} ${name}`); if (o.fails?.[name]) throw new Error(o.fails[name]); if (o.idle === name) return { text: "Committed successfully. Push succeeded.", error: false };
+      if (name === "vc_commit") { fs.writeFileSync(path.join(dir, "a.mxunit"), "1"); git("commit", "-qam", payload.message); git("notes", "--ref=mx_metadata", "add", "-m", "{}", "HEAD"); return { text: "Committed successfully.", error: false }; }
+      git("push", "-q", "origin", "main"); return { text: "Push succeeded.", error: false }; } });
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const going = runPart({ ...sharing, checks: { route: "r" }, run: (c, check) => sharing.run(c, async (i, fn) => (i === "route" ? check(i, fn) : undefined)) }, { s, w: { documentation: async () => {} } }).finally(() => { done = true; });
+  while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); } t.mock.timers.reset(); return { c: (await going).checks.route, asked };
+};
+test("Claude's own commit and push: the guard is asked before each, the hook after each, and git has the last word", async (t) => {
+  const ok = await route(t, { boxes: 4 }); assert.equal(ok.c.result, "pass", ok.c.said); assert.match(ok.c.said, /4 Sign In box\(es\) declined/);
+  assert.deepEqual(ok.asked, ["guard-handlers vc_commit", "execute_handler vc_commit", "after-vc vc_commit", "guard-handlers vc_push", "execute_handler vc_push", "after-vc vc_push"]);
+  // refused, or answered with nothing said: the call is never made
+  for (const [name, said, why] of [["vc_commit", '{"permissionDecision":"deny"} BLOCKED: x', /the guard refused vc_commit/], ["vc_commit", "", /didn't say it checked vc_commit/], ["vc_push", '"deny" nothing to push', /the guard refused vc_push/]]) {
+    const r = await route(t, { guard: { [name]: said } }); assert.equal(r.c.result, "fail"); assert.match(r.c.said, why); assert.ok(!r.asked.includes(`execute_handler ${name}`));
+  }
+  // no answer in time is no result, and nothing is sent after it
+  const late = await route(t, { boxes: 1, fails: { vc_commit: "execute_handler: Request timed out" } }); assert.equal(late.c.result, "not run"); assert.match(late.c.said, /1 Sign In box\(es\) declined/); assert.ok(!late.asked.includes("guard-handlers vc_push"));
+  assert.equal((await route(t, { fails: { vc_push: "execute_handler: no such handler" } })).c.result, "fail");
+  // it says so and it isn't so, or the hook after it doesn't agree
+  const words = await route(t, { idle: "vc_commit" }); assert.equal(words.c.result, "fail"); assert.match(words.c.said, /there is no commit/);
+  const unsent = await route(t, { idle: "vc_push" }); assert.equal(unsent.c.result, "fail"); assert.match(unsent.c.said, /the server doesn't have it/);
+  assert.equal((await route(t, { after: { vc_push: "after-vc: NOT pushed: the server's main is x" } })).c.result, "fail");
+  // where the table doesn't say yes, nothing is asked or sent, and it is no fail
+  const no = await route(t, { version: "11.16.0" }); assert.equal(fact("11.16.0", "directCommit"), false); assert.equal(no.c.result, "not possible"); assert.deepEqual(no.asked, []);
+});
+test("the words the route check looks for are the suite's own hooks'", () => {
+  const src = (f) => fs.readFileSync(path.join(SUITE, f), "utf8");
+  assert.match(src("hooks/guard-handlers.mjs"), /passed the suite's checks/); assert.match(src("hooks/after-vc.mjs"), /additionalContext: `after-vc: \$\{r\.text\}`/);
+  assert.match(src("lib/direct-vc.mjs"), /text: `committed \$/); assert.match(src("lib/direct-vc.mjs"), /text: `pushed: the server's/);
+});
+test("the bare calls landing, as runs before SPB-261 recorded, teaches nothing about the suite's own route", () => {
+  assert.equal(suggestRow({ version: "11.19.0", parts: { sharing: { facts: { directCommit: true } } } }).row.directCommit, null);
+  assert.deepEqual(suggestRow({ version: "11.16.0", parts: { sharing: { facts: { directCommit: true } } } }).differs, []);
+  assert.equal(suggestRow({ version: "11.19.0", parts: { sharing: { facts: { directCommit: false } } } }).row.directCommit, false);
+});
+// The real launcher, on a version that isn't installed, so it can start nothing whatever else it says
+test("the suite's launcher really refuses a workspace whose port is taken, in the words the check looks for", { skip: process.platform !== "win32", timeout: 120000 }, async (t) => {
+  const ws = tmpWs(t), server = http.createServer(); await new Promise((r) => server.listen(0, "127.0.0.1", r)); t.after(() => server.close());
+  const s = pair({ ws, version: "11.99.0", dir: path.join(ws, "app"), port: server.address().port, env: { ...process.env, CLAUDE_PROJECT_DIR: ws, MENDIX_WORKSPACE: ws }, warnings: [], log() {} }), c = s.third;
+  fs.mkdirSync(c.dir, { recursive: true }); fs.writeFileSync(c.mpr, ""); s.workspaceFor(c);
+  const r = await Session.prototype.openAsProject.call(s, c);
+  assert.notEqual(r.status, 0); assert.match(r.out, new RegExp(`REFUSE\\s+port ${c.port} is already listening`), r.out); assert.match(r.out, /11\.99\.0 isn't installed/); assert.match(r.out, new RegExp(`mcp port:\\s+${c.port}`));
+});
+test("the copies are made with a workspace each, and taken away again with their remotes", async (t) => {
+  const home = tmpWs(t), dir = path.join(home, "throwaway-11.16.0"), git = (...a) => execFileSync("git", a, { stdio: "pipe" });
+  git("init", "-q", "-b", "main", dir); fs.writeFileSync(path.join(dir, "Throwaway.mpr"), "x"); git("-C", dir, "add", "."); git("-C", dir, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"); git("-C", dir, "update-ref", "refs/notes/mx_metadata", "HEAD"); git("clone", "-q", "--mirror", dir, `${dir}-remote.git`);
+  const s = Object.assign(Object.create(Session.prototype), { version: "11.16.0", app: "throwaway-11.16.0", dir, remote: `${dir}-remote.git`, mpr: path.join(dir, "Throwaway.mpr"), port: 7000, entry: { modelPort: 8000 }, ws: path.join(home, "ws"), closed: [], close(a) { this.closed.push(a); } });
+  fs.mkdirSync(s.ws); const [b, c] = s.makeOthers();
+  const set = (o) => JSON.parse(fs.readFileSync(path.join(o.ws, ".claude/mendix-project.json"), "utf8"));
+  assert.deepEqual([set(b).mcpPort, set(c).mcpPort], [7300, 7000]); assert.equal(set(b).checkout, b.dir); assert.ok(fs.existsSync(b.mpr) && fs.existsSync(c.mpr)); assert.equal(set(b).autonomous.app, b.app);
+  assert.throws(() => s.makeOthers(), /already there/); s.dropOthers(); assert.deepEqual(s.closed, [b.app, c.app]);
+  for (const o of [b, c]) for (const p of [o.dir, o.remote, o.ws, o.config]) assert.equal(fs.existsSync(p), false, p); assert.ok(fs.existsSync(s.mpr) && fs.existsSync(s.remote));
+});
+
+// ---- what those parts stand on: asked of the right app, by its own lock, port and workspace ----
+const ofB = (t, o = {}) => { const ws = tmpWs(t); return Object.assign(Object.create(Session.prototype), { faked: 0, version: "11.16.0", app: "throwaway-11.16.0", dir: path.join(ws, "throwaway-11.16.0"), mpr: path.join(ws, "throwaway-11.16.0", "Throwaway.mpr"), port: 7000, entry: { modelPort: 8000 }, ws, env: {}, warnings: [], log() {}, nap() {} }, o); };
+const lockOf = (o, pid) => { fs.mkdirSync(path.dirname(o.mpr), { recursive: true }); fs.writeFileSync(`${o.mpr}.lock`, JSON.stringify({ ProcessId: pid })); return `${o.mpr}.lock`; };
+test("a document's text is read both ways in: from the app's model service and over its connection", async (t) => {
+  const s = ofB(t), b = s.second, name = "MyFirstModule.SUB_Order_Target", listen = async (answer) => { const x = http.createServer(async (q, r) => { let body = ""; for await (const c of q) body += c; r.setHeader("content-type", "application/json"); r.end(JSON.stringify(answer(q, body && JSON.parse(body)) ?? {})); }); await new Promise((r) => x.listen(0, r)); t.after(() => { x.closeAllConnections(); x.close(); }); return x.address().port; };
+  const model = await listen((q) => (q.url.includes("by-id") ? { $ID: "1", documentation: "in the model" } : [{ $ID: "1", $QualifiedName: name }]));
+  const connection = await listen((_, m) => ({ jsonrpc: "2.0", id: m.id, result: m.method === "tools/list" ? { tools: [{ name: "ped_read_document" }] } : m.method === "tools/call" ? { content: [{ type: "text", text: JSON.stringify({ results: [{ result: { documentation: "over the connection" } }] }) }] } : {} }));
+  const was = process.env.LOCALAPPDATA; t.after(() => { if (was === undefined) delete process.env.LOCALAPPDATA; else process.env.LOCALAPPDATA = was; }); process.env.LOCALAPPDATA = s.ws;
+  fs.mkdirSync(path.join(s.ws, "mendix-agentic")); fs.writeFileSync(path.join(s.ws, "mendix-agentic", `${b.app}.model-token`), `${model} secret`);
+  assert.deepEqual(await s.textIn({ ...b, port: connection }, "Microflows$Microflow", name), { model: "in the model", connection: "over the connection" });
+});
+test("which app is on a port is asked from that app's own workspace", (t) => {
+  const s = ofB(t, { node: (file, args, o) => ({ file, args, ...o }) });
+  for (const o of [s.first, s.second]) { const r = s.whichApp(o); assert.match(r.file, /which-app\.mjs$/); assert.deepEqual([r.cwd, r.env.CLAUDE_PROJECT_DIR, r.env.MENDIX_WORKSPACE], [o.ws, o.ws, o.ws], o.app); }
+  assert.notEqual(s.first.ws, s.second.ws);
+});
+test("an app counts as open by its own lock, when a Studio Pro really holds it", (t) => {
+  const s = ofB(t), look = processes.look; t.after(() => { processes.look = look; });
+  assert.equal(s.heldOpen(s.second), false); lockOf(s.second, process.pid);
+  processes.look = () => ({ name: "studiopro.exe", at: Date.now() - 60000 }); assert.equal(s.heldOpen(s.second), true); assert.equal(s.heldOpen(s.third), false); assert.equal(s.isOpen(), false);
+  processes.look = () => ({ name: "node.exe", at: Date.now() - 60000 }); lockOf(s.third, process.pid); assert.equal(s.heldOpen(s.third), false);
+});
+test("closing one of the other apps clears that app's dead lock, not the first's", (t) => {
+  const s = ofB(t, { ps: () => ({ status: 0, out: "closed" }) }), a = lockOf(s, 2 ** 30), b = lockOf(s.second, 2 ** 30);
+  assert.equal(s.close(s.second.app), "closed"); assert.deepEqual([fs.existsSync(a), fs.existsSync(b)], [true, false]);
+});
+test("an app that was still starting when its launcher was ended is waited for, then closed; one that never gets there is said", (t) => {
+  for (const words of ["close-app: Studio Pro pid 5 was started on x but doesn't hold its lock (still loading, or stopped on a message); not closing it", "NOT closed: Studio Pro pid 5 has no main window to ask (still starting?)"]) {
+    let n = 0; const s = ofB(t, { ps: () => (++n > 40 ? { status: 0, out: "closed" } : { status: 1, out: words }) }); assert.equal(s.close(s.second.app), "closed"); assert.equal(n, 41);
+    assert.throws(() => ofB(t, { ps: () => ({ status: 1, out: words }) }).close(), /close-app: /);
+  }
+});
+test("a launcher is given longer than it may wait itself, and a port another Studio Pro lost is told, in either opener's words", async (t) => {
+  const core = fs.readFileSync(path.join(SUITE, "skills/open-studio-pro/scripts/launch-core.ps1"), "utf8"), lock = +core.match(/LaunchWaitSeconds = (\d+)/)[1], most = +core.match(/AppLockWaitMinutes = (\d+)/)[1];
+  let given; const s = ofB(t, { portNow: () => null, ps: (_, __, timeout) => { given = timeout; return { status: 0, out: "mcp: ok\n  MOVED  Studio Pro pid 7184 no longer serves port 7782\nMOVED: pid 9 lost 7001\nOpen. REMOVED" }; } });
+  await s.openAsProject(s.second); assert.ok(given > lock + most * 60 + 240, String(given)); assert.deepEqual(s.warnings, ["MOVED  Studio Pro pid 7184 no longer serves port 7782", "MOVED: pid 9 lost 7001"]);
+});
+test("the Sign In box is declined in the test app and its two copies, and in nothing else", { skip: process.platform !== "win32", timeout: 120000 }, (t) => {
+  const go = (dir) => { const r = spawnSync("powershell", ["-NoProfile", "-File", path.join(TOOLS, "prove-version", "decline-sign-in.ps1"), "-Mpr", path.join(home, dir, "Throwaway.mpr"), "-Stop", path.join(home, "stop")], { encoding: "utf8", windowsHide: true, timeout: 60000 }); return /isn't a version's test app/.test(r.stderr); }, home = tmpWs(t);
+  for (const d of ["throwaway-11.99.0", "throwaway-11.99.0-b", "throwaway-11.99.0-c"]) assert.equal(go(d), false, d);   // not open, so it ends there
+  for (const d of ["throwaway-11.99.0-d", "Titan Time", "throwaway"]) assert.equal(go(d), true, d);
+});
+test("what a run made for the other apps goes with them: its suite copies, and the model-service tokens written since", (t) => {
+  const s = ofB(t, { close() {}, tokenOf: (o) => path.join(tokens, o.app) }), tokens = tmpWs(t), [b, c] = s.others;
+  for (const x of COPIES) fs.mkdirSync(path.join(s.ws, x)); fs.writeFileSync(b.config, JSON.stringify({ apps: { [b.app]: {}, [c.app]: {} } })); const at = Date.now() / 1000;
+  fs.utimesSync(b.config, at, at); fs.writeFileSync(s.tokenOf(b), "new"); fs.utimesSync(s.tokenOf(b), at + 5, at + 5); fs.writeFileSync(s.tokenOf(c), "old"); fs.utimesSync(s.tokenOf(c), at - 60, at - 60);
+  s.dropOthers(); assert.deepEqual([fs.existsSync(s.tokenOf(b)), fs.existsSync(s.tokenOf(c))], [false, true]); for (const x of COPIES) assert.equal(fs.existsSync(path.join(s.ws, x)), false, x);
+  fs.mkdirSync(path.join(s.ws, "suite")); s.dropOthers(); assert.equal(fs.existsSync(path.join(s.ws, "suite")), false, "also when no other app was made");
+});
+test("Studio Pro's Crash Report box is closed unsent before closing, and that is said", (t) => {
+  const asked = [], s = ofB(t, { ps(file) { asked.push(path.basename(file)); if (/discard/.test(file)) return { status: 3, out: "closed the Crash Report box, unsent" }; return asked.length < 3 ? { status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Crash Report); answer it in Studio Pro first" } : { status: 0, out: "closed: b" }; } });
+  assert.equal(s.close(s.second.app), "closed: b (first closed the Crash Report box, unsent)"); assert.deepEqual(asked, ["close-app.ps1", "discard-changes.ps1", "close-app.ps1"]);
+  assert.equal(s.warnings.length, 1); assert.match(s.warnings[0], /Crash Report box when throwaway-11\.16\.0-b was closed; closed the Crash Report box, unsent/);
+  assert.throws(() => ofB(t, { ps: () => ({ status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Something else); answer it in Studio Pro first" }) }).close(), /Something else/);
+});
+test("every write of the result carries the warnings so far, an earlier run's kept", () => {
+  const run = {}; assert.deepEqual(withWarnings(run, [], []), {}); assert.deepEqual(withWarnings(run, ["old"], ["a"]).warnings, ["old", "a"]); assert.deepEqual(withWarnings(run, ["old"], ["a", "b"]).warnings, ["old", "a", "b"]);
+  assert.match(report({ version: "11.16.0", app: "a", commit: "c", started: "t", parts: {}, warnings: ["a Crash Report box"] }), /\*\*Warning:\*\* a Crash Report box/);
+  const src = fs.readFileSync(path.join(TOOLS, "prove-version.mjs"), "utf8"); assert.equal(src.match(/\bsave\(/g).length, 1, "prove-version.mjs writes the result one way"); assert.match(src, /put = \(\) => save\(withWarnings\(run, had, s\.warnings\), file\)/); assert.ok(src.lastIndexOf("put();") > src.lastIndexOf("s.close()"));
+});
+// The script itself, beside a stand-in for the suite's window functions: no window is looked at. It notes whatever is pressed.
+test("the Crash Report box is closed by its window, never by a button of its own, and only a look that finds it gone says so", { skip: process.platform !== "win32", timeout: 120000 }, (t) => {
+  const home = tmpWs(t), at = path.join(home, "planning/tools/prove-version"), ui = path.join(home, "plugins/mendix-agentic/skills/autonomous/scripts"), log = path.join(home, "log.txt");
+  fs.mkdirSync(at, { recursive: true }); fs.mkdirSync(ui, { recursive: true }); fs.copyFileSync(path.join(TOOLS, "prove-version/discard-changes.ps1"), path.join(at, "discard-changes.ps1"));
+  const go = (stays, ends) => {
+    fs.writeFileSync(log, ""); fs.writeFileSync(path.join(ui, "ui.ps1"), `Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+$script:shown = $true; $script:p = [pscustomobject]@{ Id = 5; HasExited = $false }
+function Note($t) { Add-Content -LiteralPath '${log}' -Value $t }
+function Start-Sleep { }
+function Exit-UiInputLock { }
+function Get-MprStudioPro($m) { $script:p }
+$pattern = [pscustomobject]@{}; $pattern | Add-Member ScriptMethod Close { Note 'window closed'; $script:shown = ${stays ? "$true" : "$false"}; $script:p.HasExited = ${ends ? "$true" : "$false"} }
+$pattern | Add-Member ScriptMethod Invoke { Note 'a button pressed'; $script:shown = $false }
+$box = [pscustomobject]@{ Name = 'Crash Report' }; $box | Add-Member ScriptMethod GetCurrentPattern { param($k) $pattern }
+function Get-Dialogs($p) { if ($p.HasExited) { throw 'gone' }; if ($script:shown) { $box } }
+function Read-Uia($e, $n) { $e.$n }
+function Get-Message($d) { 'Send a report?' }
+function Find-In($d, $n, $k) { [pscustomobject]@{ Name = $n } }
+function Find-Button($d, $n) { [pscustomobject]@{ Name = $n } }
+function Press($b, $w) { Note "pressed $($b.Name)"; $script:shown = $false }
+function Invoke-Uia($b, $w) { Note "pressed $($b.Name)"; $script:shown = $false }
+`);
+    const r = spawnSync("powershell", ["-NoProfile", "-File", path.join(at, "discard-changes.ps1"), "-Mpr", "C:\\x\\throwaway-11.99.0-b\\Throwaway.mpr"], { encoding: "utf8", windowsHide: true, timeout: 60000 });
+    return { status: r.status, out: `${r.stdout}${r.stderr}`.trim(), did: fs.readFileSync(log, "utf8").trim() };
+  };
+  const gone = { status: 3, out: "closed the Crash Report box, unsent", did: "window closed" };
+  assert.deepEqual(go(false, false), gone); assert.deepEqual(go(false, true), gone, "Studio Pro ended with it");
+  const still = go(true, false); assert.equal(still.status, 1); assert.match(still.out, /^NOT answered: the Crash Report box was asked to close and still shows/); assert.doesNotMatch(still.out, /unsent/); assert.equal(still.did, "window closed");
 });

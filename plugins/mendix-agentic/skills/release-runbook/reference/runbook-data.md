@@ -25,8 +25,8 @@ Allowed markup in `detail`, `callouts`, `open`, `checked`, `footer`: `code`, `st
 
 **1. Fix before commit** (`when: "before commit"`). Things in the model or repo that must change
 before the commit and the build. Sources:
-- The whole-app error check (`ped_check_errors` with no filter on 11.15.x, `mx-check.mjs` on 11.12.x, on
-  another version the whole-app shape its input schema asks for, 11.17.x's `check-errors` with neither filter):
+- The whole-app error check (`ped_check_errors` with no filter where it takes `filters`, `mx-check.mjs` where it takes `documents`,
+  `check-errors` with neither filter where the connection has `lisp_run_script`):
   any error is a step.
 - Every constant's model default against the register (the test switch must default to false;
   credential constants must be blank).

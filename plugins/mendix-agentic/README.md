@@ -5,6 +5,11 @@ The suite: Josh's Claude Code plugin for building in any Mendix app over the Stu
 plugin in the same repository, which needs it. Until 0.9.3 both were one plugin named
 mendix-starter; its history is in `CHANGELOG.md`.
 
+**Supported Studio Pro versions:** 11.12.2 to 11.18.0, all 16 releases (11.12.2 to 11.12.9, 11.13.0, 11.14.0, 11.15.0,
+11.16.0, 11.16.1, 11.17.0, 11.17.1, 11.18.0). Each has a row in `lib/studio-pro-versions.mjs` from a run on that version;
+what a run hasn't shown is unknown there and takes the careful route, and hands-off runs are proven on fewer (below).
+The table by version is in `skills/studio-pro-authoring/reference/tested-limits.md`. Any other version is careful throughout.
+
 ## What it does
 
 - **Safety checks (hooks):**
@@ -84,7 +89,8 @@ mendix-starter; its history is in `CHANGELOG.md`.
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
   anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
-  (SPB-076, an Ameristar copy, committing through Studio Pro's connection); other versions, 11.15
+  (SPB-076, an Ameristar copy, committing through Studio Pro's connection), though 11.12.2's run on a test app
+  wasn't clean: 50 generated Marketplace files too many in its commit (SPB-299); other versions, 11.15
   included, are refused until a project's onboarding proves them.
   It binds only a run's own sessions, and a project's own rule files win over the role skills
   (`reference/run.md`).
@@ -122,7 +128,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0, 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 and 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0 to 11.16.1, `documents` on 11.12.2 to 11.14.0, both when unset or not proven) and whether a write saves itself (11.12.5 to 11.12.9 and 11.15.0 to 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 to 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`) |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -137,7 +143,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
+| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on a connection with no `execute_handler`, as on 11.12.x, 11.13.0 and 11.14.0, it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on those versions takes `documents`, so checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |

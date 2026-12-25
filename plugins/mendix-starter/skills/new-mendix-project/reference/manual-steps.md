@@ -45,8 +45,8 @@ it (only after you confirm it is saved, and never by force).
 | # | In Studio Pro | Exact shape | Claude checks it by |
 |---|---|---|---|
 | B1 | Paste the two private values | App Settings → Configurations → Default → Constants: `UnitTesting.RemoteApiPassword` from `.claude/state/unittest-password`; `Core.CONST_TestAccountPassword` from `.claude/state/test-account-password` (Claude opens both files in VS Code) | the unit-test run authenticates; the seed flow signs in |
-| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | the whole-app error check (by version, below; on 11.12.x `mx check` flags it as `CE0066`) |
-| B4 | Update all widgets, only if flagged | App → *Update all widgets* | the whole-app error check (by version, below; on 11.12.x `mx check` flags it as `CE0463`) |
+| B3 | Update security, only if the error check flags "entity access out of date" | Domain model of each listed module → *Update security* | the whole-app error check (below; `mx check` flags it as `CE0066`) |
+| B4 | Update all widgets, only if flagged | App → *Update all widgets* | the whole-app error check (below; `mx check` flags it as `CE0463`) |
 | B5 | Delete the Administration module | After the account pages exist (6b) | `list_modules` |
 | B6 | Every parked item | One row each, added during the run: the exact action and how Claude checks it | as written on the row |
 | B7 | Best Practice Recommender | Look at the pane; anything left goes into `docs/security.md` as an accepted exception or a fix | Josh's word (no tool reads it) |
@@ -81,18 +81,20 @@ and as one test account. The result goes in `work/setup.md`, and `setup-approval
 ## The whole-app error check
 
 Every "whole-app `ped_check_errors`", "whole-app error check" or "`ped_check_errors` with no filter" in
-the starter means this. The form depends on the version; read `ped_check_errors`'s own input schema:
+the starter means this. The form depends on what the connection takes, never on a version number: look at its tools, and at `ped_check_errors`'s own input schema:
 
-- **It takes `filters` (11.15 and later):** call it with no filter (`{}`).
-- **It takes `documents` (11.12.x):** there is no whole-app form over the connection (`{}` and
+- **It has `lisp_run_script` and no `ped_check_errors`:** the script `(check-errors)` with neither filter, in a call of its own
+  after the last write (the suite's `studio-pro-authoring/reference/studio-pro-11.17.md`).
+- **`ped_check_errors` takes `filters`:** call it with no filter (`{}`).
+- **`ped_check_errors` takes `documents`:** there is no whole-app form over the connection (`{}` and
   `filters` are input errors, and `documents: []` answers `No errors found.` having checked nothing).
   Run `mx check` on the saved model instead (SPB-075):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/mx-check.mjs`.
   `CLEAN` (exit 0) is the **saved** model clean, nothing more: an edit not yet saved in Studio Pro
-  isn't in it, Josh's own included (on 11.12.6 too), so everything must be saved first (Josh confirms
+  isn't in it, Josh's own included (also where the connection's writes save themselves), so everything must be saved first (Josh confirms
   his Sitting B work is saved before the final pass). `ERRORS n` (exit 1) lists every error with its code; it
   names B3 for `CE0066` (entity access out of date) and B4 for `CE0463` (a widget's definition
-  changed). Exit 2 is not a pass: read its line. `NOT SAVED` (11.12.2) means a connection write the hooks
+  changed). Exit 2 is not a pass: read its line. `NOT SAVED` (only where a write doesn't save itself) means a connection write the hooks
   recorded, a project-level one such as a settings change included, came after the last save
   `save-app.ps1` confirmed: save (`skills/autonomous/scripts/save-app.ps1 -Mpr <the .mpr> -StateDir
   <workspace>\.claude\state`, never ask Josh), then run it again. If `save-app.ps1` answers `not confirmed`
@@ -109,13 +111,13 @@ the starter means this. The form depends on the version; read `ped_check_errors`
   `REFUSED` because the installed suite has no `mx-check.mjs` yet): name every document over the
   connection, which checks the live model, saved or not.
   For each module `list_modules` shows (except `System`),
-  list its documents from disk (on 11.12.6 disk matches the model after every write):
+  list its documents from disk (it holds what was saved; where the after-write note asks for a save, save first):
   `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/studio-pro-authoring/scripts/read-unit.mjs --list <Module>`.
   Each row becomes one `{documentType, documentName}` entry, with these changes:
   - the domain model (`DomainModels$DomainModel`, shown as `<Module>.(unnamed)`) is
     `{documentType: "DomainModels$DomainModel", documentName: "<Module>"}`;
   - a page is listed on disk as `Forms$Page`; send it as `Pages$Page`;
-  - leave out what the 11.12.6 connection can't read: module security, module settings,
+  - leave out what such a connection can't read (tried on 11.12.6): module security, module settings,
     nanoflows, scheduled events, snippets and layouts (`tested-limits.md`). Say in the report
     which types were left out.
 

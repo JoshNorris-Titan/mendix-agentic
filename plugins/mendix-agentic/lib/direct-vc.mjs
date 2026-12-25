@@ -13,7 +13,7 @@
 //     vc_commit refuses an app with errors is unproven (SPB-124); a check that can't run is a note too
 //   * Studio Pro isn't showing its version-control sign-in box (lib/sign-in-box.mjs, read-only); a look that fails is
 //     a note and the step goes ahead, as in vc.mjs
-// Older versions (11.12 has no handlers; on 11.15 vc_commit waits past the connection's limit) keep vc.mjs, and a
+// Every other version (up to 11.14 has no handlers; on 11.15.0 vc_commit waited behind a Sign In box, SPB-069) keeps vc.mjs, and a
 // hands-off run keeps commit.mjs: both refused by the hook before anything here runs.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";

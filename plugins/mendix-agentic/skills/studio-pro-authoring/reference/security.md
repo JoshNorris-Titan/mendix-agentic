@@ -100,7 +100,7 @@ refuses. The per-version results are in `tested-limits.md`, *Access rule writes 
 (SPB-015)*; in short:
 
 <!-- access-rules-version-table: test/access-rules.test.mjs checks each row against the helper -->
-| Change (helper flag) | 11.12.6, 11.15.0 | 11.17.0, 11.18.0 | 11.12.2 | Any other version |
+| Change (helper flag) | 11.12.4 to 11.12.9, 11.14.0 to 11.16.1 | 11.17.0 to 11.18.0 | 11.12.2, 11.12.3, 11.13.0 | Any other version |
 |---|---|---|---|---|
 | Add a rule (`--new-rule`) | Claude | Claude | Claude | Josh |
 | Remove a rule (`--remove-rule`) | Claude | Claude | Claude | Josh |
@@ -112,10 +112,10 @@ refuses. The per-version results are in `tested-limits.md`, *Access rule writes 
 | Default rights for new members (`--default-rights`) | Claude | Claude | Claude | Josh |
 | One member's rights (`--member`) | Claude | Claude | Claude | Josh |
 
-On 11.17.0 and 11.18.0 the helper prints one `lisp_run_script` script, not calls (`studio-pro-11.17.md`, *Security*); taking a
+On 11.17.0 to 11.18.0 the helper prints one `lisp_run_script` script, not calls (`studio-pro-11.17.md`, *Security*); taking a
 role off a rule has no script form there.
 
-"Any other version" is untested (11.15.1, 11.13, …): the helper prints Studio Pro steps for every
+"11.12.2" below stands for the versions that retire: 11.12.2, 11.12.3 and 11.13.0. "Any other version" is untested (a release newer than 11.18.0, …): the helper prints Studio Pro steps for every
 change there and no call.
 
 **Before and after every rule write, run the helper** (`scripts.md`, `access-rules.mjs`):
@@ -155,11 +155,11 @@ index at the time of the call, M = the member's index):
 - **Roles:** `moduleRoles` is an array. Never `set` it (refused on every version); `add` a
   qualified role name, or `remove` by index. Removing the last role leaves a rule that applies to
   no one; remove the rule instead where the version allows it.
-- **Default rights / one member's rights** (11.12.6, 11.15.0; 11.12.2 retires instead, below): `set` on
+- **Default rights / one member's rights** (11.12.2 retires instead, below): `set` on
   `.../accessRules/R/defaultMemberAccessRights` (house rule: `None`; the helper refuses anything
   else without `--exception "<reason>"`, the exception named in the approved plan) or
   `.../accessRules/R/memberAccesses/M/accessRights`.
-- **Remove a rule** (11.12.6, 11.15.0; 11.12.2 retires instead, below; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
+- **Remove a rule** (11.12.2 retires instead, below; `--remove-rule`): `remove` on `/entities/N/accessRules` at R.
 - **Retire a rule (11.12.2: remove rule, default rights, one member's rights; SPB-032).** 11.12.2
   refuses changing or removing those in place, and clearing a value or replacing the member entry
   is refused too. The helper prints two calls instead: `set` the rule's `xPathConstraint` to
@@ -175,8 +175,8 @@ index at the time of the call, M = the member's index):
   is refused there (`NOTHING TO CHANGE`) rather than retiring a rule for nothing, and `[false()]`
   is reserved: `--xpath` refuses it. In `check`'s output the retired original is the rule listed
   with XPath `[false()]`; the rule under the original roles + XPath is the new copy.
-- **FALLBACK block** (the helper prints it under the member-rights and default-rights calls on
-  11.12.6 and 11.15.0 only): remove the whole rule, then add it back with the change. Use it only
+- **FALLBACK block** (the helper prints it under the member-rights and default-rights calls
+  where the rule changes in place): remove the whole rule, then add it back with the change. Use it only
   if the in-place `set` above was refused; make both calls in order, then run `check` (exit 0).
   Never on 11.12.2, where removing a rule is refused; there the helper retires the rule (above).
 - **Never** remove and re-add a member: no effect on 11.12.6 and 11.15.0, and on 11.12.2 the remove

@@ -15,15 +15,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "open-on-start.mjs");
 const load = () => import(pathToFileURL(HOOK).href);
-// 11.12.2: a version that isn't side by side (launch.mjs SIDE_BY_SIDE_VERSIONS), so its session-start lock is one per version
-const PROJECT = { name: "Demo", studioProVersion: "11.12.2", mcpPort: 7, checkout: "." };
+// 11.12.99: a version with no row, so not side by side (launch.mjs SIDE_BY_SIDE_VERSIONS), and its session-start lock is one per version
+const PROJECT = { name: "Demo", studioProVersion: "11.12.99", mcpPort: 7, checkout: "." };
 
 function workspace(project) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-"));
   fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
   fs.mkdirSync(path.join(ws, "locks"));
   if (project) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(project));
-  return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.2.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.99.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; delete e.OPEN_ON_START_INPUT_LOCK_NAME; return e; };
 // each test workspace keeps its version locks in its own folder, and a launch takes a
@@ -145,7 +145,7 @@ test("the hook says nothing and starts nothing outside a suite workspace or in a
       const n = run(ws, { tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"], env);
       assert.equal(n.status, 0);
       assert.equal(n.stdout, "", `--need in ${ws}`);
-      assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.2.lock")));
+      assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.99.lock")));
     }
   } finally { plain.done(); on.done(); }
 });

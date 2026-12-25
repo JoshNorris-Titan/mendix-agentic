@@ -46,7 +46,7 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   files are the brief. (A project that used to paste its rule sections into the brief by hand no
   longer needs to.)
 - anything Josh did by hand in Studio Pro that you know about;
-- on a version where writes aren't known to save themselves (any but 11.12.6, 11.15.0, 11.17.0 and 11.18.0, tested-limits "Does a write save itself?"; `studioProVersion`), your
+- on a version where writes aren't known to save themselves (any but 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0, tested-limits "Does a write save itself?"; `studioProVersion`), your
   flat change list: element, module, new/modified/deleted. Nothing on disk shows unsaved work, so
   the reviewer needs it, and verifies each line against the live model rather than trusting it.
 

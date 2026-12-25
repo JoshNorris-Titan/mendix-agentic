@@ -15,7 +15,7 @@ For every changed microflow, page, entity and enumeration: read its `Documentati
 (`ped_read_document`, or a `read` script on 11.17 / `pg_read_page`) and ask whether it still describes what the element does.
 **The model wins**: when prose and logic disagree, the prose is wrong; propose the corrected
 text. On 11.18 read a nanoflow or a rule like a microflow. Before 11.18 a nanoflow cannot be read over the connection: read it from the model on disk
-(`studio-pro-authoring/scripts/read-unit.mjs --nanoflow <Module.Name>`; on 11.12 that is the last save, so say so), otherwise list it as not checked.
+(`studio-pro-authoring/scripts/read-unit.mjs --nanoflow <Module.Name>`; where writes don't save themselves that is the last save, so say so), otherwise list it as not checked.
 
 ### B2 — the workspace docs the change should have touched
 
@@ -67,8 +67,8 @@ The starter's rule: secrets never live in the model, in a run configuration or i
    snippet or a test's literals.
 5. **Private values present** (SPB-125): `node "${CLAUDE_PLUGIN_ROOT}/lib/private-constants.mjs"` in the
    workspace. Exit 1 names each private constant in the active run configuration with no value on this
-   machine: a **blocker** on 11.12 and 11.15, since Studio Pro counts it an error (CE7159) and its Commit window
-   refuses, though `mx check` shows 0; on 11.17, whose commit goes over the connection where that refusal is
+   machine: a **blocker** where the commit goes through Studio Pro's Commit window, since Studio Pro counts it an error (CE7159) and its Commit window
+   refuses, though `mx check` shows 0; on 11.17.0, 11.17.1 and 11.18.0, whose commit goes over the connection where that refusal is
    unproven, report it as a warning. Quote its lines (they name constants, never values); Josh enters the values in Studio Pro, then
    closes and reopens it (Studio Pro stores them only at close). "note:" lines are reported, not blockers.
    Exit 2 (couldn't check) is reported as "can't tell", with the reason.

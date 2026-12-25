@@ -36,7 +36,7 @@ stop needs only the first; a hands-off run uses `gate.mjs developer`.)
   pictures and puts them side by side. Where it doesn't, the list is enough.
 - Each document ends with `ped_check_errors` filtered to it. One fix attempt after a check; if
   errors remain, stop and report them.
-- On 11.15 every write is saved as it lands. A restore point is taken before each write; reverting
+- Where writes save themselves (`savesWrites` in `lib/studio-pro-versions.mjs`) there is nothing to save; elsewhere the after-write note gives the save command. A restore point is taken before each write; reverting
   is Josh's step, with Studio Pro closed.
 - **Before the first write the suite checks the app and the checkout** (which app the connection
   serves, and that the checkout isn't behind the server). A refusal stops the build: report it

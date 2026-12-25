@@ -6,7 +6,7 @@
 //   defaultMemberAccessRights, documentation, members: [{ member, kind: "attribute"|"association", accessRights }] }
 // Absent accessRights / defaultMemberAccessRights read as "None" (the element default; a None can read back absent).
 
-import { fact } from "../../../../lib/studio-pro-versions.mjs";
+import { fact, release } from "../../../../lib/studio-pro-versions.mjs";
 export const RIGHTS = ["None", "ReadOnly", "ReadWrite"];
 const rights = (v) => (v == null || v === "" ? "None" : String(v));
 // XPath normalised for comparison: outside string literals, whitespace collapsed and dropped around operators
@@ -66,7 +66,7 @@ export function versionCaps(version) {
     setMemberRights: call["member-rights"],
     retire: retires,
     note: tested ? null : retires
-      ? `Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
+      ? `Studio Pro ${release(v)} refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
       : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)`,
   };
 }

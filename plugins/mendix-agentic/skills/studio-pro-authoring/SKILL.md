@@ -51,11 +51,11 @@ current record is `reference/tested-limits.md`.
   access rules*: `access-rules.mjs plan` before the write, `access-rules.mjs check` (exit 0) after,
   and Josh's Studio Pro steps where the version refuses.
 - **After the last write to a document, check it:** `ped_check_errors` on that document. The
-  argument depends on the version: on **11.15.0**, `filters.documentNamePrefix` set to the
-  document's qualified name (the module name for a domain model); on **11.12.2 and 11.12.6**, which refuse
+  argument depends on the version: on **11.15.0 to 11.16.1**, `filters.documentNamePrefix` set to the
+  document's qualified name (the module name for a domain model); on **11.12.2 to 11.14.0**, which refuse
   `filters` and `{}`, `documents: [{documentType, documentName}]` with the same name (an unknown
-  name answers `Could not find`, which is not a pass); on **11.17.0 and 11.18.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
-  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (on 11.12.x
+  name answers `Could not find`, which is not a pass); on **11.17.0 to 11.18.0**, the script command `(check-errors :type <Type> :document <Module.Name>)` (a prefix, case-sensitive: a wrong name answers "No problems found"); on any other version, or none set, read the
+  tool's input schema. Both shapes, and the whole-app check some setup steps ask for (where the check takes `documents`,
   `mx check` through `scripts/mx-check.mjs`), are in
   `reference/expressions-and-errors.md` (QA's whole-app check is the local build instead). Detailed errors only come back for a single document. You get one fix attempt
   after a check; if errors remain, report them and stop. *Enforced: the turn cannot end while a
@@ -64,8 +64,8 @@ current record is `reference/tested-limits.md`.
   on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
   and classify what happened; never re-send blindly.
-- **Format microflows** after structural edits with the `mendix-microflow-format` skill (11.12, 11.15). On 11.17
-  Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
+- **Format microflows** after structural edits with the `mendix-microflow-format` skill where the
+  connection has the `ped_*` tools. Where it has `lisp_run_script` (11.17.0 on), Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
 - **Page writes are checked for you.** Before each `pg_patch_page`, and each script that changes a page, the suite keeps the page as a
   before-value record; after it, it reports what the write lost that the error check can't see:
@@ -77,11 +77,12 @@ current record is `reference/tested-limits.md`.
 
 ## Saving, committing, running
 
-- **Writes save themselves on 11.12.6, 11.15.0, 11.17.0 and 11.18.0** (elsewhere, save after each change)**.** Every connection write is on disk at once; there
+- **Writes save themselves on 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0** (elsewhere, save after each change)**.** Every connection write reaches the disk by itself, most within
+  2 s (the slowest seen took 12 s, on 11.16.0), so wait for it before reading the disk; there
   is no unsaved state to hand over and no Ctrl+S to ask Josh for. Disk matches the live model after
   each write. `/version-control/changes.json` lists what is changed but uncommitted. 
-- **On every other version the suite saves; Josh is never asked.** (On 11.12.2 writes stayed in
-  memory until Ctrl+S.) On a version not tested to save by itself, or when `studioProVersion` isn't
+- **On every other version the suite saves; Josh is never asked.** (On 11.12.2 to 11.12.4, 11.13.0, 11.14.0 a write can stay
+  in memory until a save.) On a version not tested to save by itself, or when `studioProVersion` isn't
   set, the after-write note names the unsaved documents and gives the save command: run it at once,
   after every write, `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`. It presses File › Save All in the Studio Pro that holds the checkout
   through UI Automation (under the input lock; Studio Pro may come to the front for a moment; it saves Josh's own
@@ -92,7 +93,7 @@ current record is `reference/tested-limits.md`.
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.
   `NOT SAVED: BLOCKED-BY-PROMPT` is the same, with a Windows question on the screen: do what the line says, then save again.
-- **Commit and push: on 11.17.0 and 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
+- **Commit and push: on 11.17.0, 11.17.1 and 11.18.0, call `vc_commit` then `vc_push` yourself; elsewhere use `vc.mjs`.**
   There the calls go through `execute_handler` (`{ name: "vc_commit", payload: { message: "<KEY>: <what>" } }`,
   then `{ name: "vc_push", payload: {} }`). The guard runs the suite's checks first and denies with the
   reason (the server ahead: use `vc.mjs`, which combines); afterwards the suite says from git whether the
@@ -121,7 +122,7 @@ current record is `reference/tested-limits.md`.
 | Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
 | **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
-| Removing access | Works on 11.15.0 (roles and rules both). On 11.12.2 it did not; there, report reductions as a manual step. |
+| Removing access | As `access-rules.mjs plan` says for the version: in place on most, by retiring the rule on 11.12.2, 11.12.3 and 11.13.0 (`reference/security.md`). |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |
 | `parameters` on a read microflow are URL parameters | The real parameters are in `objectCollection/objects` (on 11.18 the read's own `parameters`; `urlSearchParameters` are the URL's). |
 | Index arithmetic in `ped_update_document` | Indexes refer to the array as last read; the server reorders same-path operations. Never compensate by hand. |

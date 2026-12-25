@@ -141,8 +141,8 @@ test("11.12.2 retires the rule for member rights, default rights and rule remova
   assert.equal(multi.calls.length, 2);
   assert.deepEqual(ops(multi.calls)[1][0].operation.value.moduleRoles, ["Main.HR", "Main.TitanManager", "Main.Administrator"]);
   // untested versions are still Josh's
-  assert.equal(versionCaps("11.13.0").setMemberRights, false);
-  assert.equal(versionCaps("11.13.0").retire, false);
+  assert.equal(versionCaps("11.13.99").setMemberRights, false);
+  assert.equal(versionCaps("11.13.99").retire, false);
   assert.equal(versionCaps(undefined).setMemberRights, false);
   assert.equal(versionCaps("11.15.0").setMemberRights, true);
   assert.equal(versionCaps("11.15.0").retire, false);
@@ -363,13 +363,13 @@ test("review 3: XPath normalisation keeps literals, ignores spaces around operat
   assert.equal(findRule(rs, { roles: ["Main.ProjectManager"], xpathHas: "Rate>0" }).rule.index, 2);
 });
 
-test("review 4: only 11.12.6 and 11.15.0 (any build) are trusted; 11.12.2.<build> gets the 11.12.2 note", () => {
+test("review 4: only a version with a row (any build) is trusted; one that retires rules gets that note, with its own number", () => {
   assert.equal(versionCaps("11.12.6.12345").setMemberRights, true);
   assert.equal(versionCaps("11.15.0.80000").removeRule, true);
-  assert.equal(versionCaps("11.15.1").setMemberRights, false);
-  assert.equal(versionCaps("11.12.7").setMemberRights, false);
-  assert.match(versionCaps("11.12.2.98765").note, /11\.12\.2 refuses.*retiring/);
-  assert.match(versionCaps("11.15.1").note, /untested/);
+  assert.equal(versionCaps("11.15.99").setMemberRights, false);
+  assert.equal(versionCaps("11.12.99").setMemberRights, false);
+  for (const v of ["11.12.2", "11.12.3", "11.13.0"]) assert.match(versionCaps(`${v}.98765`).note, new RegExp(`^Studio Pro ${v.replaceAll(".", "\\.")} refuses.*retiring`));
+  assert.match(versionCaps("11.15.99").note, /untested/);
 });
 
 test("CLI: usage errors exit 2 without connecting", () => {
@@ -403,7 +403,7 @@ test("review 6: security.md's per-version table and the helper agree, change by 
   const tableLines = [];
   for (const l of text.slice(at).split("\n").slice(1)) { if (!l.startsWith("|")) break; tableLines.push(l); }
   const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
-  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.6, 11.15.0", "11.17.0, 11.18.0", "11.12.2", "Any other version"], "header");
+  assert.deepEqual(cells(tableLines[0]), ["Change (helper flag)", "11.12.4 to 11.12.9, 11.14.0 to 11.16.1", "11.17.0 to 11.18.0", "11.12.2, 11.12.3, 11.13.0", "Any other version"], "header");
   const rows = tableLines.slice(2).map(cells);
   assert.equal(rows.length, 9, "one row per change, table ends at the first non-table line");
   const flag = { "--new-rule": "new-rule", "--remove-rule": "remove-rule", "--xpath": "xpath", "--create": "create", "--delete": "delete", "--add-role": "add-role", "--remove-role": "remove-role", "--default-rights": "default-rights", "--member": "member-rights" };
@@ -411,7 +411,7 @@ test("review 6: security.md's per-version table and the helper agree, change by 
   for (const [label, full, v17, old, other] of rows) {
     const kind = flag[label.match(/\`(--[a-z-]+)\`/)[1]];
     seen.add(kind);
-    for (const [v, cell] of [["11.12.6", full], ["11.15.0", full], ["11.17.0", v17], ["11.18.0", v17], ["11.12.2", old], ["11.13.0", other], ["11.15.1", other]]) {
+    for (const [v, cell] of [...["11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.14.0", "11.15.0", "11.16.0", "11.16.1"].map((v) => [v, full]), ...["11.17.0", "11.17.1", "11.18.0"].map((v) => [v, v17]), ...["11.12.2", "11.12.3", "11.13.0"].map((v) => [v, old]), ["11.13.99", other], ["11.15.99", other]]) {
       const p = buildPlan(ctx(changeFor(kind), versionCaps(v)));
       assert.equal(p.error, undefined, `${kind} ${v}: ${p.error}`);
       const plain = cell.replace(/\*\*/g, "");
@@ -434,12 +434,12 @@ test("review 1: --remove-rule selects by roles + XPath, removes on trusted versi
   assert.equal(checkRules(rules(), p.intent, rules()).ok, false, "rule still there: NOT LANDED");
   const wrong = rules().filter((r) => r.index !== 4).map((r, i) => ({ ...r, index: i }));
   assert.equal(checkRules(rules(), p.intent, wrong).ok, false, "the wrong rule removed");
-  const s = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, versionCaps("11.16.0")));
+  const s = buildPlan(ctx({ type: "remove-rule", roles: ["Consultant"] }, versionCaps("11.16.99")));
   assert.equal(s.calls.length, 0); assert.match(s.studioProSteps.join(" "), /Delete/);
 });
 
 test("review 2: untested versions get Studio Pro steps for every change; 11.12.2 keeps its calls", () => {
-  const U = versionCaps("11.16.0");
+  const U = versionCaps("11.16.99");
   assert.equal(U.level, "untested"); assert.match(U.note, /every change is a Studio Pro step/);
   for (const kind of ["new-rule", "xpath", "create", "delete", "add-role", "remove-role"]) {
     assert.equal(buildPlan(ctx(changeFor(kind), U)).calls.length, 0, kind);
@@ -527,7 +527,7 @@ test("11.17: every change but remove-role is a script; the script addresses rule
   assert.equal(c.script, true);
   assert.equal(c.call["remove-role"], false);
   assert.equal(c.call["member-rights"] && c.call["remove-rule"] && c.call["new-rule"] && c.call["add-role"], true);
-  assert.equal(versionCaps("11.17.1").tested, false);
+  assert.equal(versionCaps("11.17.99").tested, false);
   const ids = { entity: "e1", rules: rules().map((_, i) => `r${i}`), members: rules().map((r, i) => r.members.map((_, j) => `m${i}_${j}`)) };
   const run = (change) => { const p = buildPlan(ctx(change, c)); assert.equal(p.error, undefined, p.error); return { p, s: scriptFor(p.calls, { module: "Main", ids }) }; };
   let { s } = run({ type: "member-rights", roles: ["Consultant"], members: ["PreApprovedHoursPM"], rights: "ReadWrite" });
@@ -563,7 +563,7 @@ test("SPB-275: a new rule on an entity that is never stored takes no row constra
   assert.match(greeting({ members: ["Text"], rights: "ReadOnly" }, false).error, /CE0073[\s\S]*missing Main\.Greeting\.Today\./);
   assert.match(greeting({ members: ["Text", "Today"], rights: "None" }, false).error, /CE0073/);
   assert.match(greeting({}, false).error, /missing Main\.Greeting\.Text, Main\.Greeting\.Today/);
-  const steps = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.13.0") });
+  const steps = greeting({ members: ["Text", "Today"], rights: "ReadOnly" }, false, { caps: versionCaps("11.13.99") });
   assert.ok(steps.studioProSteps.some((s) => /XPath: none/.test(s)), steps.studioProSteps.join("\n"));
   assert.doesNotMatch([...steps.studioProSteps, ...p.notes].join("\n"), /every other member None|the rest None/, "no member is left to be None");
 });
@@ -703,7 +703,7 @@ test("SPB-254: check on a version with no row asks the connection which error ch
     let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); c.on("close", () => done(out));
   });
   try {
-    for (const [v, asError, want] of [["11.12.7", true, ["filters", "documents"]], ["11.12.7", false, ["filters", "documents"]]]) {  // the script connection: proven on a real 11.17.1 (SPB-254 evidence)
+    for (const [v, asError, want] of [["11.12.99", true, ["filters", "documents"]], ["11.12.99", false, ["filters", "documents"]]]) {  // the script connection: proven on a real 11.17.1 (SPB-254 evidence)
       const s = await serve(asError);
       try { const out = await check(s.port, v); assert.match(out, /ERROR CHECK clean/, out); assert.deepEqual(s.checks, want, v); } finally { s.server.close(); }
     }

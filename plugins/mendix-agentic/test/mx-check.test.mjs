@@ -266,9 +266,9 @@ test("mx-check.mjs refuses with no workspace or no .mpr", () => {
   } finally { fs.rmSync(empty, { recursive: true, force: true }); }
 });
 
-test("the 11.12.x whole-app check outside QA is mx-check.mjs, with the sweep only as its fallback", () => {
+test("the whole-app check outside QA, where the check takes documents, is mx-check.mjs, with the sweep only as its fallback", () => {
   const ref = read("skills/studio-pro-authoring/reference/expressions-and-errors.md");
-  const sect = ref.slice(ref.indexOf("**The whole-app check on 11.12.x**"), ref.indexOf("**QA doesn't use this sweep.**"));
+  const sect = ref.slice(ref.indexOf("**The whole-app check by mx check**"), ref.indexOf("**QA doesn't use this sweep.**"));
   assert.match(sect, /is `mx check` on the saved model/);
   assert.match(sect, /scripts\/mx-check\.mjs"/);
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");
@@ -279,13 +279,13 @@ test("the 11.12.x whole-app check outside QA is mx-check.mjs, with the sweep onl
   assert.match(sect, /`UNKNOWN`: check that `studioProVersion` \(and `MENDIX_MX`, when set\) is the version that last saved the app/);
   assert.match(sect, /`CLEAN` \(exit 0\) is the whole \*\*saved\*\* model clean, nothing more/);
   assert.match(sect, /Josh's own unsaved hand edits included, on 11\.12\.6\s+too/);
-  assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /on 11\.12\.x, `mx check` on the saved model through\s+`scripts\/mx-check\.mjs`, not a sweep of every document/);
+  assert.match(read("skills/studio-pro-authoring/reference/view-entities-oql.md"), /where it takes `documents`, `mx check` on the saved model through\s+`scripts\/mx-check\.mjs`, not a sweep of every document/);
   const runbook = read("skills/release-runbook/SKILL.md");
-  assert.match(runbook, /on 11\.12\.x, which has no\s+whole-app form over the connection, `mx check` on the checkout instead/);
-  assert.match(runbook, /\| Whole-app error check \| `ped_check_errors` \(11\.15\.x\), `mx-check\.mjs` \(11\.12\.x\) or the shape another version's input schema asks for/);
+  assert.match(runbook, /where it takes `documents`, which has no\s+whole-app form over the connection, `mx check` on the checkout instead/);
+  assert.match(runbook, /\| Whole-app error check \| `ped_check_errors` \(takes `filters`\), `mx-check\.mjs` \(takes `documents`\) or `check-errors` with neither filter/);
   assert.doesNotMatch(runbook, /^- `ped_check_errors` over the whole app\.$/m);
-  assert.match(read("skills/release-runbook/reference/runbook-data.md"), /`mx-check\.mjs` on 11\.12\.x, on\s+another version the whole-app shape its input schema asks for, 11\.17\.x's `check-errors` with neither filter\):\s+any error is a step/);
-  assert.match(runbook, /on another version \(11\.17\.x, or\s+none set\), the whole-app shape its input schema asks for/);
+  assert.match(read("skills/release-runbook/reference/runbook-data.md"), /`mx-check\.mjs` where it takes `documents`,\s+`check-errors` with neither filter where the connection has `lisp_run_script`\):\s+any error is a step/);
+  assert.match(runbook, /where the\s+connection has `lisp_run_script` instead, `\(check-errors\)` with neither filter/);
   assert.match(read("skills/studio-pro-authoring/reference/scripts.md"), /^## mx-check\.mjs: the whole-app error check from disk$/m);
   // the outputs the docs name are ones the script prints
   const script = fs.readFileSync(SCRIPT, "utf8");

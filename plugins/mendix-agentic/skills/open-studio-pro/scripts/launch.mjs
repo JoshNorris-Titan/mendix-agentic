@@ -32,9 +32,9 @@ export const LAUNCH_BRANCH = "main";
 export const MIN_FREE_RAM_GB = 1.5;
 // Studio Pro versions on which two Studio Pros run side by side, each on its own MCP port (SPB-049 on 11.17.0, SPB-093 on 11.15.0 and 11.12.6:
 // a running Studio Pro reads the port setting only as it starts, so a launch can write another app's port while one is
-// open). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
+// open. The others from two apps open at once, each on its own port: each row's evidence). On these the launchers don't refuse because another Studio Pro of the version is open; every launch holds the
 // version's launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers instead. Every
-// other version keeps the refusal until it is proven the same way.
+// other version keeps the refusal until a run has shown it too.
 export const SIDE_BY_SIDE_VERSIONS = versionsWith("sideBySide"); // from lib/studio-pro-versions.mjs
 export const sideBySide = (version) => fact(version, "sideBySide") === true;
 
@@ -163,10 +163,10 @@ export function sharedPortWarnings(settings, mprs, { find = findWorkspace, read 
 }
 
 // The checks on the machine before a launch: the port must be free (a Studio Pro started while its port is taken
-// serves nothing) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
+// doesn't serve on it; Mendix's 11.13.0 release note says it picks another port by itself, not seen here, SPB-260) and there must be free memory for one more Studio Pro. `portHolder` is the listening PID or null.
 export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
   const refuse = [];
-  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port serves nothing.`);
+  if (portHolder) refuse.push(`port ${port} is already listening (pid ${portHolder}${portHolder === 4 ? ", Windows' HTTP listener, which serves every Studio Pro's connection: this app already open, another app on the same port, or a Studio Pro left running" : ""}). Close what holds it first: a Studio Pro started on a taken port doesn't serve on it.`);
   if (typeof freeRamGB === "number" && typeof minFreeRamGB === "number" && freeRamGB < minFreeRamGB) {
     refuse.push(`only ${freeRamGB.toFixed(1)} GB of memory is free and a launch needs ${minFreeRamGB} GB. Close browsers or another app first.`);
   }

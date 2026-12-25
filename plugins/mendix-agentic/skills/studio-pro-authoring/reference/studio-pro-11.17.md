@@ -2,7 +2,7 @@
 
 (On 11.18 read this, then `studio-pro-11.18.md` for what differs.)
 
-On **11.17.x** the connection has no `ped_*` tools. Every model read and write is a Lisp script sent to
+On **11.17.0, 11.17.1 and 11.18.0** the connection has no `ped_*` tools. Every model read and write is a Lisp script sent to
 `lisp_run_script`; pages keep `pg_read_page` / `pg_patch_page` as on 11.15. Everything else in this skill
 (read before you update, check after the last write, a timeout is not a failure, the access-rule
 procedure, house style) still holds; only the tool and the shapes change. Tested on the throwaway's
@@ -24,7 +24,7 @@ resource). Mendix's skills on 11.17 may still show JSON shapes; build the Lisp f
 | Delete | (none; Josh in Studio Pro) | `(delete-document Type Module.Name)`: only when Josh asked for that document to go, or it is this ticket's own temporary check (`ZZ_<TICKET>_…`, `unit-tests.md`); the restore point is the whole app |
 | Error check | `ped_check_errors` with `filters.documentNamePrefix` | `(check-errors :type Microflows$Microflow :document MyModule.ACT_X)`; neither filter = whole app |
 | Save | `save-app.ps1` / Studio Pro's save | not needed: every create, update and delete saves itself |
-| Commit, push | Studio Pro's Commit window (`vc.mjs`) | Claude calls `vc_commit` then `vc_push` itself (`execute_handler`), no window; the guard checks first and the suite reports from git after (SPB-153). The server ahead: `vc.mjs` |
+| Commit, push | Studio Pro's Commit window (`vc.mjs`) | On 11.17.0, 11.17.1 and 11.18.0 Claude calls `vc_commit` then `vc_push` itself (`execute_handler`), no window; the guard checks first and the suite reports from git after (SPB-153). The server ahead: `vc.mjs` |
 | Run the app | `app-run.mjs` | `app-run.mjs` (the `mendix_app` handler; refuses while the model has errors) |
 
 ## Traps found on 11.17.0

@@ -1,6 +1,6 @@
 ---
 name: open-studio-pro
-description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open (except on 11.12.6, 11.15.0 and 11.17.0, where two run side by side, one launch at a time); warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
+description: Open this workspace's checkout in Studio Pro on its own MCP port, from .claude/mendix-project.json, so its Studio Pro connection can serve a session. Checks first and refuses on a model saved by another Studio Pro version, a port already taken, too little free memory, the app already open, or another Studio Pro of the same version open (except on the versions where that is proven, where two run side by side, one launch at a time); warns on the wrong branch; backs up Studio Pro's settings before setting the port; confirms the launch through the app's lock file and waits for the connection. Works without hands-off mode. Use when Josh says "/open-studio-pro", "open Studio Pro", "open the app", "launch Studio Pro", "start Studio Pro for this project", or when the mendix connection refuses because Studio Pro isn't running on it.
 ---
 
 # Open Studio Pro
@@ -47,13 +47,15 @@ won't launch. It writes and starts nothing. Give Josh its output.
   from an elevated session, such as an agent's on the studio boxes, starts Studio Pro at normal level through a one-off
   Task Scheduler task, so it doesn't block a normal-level launcher like the boxes' sign-in opener, unless it fell back to
   an elevated start, which it warns about: when this user has no session on the machine (signed in over SSH only), the
-  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.6, 11.15.0, 11.17.0 or 11.18.0** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`, SPB-049 and SPB-093): a
-  running Studio Pro of these versions reads the port only as it starts and never follows a later write, so two apps open
-  side by side, each on its own `mcpPort`. Every other version keeps this refusal until it is proven
-  the same way. Two workspaces on one version need different `mcpPort`s; the listening-port check
+  task can't be made or started, a `%` is in the program, arguments or folder, or the task doesn't run within 30 s.) **Not on 11.12.2 to 11.18.0, every version with a row of its own** (`scripts/launch.mjs` `SIDE_BY_SIDE_VERSIONS`): there two apps open
+  side by side, each on its own `mcpPort`. On 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049) either of the two was closed with the other still answering, and a
+  running Studio Pro was shown to read the port only as it starts and never follow a later write. On the others two
+  test apps were open at once, each answering as itself on its own port, and only the second was closed; this launcher opened it on 11.12.2,
+  11.12.4, 11.14.0 and 11.17.1 (SPB-261), the proof's own opener on the rest. Every other version keeps this refusal until a run has shown it. Two workspaces on one version need different `mcpPort`s; the listening-port check
   below catches a clash while the other is open.
-- **The port is already listening.** A Studio Pro started on a taken port serves nothing and
-  doesn't fall back. The holder is usually a Studio Pro of another version, or one left running.
+- **The port is already listening.** A Studio Pro started on a taken port doesn't serve on it:
+  up to 11.12 it serves nothing, and from 11.13 it picks another free port by itself, says Mendix's 11.13.0 release note (not seen here, SPB-260), while the
+  project's port still answers for whatever holds it. The holder is usually a Studio Pro of another version, or one left running.
 - **Less than 1.5 GB of free memory.** Josh closes browsers or another app. Don't
   close anything for him.
 

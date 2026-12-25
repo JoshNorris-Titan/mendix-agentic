@@ -33,7 +33,8 @@ reliable. Which tests ran comes from the module's own rows through the test-proo
 
 ## Installing it
 
-The 11.15 connection has a handler for this, behind `execute_handler`. Read its details first
+Go by the connection's own tools, not the version. Where `install_marketplace_module` is one of them, call it directly: read its
+schema first. Where it isn't and the connection has `execute_handler`, it is a handler behind that. Read its details first
 (`query_handlers` with `{"operation":"getDetails","names":["install_marketplace_module"]}`); on
 11.15.0 they are:
 
@@ -60,8 +61,8 @@ Steps (run on Ameristar Orion X, 11.15.0: Marketplace component 390, version pub
 4. `list_modules` again: `UnitTesting` present, `fromMarketplace: true`, not writable.
 5. Install any dependency the error check then reports missing (Accordion is the usual one) the
    same way.
-6. The whole-app error check: on 11.15 `ped_check_errors` with no filter; on 11.12.x
-   `mx-check.mjs` (`mx check` on the saved model, the new module included;
+6. The whole-app error check: the form for this connection, the new module included
+   (`ped_check_errors` with no filter, `(check-errors)`, or `mx-check.mjs` on the saved model:
    `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*). Widgets flagged as out of date are Sitting B4 (Update all widgets). A Marketplace module that does not compile on this Studio Pro version is parked as a
    Sitting B6 row with the error; never patch it.
 

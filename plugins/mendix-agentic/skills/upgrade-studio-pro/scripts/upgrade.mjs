@@ -22,8 +22,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
-import { installDir, sideBySide, readSavedBy } from "../../open-studio-pro/scripts/launch.mjs";
-import { connectionKind } from "../../../hooks/lib.mjs";
+import { installDir, readSavedBy } from "../../open-studio-pro/scripts/launch.mjs";
 import { mxPath, runMx } from "../../../lib/mx-path.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import * as C from "./core.mjs";
@@ -250,7 +249,7 @@ async function ready(opts) {
     from, to, git: isGit, installed: !!to && fs.existsSync(path.join(installDir({ studioProVersion: to }), "modeler", "studiopro.exe")),
     savedBy: saved.savedBy, savedByWhy: saved.cause, dirty: isGit ? dirty(ws).length : 0, branchExists: isGit && to ? whereBranch(ws, C.branchFor(to)) : null,
     sameFolder: path.resolve(ws.root).toLowerCase() === path.resolve(ws.dir).toLowerCase(), ownMx: !!String(process.env.MENDIX_MX ?? "").trim(),
-    behind: behind === null ? null : Number(behind), proven: !!connectionKind(to) && sideBySide(to),
+    behind: behind === null ? null : Number(behind),
   };
   const first = C.judge(f);
   if (first.stop.length) { first.stop.forEach((x) => say(`NOT YET  ${x}`)); return 1; }

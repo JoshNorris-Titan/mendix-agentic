@@ -70,8 +70,6 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
 export const EXPLAINED = {
-  "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
-  "11.15.0": { directCommit: { value: true, why: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" } },
 };
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));
@@ -80,6 +78,9 @@ export const explain = (run) => {
 };
 export function suggestRow(run) {
   const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
+  // Yes only from the suite's own commit over the connection (parts/screen.mjs says so in directBy). The bare vc_commit and
+  // vc_push calls that runs before SPB-261 went by land on every version that has them, once their Sign In boxes are declined.
+  if (facts.directCommit === true && facts.directBy !== "suite") delete facts.directCommit;
   const names = Object.keys(VERSIONS["11.17.0"]).filter((n) => n !== "evidence");
   const row = Object.fromEntries(names.map((n) => [n, facts[n] ?? null]));
   const have = VERSIONS[run.version];
@@ -109,4 +110,6 @@ export function report(run) {
   return l.join("\n");
 }
 
+// what an earlier run of this result warned of, then what this one has so far
+export const withWarnings = (run, had, now) => { if (had.length + now.length) run.warnings = [...had, ...now]; return run; };
 export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1)); fs.writeFileSync(`${file}.md`, report(run)); };

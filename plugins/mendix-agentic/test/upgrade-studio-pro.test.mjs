@@ -8,6 +8,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as C from "../skills/upgrade-studio-pro/scripts/core.mjs";
+import { VERSIONS } from "../lib/studio-pro-versions.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "upgrade-studio-pro", "scripts", "upgrade.mjs");
 const p = (code, module, document, element = "") => ({ code, message: `m ${code}`, module, document, element });
@@ -35,16 +36,50 @@ test("a group says what probably mends it", () => {
   assert.match(C.group([p("CE1", "WF", "a")], null)[0].mend, /couldn't tell/);
 });
 test("reasons to stop, and things to know", () => {
-  const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, proven: true, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
-  assert.deepEqual(C.judge(ok), { stop: [], know: [] });
+  const ok = { from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
+  assert.deepEqual(C.judge({ ...ok, from: "11.12.5", savedBy: "11.12.5" }), { stop: [], know: [] });
   for (const [change, re] of [[{ to: "11.12.6" }, /isn't newer/], [{ to: "11.9.0" }, /isn't newer/], [{ to: null }, /isn't a Studio Pro version/], [{ installed: false }, /isn't installed/], [{ git: false }, /git/], [{ dirty: 2 }, /uncommitted/], [{ branchExists: "on the server" }, /already there \(on the server\)/], [{ sameFolder: true }, /folder of its own/], [{ ownMx: true }, /MENDIX_MX/], [{ behind: 3 }, /pull first/], [{ savedBy: "11.15.0" }, /last saved by/]])
     assert.match(C.judge({ ...ok, ...change }).stop.join("|"), re, JSON.stringify(change));
-  for (const [change, re] of [[{ proven: false }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
+  for (const [change, re] of [[{ to: "11.12.99" }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
     const r = C.judge({ ...ok, ...change }); assert.deepEqual(r.stop, []); assert.match(r.know.join("|"), re);
   }
   // SPB-258: what a version is known to break is said before the upgrade, not after
   for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
   assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
+});
+test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
+  const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
+  assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);
+  // Every fact in the table is one or the other: something the suite can do, with its line and its values from least to most,
+  // or only how a thing is asked. A new fact, or a new value of one, has to be put here, and in LOST when it can be lost.
+  const YES = [null, false, true], words = {
+    handsOff: [/^hands-off runs/, YES], directCommit: [/without a window/, YES], sideBySide: [/side by side/, YES], moduleUpdate: [/Marketplace module/, YES],
+    savesWrites: [/saved by itself/, YES], accessRules: [/access rule/, [null, "retire", "script", "full"]], retrieveRange: [/how many rows a retrieve/, YES],
+  }, form = ["connection", "errorCheck", "returnType", "position", "evidence"], all = Object.keys(VERSIONS);
+  for (const v of all) assert.deepEqual(Object.keys(VERSIONS[v]).sort(), [...Object.keys(words), ...form].sort(), v);
+  const less = (k, a, b) => { const [, order] = words[k], at = (x) => { const i = order.indexOf(x); assert.notEqual(i, -1, `${k} has a value this doesn't know: ${x}`); return order === YES ? +(x === true) : i; }; return at(b) < at(a); };
+  const named = (from, to) => C.lost(from, to).map((x) => { const k = Object.keys(words).filter((n) => words[n][0].test(x)); assert.equal(k.length, 1, x); assert.ok(x.includes(from) && x.includes(to), x); return k[0]; }).sort();
+  const wanted = (from, to) => Object.keys(words).filter((k) => less(k, VERSIONS[from][k], VERSIONS[to][k])).sort();
+  for (const from of all) for (const to of all) assert.deepEqual(named(from, to), wanted(from, to), `${from} to ${to}`);
+  for (const [i, from] of all.entries()) for (const to of all.slice(i + 1)) for (const x of C.lost(from, to)) assert.ok(know(from, to).includes(x), x);
+  // a row with every value there is, one at a time (made up: the real ones may all come to say yes)
+  const was = VERSIONS["11.18.0"];
+  try {
+    for (const k of Object.keys(words)) for (const v of words[k][1]) { VERSIONS["11.18.0"] = { ...was, [k]: v }; for (const from of all.slice(0, -1)) assert.deepEqual(named(from, "11.18.0"), wanted(from, "11.18.0"), `${k} ${v} from ${from}`); }
+  } finally { VERSIONS["11.18.0"] = was; }
+  // what the access rules' line says is what is left there
+  assert.match(C.lost("11.12.6", "11.17.1").join("|"), /take a role off an access rule.*every other change to a rule still works/);
+  assert.match(C.lost("11.12.6", "11.13.0").join("|"), /the old rule is switched off and a corrected copy added/); assert.match(C.lost("11.17.0", "11.17.1").join("|"), /Marketplace module/);
+  assert.deepEqual(C.lost("11.12.6", "11.99.0"), []);   // no row at all is its own line
+});
+test("every version with a row is supported to move to, whatever its row says; one without is announced as not proven", () => {
+  const know = (to) => C.judge({ from: "11.12.1", to, installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.1" }).know.join("|");
+  assert.ok(Object.values(VERSIONS).some((r) => Object.values(r).includes(null)), "a row with something not known is among them");
+  for (const v of Object.keys(VERSIONS)) assert.doesNotMatch(know(v), /hasn't been proven/, v);
+  // nor one whose row knows nothing yet (made up: every real row now has side by side)
+  const was = VERSIONS["11.18.0"]; VERSIONS["11.18.0"] = Object.fromEntries(Object.keys(was).map((k) => [k, null]));
+  try { assert.doesNotMatch(know("11.18.0"), /hasn't been proven/); } finally { VERSIONS["11.18.0"] = was; }
+  for (const v of ["11.12.99", "11.99.0", "12.0.0"]) assert.match(know(v), /hasn't been proven/, v);
 });
 test("only the version in the settings' own text changes", () => {
   const t = '{\r\n  "_c": "on 11.12.6",\r\n  "studioProVersion": "11.12.6"\r\n}\r\n';

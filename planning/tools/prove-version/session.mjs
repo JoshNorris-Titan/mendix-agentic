@@ -7,6 +7,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { connect, resultText } from "../../../plugins/mendix-agentic/lib/mcp-rpc.mjs";
+import { tokenFileFor } from "../../../plugins/mendix-agentic/lib/model-token.mjs";
+import { fact } from "../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
+import { connect as reader, readDocument } from "../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { Refused } from "./core.mjs";
 import { homeDir, loadApps } from "../apps.mjs";
 import { copyClient } from "../copy-client.mjs";
@@ -14,6 +17,8 @@ import { copyClient } from "../copy-client.mjs";
 export const TOOLS = path.join(import.meta.dirname, "..");
 export const SUITE = path.resolve(TOOLS, "../../plugins/mendix-agentic");
 export const AUTO = path.join(SUITE, "skills/autonomous/scripts"), AUTHOR = path.join(SUITE, "skills/studio-pro-authoring/scripts");
+// the copies of the suite a run makes in its own folder (vcSuite, besideSuite); taken away when it ends, and at the next run's start
+export const COPIES = ["suite", "suite-beside", "suite-direct"];
 export const wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
 const same = (a, b) => samePath(a, b);
 export const samePath = (a, b) => path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
@@ -43,7 +48,8 @@ const gitOut = (dir, args) => execFileSync("git", ["-C", dir, ...args], { encodi
 // written, only has the number (they are used again, and all of them after a restart). look: name and start of a process, for the test
 export const lookAt = (pid) => { const r = spawnSync("powershell", ["-NoProfile", "-Command", `$p = Get-CimInstance Win32_Process -Filter "ProcessId=${pid}"; if ($p) { "$($p.Name) $(([DateTimeOffset]$p.CreationDate).ToUnixTimeMilliseconds())" }`], { encoding: "utf8", windowsHide: true, timeout: 60000 }); if (r.status !== 0) throw new Error(`process ${pid} couldn't be looked at: ${(r.stderr || r.error?.message || "").slice(0, 200)}`); const [name, at] = r.stdout.trim().split(" "); return name ? { name, at: Number(at) } : null; };
 const held = new Map();   // asked often, and the answer stays true for as long as the process does
-export function heldBy(lock, look = lookAt) {
+export const processes = { look: lookAt };   // what Session asks, replaced by the test
+export function heldBy(lock, look = processes.look) {
   let pid, wrote; try { pid = JSON.parse(fs.readFileSync(lock, "utf8")).ProcessId; wrote = fs.statSync(lock).mtimeMs; } catch { return null; }
   if (!Number.isInteger(pid) || pid <= 0) return null; try { process.kill(pid, 0); } catch (e) { if (e.code !== "EPERM") return null; }
   const k = `${lock} ${pid} ${wrote}`; if (held.get(k) > Date.now() - 60000) return pid;
@@ -81,6 +87,11 @@ export async function clearGitLocks(app, to, { home = homeDir(), list = gits, se
   return moved;
 }
 
+const LAUNCH_WAIT = 3600;
+// close-app.ps1's words for a Studio Pro of this app that hasn't got as far as having the app, or a window, yet
+const STARTING = /doesn't hold its lock|has no main window to ask/i;
+const nap = (s) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, s * 1000);
+
 export class Session {
   constructor(version, { log = console.log, broken = null } = {}) {
     this.version = version; this.broken = broken; this.app = `throwaway-${version}`; this.log = log; this.faked = 0;
@@ -115,7 +126,7 @@ export class Session {
   // the checkout, its branches and notes, and its remote, back to the baseline; says what it did, throws if it isn't so
   async restore(base) {
     if (this.isOpen()) throw new Error(`${this.app} is still open, so it can't be put back; close it in Studio Pro, then run again with --restore`);
-    this.dropSecond();
+    this.dropOthers();
     const locks = await clearGitLocks(this.app, path.join(this.ws, "git-locks")); if (locks.length) this.log(`moved out of the way, left by a git that was ended half way: ${locks.join(", ")}`);
     if (base.data !== undefined) {
       if (base.data && !fs.existsSync(path.join(this.ws, "data-kept"))) throw new Error(`the copy of the app's database (${path.join(this.ws, "data-kept")}) is gone, so ${this.data} is left as it is`);
@@ -145,30 +156,41 @@ export class Session {
   // ---- open and close ----
   // --break <name>: that tool, or that script of the suite's (never one of this command's own, such as close-app.ps1), says it worked and does nothing, so the checks that rest on it have to fail
   fake(name) { const yes = !!this.broken && this.broken === name; if (yes) this.faked++; return yes; }
-  suites(file) { return [SUITE, path.join(this.ws, "suite")].some((d) => path.resolve(file).toLowerCase().startsWith(path.resolve(d).toLowerCase() + path.sep)); }
+  suites(file) { return [SUITE, ...COPIES.map((c) => path.join(this.ws, c))].some((d) => path.resolve(file).toLowerCase().startsWith(path.resolve(d).toLowerCase() + path.sep)); }
   ps(file, args, timeout = 900) {
     if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, out: "done (broken on purpose: nothing was run)" };
     const r = spawnSync("powershell", ["-NoProfile", "-File", file, ...args], { cwd: this.ws, env: this.env, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
-    return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
+    return { status: r.status, out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? `\n${r.error.message}` : ""}`.trim() };
   }
-  node(file, args, { input, timeout = 300, cwd = this.ws } = {}) {
+  node(file, args, { input, timeout = 300, cwd = this.ws, env = this.env } = {}) {
     if (this.suites(file) && this.fake(path.basename(file))) return { status: 0, stdout: "done (broken on purpose: nothing was run)", stderr: "", out: "done (broken on purpose: nothing was run)" };
-    const r = spawnSync(process.execPath, [file, ...args], { cwd, env: this.env, input, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
+    const r = spawnSync(process.execPath, [file, ...args], { cwd, env, input, encoding: "utf8", windowsHide: true, timeout: timeout * 1000 });
     return { status: r.status, stdout: (r.stdout ?? "").trim(), stderr: (r.stderr ?? "").trim(), out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ? r.error.message : ""}`.trim() };
   }
   // ---- version control with no saved sign-in ----
   // Studio Pro asks for a sign-in even for a local folder when this Windows user has none saved, and the suite's scripts
   // rightly stop there. Here the box is declined instead: the scripts run from a copy of the suite whose only change is
   // that (as SPB-190's proof did), and a watcher does it for the steps that go through the connection.
-  vcSuite() {
-    const to = path.join(this.ws, "suite"), ui = path.join(to, "skills/autonomous/scripts/ui.ps1"), was = "function Get-Dialogs($p) {";
+  // direct: from a copy that also says this version may commit and push over the connection. The table is what lets the
+  // suite take that route, so without this no run could show it on a version whose answer isn't yes yet.
+  vcSuite({ direct = false } = {}) {
+    const to = path.join(this.ws, direct ? "suite-direct" : "suite"), ui = path.join(to, "skills/autonomous/scripts/ui.ps1"), was = "function Get-Dialogs($p) {";
     fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(SUITE, to, { recursive: true });
     const text = fs.readFileSync(ui, "utf8"); if (text.split(was).length !== 2) throw new Error("ui.ps1's Get-Dialogs has changed, so the sign-in box can't be declined; update prove-version/session.mjs");
     fs.writeFileSync(ui, text.replace(was, () => `function Get-Dialogs($p) {
   @(Get-DialogsShipped $p | Where-Object { if ((Read-Uia $_ Name) -eq 'Sign In') { $c = Find-In $_ 'Cancel' $CT::Button; if ($c) { try { Press $c } catch {}; [Console]::Error.WriteLine('declined a Sign In box') }; $false } else { $true } })
 }
 function Get-DialogsShipped($p) {`));
+    if (direct && fact(this.version, "directCommit") !== true) this.turnOn(to, "directCommit");
     return to;
+  }
+  // in a copy of the suite, the table's answer for this version and this one fact becomes yes; nothing else changes
+  turnOn(to, name) {
+    const table = path.join(to, "lib/studio-pro-versions.mjs"), text = fs.readFileSync(table, "utf8"), top = "export const VERSIONS = {";
+    const row = new RegExp(`("${this.version.replaceAll(".", "\\.")}": \\{[^}]*?${name}: )(?:null|false)`);
+    const now = row.test(text) ? text.replace(row, "$1true") : text.replace(top, () => `${top}\n  "${this.version}": { ${name}: true },`);
+    if (now === text) throw new Error(`the suite's version table has changed, so ${name} can't be turned on for this try; update prove-version/session.mjs`);
+    fs.writeFileSync(table, now);
   }
   // watch(): declines the box until the function it returns is called, which says how many there were
   watch() {
@@ -177,21 +199,29 @@ function Get-DialogsShipped($p) {`));
     c.unref(); fs.closeSync(fd);
     return () => { fs.writeFileSync(stop, ""); return (fs.readFileSync(out, "utf8").match(/declined a Sign In box/g) ?? []).length; };
   }
+  // This app is closed while the part goes on without it (parts/rare.mjs together), so that it isn't open is no crash
+  aside() { this.meant = true; return this.close(); }
+  gone() { return !this.meant && !this.isOpen(); }
   isOpen() { return heldBy(`${this.mpr}.lock`) !== null; }
+  heldOpen(o) { return heldBy(`${o.mpr}.lock`) !== null; }
   async open() {
     const t0 = Date.now(), r = await this.launch(["-App", this.app]);
     if (r.status !== 0) throw new Error(`open-app: ${r.out.slice(-900)}`);
-    this.opened = Math.round((Date.now() - t0) / 1000);
+    this.opened = Math.round((Date.now() - t0) / 1000); this.meant = false;
     await this.connect(); this.model = copyClient(this.app);
     return this.opened;
   }
-  // open-app.ps1 on the app or the second one. Another Studio Pro just starting or stopping can't be read for a moment.
-  async launch(args) {
+  // planning's own opener, on the test app
+  async launch(args) { return this.opening(path.join(TOOLS, "open-app.ps1"), args); }
+  // Another Studio Pro just starting or stopping can't be read for a moment. A launcher may wait 30 min for another launch
+  // of the version, 10 for the app's lock and 4 for its connection: it is given longer than that, since one ended half way
+  // leaves a Studio Pro still starting.
+  async opening(file, args) {
     // the port setting is the version's, shared by every app: kept before the first open can change it, put back at the end (portBack)
     const f = path.join(this.ws, "port-before"), was = this.portNow(); if (was && !fs.existsSync(f)) fs.writeFileSync(f, String(was));
-    let r; for (let left = 4; ; await wait(20)) { r = this.ps(path.join(TOOLS, "open-app.ps1"), args); if (r.status === 0 || --left <= 0 || !/whose version can't be read is open/.test(r.out)) break; }
+    let r; for (let left = 4; ; await wait(20)) { r = this.ps(file, args, LAUNCH_WAIT); if (r.status === 0 || --left <= 0 || !/whose version can't be read is open/.test(r.out)) break; }
     // another program's Studio Pro that lost its port over this is never passed by in silence
-    for (const m of r.out.match(/^MOVED: .*/gm) ?? []) { this.warnings.push(m); this.log(`  WARNING ${m}`); }
+    for (const m of r.out.match(/^\s*MOVED\b.*/gm) ?? []) { this.warnings.push(m.trim()); this.log(`  WARNING ${m.trim()}`); }
     return r;
   }
   portNow() {
@@ -213,41 +243,85 @@ function Get-DialogsShipped($p) {`));
     }
     this.names = this.tools.map((t) => t.name); this.kind = this.names.includes("lisp_run_script") ? "script" : "documents";
   }
+  nap(s) { nap(s); }
   close(app = this.app, extra = []) { // also asked when no lock is there: one still opening has none yet
     // left by a crash or a restart: its number may be another program's by now, another Studio Pro's even
-    const lock = `${app === this.app ? this.mpr : this.second.mpr}.lock`; if (fs.existsSync(lock) && heldBy(lock) === null) fs.rmSync(lock, { force: true });
+    const mpr = app === this.app ? this.mpr : this.others.find((o) => o.app === app).mpr, lock = `${mpr}.lock`; if (fs.existsSync(lock) && heldBy(lock) === null) fs.rmSync(lock, { force: true });
     const go = () => this.ps(path.join(TOOLS, "close-app.ps1"), ["-App", app, ...extra], 300);
     let r = go(); if (app === this.app) this.rpc = this.model = null;
     // Studio Pro's own progress window after a combine ("Rebase") goes by itself; it is waited for, never answered
-    for (let i = 0; i < 12 && r.status !== 0 && /another window \((Rebase|Merge|Pull|Push|Commit)\)|doesn't hold its lock/i.test(r.out); i++) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10000); r = go(); }
+    // so does an app that was still starting when its launcher gave up: it is waited for, 10 minutes, then closed like any other
+    for (let i = 0; r.status !== 0 && ((i < 12 && /another window \((Rebase|Merge|Pull|Push|Commit)\)/i.test(r.out)) || (i < 60 && STARTING.test(r.out))); i++) { this.nap(10); r = go(); }
+    const answered = [];
     // a version that doesn't save by itself asks about the changes, and a commit that stopped short leaves its question or
     // warning up; they are test changes, put back from git next
-    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)/.test(r.out); i++) {
-      const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", app === this.app ? this.mpr : this.second.mpr], 300);
+    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)|(is asking: |another window \()[^)\r\n]*Crash Report/.test(r.out); i++) {
+      const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", mpr], 300);
       if (d.status === 0) return `${r.out}\n${d.out}`;
       if (d.status !== 3) { r.out += `\n${d.out}`; break; }
-      this.log(`  closing: ${d.out.split("\n")[0]}`); r = go();
+      const did = d.out.split("\n")[0]; answered.push(did); this.log(`  closing: ${did}`);
+      // Studio Pro crashed at some point before this, whoever asked for the close: that is in the result, not only on the screen
+      if (/Crash Report/.test(did)) this.warnings.push(`Studio Pro showed a Crash Report box when ${app} was closed${this.part ? `, in or after ${this.part}` : ""}; ${did}`);
+      r = go();
     }
     if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
-    return r.out;
+    return answered.length ? `${r.out} (first ${answered.join("; ")})` : r.out;
   }
 
-  // ---- the second app (parts/rare.mjs together) ----
-  // its config file is written before anything of it is made and goes last, so a run that is killed leaves it to be found
-  get second() { const dir = `${this.dir}-b`; return { app: `${this.app}-b`, dir, remote: `${dir}-remote.git`, mpr: path.join(dir, "Throwaway.mpr"), port: this.port + 300, config: path.join(this.ws, "apps-b.json") }; }
-  makeSecond() {
-    const b = this.second, git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { stdio: "pipe", windowsHide: true });
-    for (const d of [b.dir, b.remote]) if (fs.existsSync(d)) throw new Error(`${d} is already there, and no run of this made it; look at it first`);
-    fs.writeFileSync(b.config, JSON.stringify({ apps: { [b.app]: { ...this.entry, mpr: b.mpr, port: b.port, modelPort: this.entry.modelPort + 300 } } }));
-    git("clone", "-q", "--mirror", this.remote, b.remote); git("clone", "-q", "-c", "core.longpaths=true", b.remote, b.dir); git("-C", b.dir, "fetch", "-q", "origin", "refs/notes/mx_metadata:refs/notes/mx_metadata");
-    return b;
+  // ---- the other apps (parts/rare.mjs together) ----
+  // Each is a copy of the test app with a workspace of its own, as a project has: the second is opened beside the first, the
+  // third names the first's port, so opening it has to be refused. The config file is written before anything of them is made
+  // and goes last, so a run that is killed leaves it to be found.
+  copyOf(letter, port, modelPort) { const dir = `${this.dir}-${letter}`; return { app: `${this.app}-${letter}`, dir, remote: `${dir}-remote.git`, mpr: path.join(dir, "Throwaway.mpr"), port, modelPort, ws: path.join(this.ws, `workspace-${letter}`), config: path.join(this.ws, "apps-b.json") }; }
+  get second() { return this.copyOf("b", this.port + 300, this.entry.modelPort + 300); }
+  get third() { return this.copyOf("c", this.port, this.entry.modelPort + 600); }
+  get others() { return [this.second, this.third]; }
+  makeOthers() {
+    const git = (...a) => execFileSync("git", ["-c", "core.longpaths=true", ...a], { stdio: "pipe", windowsHide: true });
+    for (const o of this.others) for (const d of [o.dir, o.remote]) if (fs.existsSync(d)) throw new Error(`${d} is already there, and no run of this made it; look at it first`);
+    fs.writeFileSync(this.second.config, JSON.stringify({ apps: Object.fromEntries(this.others.map((o) => [o.app, { ...this.entry, mpr: o.mpr, port: o.port, modelPort: o.modelPort }])) }));
+    for (const o of this.others) {
+      git("clone", "-q", "--mirror", this.remote, o.remote); git("clone", "-q", "-c", "core.longpaths=true", o.remote, o.dir); git("-C", o.dir, "fetch", "-q", "origin", "refs/notes/mx_metadata:refs/notes/mx_metadata");
+      this.workspaceFor(o);
+    }
+    return this.others;
   }
-  dropSecond() { // closes it if it's open, however far it got, and only then deletes what makeSecond made
-    const b = this.second; if (!fs.existsSync(b.config)) return;
-    if (fs.existsSync(b.mpr)) this.close(b.app, ["-Config", b.config]);
-    for (const d of [b.dir, b.remote]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
-    fs.rmSync(b.config);
+  workspaceFor(o) {
+    fs.mkdirSync(path.join(o.ws, ".claude"), { recursive: true });
+    fs.writeFileSync(path.join(o.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: o.app, checkout: o.dir, mpr: "Throwaway.mpr", mcpPort: o.port, studioProVersion: this.version, autonomous: { app: o.app, modelPort: o.modelPort } }, null, 1));
   }
+  dropOthers() { // closes each that's open, however far it got, and only then deletes what makeOthers made
+    for (const c of COPIES) fs.rmSync(path.join(this.ws, c), { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+    const { config } = this.second; if (!fs.existsSync(config)) return;
+    const since = fs.statSync(config).mtimeMs;   // written before anything of them was made
+    const made = Object.keys(JSON.parse(fs.readFileSync(config, "utf8")).apps);
+    for (const o of this.others.filter((x) => made.includes(x.app))) {
+      if (fs.existsSync(o.mpr)) this.close(o.app, ["-Config", config]);
+      for (const d of [o.dir, o.remote, o.ws]) fs.rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 1000 });
+      // its model-service token too, when it was written since: one from before isn't this run's
+      const token = this.tokenOf(o); if (fs.existsSync(token) && fs.statSync(token).mtimeMs >= since) fs.rmSync(token);
+    }
+    fs.rmSync(config);
+  }
+  tokenOf(o) { return tokenFileFor(o.app); }
+  // The suite's own launcher, on that app's workspace: what a project runs. Its table lets a second app open only on a version
+  // proven to take one, which is the question here, so on any other version it runs from a copy of the suite whose only change
+  // is that answer (as vcSuite does for the sign-in box).
+  get turnedOn() { return fact(this.version, "sideBySide") !== true; }
+  besideSuite() {
+    if (!this.turnedOn) return SUITE;
+    const to = path.join(this.ws, "suite-beside");
+    fs.rmSync(to, { recursive: true, force: true }); fs.cpSync(SUITE, to, { recursive: true }); this.turnOn(to, "sideBySide"); return to;
+  }
+  openAsProject(o) { return this.opening(path.join(this.besideSuite(), "skills/open-studio-pro/scripts/open-studio-pro.ps1"), ["-Workspace", o.ws]); }
+  // the suite's own answer to "is this app the one on its port?", asked from that app's workspace
+  whichApp(o) { return this.node(path.join(AUTHOR, "which-app.mjs"), [], { cwd: o.ws, env: { ...this.env, CLAUDE_PROJECT_DIR: o.ws, MENDIX_WORKSPACE: o.ws } }); }
+  // a document's text by both ways into an app: its model service and its connection
+  async textIn(o, type, name) {
+    const c = copyClient(o.app), id = (await c.list(type)).find((x) => x.$QualifiedName === name).$ID;
+    return { model: (await c.get(id)).documentation ?? "", connection: (await readDocument(await reader(o.port), type, name, { depth: 2 })).documentation ?? "" };
+  }
+  get first() { return { app: this.app, port: this.port, ws: this.ws }; }
 
   // ---- the connection ----
   // The answer's text, whatever it says. A first check after opening can still be running (11.15 up: "taking longer than

@@ -132,8 +132,12 @@ Then the whole ticket with nobody watching, the only proof that turns `handsOff`
 node planning/tools/prove-hands-off.mjs 11.19.0
 ```
 
-> **To be checked:** this command is being built under SPB-278. Check its name, options and what a pass looks like when it lands,
-> then delete this note.
+`directCommit` is `true` in the suggested row only when the suite's own commit went over the connection and arrived: `sharing/direct` runs
+`vc.mjs commit` from a copy of the suite whose table lets this version take that route. Calls to `vc_commit` and `vc_push` that work
+when made by hand prove nothing about it, since they land on every version that has them once the Sign In boxes are declined. `not run`
+there means no answer in time: look at the box, and run `--parts sharing` again. `sharing/route` tries what Claude itself is told to do,
+`vc_commit` then `vc_push` with the suite's guard asked before each; it is "not possible" until the version's row says `directCommit: true`, so
+run `--parts sharing` once more after putting that row in.
 
 Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
 tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also
@@ -167,7 +171,8 @@ broke nothing there. The full run on the final code comes in step 6.
 ## 6. Put in the row
 
 1. Add the row to `VERSIONS` in `plugins/mendix-agentic/lib/studio-pro-versions.mjs`, from the run's suggested row, in version order.
-   Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row. `evidence` names the ticket and what was proven.
+   Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row, and never set `directCommit` to
+   `true` from `vc_commit` and `vc_push` called by hand, only from `sharing/direct` passing with the suite's own commit in its answer. `evidence` names the ticket and what was proven.
 2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
    of one with no row, on purpose: update them by hand, from the evidence. Found by adding trial rows (2026-12-23), in `plugins/mendix-agentic/test/`:
 
@@ -178,8 +183,10 @@ broke nothing there. The full run on the final code comes in step 6.
    | `side-by-side.test.mjs` | `sideBySide` is true |
    | `hands-off-1117.test.mjs` | `handsOff` is true |
    | `direct-vc.test.mjs` | `directCommit` is true: the refusal names the proven versions |
-   | `mf-build.test.mjs` | the connection takes documents (the refusal names the newest version of each form), or the version is its example of one with no row |
-   | `check-all.test.mjs` | the version is its example of one with no row |
+   | `mf-build.test.mjs` | the connection takes documents: the refusal names the newest version of each form |
+   | `lisp.test.mjs`, `hooks.test.mjs`, `vc-connection.test.mjs`, `access-rules.test.mjs`, `check-all.test.mjs` | never by themselves: add the version where they list each one's answer. `access-rules` also holds `security.md`'s table |
+
+   A version with no row is played by a made-up one (`11.12.99`), so a new release never takes an example away.
 
    Anything else that fails is a finding, not a list to update.
 3. Update what people read: the supported versions in `plugins/mendix-agentic/README.md`, `tested-limits.md`, and `planning/research-notes.md`

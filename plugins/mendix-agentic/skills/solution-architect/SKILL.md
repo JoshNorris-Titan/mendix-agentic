@@ -37,7 +37,7 @@ message, since Josh hasn't seen them.
 ## Write the plan file
 
 1. **Investigate read-only first**: the live model over the connection for every document the
-   change might touch. Disk matches the model on 11.15, but the connection is the source of truth.
+   change might touch. Disk matches the model where writes save themselves, but the connection is the source of truth.
    When the change involves accounts, roles or who sees what, also read Project Security (demo
    users, their roles, guest access) and say what is there.
 2. **The plan file is `work/plans/<TICKET>.md`** in the workspace (no ticket: a short kebab-case
@@ -85,7 +85,7 @@ message, since Josh hasn't seen them.
 6. **Access rule creates and changes** (`studio-pro-authoring/reference/security.md`, *Creating
    and changing access rules*). Each is a **Claude step** on the versions where the connection
    makes it, and **Josh's Studio Pro step** (in *Needs Josh*) where it refuses, as
-   `access-rules.mjs plan` says for this app's version. On 11.12.2 a rights change or a rule
+   `access-rules.mjs plan` says for this app's version. On 11.12.2, 11.12.3 and 11.13.0 a rights change or a rule
    removal retires the old rule (its XPath becomes `[false()]`); add an optional tidy-up to
    *Needs Josh*: delete that retired rule in Studio Pro when he likes. Name each rule by its entity, roles and
    XPath, never its position. Then sort every change:

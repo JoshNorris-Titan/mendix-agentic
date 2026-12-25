@@ -4,7 +4,7 @@
 # windows. Presses through UI Automation: no mouse, no key, so no input lock. Ends when -Stop exists, or after 15 minutes.
 # Prints one line for each box it declined.
 param([Parameter(Mandatory)][string]$Mpr, [Parameter(Mandatory)][string]$Stop)
-if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-b)?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
+if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-[bc])?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
 . (Join-Path $PSScriptRoot '..\..\..\plugins\mendix-agentic\skills\autonomous\scripts\uia.ps1')
 $UiaHungWaitSec = 0
 $id = (Get-Content -LiteralPath "$Mpr.lock" -Raw | ConvertFrom-Json).ProcessId

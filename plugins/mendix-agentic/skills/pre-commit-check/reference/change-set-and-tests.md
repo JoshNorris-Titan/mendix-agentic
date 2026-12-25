@@ -10,10 +10,10 @@ Sources, in order:
 
 1. **This session's own writes** (on 11.17 and 11.18, every `lisp_run_script` that creates, updates or deletes): every `ped_create_document`, `ped_update_document` and
    `pg_patch_page` call, and the plan's documents list (`work/plans/<TICKET>.md`).
-2. **`read_file /version-control/changes.json`** over the connection (11.15, 11.17 and 11.18): every changed but
+2. **`read_file /version-control/changes.json`** over the connection (where it is there): every changed but
    uncommitted model document with its type, module and status (`Added`, `Modified`,
    `Deleted`), plus changed files. This replaces mxcli's diff; it sees changes made by anyone,
-   including Josh's own Studio Pro edits. **It doesn't exist before 11.15**: on 11.12 use 3.
+   including Josh's own Studio Pro edits. **It doesn't exist before 11.15**: there, use 3.
 3. **The saved model on disk**, every version:
 
    ```
@@ -25,11 +25,11 @@ Sources, in order:
    lists the entities and associations added, changed or removed in it; a rename says so. Then
    every other changed file (`javasource/`, `javascriptsource/`, `themesource/`, `theme/`,
    `widgets/`, `userlib/`) as `FILE`, and its `SAVED` line says when the model on disk was last
-   written. It sees Josh's own edits too. On 11.15 it is a cross-check of 2; on 11.12 it is the
+   written. It sees Josh's own edits too. Where 2 exists it is a cross-check of 2; elsewhere it is the
    change list.
 
-On 11.12.6, 11.15.0, 11.17.0 and 11.18.0 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
-model. Say so once. **On 11.12.2, and on any version the suite isn't proven on, a write may stay in Studio Pro
+On 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0 writes save themselves, so there is no saved/unsaved fork: the model on disk is the
+model. Say so once. **On 11.12.2 to 11.12.4, 11.13.0, 11.14.0, and on any version the suite isn't proven on, a write may stay in Studio Pro
 until it is saved.** Save it yourself before reading 3, with `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>` (never ask
 Josh). If the save can't be confirmed, report the change list (and every check that reads disk) as
 **NOT RUN: save not confirmed**, never as empty. A `SAVED` time earlier than this session's last
