@@ -33,6 +33,8 @@ if (!event) {
 const input = event.tool_input || {};
 const name = String(input.name || "").trim().toLowerCase();
 const action = String((input.payload && input.payload.action) || "").trim().toLowerCase();
+// the action a hands-off run asks mendix_app for, also when its payload is sent as JSON text
+const asked = () => { let p = input.payload; if (typeof p === "string") try { p = JSON.parse(p); } catch {} return String((p && p.action) || "").trim().toLowerCase(); };
 const VIA_VC = "Commit, push and pull go through the version-control skill (vc.mjs), which runs its checks and then uses Studio Pro's own commit and push";
 
 if (!name) {
@@ -58,8 +60,8 @@ if (!name) {
   }
 } else if (/^vc_/.test(name)) {
   out("deny", `BLOCKED: '${name}' changes the Mendix app's version control. ${VIA_VC}; don't call the handler directly.`);
-} else if (name === "mendix_app" && action === "run" && process.env.MENDIX_AUTONOMOUS_RUN) {
-  // those two note what the start does to the generated action files, which the run's commit needs (SPB-299)
+} else if (name === "mendix_app" && process.env.MENDIX_AUTONOMOUS_RUN && !["status", "stop"].includes(asked())) {
+  // everything that isn't known to start nothing; those two note what the start does to the generated action files, which the run's commit needs (SPB-299)
   out("deny", "BLOCKED: a hands-off run starts the app with its own run-app.ps1 -Action start (or app-run.mjs), not 'mendix_app' directly. Nothing was run.");
 } else if (name === "mendix_app" && action !== "status") {
   const project = loadProject(projectDir(event));

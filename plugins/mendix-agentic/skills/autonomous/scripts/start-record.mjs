@@ -9,7 +9,8 @@
 //   lost     the text outside the USER CODE and EXTRA CODE marks that those starts dropped
 //   kept     where the file as it was before the start is kept, when no commit has it (<ticket>-starts/)
 //   putBack  set-aside.mjs has put it back for a commit
-//   open     what `before` saw, until `after`: a start that was killed leaves it, and then nothing is known about it
+//   open     what `before` saw, until `after`: a start that was killed leaves it, and then nobody knows who changed what
+//   cut      { <file>: { left, lost, kept } }: what differed when a later start found such an `open`, only to name lost text
 // A start never changes the code between the marks, so where that changed too, somebody edited the file meanwhile and
 // `from` is null. An edit outside the marks made during a start can't be told from the start's own: don't edit then.
 // Written whole or not at all (a temporary file, renamed). A record that can't be read is moved aside, never guessed at.
@@ -28,19 +29,23 @@ const list = (s) => s.split("\0").filter(Boolean);
 // Tracked action files that differ from the last commit. Read for real, through an index of their own: git's usual one trusts a
 // file's size and time, so a file it could never call unchanged (committed with other line ends than .gitattributes asks
 // for) would count as unchanged now and as changed once a start had written it.
-export function changedFiles(checkout) {
+const readFresh = (checkout, read) => {
   const index = path.join(os.tmpdir(), `mx-actions-${process.pid}-${randomUUID()}`), env = { ...process.env, GIT_INDEX_FILE: index };
   try {
     git(checkout, ["read-tree", "HEAD"], { env });
-    return list(git(checkout, ["diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD", "--", "javasource", "javascriptsource"], { env })).filter((f) => ACTION.test(f));
+    return list(git(checkout, [...read, "--", "javasource", "javascriptsource"], { env })).filter((f) => ACTION.test(f));
   } finally { for (const f of [index, `${index}.lock`]) fs.rmSync(f, { force: true }); }
-}
-// the last commit's action files: Map file -> blob
-export const committed = (checkout) => new Map(list(git(checkout, ["ls-tree", "-r", "-z", "HEAD", "--", "javasource", "javascriptsource"])).map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t([\s\S]+)$/)).filter((m) => m && ACTION.test(m[2])).map((m) => [m[2], m[1]]));
+};
+export const changedFiles = (checkout) => readFresh(checkout, ["diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD"]);
+// the action files the last commit doesn't have, git add'ed or not; ignored ones aren't in a commit either
+export const newFiles = (checkout) => readFresh(checkout, ["ls-files", "--others", "--exclude-standard", "-z"]);
+// a commit's action files: Map file -> blob
+export const committed = (checkout, rev = "HEAD") => new Map(list(git(checkout, ["ls-tree", "-r", "-z", rev, "--", "javasource", "javascriptsource"])).map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t([\s\S]+)$/)).filter((m) => m && ACTION.test(m[2])).map((m) => [m[2], m[1]]));
 export const hash = (checkout, f) => { try { return createHash("sha256").update(fs.readFileSync(path.join(checkout, f))).digest("hex"); } catch (e) { if (e.code === "ENOENT") return "gone"; throw e; } };
-function scan(checkout) {
-  const files = {}, dirs = (d) => { try { return fs.readdirSync(path.join(checkout, d), { withFileTypes: true }); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
-  for (const top of ["javasource", "javascriptsource"]) for (const m of dirs(top)) if (m.isDirectory()) for (const x of dirs(`${top}/${m.name}/actions`)) { const f = `${top}/${m.name}/actions/${x.name}`; if (x.isFile() && ACTION.test(f)) files[f] = hash(checkout, f); }
+// every action file on disk -> its hash, by the name git has for it where the two differ only in case, or one file would be two
+function scan(checkout, blobs) {
+  const files = {}, inGit = new Map([...blobs.keys()].map((f) => [f.toLowerCase(), f])), dirs = (d) => { try { return fs.readdirSync(path.join(checkout, d), { withFileTypes: true }); } catch (e) { if (e.code === "ENOENT") return []; throw e; } };
+  for (const top of ["javasource", "javascriptsource"]) for (const m of dirs(top)) if (m.isDirectory()) for (const x of dirs(`${top}/${m.name}/actions`)) { const f = `${top}/${m.name}/actions/${x.name}`; if (x.isFile() && ACTION.test(f)) { const g = inGit.get(f.toLowerCase()); files[g && !blobs.has(f) && fs.existsSync(path.join(checkout, g)) ? g : f] = hash(checkout, f); } }
   return files;
 }
 
@@ -65,6 +70,7 @@ export function dropped(was, now) {
 export const recordFile = (cfg, ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-starts.json`);
 const str = (x) => typeof x === "string", map = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const sound = (r) => map(r) && r.version === 1 && map(r.files) && (r.open === null || (map(r.open) && ["files", "from", "kept"].every((k) => map(r.open[k])))) &&
+  (r.cut === undefined || (map(r.cut) && Object.values(r.cut).every((e) => map(e) && str(e.left) && Array.isArray(e.lost) && e.lost.every(str)))) &&
   Object.entries(r.files).every(([f, e]) => ACTION.test(f) && map(e) && (e.from === null || str(e.from)) && str(e.left) && Array.isArray(e.lost) && e.lost.every(str));
 // -> { rec } or { rec: null, why }
 export function readRecord(file) {
@@ -82,18 +88,31 @@ export function keepCopy(from, to) {
     if (fs.readFileSync(at).equals(bytes)) return at;
   }
 }
+// What changed since a start that never ended began, and what is gone from it outside the marks: that start's doing or an
+// edit since, so it decides nothing about a file; { file: { from: null, left, lost, kept } }
+export function cutShort(checkout, rec) {
+  const all = { ...rec.cut }, o = rec.open; if (!o) return all;
+  const now = scan(checkout, committed(checkout));
+  for (const f of Object.keys(o.files)) {
+    const left = now[f] ?? "gone"; if (o.files[f] === left) continue;
+    let lost; try { const was = o.from[f] ? git(checkout, ["cat-file", "blob", o.from[f]], { encoding: "latin1" }) : fs.readFileSync(o.kept[f], "latin1"); lost = left === "gone" ? [] : dropped(was, fs.readFileSync(path.join(checkout, f), "latin1")); }
+    catch { lost = ["(its text before that start can't be read)"]; }
+    const kept = o.kept[f] ?? all[f]?.kept; all[f] = { from: null, left, lost: [...new Set([...(all[f]?.lost ?? []), ...lost])], ...(kept ? { kept } : {}) };
+  }
+  return all;
+}
 export function before(checkout, file) {
   const { rec, why } = readRecord(file);
   if (!rec && fs.existsSync(file)) fs.renameSync(file, `${file}.damaged-${Date.now()}`);
-  const blobs = committed(checkout), differ = new Set(changedFiles(checkout)), files = scan(checkout), from = {}, kept = {};
+  const blobs = committed(checkout), differ = new Set(changedFiles(checkout)), files = scan(checkout, blobs), from = {}, kept = {};
   for (const f of Object.keys(files)) if (blobs.has(f) && !differ.has(f)) from[f] = blobs.get(f); else kept[f] = keepCopy(path.join(checkout, f), path.join(file.replace(/\.json$/, ""), f));
-  writeWhole(file, { version: 1, files: rec?.files ?? {}, open: { at: new Date().toISOString(), files, from, kept } });
+  writeWhole(file, { version: 1, files: rec?.files ?? {}, cut: rec ? cutShort(checkout, rec) : {}, open: { at: new Date().toISOString(), files, from, kept } });
   return why;
 }
 export function after(checkout, file) {
   const { rec, why } = readRecord(file); if (!rec) throw new Error(why);
   const o = rec.open; if (!o) return;
-  const now = scan(checkout);
+  const now = scan(checkout, committed(checkout));
   for (const f of new Set([...Object.keys(o.files), ...Object.keys(now)])) {
     const left = now[f] ?? "gone"; if (o.files[f] === left) continue;
     if (!o.files[f]) { rec.files[f] = { from: null, left, lost: [] }; continue; } // a new file: the ticket's action, or one that had none
