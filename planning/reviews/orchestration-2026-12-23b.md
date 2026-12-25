@@ -267,3 +267,10 @@ Branch head 351df724; worktree and branch removed. I read the final diff and rer
 
 Changelog fragment, replacing the earlier ones:
 > **Converting a flow copes with another window coming to the front (SPB-258).** Another program's window closes Studio Pro's right-click menu, and the suite then said "No 'Convert to microflow' in the context menu" although the command was there. It now takes the front again and reopens the menu, three tries in all, and says which program was in front. If the command really is missing or disabled, it prints what the menu offered. If one of Studio Pro's own windows is open (a question, properties, preferences), the convert stops at once and leaves that window as it is. If pressing Convert times out, the suite reads the model and says whether the flow was converted, instead of "nothing was converted". Nothing to do in a project.
+
+**Version rows, review 3 (77c37ae2):** 0 high, 5 medium, 8 low; no value contradicts a result. Small fixes sent back (upgrade check says every fact lost; a crashed second Studio Pro no longer passes; a test for the Crash Report press; `together` also closes the first app; `sharing` also takes the documented `vc_commit`/`vc_push` route). I check that diff myself, then merge.
+The final reruns on all 16 then close findings 4 and 5: nine versions had the second app opened by the proof's own opener only, with no taken port tried.
+SPB-260: reads can still come from the wrong app when Studio Pro was opened by hand on a taken port. Split that into its own ticket at closing, don't tick it as covered. SPB-261 still needs its 11.15.0 hands-off run.
+Mine: CLAUDE.md:144 (side by side is all 16 now).
+Ticket to file: the starter gives Josh the Java actions (`manual-steps.md` A4 to A6) that Claude can make on 11.16+.
+Leftover: twelve old `throwaway-<v>-b.model-token` files in `%LOCALAPPDATA%\mendix-agentic`, from our own proof runs; the reruns replace and remove them.
