@@ -274,3 +274,12 @@ SPB-260: reads can still come from the wrong app when Studio Pro was opened by h
 Mine: CLAUDE.md:144 (side by side is all 16 now).
 Ticket to file: the starter gives Josh the Java actions (`manual-steps.md` A4 to A6) that Claude can make on 11.16+.
 Leftover: twelve old `throwaway-<v>-b.model-token` files in `%LOCALAPPDATA%\mendix-agentic`, from our own proof runs; the reruns replace and remove them.
+
+## Version rows merged (34da5f44); full reruns started
+30ec035d (seven small fixes) read by me and merged; CLAUDE.md:144 corrected; the worktree and the branches `worktree-agent-aa5108cd00ecf20fc` and `spb-257-version-runs` removed. Every affected test file passed singly; the whole suite on this merge is still to run (the one going is on 19ffd839).
+Full reruns of all 16 versions: `scratchpad/final/run.mjs quiet|screen`, from the worktree `final-runs` (34da5f44), results in `scratchpad/final/out`, logs in `final/logs`. 11.17.0 and 11.12.6 last, since SPB-299 uses their test apps. SPB-299 isn't in this code: its own runs and the 16 hands-off runs cover it.
+Then: rows' "only the second app closed" wording once `together/first` passed; `directCommit` on 11.15.0/11.16.x if `sharing/direct` shows it; results to `planning/reviews/version-runs/`.
+
+Changelog lines that change:
+- Suite, *Fixed*: "It now says, a line each, what works on the project's version and doesn't, or isn't proven, on the new one: hands-off runs, committing without a window, two apps side by side, the Marketplace update that keeps a project's changes, changes saving themselves, changing access rules in place, and setting how many rows a retrieve fetches."
+- Starter, *Fixed*: "Installing the Unit Testing module goes by whether the connection has the install tool, not by the Studio Pro version."
