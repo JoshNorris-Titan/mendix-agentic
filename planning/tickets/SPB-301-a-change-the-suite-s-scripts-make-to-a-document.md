@@ -2,7 +2,7 @@
 id: SPB-301
 title: "A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it"
 type: bug
-status: backlog
+status: in-progress
 priority: P1
 epic: 
 estimate: 
