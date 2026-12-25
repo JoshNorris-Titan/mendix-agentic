@@ -121,7 +121,17 @@ export const session = {
     const finish = () => hook("error-gate", { hook_event_name: "Stop", stop_hook_active: false });
     await check("start", async () => { const r = hook("session-start", { hook_event_name: "SessionStart", source: "startup" }); assert.equal(r.status, 0, r.out); assert.ok(r.out.includes(s.version) || r.out.includes(s.app), r.out.slice(-600)); return { said: r.out.split("\n").filter((l) => l.includes(s.version) || l.includes(s.app)).join(" ").slice(0, 500) }; });
     const owed = await check("owed", async () => { await through(tool, write); const g = finish(); assert.match(g.out, /"decision":\s*"block"/, `it let the session finish: ${g.out}`); assert.ok(g.out.includes(TARGET), g.out); return { said: g.out.slice(0, 400) }; });
-    await check("paid", async () => { need(owed, "a change that was held"); await wait(3); await through(...look); const g = finish(); assert.doesNotMatch(g.out, /"block"/, g.out); return { said: g.out || "let go" }; });
+    // as a session does it: a first clean answer after Studio Pro opened can clear nothing yet (SPB-293), and the hook then says
+    // to save first or to ask again. Only what it says is done, and six times at most; anything else it says is a fail.
+    await check("paid", async () => {
+      need(owed, "a change that was held"); await wait(3); let saves = 0;
+      for (let n = 1; ; n++) {
+        const told = await through(...look), g = finish(); if (!/"block"/.test(g.out)) return { said: `let go after ${n} error check(s)${saves ? ", saved first as told" : ""}${g.out ? `: ${g.out}` : ""}` };
+        const again = /run the same error check again/.test(told), save = !again && !saves && /Save first/.test(told);
+        if (n === 6 || !(again || save)) throw new Error(`still held after ${n} error check(s): ${told.trim() || "(the hook said nothing)"}; ${g.out}`);
+        if (save) { saves++; s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]); } else await wait(/in half a minute/.test(told) ? 30 : 1);
+      }
+    });
     await check("other", async () => {
       const f = path.join(s.ws, ".mcp.json"), was = fs.readFileSync(f, "utf8"), state = path.join(s.ws, ".claude", "state");
       try { fs.writeFileSync(f, was.replace(String(s.port), String(s.port + 1))); fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state); const r = hook("pre-write", { hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: write, tool_use_id: "t" }); assert.match(r.out, /"deny"/, `it wasn't refused: ${r.out}`); return { said: r.out.slice(0, 400) }; }

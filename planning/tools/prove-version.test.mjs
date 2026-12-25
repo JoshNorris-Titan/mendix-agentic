@@ -145,6 +145,25 @@ test("session/owed: a change that timed out is a fail, whatever the gate then sa
   const s = app({ model: { list: async () => [], get: async () => null }, node: (f) => ({ status: 0, out: /error-gate/.test(f) ? '{"decision": "block","reason":"MyFirstModule.SUB_Order_Target"}' : "" }), answer: timeout });
   const c = (await one(session, "owed", s)).checks.owed; assert.equal(c.result, "fail"); assert.match(c.said, /--parts session/); assert.deepEqual(s.asked, ["ped_update_document"]);
 });
+// what the after-tool hook says to each check in turn; the gate lets go once `free` checks were made
+const paying = async (t, says, free = 99) => {
+  let checks = 0, saved = 0; const HELD = '{"decision": "block","reason":"MyFirstModule.SUB_Order_Target"}';
+  const s = app({ model: { list: async () => [], get: async () => null }, answer: () => "No errors found.", ps: () => { saved++; return { status: 0, out: "" }; },
+    node: (f, _, o) => { if (/error-gate/.test(f)) return { status: 0, out: checks >= free ? "" : HELD }; if (/after-tool/.test(f) && /ped_check_errors/.test(o.input)) return { status: 0, out: says[Math.min(checks++, says.length - 1)] }; return { status: 0, out: "" }; } });
+  t.mock.timers.enable({ apis: ["setTimeout"] }); let done; const run = { ...session, checks: { paid: session.checks.paid }, run: (c, check) => session.run(c, async (i, fn) => (i === "paid" ? check(i, fn) : i === "owed" ? fn() : undefined)) };
+  const going = runPart(run, { s, w: new Writer(s) }).finally(() => { done = true; }); while (!done) { t.mock.timers.tick(1000); await new Promise(setImmediate); }
+  return { ...(await going).checks.paid, checks, saved };
+};
+const HALF = "it clears nothing. Its command-line check (mx check) is still running on the saved app: run the same error check again in half a minute.", NOW = "Studio Pro has had the time now: run the same error check again, and that answer counts.";
+test("session/paid: a clean answer that clears nothing yet is asked again when the hook says so, and saved first when it says that", async (t) => {
+  let r = await paying(t, [HALF, NOW, ""], 3); assert.equal(r.result, "pass", r.said); assert.equal(r.checks, 3); assert.equal(r.saved, 0); assert.match(r.said, /after 3 error check/);
+  t.mock.timers.reset(); r = await paying(t, ["it clears nothing: mx check reads the saved app, and a write can wait for a save. Save first", ""], 2); assert.equal(r.result, "pass", r.said); assert.equal(r.saved, 1); assert.equal(r.checks, 2);
+});
+test("session/paid: a session that is never let go is a fail, and one told nothing isn't asked again", async (t) => {
+  let r = await paying(t, [HALF]); assert.equal(r.result, "fail"); assert.equal(r.checks, 6);
+  t.mock.timers.reset(); r = await paying(t, [""]); assert.equal(r.result, "fail"); assert.equal(r.checks, 1); assert.match(r.said, /the hook said nothing/);
+  t.mock.timers.reset(); r = await paying(t, ["Save first"]); assert.equal(r.result, "fail"); assert.equal(r.saved, 1); assert.equal(r.checks, 2);
+});
 test("a read that timed out fails too, and isn't called a change", async () => {
   await assert.rejects(app({ answer: timeout }).call("pg_read_page", {}), (e) => /Request timed out/.test(e.message) && !/landed/.test(e.message));
 });
