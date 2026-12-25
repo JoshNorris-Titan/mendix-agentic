@@ -33,8 +33,8 @@ reliable. Which tests ran comes from the module's own rows through the test-proo
 
 ## Installing it
 
-Some connections have `install_marketplace_module` as a tool of its own (11.12.x): read its schema. Where the connection has
-`execute_handler`, it is a handler behind that. Read its details first
+Go by the connection's own tools, not the version. Where `install_marketplace_module` is one of them, call it directly: read its
+schema first. Where it isn't and the connection has `execute_handler`, it is a handler behind that. Read its details first
 (`query_handlers` with `{"operation":"getDetails","names":["install_marketplace_module"]}`); on
 11.15.0 they are:
 

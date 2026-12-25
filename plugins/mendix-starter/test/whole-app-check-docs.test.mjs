@@ -16,6 +16,12 @@ test("manual-steps.md: a check that takes documents runs mx-check.mjs through su
   const sect = t.slice(t.indexOf("## The whole-app error check"), t.indexOf("## Parking during the run"));
   // the form goes by what the connection takes, each of the three kinds, and no version decides it
   for (const kind of [/^- \*\*It has `lisp_run_script`[^\n]*`\(check-errors\)` with neither filter/m, /^- \*\*`ped_check_errors` takes `filters`:\*\* call it with no filter \(`\{\}`\)/m, /^- \*\*`ped_check_errors` takes `documents`:\*\* there is no whole-app form/m]) assert.match(sect, kind);
+  // the two that are done over the connection, word for word, so a sentence added to either is seen
+  const bullets = sect.replace(/\r/g, "").split(/\n(?=- )/).filter((b) => b.startsWith("- "));
+  assert.equal(bullets.length, 3); assert.deepEqual(bullets.slice(0, 2).map((b) => b.replace(/\s+/g, " ").trim()), [
+    "- **It has `lisp_run_script` and no `ped_check_errors`:** the script `(check-errors)` with neither filter, in a call of its own after the last write (the suite's `studio-pro-authoring/reference/studio-pro-11.17.md`).",
+    "- **`ped_check_errors` takes `filters`:** call it with no filter (`{}`).",
+  ]);
   assert.match(sect, /`node "\$\{CLAUDE_PLUGIN_ROOT\}\/scripts\/suite\.mjs" skills\/studio-pro-authoring\/scripts\/mx-check\.mjs`/);
   assert.ok(fs.existsSync(SUITE_SCRIPT), "the suite has the script suite.mjs is told to run");
   assert.ok(sect.indexOf("mx-check.mjs") < sect.indexOf("read-unit.mjs"), "mx-check.mjs comes before the sweep");
@@ -53,6 +59,19 @@ test("the scaffold skills' whole-app checks name mx-check.mjs and the one place 
     assert.doesNotMatch(t, /every\s+document named/, f.join("/"));
     assert.doesNotMatch(t, /whole-app `ped_check_errors` \(by version/, f.join("/"));
   }
+});
+
+test("each scaffold skill that names a clean answer names the one its form gives", () => {
+  const flat = (...f) => read(...f).replace(/\s+/g, " ");
+  assert.ok(flat("scaffold-verification", "SKILL.md").includes("Clean is `No errors found.` from `ped_check_errors`, `CLEAN` from `mx-check.mjs` or `No problems found` from `(check-errors)`; each covers"));
+  assert.ok(flat("scaffold-core-module", "SKILL.md").includes("the script `(check-errors)` with neither filter, which is the whole app: `No problems found`."));
+  // the suite's own test proves what Studio Pro says; this is the same answer
+  assert.match(fs.readFileSync(path.join(root, "..", "mendix-agentic", "skills", "studio-pro-authoring", "reference", "studio-pro-11.17.md"), "utf8"), /No problems found/);
+});
+
+test("installing the Unit Testing module goes by the connection's tools, not a version", () => {
+  const t = read("scaffold-verification", "reference", "unit-testing-module.md"), how = t.slice(t.indexOf("## Installing it"), t.indexOf("Read its details first"));
+  assert.match(how, /Where `install_marketplace_module` is one of them, call it directly/); assert.doesNotMatch(how, /11\.\d/);
 });
 
 test("no starter instruction picks the error check's form by a version", () => {
