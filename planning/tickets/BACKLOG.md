@@ -3,13 +3,13 @@
 
 # Backlog
 
-_297 tickets, 23 open._
+_298 tickets, 24 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 6 |
+| backlog | 7 |
 | in-progress | 14 |
 | blocked | 3 |
 | done | 235 |
@@ -397,6 +397,7 @@ _backlog · 14/20 done_
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | in-progress | P2 |  |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
+| [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | backlog | P2 |  |
 
 ## Closed
 

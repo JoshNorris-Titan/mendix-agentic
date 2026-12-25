@@ -1,0 +1,30 @@
+---
+id: SPB-300
+title: "Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on"
+type: task
+status: backlog
+priority: P2
+epic: 
+estimate: 
+assignee: josh
+labels: []
+depends_on: []
+requested_by: 
+---
+
+# SPB-300 — Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on
+
+## Context
+
+On 11.15.0, 11.16.0 and 11.16.1 the suite commits and pushes through Studio Pro's Commit window, which needs the screen. On 2026-12-25 its commit with no window (`vc_commit`, `vc_push`) worked on the test app of all three (`sharing/direct` in `planning/tools/prove-version.mjs`). The rows in `lib/studio-pro-versions.mjs` stay `directCommit: false` because the Commit window refuses an app with errors, and nobody has tested whether `vc_commit` does. Ameristar and Talon Scheduler are on 11.15.0. The same question is open on 11.17.0 to 11.18.0, where the direct route is already used.
+
+If this isn't done, those versions keep needing an unlocked, connected screen to commit, and 11.17 and later may commit an app with errors.
+
+## Acceptance criteria
+
+- [ ] It is known, on 11.15.0, 11.16.x and 11.17 or later, whether a commit with no window refuses an app with errors, and what it says
+- [ ] If it doesn't refuse, the suite checks for errors itself before such a commit, on every version that uses it
+- [ ] A commit and a push with no window finish within the connection's 30 s on a copy of a real 11.15.0 app (it took 28.5 s on the Ameristar 11.17 copy)
+- [ ] Claude's own commit and push pass on the three versions (`sharing/route`), and their rows and the docs that name the versions say so
+
+## Notes
