@@ -152,7 +152,7 @@ if (cli) {
     if (before) {
       const single = !fs.existsSync(path.join(cfg.checkout, "mprcontents")), mpr = path.basename(mprOf());
       const late = changedBetween(before, fingerprint()).filter((f) => single || f !== mpr);
-      if (late.length) { note = null; result = `red: saved only now, not reviewed: ${late.map((f) => f === ".gitignore" ? `${f} (Studio Pro adds lines to it when its Commit window opens; its own known ones are taken back, so look at what else is there)` : f).join(", ")}. Review ${late.length === 1 ? "it" : "them"} again, then record the result again${result.startsWith("red: ") ? `. Also: ${result.slice(5)}` : ""}`; }
+      if (late.length) { note = null; result = `red: saved only now, not reviewed: ${late.map((f) => f === ".gitignore" ? `${f} (Studio Pro adds its own lines to it when its Commit window opens; the known ones are taken back, so look at what is left)` : f).join(", ")}. Review ${late.length === 1 ? "it" : "them"} again, then record the result again${result.startsWith("red: ") ? `. Also: ${result.slice(5)}` : ""}`; }
     }
     if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result`);
     if (gate === "qa-tester" && result === "green") {
