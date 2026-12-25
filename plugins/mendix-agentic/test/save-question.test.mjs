@@ -67,6 +67,28 @@ test("-ForCommit: Save and continue, the .mpr changed, the Commit window cancell
   is(save(t, { file: "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)", more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\"; $script:wins = @(); if ($b.Name -eq 'Save and continue') { $script:wins = @('Commit'); (Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(2) } }" }), 0, [...MENUS, SAVE, "Commit: Cancel"], /by File > Save All, then Studio Pro's own question/, [true, false]);
 });
 
+test("the lines Studio Pro adds to .gitignore as the Commit window opens are cut off again, also when it stays open or the desktop drops; anything else in it is kept", { skip }, (t) => {
+  // cases: [what the file was, what the Commit window makes of it]; one process for all, each byte a character
+  const cases = (list, asked = "& $realAsk $p $mpr $by") => { const b64 = (s) => `'${Buffer.from(s, "latin1").toString("base64")}'`;
+    const r = save(t, { more: `
+$ig = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; $realAsk = \${function:Save-ByCommitQuestion}; $was, $now = ${b64(list.at(-1)[0])}, ${b64(list.at(-1)[1])} | ForEach-Object { , [Convert]::FromBase64String($_) }
+[IO.File]::WriteAllBytes($ig, $was)
+function Save-ByCommitQuestion($p, $mpr, $by) {
+  ${list.slice(0, -1).map(([a, b]) => `[IO.File]::WriteAllBytes($ig, [Convert]::FromBase64String(${b64(b)})); Undo-IgnoreLines ([Convert]::FromBase64String(${b64(a)})); Say "IG $([Convert]::ToBase64String([IO.File]::ReadAllBytes($ig)))"`).join("\n  ")}
+  [IO.File]::WriteAllBytes($ig, $now); ${asked} }
+$realExit = \${function:Exit-UiInputLock}
+function Exit-UiInputLock { Say "IG $([Convert]::ToBase64String([IO.File]::ReadAllBytes($ig)))"; & $realExit }` });
+    return { status: r.status, files: r.did.filter((x) => x.startsWith("IG ")).map((x) => Buffer.from(x.slice(3), "base64").toString("latin1")), out: r.stdout + r.stderr }; };
+  const OLD = "/deployment/\n*.mpr.lock\n*.mpr.bak\n# caf\xe9\n", ADDED = "/app.mpr.bak\r\n/app.mpr.lock\r\n", many = "/.svn/\r\n/**/node_modules/\r\n!/javascriptsource/**/node_modules/\r\n", BARE = OLD.slice(0, -1);
+  const gone = [[OLD, `${OLD}${ADDED}/maia/attachments/\r\n`], [OLD, OLD + many + ADDED], [BARE, `${BARE}\r\n${ADDED}`], ["App.mpr.lock\r\n/app.mpr.bak\r\n", "App.mpr.lock\r\n/app.mpr.bak\r\n/.svn/\r\n"], [OLD, OLD + ADDED]];
+  const g = cases(gone); assert.deepEqual(g.files, gone.map((x) => x[0]), g.out); assert.equal(g.status, 0);
+  const kept = [`${OLD}${ADDED}/mine/\n`, `/new/\n${OLD}${ADDED}`, `${OLD.replace("caf\xe9", "caf\xe8")}${ADDED}`, `${OLD}/other.mpr.lock\r\n`, `${OLD}\r\n`, "/deployment/\n", OLD].map((n) => [OLD, n]);
+  kept.push([BARE, `${BARE}/app.mpr.bak\r\n`], ["/x/\n", `/x/\n${ADDED}`], ["*.mpr.lock\n", `*.mpr.lock\n${ADDED}`], ["", ADDED]);   // the last three: the lock or the backup wasn't ignored before
+  const k = cases(kept); assert.deepEqual(k.files, kept.map((x) => x[1]), k.out);
+  const open = cases([[OLD, OLD + ADDED]], "[pscustomobject]@{ State = 'clean'; Left = 'x is open' }"); assert.equal(open.status, 2, open.out); assert.deepEqual(open.files, [OLD], "a window left open");
+  const drop = cases([[OLD, OLD + ADDED]], "throw 'DISCONNECTED: x'"); assert.equal(drop.status, 1, drop.out); assert.deepEqual(drop.files, [OLD], "the desktop dropped");
+});
+
 test("only a greyed-out Save All had nothing to save; any other failure is said as it was, exit 2, though a commit asks about nothing", { skip }, (t) => {
   const go = (file, more) => save(t, { first: "Commit", file, more }), did = [...MENUS, "Commit: Cancel"];
   for (const [file, why] of [["throw 'File > Save All* not found'", /Save All\* not found/], ["throw (New-Object TimeoutException 'no answer (0x80131505)')", /no answer/], ["", /was pressed, but the app's \.mpr didn't change within 10 s/]]) {
