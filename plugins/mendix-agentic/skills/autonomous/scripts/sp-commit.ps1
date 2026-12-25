@@ -84,7 +84,7 @@ do {
   $err = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Error' } | Select-Object -First 1
   if ($err) { throw "Studio Pro: $(Get-Message $err)" }
   $warn = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Warning' } | Select-Object -First 1
-  if ($warn -and ($unsent = Get-NotSentRefusal $warn)) { throw $unsent }
+  if ($warn -and ($notSent = Get-NotSentRefusal $warn)) { throw $notSent }
   if ($warn) { throw (Get-CommitWarningRefusal $p $warn) }
   Stop-OnSignIn -Started
   $open = Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Commit', 'Committing', 'Pushing' }
