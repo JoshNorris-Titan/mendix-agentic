@@ -47,6 +47,37 @@ test("reasons to stop, and things to know", () => {
   for (const to of ["11.17.0", "11.17.1", "11.18.0"]) assert.match(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
   assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
 });
+const clash = (f) => C.judge({ from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6", ...f }).know.find((x) => /writes|write /.test(x) && /branch/.test(x)) ?? "";
+test("what the move does to other branches is said, for either model format (SPB-258)", (t) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "up-files-")); t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  const put = (f, x) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), x); }, files = () => C.modelFiles(path.join(d, "App.mpr"));
+  assert.equal(files(), null, "one file");
+  put("mprcontents/aa/1.mxunit", "one"); put("mprcontents/bb/2.mxunit", "two"); put("mprcontents/bb/3.mxunit", "three"); put("mprcontents/note.txt", "x");
+  const was = files(); put("mprcontents/bb/2.mxunit", "TWO"); fs.rmSync(path.join(d, "mprcontents/bb/3.mxunit")); put("mprcontents/cc/4.mxunit", "new");
+  assert.deepEqual(C.rewritten(was, files()), { files: 3, rewrites: 2 });
+  assert.match(clash({ files: 635, rewrites: 484, unmerged: ["ticket/a"] }), /484 of the app's 635 model files anew.*probably clash.*start nothing new.*newest first: ticket\/a \(a squash merge, or a branch deleted/);
+  const few = clash({ files: 635, rewrites: 1, unmerged: [] }); assert.match(few, /1 of the app's 635.*wherever it touches one of those.*as far as this machine has fetched: none seen/); assert.doesNotMatch(few, /start nothing new|squash/);
+  assert.match(clash({ files: 2, rewrites: 1, unmerged: [] }), /start nothing new/);
+  assert.match(clash({ singleFile: true, unmerged: ["x"] }), /model is one file.*start nothing new.*newest first: x/);
+  assert.match(clash({ rewritesWhy: "EACCES", unmerged: null }), /couldn't tell how many.*\(EACCES\).*git didn't answer/);
+  const many = clash({ files: 1, rewrites: 1, unmerged: [..."abcdefgh"] }); assert.match(many, /a, b, c, d, e, f and 2 more \("git branch -a --no-merged"/);
+  assert.equal(clash({ files: 3, rewrites: 0, unmerged: ["x"] }), "");
+});
+test("the branches not merged: newest first, one that is pushed once, and what git can't know about is there too (SPB-258)", (t) => {
+  const r = rig(t, ""), at = (...a) => { try { return r.git(...a); } catch { return null; } };
+  let day = 10; const list = () => C.openBranches(at, r.git("rev-parse", "main"));
+  const make = (b) => { r.git("switch", "-q", "-c", b, "main"); execFileSync("git", ["-C", r.main, "commit", "-q", "--allow-empty", "-m", b], { env: { ...process.env, GIT_COMMITTER_DATE: `2026-01-${day++}T00:00:00Z` } }); r.git("switch", "-q", "main"); };
+  r.git("remote", "set-head", "origin", "main"); assert.deepEqual(list(), []);
+  make("ticket/pushed"); r.git("push", "-q", "origin", "ticket/pushed"); r.git("tag", "ticket/pushed");
+  make("only-there"); r.git("push", "-q", "origin", "only-there"); r.git("branch", "-q", "-D", "only-there");
+  make("ahead"); r.git("push", "-q", "origin", "ahead"); r.git("branch", "-q", "-f", "ahead", "main"); // here it is main's commit, on the server not
+  assert.deepEqual(list(), ["origin/ahead", "origin/only-there", "ticket/pushed"]);
+  r.git("switch", "-q", "-c", "squashed"); fs.writeFileSync(path.join(r.main, "f"), "x"); r.git("add", "-A"); r.git("commit", "-q", "-m", "s"); r.git("switch", "-q", "main"); r.git("merge", "-q", "--squash", "squashed"); r.git("commit", "-q", "-m", "squash");
+  assert.equal(list()[0], "squashed"); for (let i = 0; i < 9; i++) make(`old/${i}`); assert.equal(list().length, 13);
+  r.git("merge", "-q", "--no-edit", "refs/heads/ticket/pushed"); assert.ok(!list().includes("ticket/pushed"));
+  assert.equal(C.openBranches(at, "no-such-commit"), null);
+});
+
 test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
   const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
   assert.equal(know("11.12.6", "11.15.0").filter((x) => /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.15\.0/.test(x)).length, 1); assert.equal(know("11.12.6", "11.15.0").length, 1);
@@ -143,6 +174,28 @@ test("a good conversion is a commit on its own branch, and back undoes it", (t) 
   fs.rmSync(path.join(r.main, "work.txt"));
   const b = r.run("back"); assert.equal(b.code, 0, b.out); r.asBefore();
   assert.notEqual(r.git("branch", "--list", "upgrade/*"), "", "the branch is kept");
+});
+// ready itself: it takes no MENDIX_MX, so a preload script stands in for the two installs, for this process only
+function runReady(t, during, before = () => {}) {
+  const r = rig(t, "", during), pre = path.join(r.d, "installs.cjs");
+  fs.writeFileSync(path.join(r.main, "mprcontents", "z.mxunit"), "old"); r.git("add", "-A"); r.git("commit", "-q", "-m", "z"); before(r); r.git("push", "-q", "origin", "main");
+  fs.writeFileSync(pre, `const fs=require("fs"),cp=require("child_process"),mine=(p)=>/Program Files[\\\\/]Mendix[\\\\/]/.test(String(p)),{existsSync,statSync}=fs,{spawnSync}=cp;
+if(!/mx\\.exe$/i.test(process.execPath)){fs.existsSync=(p)=>mine(p)||existsSync(p);fs.statSync=(p,...a)=>statSync(mine(p)?process.execPath:p,...a);
+cp.spawnSync=(c,a,...o)=>mine(c)?spawnSync(${JSON.stringify(path.join(r.d, "mx.exe"))},a,...o):/marketplace\\.mjs$/.test(a?.[0]??"")?{status:0,stdout:"[]",stderr:""}:spawnSync(c,a,...o);require("module").syncBuiltinESMExports()}`);
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: r.d, NODE_OPTIONS: ["mx.cjs", "installs.cjs"].map((f) => `--require "${path.join(r.d, f).replace(/\\/g, "/")}"`).join(" ") }; delete env.MENDIX_MX; delete env.MENDIX_AUTONOMOUS_RUN;
+  const x = spawnSync(process.execPath, [SCRIPT, "ready", "--to", "11.17.0"], { cwd: r.d, env, encoding: "utf8" }); return { code: x.status, out: x.stdout + x.stderr };
+}
+test("ready prints what the move does to other branches, counted on its own copy (SPB-258)", (t) => {
+  const r = runReady(t, 'fs.writeFileSync(path.join(MAIN,"mprcontents","z.mxunit"),"saved meanwhile")', (x) => { x.git("switch", "-q", "-c", "ticket/a"); x.git("commit", "-q", "--allow-empty", "-m", "a"); x.git("switch", "-q", "main"); });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     the move writes 1 of the app's 2 model files anew.*newest first: ticket\/a \(/m);
+});
+test("ready's report goes on when the model files can't be counted (SPB-258)", (t) => {
+  const r = runReady(t, 'fs.rmSync(path.join(c,"z.mxunit"));fs.mkdirSync(path.join(c,"z.mxunit"))');
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     couldn't tell how many of the app's model files.*none seen/m); assert.match(r.out, /client certificate/); assert.doesNotMatch(r.out, /STOPPED/);
+});
+test("ready says it for an app whose model is one file (SPB-258)", (t) => {
+  const r = runReady(t, "fs.mkdirSync(c,{recursive:true})", (x) => { x.git("rm", "-rq", "mprcontents"); x.git("commit", "-q", "-m", "one file"); });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     the app's model is one file/m);
 });
 test("convert refuses with work uncommitted, a newer commit, a journal there already, or no person", (t) => {
   const r = rig(t, "works"), j = path.join(r.main, "mprcontents", "mprjournal_9");
