@@ -1,0 +1,7 @@
+  80s 11.17.0 opened in 79 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  81s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:46:17.649; now 11:46:17.931)
+  86s {"Throwaway.mpr":"0c9af34688","28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit":"a30a3f052f"}
+ 107s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (studiopro pid 9604) at 05:46:26 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+ 112s {"Throwaway.mpr":"10ef23d148","28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit":"a30a3f052f"}
+ 118s closing: throwaway-11.17.0, Studio Pro pid 9604 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 9604); lock present: False
+ 120s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
