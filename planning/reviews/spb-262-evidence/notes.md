@@ -35,3 +35,22 @@ What a ticket's Notes would hold. Done 2026-12-25 on studio-box-2. The row for 1
 - Handlers (`11.17.1.handlers.txt`): every one is sorted already in `lib/handlers.mjs`.
 - `mx check`, `convert`, `module-import`: only the version number differs from 11.17.0. Against 11.18.0, 11.17.1 still has `check --performance`,
   `module-import --import-mode replace` and `--metadata`, lacks `check --best-practice-codes`, and `module-import`'s exit codes from 10 up are one higher.
+
+## Step 4
+
+- `prove-version.mjs 11.17.1` on c88c800f, no row in the table: 74 pass, 0 fail, 4 not possible, 0 not run, exit 0, 28 minutes.
+- Not possible: a role taken off an access rule, a nanoflow and a rule made over the connection (written in `tested-limits.md`), and
+  `sharing/route`, which needs the row.
+- `sharing/direct` passed with the suite's own commit in its answer; 4 Sign In boxes declined.
+- `prove-hands-off.mjs 11.17.1 --out-of-date` on 58499c29: `PASS`, exit 0, 10.5 minutes, 50 of 50 rewritten files left out of the commit, $2.72 at list price.
+
+## Step 5
+
+Nothing failed. The one fix is the test tool's, in step 2.
+
+## Step 6
+
+- Tests with no row: 14 of the suite's fail and 1 of `planning/tools`; with the row in: 1,823 tests, 0 fail, 7 skipped, and 174 of 174. They hold
+  11.17.1's old answers already, so no list had to be updated. 13 of the 14 are in files the guide names, or list 11.17.1 as an example
+  (`upgrade-studio-pro.test.mjs`); `nodeProcesses` in `screen-demo-present.test.mjs` was a slow machine, and passed the second time.
+- What people read named 11.17.1 already and is true of the new run. Added: `Microflows$Rule` isn't a document type there either.

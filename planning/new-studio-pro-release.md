@@ -121,7 +121,8 @@ node planning/tools/prove-version.mjs 11.19.0
 
 It opens the test app, tries every job the suite does, puts the app back, and writes `planning/reviews/version-runs/11.19.0.md`
 and `.json`, with a **suggested row**. If it stops part way, run it again with `--resume`; if it was killed, `--restore` puts
-the test app back. `--parts <a,b>` runs some parts (`--list` names them).
+the test app back. `--parts <a,b>` runs some parts (`--list` names them); on a newer commit than the whole run's it writes `11.19.0-partial.md`
+beside it instead of changing it.
 
 How it ends: exit **0**, every check passed or isn't possible there, and nothing differs from the table; **1**, a fail, a check
 not run, a warning, or a difference; **2**, refused before it began (the message says why). A version with no row can't differ.
@@ -131,7 +132,7 @@ Read every line that isn't `pass`:
 | Result | What it means | What to do |
 |---|---|---|
 | fail | tried, and it went wrong | step 5 |
-| not possible | Studio Pro says it can't | check the words really say so, then a limit in `tested-limits.md` |
+| not possible | Studio Pro says it can't, or the suite has no way to do it there | check the words really say so, then a limit in `tested-limits.md`, unless it is there already; `sharing/route` is explained below |
 | not run | nothing was learnt | find out why and run that part again; it never counts as working |
 
 Then the whole ticket with nobody watching, the only proof that turns `handsOff` on. It uses Claude usage:
@@ -148,13 +149,17 @@ the run kept every one of them out of its commit.
 when made by hand prove nothing about it, since they land on every version that has them once the Sign In boxes are declined. `not run`
 there means no answer in time: look at the box, and run `--parts sharing` again. `sharing/route` tries what Claude itself is told to do,
 `vc_commit` then `vc_push` with the suite's guard asked before each; it is "not possible" until the version's row says `directCommit: true`, so
-run `--parts sharing` once more after putting that row in.
+step 6's full run is the one that tries it.
+
+`returnType` and `position` are `null` in the suggested row, and stay so, where the connection is `script`: they say how the `ped_*` tools want them.
 
 Both `handsOff` and `moduleUpdate` are `null` in the suggested row, because `prove-version` doesn't try them. `null` means nobody has
 tried it, and the suite then doesn't use it; `false` is for something tried that doesn't work there (the first four rows also
 have `false` for a few things never tried; the suite treats both alike). So `handsOff` becomes `true` after a
 passing run, `false` after one that showed it can't work, and otherwise stays `null`. `moduleUpdate` stays `null` until `marketplace-update` has been proven on that version by itself
 (as SPB-191 did on 11.17.0), on a copy.
+
+Commit both results.
 
 **Done when** `prove-version` has run to the end with 0 not run, every fail is written in the ticket for step 5, and the hands-off run has
 passed or its failure is written down.
@@ -184,6 +189,7 @@ broke nothing there. The full run on the final code comes in step 6.
 1. Add the row to `VERSIONS` in `plugins/mendix-agentic/lib/studio-pro-versions.mjs`, from the run's suggested row, in version order.
    Keep `null` for what no run answered: unknown is careful, a guess isn't. Never copy a neighbour's row, and never set `directCommit` to
    `true` from `vc_commit` and `vc_push` called by hand, only from `sharing/direct` passing with the suite's own commit in its answer. `evidence` names the ticket and what was proven.
+   If the release notes have something an app should know before it moves to this version, add it to `WARNINGS` in the same file: the upgrade skill says it.
 2. Run the tests (`node --test plugins/mendix-agentic/test/*.test.mjs`, then `node --test planning/tools/*.test.mjs`). Some hold the list of proven versions, or use a version as an example
    of one with no row, on purpose: update them by hand, from the evidence. Found by adding trial rows (2026-12-23), in `plugins/mendix-agentic/test/`:
 
@@ -202,13 +208,17 @@ broke nothing there. The full run on the final code comes in step 6.
    Anything else that fails is a finding, not a list to update.
 3. Update what people read: the supported versions in `plugins/mendix-agentic/README.md`, `tested-limits.md`, and `planning/research-notes.md`
    (then `node planning/tools/build-research-notes.mjs`). Search the suite's `.md` files for the previous newest version
-   (`git grep -n "11\.18\.0" -- plugins ':!*CHANGELOG.md'`) and add the new one where the sentence is true of it.
+   (`git grep -n "11\.18\.0" -- plugins ':!*CHANGELOG.md'`) and add the new one where the sentence is true of it. Do the same for the
+   number of versions (`git grep -n "all 16\|16 versions\|16 releases\|16 in all" -- plugins planning/research-notes.md CLAUDE.md`, with the number there is now), and add the version to
+   `planning/reviews/version-runs/README.md`. A patch below the newest version is already inside a range like "11.17.0 to 11.18.0": check that the sentence is true of it.
 4. Commit, then run it all once more on the code that will be released:
 
 ```
 node planning/tools/prove-version.mjs 11.19.0
 node planning/tools/new-releases.mjs
 ```
+
+Commit the result by itself: the run counts for the code only while nothing in `plugins/` changes after it.
 
 **Done when** the first ends with 0 not run and no warning, and either exits 0, or exits 1 with a reason from `EXPLAINED` beside every
 fail and every `DIFFERS` line and `NOT EXPLAINED` nowhere; and the second says `in the table` beside the version (its exit code is 1 while any

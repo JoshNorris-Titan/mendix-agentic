@@ -106,6 +106,12 @@ export const VERSIONS = {
     directCommit: true, moduleUpdate: true, handsOff: true,
     evidence: "SPB-049 (side by side), SPB-066 (saving, scripts), SPB-069 and SPB-153 (commit and push), SPB-071 (access rules), SPB-076 (hands-off; on the test app too: planning/reviews/version-runs/11.17.0-hands-off.md), SPB-191 (module update)",
   },
+  "11.17.1": {
+    connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
+    returnType: null, position: null, retrieveRange: true,
+    directCommit: true, moduleUpdate: null, handsOff: true,
+    evidence: "SPB-262 (planning/reviews/version-runs/11.17.1.md: every part, the suite's own commit and push through the connection included); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.17.1-hands-off.md; not tried yet: the Marketplace update",
+  },
   "11.18.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",
     returnType: null, position: null, retrieveRange: true,

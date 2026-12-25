@@ -128,7 +128,8 @@ snippets, microflows, workflows, enumerations, Java actions, JavaScript actions,
 queues, menus, regular expressions, navigation, project security, module security, data transformers, JSON
 structures, XML schemas, project settings, module settings, change data capture, Excel importer templates, import
 and export mappings, consumed OData; read-only: document templates, icons, images. **Not reached:** nanoflows
-(`'Microflows$Nanoflow' is not a document type`) and scheduled events.
+(`'Microflows$Nanoflow' is not a document type`) and scheduled events. The same on 11.17.1, for `Microflows$Rule`
+too (`version-runs/11.17.1.md`): make a microflow and convert it (`mendix-nanoflows`), or a rule in Studio Pro.
 
 ### Results
 
