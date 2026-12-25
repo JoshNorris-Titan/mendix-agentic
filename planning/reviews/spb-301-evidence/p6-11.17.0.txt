@@ -1,0 +1,26 @@
+  43s 11.17.0 opened in 42 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  46s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  46s --- 1. changed through the model service, its tab open; save-app.ps1, then what a commit asks
+  47s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:30:31.935; now 11:30:32.111)
+  68s save-app.ps1  exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (studiopro pid 19052) at 05:30:35 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+       { "saved": true, "nothingToSave": false, "at": 1798198233618 } 
+  81s ui asks
+NOT ASKED (Sign In)
+  81s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:30:35.509; now 11:31:05.895)
+  81s --- 2. nothing unsaved
+ 101s save-app.ps1  exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr wasn't saved because File > Save All is greyed out and nothing is unsaved (Studio Pro's commit, cancelled, asked about no document). Name it in your report as not confirmed and carry on; don't ask Josh to save
+       { "saved": false, "nothingToSave": true, "at": 1798198267331 } 
+ 101s --- 3. the same, -ForCommit after a Save All that had something to save
+ 122s save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (studiopro pid 19052) at 05:31:29 by Studio Pro's own question before a commit (Save and continue); that question named Microflow 'MyFirstModule.SUB_Order_Target', Microflow 'MyFirstModule.SUB_Number_Double', which Save All didn't save
+       { "saved": true, "nothingToSave": false, "at": 1798198287946 } 
+ 136s ui asks
+NOT ASKED (Sign In)
+ 136s --- 4. close-app.ps1 with it unsaved
+ 137s $Number * 5: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:32:01.729; now 11:32:01.905)
+ 145s close-app.ps1 exit 0: closed: throwaway-11.17.0 (studiopro pid 19052); lock present: False; saved on closing, since Studio Pro took it for unsaved: SUB_Number_Double [MyFirstModule]
+ 145s $Number * 5: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:32:06.150; now 11:32:10.320)
+ 145s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 146s not open: throwaway-11.17.0
+ 147s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

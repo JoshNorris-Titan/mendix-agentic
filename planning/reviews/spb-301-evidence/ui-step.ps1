@@ -42,6 +42,9 @@ try {
       "  $(Read-Uia $d Name): $((Get-Message $d) -replace '\s+', ' ')"
       if ((Read-Uia $d Name) -eq 'Question') { Press (Find-Button $d 'Save and continue') 'Save and continue'; Start-Sleep 3 }
       $r = Close-AfterSignIn $p -quiet 12; "  after: $($r.Why)"; Look }
+    'commitlook' { Invoke-Menu $p 'Version Control' 'Commit*'
+      $d = Wait-Dialog $p { (Read-Uia $_ Name) -in 'Commit', 'Error', 'Sign In', 'Warning', 'Question' } 60; "  first: $(Read-Uia $d Name): $((Get-Message $d) -replace '\s+', ' ')"
+      if ((Read-Uia $d Name) -eq 'Warning') { Press (Find-Button $d 'No') 'No' } elseif ((Read-Uia $d Name) -eq 'Question') { Press (Find-Button $d 'Cancel') 'Cancel' } ; $r = Close-AfterSignIn $p; "  after: $($r.Why)" }
     'press' { $d = @(Get-Dialogs $p)[0]; "  buttons: $(@(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Button) 'buttons' | ForEach-Object { (Read-Uia $_ Name) + '/' + (@(Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 't' | ForEach-Object { Read-Uia $_ Name }) -join '') }) -join ', ')"; if ($arg -match 'Discard|^Do') { throw 'never' }; if ($arg) { Press (Find-Button $d $arg) $arg; Start-Sleep 2; Look } }
   }
 } finally { Exit-UiInputLock }
