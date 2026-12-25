@@ -1,0 +1,14 @@
+  46s 11.17.0 opened in 45 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  46s git: clean
+  53s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  53s model service, restored tab never shown: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:43:49.846; now 10:43:50.144)
+  53s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+  58s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  78s 20 s later: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:43:49.846; now 10:44:14.755)
+  83s ui key:{F5}
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  window: Question: The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'

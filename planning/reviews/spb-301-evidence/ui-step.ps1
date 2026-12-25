@@ -6,7 +6,8 @@ Add-Type -AssemblyName System.Windows.Forms
 try {
   $p = Get-MprStudioPro $Mpr; $main = $AE::FromHandle($p.MainWindowHandle)
   function Tabs { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::TabItem) 'tabs') }
-  function TabText($t) { $n = Read-Uia $t Name; $x = @(Find-Uia $t $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'tab text' | ForEach-Object { Read-Uia $_ Name }) -join '/'; $s = try { $t.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected } catch { '?' }; "[$n|$x|$(Read-Uia $t AutomationId)|$(Read-Uia $t HelpText)$(if ($s -eq $true) {'|FRONT'})]" }
+  function TabText($t) { if ("$(Read-Uia $t Name)" -notlike '* `[*`]' ) { return '' }; $n = Read-Uia $t Name; return "[$n$(if (@(Find-Uia $t $Kids $Any 'tab').Count -gt 1) {'|FRONT'})]" }
+  function OldTabText($t) { $n = Read-Uia $t Name; $x = @(Find-Uia $t $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'tab text' | ForEach-Object { Read-Uia $_ Name }) -join '/'; $s = try { $t.GetCurrentPattern([Windows.Automation.SelectionItemPattern]::Pattern).Current.IsSelected } catch { '?' }; "[$n|$x|$(Read-Uia $t AutomationId)|$(Read-Uia $t HelpText)$(if ($s -eq $true) {'|FRONT'})]" }
   function Look {
     "  tabs: $(@(Tabs | ForEach-Object { TabText $_ }) -join ' ')"
     $d = @(Get-Dialogs $p); foreach ($x in $d) { "  window: $(Read-Uia $x Name): $((Get-Message $x) -replace '\s+', ' ')" }
