@@ -100,11 +100,15 @@ is in its own ticket's evidence:
 git diff --no-index planning/reviews/spb-255-evidence/11.18.0.tools.json planning/reviews/<ticket>-evidence/11.19.0.tools.json
 ```
 
-- **A new or renamed tool, command or handler** must be sorted into read or write before anything runs: `lib/lisp.mjs`
-  (`READ_COMMANDS`, `WRITE_COMMANDS`) and `lib/handlers.mjs` (`KIND`). An unsorted write could skip the restore point and the error check.
-  The tool list names neither the handlers nor the script's commands. `reads/jobs` in step 4 fails on a handler nobody has sorted
-  (`--parts reads` runs that part alone in a few minutes, and only reads). Studio Pro gives no list of its commands: look for them in the
-  release notes, and in the hints of its answers.
+- **A new or renamed tool** that changes the app must be added before the version gets its row: to `MODEL_WRITE_TOOLS` in the suite's
+  `hooks/lib.mjs`, and to the tool names in `hooks/hooks.json`. The hooks know tools by name, so one they don't know gets no restore point and no error check.
+- **A new script command or handler** is sorted into read or write in `lib/lisp.mjs` (`READ_COMMANDS`, `WRITE_COMMANDS`) or
+  `lib/handlers.mjs` (`KIND`). Until then it counts as a change, so nothing is missed: the cost is a restore point and a whole-app error
+  check after what may only be a read, and a read-only agent is refused a script with that command. (Only 11.15.0 and 11.17.0, in `LOOSE_HANDLERS`, let an unknown handler
+  through as no change.) A name that starts with `vc_` or `browser_` is sorted by that alone: look at a new one yourself.
+- The tool list names neither handlers nor commands. **Handlers:** step 4's `reads/jobs` fails on one nobody has sorted, and names every
+  one in the run's `.json` when it passes (the `.md` cuts the list short). Asked by hand just after Studio Pro opened, the list was one short.
+  **Commands:** Studio Pro gives no list. Look in the release notes, and in the hints of its answers.
 - **A kind of connection that is neither `ped_*` tools nor one script tool** is a bigger job. Split the ticket.
 - Compare `mx --help` and `mx <command> --help` for `check`, `convert` and `module-import` between the two versions.
 
@@ -120,9 +124,17 @@ node planning/tools/prove-version.mjs 11.19.0
 ```
 
 It opens the test app, tries every job the suite does, puts the app back, and writes `planning/reviews/version-runs/11.19.0.md`
-and `.json`, with a **suggested row**. If it stops part way, run it again with `--resume`; if it was killed, `--restore` puts
-the test app back. `--parts <a,b>` runs some parts (`--list` names them); on a newer commit than the whole run's it writes `11.19.0-partial.md`
-beside it instead of changing it.
+and `.json`, with a **suggested row**. If it was killed, `--restore` puts the test app back.
+
+**Running some of it again.** This repository's Stop hook commits at the end of every turn, and a result belongs to the commit it was made on:
+
+- `--resume` goes on with the parts that have a `not run`, only on the same commit; after any commit it is refused. (It doesn't try a fail again.)
+  So use it within the turn that started the run, or do the runs in a worktree with no branch (`git worktree add --detach <folder>`), where the hook commits
+  nothing; then copy the results into your branch.
+- `--parts <a,b>` runs the parts named (`--list` names them). On the whole run's commit it puts the answers in the whole result. On another
+  commit it writes `11.19.0-partial.md` beside it, and there a later commit's `--parts` replaces the earlier one's answers: name every part you still need in one run.
+- A `not run` or a fail counts as settled when that check passes in `-partial`; the other parts there say `not run` because they weren't
+  asked for. Take the fact it answers from its suggested row. This settles steps 4 and 5 only: step 6's whole run must have every answer itself.
 
 How it ends: exit **0**, every check passed or isn't possible there, and nothing differs from the table; **1**, a fail, a check
 not run, a warning, or a difference; **2**, refused before it began (the message says why). A version with no row can't differ.
@@ -133,7 +145,7 @@ Read every line that isn't `pass`:
 |---|---|---|
 | fail | tried, and it went wrong | step 5 |
 | not possible | Studio Pro says it can't, or the suite has no way to do it there | check the words really say so, then a limit in `tested-limits.md`, unless it is there already; `sharing/route` is explained below |
-| not run | nothing was learnt | find out why and run that part again; it never counts as working |
+| not run | nothing was learnt | find out why and run that part again (above); it never counts as working |
 
 Then the whole ticket with nobody watching, the only proof that turns `handsOff` on. It uses Claude usage:
 
@@ -142,7 +154,11 @@ node planning/tools/prove-hands-off.mjs 11.19.0 --out-of-date
 ```
 
 `--out-of-date` leaves the action files Studio Pro rewrites by itself as they were, as in a real project, and passes only when
-the run kept every one of them out of its commit.
+the run kept every one of them out of its commit. If Studio Pro rewrites none on this version, it ends as a fail that says "rewrote no action
+file ... nothing to prove", before the ticket starts: run it again without the flag, and don't record `false` for that.
+
+It takes 10 to 13 minutes (it stops itself at 35), and exits **0** for a pass, **1** for a fail, **2** when refused before it began. After a run
+that was killed, `node planning/tools/prove-hands-off.mjs 11.19.0 --restore` stops what it left and puts the test app back.
 
 `directCommit` is `true` in the suggested row only when the suite's own commit went over the connection and arrived: `sharing/direct` runs
 `vc.mjs commit` from a copy of the suite whose table lets this version take that route. Calls to `vc_commit` and `vc_push` that work
@@ -161,7 +177,7 @@ passing run, `false` after one that showed it can't work, and otherwise stays `n
 
 Commit both results.
 
-**Done when** `prove-version` has run to the end with 0 not run, every fail is written in the ticket for step 5, and the hands-off run has
+**Done when** `prove-version` has run to the end with 0 not run (or each one settled in `-partial`), every fail is written in the ticket for step 5, and the hands-off run has
 passed or its failure is written down.
 
 ## 5. Fix what failed
@@ -180,7 +196,7 @@ For each fail, in this order:
    exit code is still 1. Take the entry out when the ticket is fixed.
 
 Commit, then run the parts that failed again (`--parts`), and the same parts on the nearest version already in the table, to show the fix
-broke nothing there. The full run on the final code comes in step 6.
+broke nothing there (with `--out <a folder in the ticket's evidence>`, so that version's own results stay as they are). The full run on the final code comes in step 6.
 
 **Done when** each fail is fixed, or is a written limit or a ticket with its `EXPLAINED` entry.
 

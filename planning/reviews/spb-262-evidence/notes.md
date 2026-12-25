@@ -25,14 +25,17 @@ What a ticket's Notes would hold. Done 2026-12-25 on studio-box-2. The row for 1
 - `make-version-app.test.mjs` and `apps.test.mjs`: 11 pass, 0 fail.
 - Smoke test, first try: exit 1, `CHECK` though the connection said "No problems found" and the pane 0 Errors (`smoke-first-try.json`). The pane
   reader looked for *Check now* once, straight after clicking the Errors tab, and didn't find it; the picture shows it there. The reader
-  now looks for up to 20 s, and the smoke test's line says so when it isn't found.
+  now looks for up to 20 s (and since the review clicks the tab again every 5 s of it, which hasn't been run live), and the smoke test's line says so when it isn't found.
 - Second try: `11.17.1: opened in 54 s, 10 tools, clean, pane 0 Errors, 2 Deprecations, 26 Warnings; closed true`, exit 0. No "needs to be converted" box.
 
 ## Step 3
 
-- Tools: the same ten as 11.17.0 and 11.18.0. Every tool's arguments and text are 11.17.0's, word for word.
+- Tools: the same ten as 11.17.0 and 11.18.0. Every tool's arguments and text are 11.17.0's, except that
+  `glob`'s text lists the same folders in another order (`/edc-schemas` comes earlier).
 - Against 11.18.0: the arguments of `pg_patch_page` and `pg_read_page` and the texts of `glob`, `list_modules` and those two differ. No tool new or renamed.
-- Handlers (`11.17.1.handlers.txt`): every one is sorted already in `lib/handlers.mjs`.
+- Handlers: 28, as on 11.17.0 and 11.18.0, every one sorted already in `lib/handlers.mjs` (`reads/jobs` in both whole runs, in full in `11.17.1.json`).
+  `11.17.1.handlers.txt` has 27: asked by hand just after Studio Pro opened, it lacks `mcp_mendix-marketplace_Component_GetComponentIDsByCriteria`,
+  likely because that one comes a little later. That wasn't looked into.
 - `mx check`, `convert`, `module-import`: only the version number differs from 11.17.0. Against 11.18.0, 11.17.1 still has `check --performance`,
   `module-import --import-mode replace` and `--metadata`, lacks `check --best-practice-codes`, and `module-import`'s exit codes from 10 up are one higher.
 
@@ -61,3 +64,12 @@ Nothing failed. The one fix is the test tool's, in step 2.
 ## Step 7
 
 Not done, on purpose: no push, tag, version number or changelog.
+
+## What this trial didn't exercise
+
+- **The silent install** (step 1): 11.17.1 was installed already. Only the download, the signature and `mx --help` were tried.
+- **The release** (step 7), and filing and closing a ticket (steps 0 and 7).
+- **Edits 11.17.1 already had**, so nobody has shown that the guide leads to them: `VERSIONS` in `make-version-app.mjs`, the `apps.json` entry, its
+  `WARNINGS` line, the versions the tests list, and most of the docs in step 6.3. Which tests fail without the row was seen; updating their lists wasn't.
+- **What only a failure needs:** step 5 (a fix, a limit with an `EXPLAINED` entry), `--resume`, `--parts` and `--restore`, the hands-off run without
+  `--out-of-date`, and the "needs to be converted" box. The guide's words on these are from the code, not from a run.

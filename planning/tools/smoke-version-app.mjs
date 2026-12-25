@@ -2,7 +2,7 @@
 // asks its connection for the tool list and the app's errors, writes what it found to <evidence>/<version>.json (and the
 // tool schemas to <version>.tools.json), and closes it. Read-only: nothing in the app is changed.
 //   node planning/tools/smoke-version-app.mjs <version | app> [...] [--evidence <dir>] [--config <apps.json>] [--pane] [--keep-open]
-// --pane also reads Studio Pro's own Errors pane (read-errors-pane.ps1: it takes the mouse for one click), the only place
+// --pane also reads Studio Pro's own Errors pane (read-errors-pane.ps1: it takes the mouse for a few clicks), the only place
 // App Settings shows on 11.12 to 11.14. An apps.json key instead of a version opens that app and looks only for the
 // Java errors: in the pane, and through the connection where it can check App Settings (11.15 up).
 // The error check covers App Settings (where a wrong Java path shows: CE6208, CE9803) and the base's own documents, or
