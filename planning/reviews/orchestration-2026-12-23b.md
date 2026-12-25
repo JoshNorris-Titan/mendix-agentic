@@ -378,3 +378,9 @@ Changelog lines that change:
 - Known limit, documented: a commit through Studio Pro's own window (`--via studio-pro`) adds the lines again and takes them along.
 - Fragment (SPB-301): "Studio Pro adds ignore lines to the app's `.gitignore` when its Commit window opens; the cancelled commit's are cut off again, so they aren't pushed with a ticket."
 - Running: `scratchpad/all16.sh` from `main-check` at main, all 16; results `scratchpad/handsoff-final/`.
+
+### 2026-12-25 19:30Z: 14 of 16 hands-off runs pass; two reruns going
+- 14 pass on cc3e2b96. 11.12.4 and 11.12.3 failed on the proof command, not the suite: both sessions showed the test red, with `time node ...`, which `ranRed` didn't accept. Fixed e3b7265b (41/41 tests; all 16 saved logs now read red). Rerun of both: background, `scratchpad/handsoff-final/`; the failed reports are in `scratchpad/handsoff-earlier/<v>-time-prefix`.
+- Branch `hands-off-rows` (worktree of that name): rows `handsOff: true` on all 16, tests, README, tested-limits, research notes, results index, draft changelog. **Merge only when both reruns pass.** Then copy the results into `version-runs/`.
+- Follow-ups filed: SPB-304 to SPB-311 (grouped).
+- Left after that: `prove-version` on 11.12.2 and 11.12.6 on the release code (SPB-257), a fresh agent follows `new-studio-pro-release.md` for 11.17.1 (SPB-262), whole suite, release, close tickets.

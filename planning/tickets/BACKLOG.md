@@ -3,13 +3,13 @@
 
 # Backlog
 
-_301 tickets, 27 open._
+_309 tickets, 35 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 8 |
+| backlog | 16 |
 | in-progress | 16 |
 | blocked | 3 |
 | done | 235 |
@@ -403,6 +403,14 @@ _backlog · 14/20 done_
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | in-progress | P1 |  |
 | [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | backlog | P2 |  |
 | [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | in-progress | P1 |  |
+| [SPB-304](SPB-304-reading-from-the-wrong-app-when-another-studio-p.md) | Reading from the wrong app when another Studio Pro holds the port | bug | backlog | P2 | M |
+| [SPB-305](SPB-305-loose-ends-of-committing-over-the-connection-and.md) | Loose ends of committing over the connection and through the Commit window | bug | backlog | P2 | M |
+| [SPB-306](SPB-306-studio-pro-boxes-that-still-hold-a-run-up.md) | Studio Pro boxes that still hold a run up | bug | backlog | P3 | M |
+| [SPB-307](SPB-307-hands-off-runs-wording-and-starts-that-get-in-th.md) | Hands-off runs: wording and starts that get in the way | bug | backlog | P3 | M |
+| [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | backlog | P3 | M |
+| [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | backlog | P2 | M |
+| [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | backlog | P3 | M |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | backlog | P3 | S |
 
 ## Closed
 
