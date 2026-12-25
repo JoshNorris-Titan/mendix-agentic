@@ -2,7 +2,7 @@
 # changes and continue?") instead of running the app? It does when a document open in a tab was changed and not saved, by
 # a person or through the suite's model service, and starts nothing until it is answered (seen on 11.17.0). Answered Save
 # and continue: a run needs them saved, and for a change made through the model service File > Save All stays greyed out
-# (save-app.ps1 clears that by a commit's question, SPB-301; here the run's own is there to answer).
+# (save-app.ps1 -ForCommit clears that by a commit's question, SPB-301; here the run's own is there to answer).
 # A commit and a pull ask the same question, and Save and continue would send those on. So it is called twice: with -Look
 # before the run is asked for, which presses nothing and names any question already open; and without it after, only when
 # that look was made and clear. Before a commit the question is answered Cancel (ui.ps1 Get-QuestionRefusal). Any other
@@ -12,7 +12,7 @@
 # -Refuse commit|push: for a commit or push over the connection that got no answer (lib/vc-connection.mjs, SPB-301): the same
 # question is answered Cancel, and "UNSAVED: ..." printed (ui.ps1 Get-QuestionRefusal).
 # Usage: powershell -NoProfile -File run-question.ps1 -Mpr <full path to the .mpr> [-Look | -Refuse commit|push] [-Utf8]
-param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Look, [string]$Refuse, [switch]$Utf8)
+param([Parameter(Mandatory = $true)][string]$Mpr, [switch]$Look, [ValidateSet('commit', 'push')][string]$Refuse, [switch]$Utf8)
 $ErrorActionPreference = 'Stop'
 if ($Utf8) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false }
 . (Join-Path $PSScriptRoot 'ui.ps1')

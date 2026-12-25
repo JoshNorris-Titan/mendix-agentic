@@ -150,8 +150,7 @@ function findMpr(dir) {
 
 function save(mpr) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "save-app.ps1"), "-Mpr", mpr], { encoding: "utf8" });
-  // 2 with a document Studio Pro may still hold unsaved isn't a restore point (SPB-301)
-  if ((r.status !== 0 && r.status !== 2) || /^NOT SAVED|couldn't be found out/m.test(r.stdout ?? "")) throw new Error(`saving failed: ${(r.stderr || r.stdout || "").trim().split("\n")[0]}`);
+  if (r.status !== 0 && r.status !== 2) throw new Error(`saving failed: ${(r.stderr || r.stdout || "").trim().split("\n")[0]}`);
   return r.status === 2 ? "saved: nothing was unsaved" : (r.stdout || "").trim(); // 2: the .mpr didn't change, so nothing was unsaved
 }
 

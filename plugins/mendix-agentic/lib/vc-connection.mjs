@@ -67,8 +67,9 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
       const res = await c.rpc("tools/call", { name: "execute_handler", arguments: { name, payload } });
       const text = resultText(res).trim();
       const ok = !res.isError && OK[name].test(text);
-      // Studio Pro's own 30 s limit comes as an answer too: "Request did not receive a response within the configured timeout"
-      return !ok && res.isError && /timed out|within the configured timeout/i.test(text) ? { ok, timedOut: true, text } : { ok, text };
+      // Studio Pro's own 30 s limit on the call comes as an error answer too (11.17.0), and only these words of it: a push
+      // whose network timed out did fail, and says so in its own words
+      return !ok && res.isError && /Request did not receive a response within the configured timeout/i.test(text) ? { ok, timedOut: true, text } : { ok, text };
     } catch (e) {
       const msg = String(e.message || e);
       return { ok: false, timedOut: /timed out|timeout|aborted/i.test(msg), text: msg };

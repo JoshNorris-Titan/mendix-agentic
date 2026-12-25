@@ -10,7 +10,7 @@
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with
 // `mx check` after writing. A unit open in an editor tab is on disk too, but
-// Studio Pro goes on taking it for unsaved and asks at the next commit, run or close: save-app.ps1 settles that (SPB-301).
+// Studio Pro goes on taking it for unsaved and asks at the next commit, run or close: save-app.ps1 -ForCommit settles that (SPB-301).
 // Library: import { model } from "./model.mjs"; const m = model(); await m.list("Pages$Layout") ...
 // CLI:     node model.mjs [--app <app>] list <type> | get <unit id> | by-name <type> <Module.Name>
 //                              | create <unit.json> <Module> | ops <unit id> <ops.json> | delete <unit id>

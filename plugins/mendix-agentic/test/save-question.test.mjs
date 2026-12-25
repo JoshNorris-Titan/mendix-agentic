@@ -1,7 +1,7 @@
 // SPB-301: a document open in a tab and changed through the model service is on disk, but Studio Pro goes on taking it for
-// unsaved with File > Save All greyed out (seen on 11.12.6, 11.15.0 and 11.17.0). save-app.ps1 then answers the commit's own
-// question Save and continue and cancels the commit; close-app.ps1 answers the question on closing Save. The real scripts run
-// from a copy whose Studio Pro, windows and input lock are stand-ins.
+// unsaved with File > Save All greyed out (seen on 11.12.6, 11.15.0 and 11.17.0). save-app.ps1 -ForCommit answers the commit's
+// own question Save and continue and cancels the commit; close-app.ps1 answers the question on closing Save. The real scripts run
+// from a copy whose Studio Pro, windows, clock (a second goes by at each look at it) and input lock are stand-ins.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -16,7 +16,8 @@ function Get-Process { $o = [pscustomobject]@{ Id = 4242; ProcessName = 'studiop
 const run = (t, file, stub, args = []) => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "save-question-")); t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   fs.cpSync(AUTO, d, { recursive: true }); fs.writeFileSync(path.join(d, "App.mpr"), "x"); fs.writeFileSync(path.join(d, "App.mpr.lock"), '{"ProcessId":4242}');
-  fs.appendFileSync(path.join(d, "input-lock.ps1"), "\nfunction Assert-UiInputLock { }\nfunction Exit-UiInputLock { }\n");
+  const f = path.join(d, "save-app.ps1"), text = fs.readFileSync(f, "utf8"), key = "[Windows.Forms.SendKeys]::SendWait('^s')"; assert.equal(text.split(key).length, 2); fs.writeFileSync(f, text.replace(key, "Say 'KEY'"));
+  fs.appendFileSync(path.join(d, "input-lock.ps1"), "\nfunction Assert-UiInputLock { }\nfunction Exit-UiInputLock { if ($script:t0) { [Console]::Out.WriteLine(\"  >CLOCK $([int]($script:t - $script:t0).TotalSeconds)\") } }\n");
   fs.appendFileSync(path.join(d, "config.ps1"), CONFIG);
   fs.appendFileSync(path.join(d, "ui.ps1"), `
 $script:wins = @(); $script:n = 0
@@ -31,68 +32,106 @@ $ASK = "The following documents contain unsaved changes. Do you want to save the
 ${stub}`);
   const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(d, file), ...args.map((a) => (a === "MPR" ? path.join(d, "App.mpr") : a === "STATE" ? d : a))], { encoding: "utf8", timeout: 60000, windowsHide: true });
   let state = null; try { state = JSON.parse(fs.readFileSync(path.join(d, "save-attempt.json"), "utf8").replace(/^\uFEFF/, "")); } catch {}
-  return { ...r, state, did: [...r.stdout.matchAll(/^ {2}>(.*?)\r?$/gm)].map((m) => m[1]), said: r.stdout.replace(/^ {2}>.*\r?\n/gm, "").trim() };
+  const all = [...r.stdout.matchAll(/^ {2}>(.*?)\r?$/gm)].map((m) => m[1]);
+  return { ...r, state, did: all.filter((x) => !x.startsWith("CLOCK")), secs: Number(all.find((x) => x.startsWith("CLOCK"))?.slice(6)), said: r.stdout.replace(/^ {2}>.*\r?\n/gm, "").trim() };
 };
 
-// first: the window Commit opens; then: the one after Save and continue; text: the question's; file: what File > Save All does
-const save = (t, { first = "Question", then = "Commit", text = "$ASK", file = "throw 'File > Save All* is disabled'", wait = "", args = [], more = "" } = {}) => run(t, "save-app.ps1", `
+// first: the window Commit opens; then: the one after Save and continue (moves: with the .mpr changed); text: the question's; other: any
+// other window's; file: what File > Save All does. Presses close a window; late: seconds after the last press that a window comes ({ s, w })
+const CLOCK = "$script:t = $script:t0 = [datetime]::Now; function Get-Date { $script:t = $script:t.AddSeconds(1); $script:t }", ERRORS = "The project contains errors. Do you still want to commit?";
+const save = (t, { first = "Question", then = "Commit", moves = true, text = "$ASK", other = ERRORS, file = "throw 'File > Save All* is disabled'", late = null, args = ["-ForCommit"], more = "" } = {}) => run(t, "save-app.ps1", `
+${CLOCK}
 function Get-MprStudioPro($m) { Get-Process -Id $PID }
 function Assert-DesktopConnected { }
-function Invoke-Menu($p, $menu, $item) { Say "$menu > $item"; if ($menu -eq 'File') { ${file}; return }; $script:wins = @(${first ? `'${first}'` : ""}) }
-function Wait-Dialog($p, $match, $s) { Get-Dialogs $p | Where-Object $match | Select-Object -First 1 }
-function Get-Message($d) { if ($d.Name -eq 'Question') { ${text} } else { 'The project contains errors. Do you still want to commit?' } }
-function Assert-Front($p) { throw 'KEY' }
-function Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @(if ($b.Name -eq 'Save and continue') { ${wait || `'${then}'; (Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)`} }) }
+function Invoke-Menu($p, $menu, $item) { Say "$menu > $item"; if ($menu -eq 'File') { ${file}; return }; $script:wins = @(${first ? `'${first}'` : ""}); $script:at = $script:t }
+${late ? `function Get-Dialogs($p) { if ($script:at -and $script:t -gt $script:at.AddSeconds(${late.s})) { $script:at = $null; $script:wins = @('${late.w}') }; foreach ($o in $script:wins) { [pscustomobject]@{ Name = $o } } }` : ""}
+function Get-Message($d) { if ($d.Name -eq 'Question') { ${text} } else { '${other}' } }
+function Assert-Front($p) { }
+function Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @(); if ($b.Name -eq 'Save and continue') { $script:wins = @(${then ? `'${then}'` : ""}); ${moves ? "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)" : ""} } }
 Add-Type 'public static class NoAE { public static object NameProperty = null, ProcessIdProperty = null, ControlTypeProperty = null; public static object FromHandle(System.IntPtr h) { return null; } }'
 $AE = [NoAE]
 ${more}`, ["-Mpr", "MPR", "-StateDir", "STATE", ...args]);
+const MENUS = ["File > Save All*", "Version Control > Commit*"], SAVE = "Question: Save and continue";
+const is = (r, status, did, said, state) => { assert.equal(r.status, status, r.stdout + r.stderr); assert.deepEqual(r.did, did); assert.match(r.said, said); assert.deepEqual(r.state && [r.state.saved, r.state.nothingToSave], state); assert.ok(!(r.secs >= 110), `${r.secs} s`); };
 
-test("Save All greyed out, and the commit asks: Save and continue, the Commit window cancelled, the documents named", { skip }, (t) => {
-  const r = save(t);
-  assert.equal(r.status, 0, r.stderr); assert.deepEqual(r.did, ["File > Save All*", "Version Control > Commit*", "Question: Save and continue", "Commit: Cancel"]);
-  assert.match(r.said, /^saved: .*Microflow 'M\.A', Page 'M\.B'/); assert.doesNotMatch(r.said, /LOOK AT|Do not ask/); assert.equal(r.state.saved, true); assert.equal(r.state.nothingToSave, false);
+test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words name what -ForCommit clears", { skip }, (t) => {
+  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already; .*still count an open document as unsaved.*-ForCommit clears/, [false, true]);
+  assert.doesNotMatch(r.said, /nothing to save|nothing (was )?unsaved/);
+  const file = "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)"; is(save(t, { args: [], file }), 0, ["File > Save All*"], /^saved: .* by File > Save All$/, [true, false]);
+  is(save(t, { args: [], file: "throw 'File > Save All* not found'" }), 2, ["File > Save All*", "KEY", "KEY"], /nothing was unsaved, or the save didn't go through/, [false, false]);
 });
 
-test("Commit greyed out for a moment is waited for; for good, it isn't 'nothing to save'", { skip }, (t) => {
-  const grey = (n) => ({ more: `$script:c = 0; function Get-Date { if (-not $script:t) { $script:t = [datetime]'2026-01-01' }; $script:t = $script:t.AddSeconds(1); $script:t }
-function Invoke-Menu($p, $menu, $item) { if ($menu -eq 'File' -or $script:c++ -lt ${n}) { throw "$menu > $item is disabled" }; $script:wins = @('Question') }` });
-  assert.equal(save(t, grey(2)).status, 0); const r = save(t, grey(999)); assert.match(r.stderr, /KEY/, "the key is tried, as before"); assert.equal(r.state, null);
+test("-ForCommit: Save and continue, the .mpr changed, the Commit window cancelled, the documents named; no key", { skip }, (t) => {
+  const r = save(t); is(r, 0, [...MENUS, SAVE, "Commit: Cancel"], /^saved: .*Microflow 'M\.A', Page 'M\.B'$/, [true, false]); assert.doesNotMatch(r.said, /LOOK AT|Do not ask/);
+  // after a Save All that saved something too
+  is(save(t, { file: "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)", more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\"; $script:wins = @(); if ($b.Name -eq 'Save and continue') { $script:wins = @('Commit'); (Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(2) } }" }), 0, [...MENUS, SAVE, "Commit: Cancel"], /by File > Save All, then Studio Pro's own question/, [true, false]);
 });
 
-test("Save All greyed out, and the commit asks nothing: only then is nothing unsaved", { skip }, (t) => {
-  for (const first of ["Commit", "Sign In"]) {
-    const r = save(t, { first }); assert.equal(r.status, 2, r.stderr); assert.equal(r.did.at(-1), `${first}: Cancel`);
-    assert.match(r.said, /^not confirmed: .*greyed out and nothing is unsaved/); assert.deepEqual([r.state.saved, r.state.nothingToSave], [false, true]);
+test("the question gone isn't a save: with the .mpr unchanged it is exit 2, and an Error that follows is quoted and closed", { skip }, (t) => {
+  is(save(t, { moves: false }), 2, [...MENUS, SAVE, "Commit: Cancel"], /^not confirmed: .*M\.A.*the app's \.mpr didn't change/, [false, false]);
+  is(save(t, { moves: false, then: "Error", other: "disk full" }), 2, [...MENUS, SAVE, "Error: Cancel"], /didn't change\. Studio Pro's commit then showed Error: 'disk full'/, [false, false]);
+  is(save(t, { moves: false, then: "" }), 2, [...MENUS, SAVE], /didn't change/, [false, false]);
+  is(save(t, { then: "Error", other: "no network" }), 0, [...MENUS, SAVE, "Error: Cancel"], /^saved: .*then showed Error: 'no network'/, [true, false]);
+});
+
+test("a commit that asks about nothing: only its Commit window or Sign In box says so", { skip }, (t) => {
+  for (const first of ["Commit", "Sign In"]) is(save(t, { first }), 0, [...MENUS, `${first}: Cancel`], /^nothing is unsaved: a commit asks about no document/, [false, true]);
+  is(save(t, { first: "Error", other: "Something failed" }), 2, [...MENUS, "Error: Cancel"], /^not confirmed: whether .*couldn't be found out: .*Error: 'Something failed'$/, [false, false]);
+  is(save(t, { first: "Pull", other: "What now" }), 2, MENUS, /Pull: 'What now'.*LOOK AT STUDIO PRO: .*Pull/, [false, false]);
+  is(save(t, { text: "'Something else?'" }), 2, MENUS, /Question: 'Something else\?'.*LOOK AT STUDIO PRO: .*Question/, [false, false]);
+});
+
+test("the errors Warning comes after the question, so on its own it says nothing is unsaved; always No", { skip }, (t) => {
+  const NO = "Warning: No", errors = /The app has errors: a commit warns of them/;
+  is(save(t, { first: "Warning" }), 0, [...MENUS, NO], new RegExp(`^nothing is unsaved: .*${errors.source}`), [false, true]);
+  is(save(t, { then: "Warning" }), 0, [...MENUS, SAVE, NO], new RegExp(`^saved: .*${errors.source}`), [true, false]);
+  is(save(t, { then: "Warning", moves: false }), 2, [...MENUS, SAVE, NO], /didn't change/, [false, false]);
+  is(save(t, { first: "Warning", other: "Something else" }), 2, [...MENUS, NO], /couldn't be found out: Studio Pro asked before committing: 'Something else'/, [false, false]);
+  is(save(t, { first: "Sign In", late: { s: 9999, w: "Warning" }, more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\"; $script:wins = @(); if ($b.On -eq 'Sign In') { $script:at = $script:t.AddSeconds(5 - 9999) } }" }), 0, [...MENUS, "Sign In: Cancel", NO], /^nothing is unsaved/, [false, true]);
+});
+
+test("Commit greyed out for a moment is waited for; for good, it couldn't be found out", { skip }, (t) => {
+  const grey = (n) => ({ more: `$script:c = 0; function Invoke-Menu($p, $menu, $item) { if ($menu -eq 'File' -or $script:c++ -lt ${n}) { throw "$menu > $item is disabled" }; $script:wins = @('Question') }` });
+  assert.equal(save(t, grey(2)).status, 0); is(save(t, grey(9999)), 2, [], /couldn't be found out: .*Commit couldn't be opened in time \(Version Control > Commit\* is disabled\)$/, [false, false]);
+});
+
+test("no window in time: one that still comes is cancelled, and it isn't 'nothing unsaved'", { skip }, (t) => {
+  is(save(t, { first: "" }), 2, MENUS, /showed no window in time$/, [false, false]);
+  for (const w of ["Commit", "Question"]) is(save(t, { first: "", late: { s: 60, w } }), 2, [...MENUS, `${w}: Cancel`], /showed no window in time$/, [false, false]);
+});
+
+test("the closing waits for the window that comes after a cancelled one; a window that stays open is exit 2, also after a save", { skip }, (t) => {
+  const after = (first, s, w) => save(t, { first, late: { s: 9999, w }, more: `function Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @(); if ($b.On -eq '${first}') { $script:at = $script:t.AddSeconds(${s} - 9999) } }` });
+  is(after("Sign In", 7, "Commit"), 0, [...MENUS, "Sign In: Cancel", "Commit: Cancel"], /^nothing is unsaved/, [false, true]);
+  is(after("Commit", 0, "Sign In"), 0, [...MENUS, "Commit: Cancel", "Sign In: Cancel"], /^nothing is unsaved/, [false, true]);
+  const stuck = save(t, { more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\"; if ($b.Name -eq 'Save and continue') { $script:wins = @('Commit'); (Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1) } }" });
+  assert.equal(stuck.status, 2); assert.match(stuck.said, /^not confirmed: saved: .*M\.A.*LOOK AT STUDIO PRO: .*Commit.*close it with Cancel, never Commit$/); assert.equal(stuck.state.saved, true); assert.ok(stuck.secs < 110, `${stuck.secs} s`);
+  const held = save(t, { then: "Question", moves: false }); assert.equal(held.status, 2); assert.match(held.said, /question about Microflow 'M\.A', Page 'M\.B' is still open.*LOOK AT STUDIO PRO/); assert.equal(held.did.filter((d) => d === SAVE).length, 1); assert.ok(held.secs < 110, `${held.secs} s`);
+});
+
+test("a desktop that drops is exit 1 and not recorded, whenever it drops, and the window that may be open is named", { skip }, (t) => {
+  // gone from the nth look on: nothing is seen any more
+  const drop = (when, o = {}) => save(t, { ...o, more: `function Assert-DesktopConnected { if (${when}) { throw 'DISCONNECTED: x' } }` });
+  for (const r of [drop("$script:at", { first: "" }), drop("$script:at -and -not $script:wins.Count", { then: "" }), drop("$script:at -and -not $script:wins.Count")]) {
+    assert.equal(r.status, 1, r.stdout); assert.match(r.stderr, /^NOT SAVED: DISCONNECTED: x\. Studio Pro's Commit window may still be open there/); assert.equal(r.state, null);
   }
 });
 
-test("what can't be settled is never 'nothing to save', and a window left open is named", { skip }, (t) => {
-  const other = save(t, { text: "'Something else?'" });
-  assert.equal(other.status, 2); assert.deepEqual(other.did.slice(2), [], "nothing pressed"); assert.match(other.said, /^NOT SAVED: .*Something else\?.*LOOK AT STUDIO PRO/); assert.equal(other.state.nothingToSave, false);
-  const stuck = save(t, { wait: "'Question'", more: "$script:t = [datetime]'2026-01-01'; function Get-Date { $script:t = $script:t.AddSeconds(1); $script:t }" });
-  assert.equal(stuck.status, 2); assert.match(stuck.said, /^NOT SAVED: .*still open.*Microflow 'M\.A'/); assert.equal(stuck.state.saved, false); assert.equal(stuck.state.nothingToSave, false);
-  // an app with errors: No, never Yes, and then the key as before (refused here, so the script stops)
-  const errors = save(t, { first: "Warning" }); assert.deepEqual(errors.did.slice(2), ["Warning: No"]); assert.notEqual(errors.status, 0); assert.match(errors.stderr, /KEY/); assert.equal(errors.state, null);
-});
-
 test("11.12.2's Oops! box after a cancelled Sign In is closed; any other Oops! is left and named", { skip }, (t) => {
-  const go = (m) => save(t, { first: "Sign In", more: `function Get-Message($d) { "${m}" }
-function Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @(if ($b.On -eq 'Sign In') { 'Oops!' }) }` });
-  const r = go("Value cannot be null. (Parameter 'fileChanges')"); assert.deepEqual(r.did.slice(2), ["Sign In: Cancel", "Oops!: Close"]); assert.doesNotMatch(r.said, /LOOK AT/); assert.equal(r.state.nothingToSave, true);
-  const o = go("Something else"); assert.deepEqual(o.did.slice(2), ["Sign In: Cancel"]); assert.match(o.said, /LOOK AT STUDIO PRO: .*Oops!/);
+  const go = (m) => save(t, { first: "Sign In", other: m, more: `function Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @(if ($b.On -eq 'Sign In') { 'Oops!' }) }` });
+  is(go("Value cannot be null. (Parameter ''fileChanges'')"), 0, [...MENUS, "Sign In: Cancel", "Oops!: Close"], /^nothing is unsaved/, [false, true]);
+  is(go("Something else"), 2, [...MENUS, "Sign In: Cancel"], /LOOK AT STUDIO PRO: .*Oops!/, [false, true]);
 });
 
 test("a window already open is a person's or another step's: nothing is pressed", { skip }, (t) => {
   // it opens after save-app.ps1's own look, just before the commit's question is raised
-  const r = save(t, { more: "function Get-Dialogs($p) { $script:n++; if ($script:n -eq 2) { $script:wins = @('Question') }; foreach ($o in $script:wins) { [pscustomobject]@{ Name = $o } } }" });
-  assert.deepEqual(r.did, ["File > Save All*"]); assert.notEqual(r.status, 0);
+  is(save(t, { more: "function Get-Dialogs($p) { $script:n++; if ($script:n -eq 2) { $script:wins = @('Question') }; foreach ($o in $script:wins) { [pscustomobject]@{ Name = $o } } }" }), 2, ["File > Save All*"], /couldn't be found out: Studio Pro has a window open \(Question\)$/, [false, false]);
 });
 
-test("-ForCommit looks after a Save All that worked too; without it no commit window is opened", { skip }, (t) => {
-  const file = "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)";
-  const plain = save(t, { file }); assert.equal(plain.status, 0); assert.deepEqual(plain.did, ["File > Save All*"]);
-  const r = save(t, { file, args: ["-ForCommit"] }); assert.equal(r.status, 0, r.stderr); assert.equal(r.did[2], "Question: Save and continue"); assert.match(r.said, /by File > Save All; that question named Microflow 'M\.A'/);
-  const u = save(t, { file, args: ["-ForCommit"], text: "'Something else?'" }); assert.equal(u.status, 2); assert.match(u.said, /whether a commit still asks .* couldn't be found out/);
+test("run-question.ps1 -Refuse answers a commit's question Cancel, never Save and continue; without a step it doesn't run", { skip }, (t) => {
+  const go = (...args) => run(t, "run-question.ps1", `${CLOCK}\nfunction Get-MprStudioPro($m) { 1 }\n$script:wins = @('Question')\nfunction Get-Message($d) { $ASK }\nfunction Press($b, $w) { Say "$($b.On): $($b.Name)"; $script:wins = @() }`, ["-Mpr", "MPR", ...args]);
+  for (const step of ["commit", "push"]) { const r = go("-Refuse", step); assert.equal(r.status, 0, r.stderr); assert.deepEqual(r.did, ["Question: Cancel"]); assert.match(r.said, new RegExp(`^UNSAVED: .*M\\.A.*before the ${step}\\. It was answered Cancel`)); }
+  assert.deepEqual(go().did, [SAVE], "a run's own"); for (const bad of ["", "pull"]) { const r = go("-Refuse", bad); assert.notEqual(r.status, 0); assert.deepEqual(r.did, []); }
 });
 
 // asks: the questions that come one after another once it is asked to close; before: one open already

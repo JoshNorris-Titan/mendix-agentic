@@ -128,7 +128,7 @@ async function mxCheck(root, stateDir, project) {
   const now = () => ({ from: Date.now(), files: onDisk(project).mark }), why = (t) => ({ ...now(), why: t });
   const mx = mxPath({ installed: `${installDir(project)}/modeler/mx.exe` });
   if (mx.missing) return why(`mx check can't run: ${mx.missing}`);
-  // a write Studio Pro saved by itself can stay in the write log as unsaved; save-app.ps1 then finds Save All greyed out and that a commit asks about nothing
+  // a write Studio Pro saved by itself can stay in the write log as unsaved; save-app.ps1 then finds Save All greyed out
   const tried = read(path.join(stateDir, "save-attempt.json")), nothingLeft = tried?.nothingToSave === true && tried.at > lastWrite(stateDir);
   if (fact(project.studioProVersion, "savesWrites") !== true && !nothingLeft && unsavedWrites(root).length) return why(`mx check reads the saved app, and a write on ${project.studioProVersion || "this version"} can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -StateDir "${stateDir}"), then run the same check again`);
   // the change is on disk (or, 20 s after it was sent, it changed nothing there), and the disk is still

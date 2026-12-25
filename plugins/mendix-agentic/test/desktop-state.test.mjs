@@ -119,12 +119,9 @@ test("save-app.ps1, locked and the menu route failed: NOT SAVED, but a greyed-ou
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stderr.trim(), /^NOT SAVED: LOCKED: [^\r\n]*File menu not found[^\r\n]*$/);
   assert.equal(r.recorded, false);
-  // greyed out: what a commit asks says whether anything is unsaved (SPB-301); not found out, it is NOT SAVED
-  const asks = (state) => `${locked("File > Save All* is disabled")}\nfunction Save-ByCommitQuestion($p) { [pscustomobject]@{ State = '${state}'; Docs = ''; Why = 'x'; Left = '' } }`;
-  const u = save(t, "locked", asks("unknown")); assert.equal(u.status, 1); assert.match(u.stderr, /^NOT SAVED: LOCKED: /); assert.equal(u.recorded, false);
-  const g = save(t, "locked", asks("clean"));
+  const g = save(t, "locked", locked("File > Save All* is disabled"));
   assert.equal(g.status, 2, g.stderr);
-  assert.match(g.stdout, /^not confirmed: .*greyed out and nothing is unsaved/);
+  assert.match(g.stdout, /^not confirmed: .*greyed out: it has nothing it can save \(the screen is locked/);
   assert.equal(g.nothingToSave, true);
   assert.equal(g.recorded, true);
 });

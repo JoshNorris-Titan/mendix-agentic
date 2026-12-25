@@ -175,7 +175,7 @@ test("a commit held by the unsaved-changes question is refused as UNSAVED with w
 });
 
 test("Studio Pro's own time limit, which comes as an error answer (seen on 11.17.0), is a time-out too: the step may still land", async () => {
-  for (const [text, timedOut] of [["Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout.", true], ["Error: nothing to commit", undefined]]) {
+  for (const [text, timedOut] of [["Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout.", true], ["Error: nothing to commit", undefined], ["Error: Your changes could not be sent to the remote repository. fatal: unable to access: Operation timed out", undefined]]) {
     const sp = await fakeStudioPro({ version: "11.17.0", isError: true, answers: { vc_commit: text } });
     try { const r = await (await open(sp.port, { mpr: MPR, signIn: () => ({ state: "absent", detail: "", windows: [] }) })).commit("x"); assert.deepEqual([r.ok, r.timedOut, r.text], [false, timedOut, text]); } finally { sp.close(); }
   }

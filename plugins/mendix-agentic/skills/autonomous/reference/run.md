@@ -82,7 +82,10 @@ and notes for the ticket.
   only runs them. Show each one red there too (`qa-tester` step 5: break the flow, restart
   the app, run with `--expect-red`, put it back, restart, run clean), because breaking and restoring a flow rewrites its file; QA
   then quotes those `SHOWN RED` lines. If QA still has to change something, have a fresh reviewer check that
-  change, then record the review again, then QA.
+  change, then record the review again, then QA. With Studio Pro open, `gate-result.mjs code-reviewer green` first runs
+  `save-app.ps1 -ForCommit` (up to two minutes; Studio Pro's Commit window opens and is cancelled), so that a later start, close or
+  commit has nothing left to save, which would change the app's file. If that save can't be settled the result is red and says why:
+  deal with it (close a window it names with Cancel, never Commit) and run the same command again; the review itself stands.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
   nanoflows (11.18 has one), scheduled events, private values, converting a flow): use the model-service scripts
   in `reference/tools.md`, never a hand-off.
@@ -249,7 +252,7 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    the copies are), its `LOST OUTSIDE THE MARKS` and `NOT IN THE STARTED APP` lines and its `note:` lines about action files into the summary.
    A refusal that says the commit was made but isn't known to be on the remote: run `commit.mjs` once more. It pushes that
    commit, makes no other, and prints the same lines again. If that fails too, park: `park.mjs` keeps the commit under a name of its
-   own and says how to get it back. A refusal
+   own and says how to get it back. When closing Studio Pro saved something, it also keeps copies of the changed files and says where. A refusal
    that says files were put back needs nothing undone: fix the cause and run `commit.mjs` again, which names all of them
    again. If Studio Pro was open (`commitVia: studio-pro`), close it and open it again before anything starts the app.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for

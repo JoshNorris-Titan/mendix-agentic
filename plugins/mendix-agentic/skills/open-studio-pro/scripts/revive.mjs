@@ -192,7 +192,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
   if (err) { say(`not closing studiopro pid ${pid}: ${err.replace(/^LOCK-ERROR /, "")}`); return false; }
   if (lines.includes("CLOSED")) { say(`closed: studiopro pid ${pid}`); return true; }
   if (lines.includes("NOT-CLOSED")) { say(notClosed(pid)); return false; }
-  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children; an edit someone hadn't saved in it is lost`);
+  if (lines.includes("FORCING")) say(`studiopro pid ${pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
   if (lines.includes("FORCED")) { say(`force-stopped: studiopro pid ${pid}`); return true; }
   say(`studiopro pid ${pid} is still running after the force-stop${lines.length ? "" : " (the close step printed nothing)"}`);
   return false;
@@ -328,7 +328,7 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
     if (!l || /^Open\. A session started before this/.test(l)) continue;
     if (!handsOff && holder && l === "CLOSED") say(`closed: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "NOT-CLOSED") say(notClosed(holder.pid));
-    else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children; an edit someone hadn't saved in it is lost`);
+    else if (!handsOff && holder && l === "FORCING") say(`studiopro pid ${holder.pid} didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost`);
     else if (!handsOff && holder && l === "FORCED") say(`force-stopped: studiopro pid ${holder.pid}`);
     else if (!handsOff && holder && l === "STILL-RUNNING") say(`studiopro pid ${holder.pid} is still running after the force-stop`);
     else say(`  ${line}`);
