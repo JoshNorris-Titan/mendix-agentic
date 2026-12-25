@@ -297,7 +297,7 @@ export function moved(dir) {
 export function ranRed(command) {
   const set = new Map([...command.matchAll(/(?:^|[\s;])\$?(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s;"']+))/g)].map((m) => [m[1], m[2] ?? m[3] ?? m[4]]));
   const full = command.replace(/\$(?:\{(\w+)\}|(\w+))/g, (all, a, b) => set.get(a ?? b) ?? all);
-  return full.split(/\r?\n|;|&&|\|\|?/).some((x) => new RegExp(`^[\\s(&]*(?:\\w+=\\S*\\s+)*node(?:\\.exe)?\\s+(?:"[^"]*[\\\\/]run-unit-tests\\.mjs"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s"']*run-unit-tests\\.mjs)\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`).test(x));
+  return full.split(/\r?\n|;|&&|\|\|?/).some((x) => new RegExp(`^[\\s(&]*(?:time\\s+(?:-p\\s+)?)?(?:\\w+=\\S*\\s+)*node(?:\\.exe)?\\s+(?:"[^"]*[\\\\/]run-unit-tests\\.mjs"|'[^']*[\\\\/]run-unit-tests\\.mjs'|[^\\s"']*run-unit-tests\\.mjs)\\s(?:.*\\s)?--expect-red[ =]["']?[\\w.,]*\\b${TEST.split(".")[1]}\\b`).test(x));
 }
 export function shownRed(dir) {
   let logs = []; try { logs = fs.readdirSync(dir).filter((n) => n.endsWith(".jsonl")); } catch {}

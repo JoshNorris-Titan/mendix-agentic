@@ -158,8 +158,8 @@ test("the new test counts as shown red only from the suite's test script's own r
   const put = (command, content, id = "a") => fs.writeFileSync(path.join(d, "a.jsonl"), [{ type: "assistant", message: { content: [{ type: "text", text: out }, { type: "tool_use", id: "a", name: "Bash", input: { command } }] } }, { type: "user", message: { content: [{ type: "tool_result", tool_use_id: id, content }] } }].map((x) => JSON.stringify(x)).join("\n"));
   put(red, [{ type: "text", text: out }]); assert.equal(shownRed(d), line); put(red, out); assert.equal(shownRed(d), line);
   put(red, line); assert.equal(shownRed(d), null); put(red, "COMPLETED in 3s\nSHOWN RED UT_Other -- x"); assert.equal(shownRed(d), null); put(red, out, "b"); assert.equal(shownRed(d), null);
-  for (const c of ["cat old.log", 'cat "C:/x/run-unit-tests.mjs"', `echo node run-unit-tests.mjs --expect-red ${TEST}`, "node C:/x/run-unit-tests.mjs --mcp-port 1", "node C:/x/run-unit-tests.mjs --expect-red UT_Other"]) { assert.equal(ranRed(c), false, c); put(c, out); assert.equal(shownRed(d), null, c); }
-  assert.ok(ranRed(`P=C:/x; node $P/run-unit-tests.mjs --expect-red ${TEST}`));
+  for (const c of ["cat old.log", 'cat "C:/x/run-unit-tests.mjs"', `echo node run-unit-tests.mjs --expect-red ${TEST}`, `echo time node run-unit-tests.mjs --expect-red ${TEST}`, "time cat old.log", "time node C:/x/run-unit-tests.mjs --mcp-port 1", "node C:/x/run-unit-tests.mjs --mcp-port 1", "node C:/x/run-unit-tests.mjs --expect-red UT_Other"]) { assert.equal(ranRed(c), false, c); put(c, out); assert.equal(shownRed(d), null, c); }
+  assert.ok(ranRed(`P=C:/x; node $P/run-unit-tests.mjs --expect-red ${TEST}`)); assert.ok(ranRed(`P="C:/x"; time pwsh -File a.ps1 && time node "$P/run-unit-tests.mjs" --timeout 100 --expect-red ${TEST}; echo "exit $?"`)); // both timed runs of 2026-12-25
 });
 test("another Studio Pro that lost its port is found in what a session's command gave back, not in what it read or wrote", (t) => {
   const d = temp(t), put = (type, content) => fs.writeFileSync(path.join(d, "a.jsonl"), JSON.stringify({ type, message: { content } }));
