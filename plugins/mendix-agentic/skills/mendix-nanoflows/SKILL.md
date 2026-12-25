@@ -67,7 +67,7 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 |---|---|---|
 | 0 | converted, and the read-back confirms the new flow exists, the old one is gone and no other flow appeared or went | carry on |
 | 3 | Studio Pro warned that some usages can't be re-pointed. It pressed **Show usages**, never Convert; each usage is printed as `USAGE: ...` and **nothing was converted** | stop, give Josh the usage list, ask how to handle them |
-| 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying; "other flows changed too" names them: report it, don't retry) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
+| 1 | refused, or failed (the message says which; "Convert was pressed" means check the model before retrying; "other flows changed too" names them: report it, don't retry) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
 
 It finds the document with the App Explorer's own search box, which opens every closed group
 and folder on the way, so a flow in a **Marketplace module** (under the App's closed
@@ -81,7 +81,8 @@ first screen. Before it presses Convert it checks that the row it right-clicked 
 flow, selected and under that module; if the App Explorer changed under the pointer it closes
 the menu and converts nothing ("Not converting: ..."). On Studio Pro 11.17 it goes by the flow's own id in the
 model, so a folder or another flow of the same name is never taken (SPB-292). It prints the row it right-clicked. It brings Studio Pro to the front and uses the mouse, so
-leave the machine alone meanwhile: a window that comes in front closes the menu, which it then opens again (three tries in all). For a Marketplace module it prints a `WARNING:` line before and after: the
+leave the machine alone meanwhile: a window that comes in front closes the menu, and the script then takes the front again and
+opens it anew (three tries in all). With one of Studio Pro's own windows open (a question, properties) it stops at once and leaves that window as it is. For a Marketplace module it prints a `WARNING:` line before and after: the
 conversion changes the module's own copy, and updating the module from the Marketplace replaces
 its documents and undoes it. Pass that warning on to Josh in your report, and record the
 conversion so it can be redone after an update.
