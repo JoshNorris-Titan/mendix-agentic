@@ -212,6 +212,7 @@ broke nothing there (with `--out <a folder in the ticket's evidence>`, so that v
    | Test file | Breaks when |
    |---|---|
    | `studio-pro-versions.test.mjs` | always: the versions' answers, the versions with no row, side by side |
+   | `planning/tools/supported-versions.test.mjs` | always, until the README's line on supported versions is updated |
    | `instruction-texts.test.mjs` | always: the versions for each kind of error check. Just above it, the sentence in `expressions-and-errors.md` on which versions are proven with `ped_check_errors`: change both when the new version has that tool |
    | `side-by-side.test.mjs` | `sideBySide` is true |
    | `hands-off-1117.test.mjs` | `handsOff` is true |
