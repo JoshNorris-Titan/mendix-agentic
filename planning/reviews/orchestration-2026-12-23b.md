@@ -420,3 +420,7 @@ push main, move `release`, push both tags, `release-lock.mjs end`, check `git ls
 
 **2026-12-26: RELEASED suite 3.6.0 and starter 3.1.2** at a6cee84f; `git ls-remote` shows `main`, `release` and both tags there. Lock removed, `main-check` gone. `clash/combine` on
 11.18.0 failed once in three runs (SPB-312). Left: tick and close 257-262, 274, 278, 292-294, 296, 299, 301-303 (a fresh agent is matching criteria to evidence), then the final report.
+
+**Closed 2026-12-26:** SPB-258 to 262, 274, 278, 292, 293, 294, 296, 299, 301, 302, 303. Split off: 312 (combine on 11.18.0), 313 (guide on a real new release), 314 (generated files in the
+cases left), 315 (save-app names the document). **Running:** whole `prove-version` on 11.12.6 then 11.12.2 on the released tag from `main-check` (scratchpad `released-prove/`), for SPB-257 criterion 4;
+then close SPB-257 and look at the epic SPB-253, remove `main-check`, final report.
