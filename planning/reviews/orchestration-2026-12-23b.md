@@ -417,3 +417,6 @@ the probes (`review-303/`, `review-303b/`) myself, merge, whole suite, release. 
 Release lock held (3.6.0, 8 h). Release commit 697fae34 (suite 3.6.0, starter 3.1.2), **not tagged or released yet**. Running on it from `main-check`: every test set
 (scratchpad `rel-suite/`), live hands-off + session/sharing/clash on 11.18.0 and 11.12.2 (`rel-live/`), a fresh check of the notes. Then: fixes, tag both,
 push main, move `release`, push both tags, `release-lock.mjs end`, check `git ls-remote`, close the tickets.
+
+**2026-12-26: RELEASED suite 3.6.0 and starter 3.1.2** at a6cee84f; `git ls-remote` shows `main`, `release` and both tags there. Lock removed, `main-check` gone. `clash/combine` on
+11.18.0 failed once in three runs (SPB-312). Left: tick and close 257-262, 274, 278, 292-294, 296, 299, 301-303 (a fresh agent is matching criteria to evidence), then the final report.
