@@ -3,16 +3,16 @@
 
 # Backlog
 
-_313 tickets, 24 open._
+_313 tickets, 22 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 18 |
-| in-progress | 3 |
+| backlog | 17 |
+| in-progress | 2 |
 | blocked | 3 |
-| done | 250 |
+| done | 252 |
 | cancelled | 39 |
 
 ## Now
@@ -20,7 +20,6 @@ _313 tickets, 24 open._
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
-| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | in-progress | P2 | L |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 
 ## Blocked
@@ -131,14 +130,14 @@ _backlog · 4/5 done_
 
 ### SPB-253 — The suite works on every Studio Pro version from 11.12.2 to the newest
 
-_backlog · 14/15 done_
+_done · 15/15 done_
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | done | P2 | L |
-| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | in-progress | P2 | L |
+| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | done | P2 | L |
 | [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | done | P2 | L |
 | [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | done | P2 | M |
 | [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | done | P2 | M |
@@ -656,9 +655,11 @@ _backlog · 14/20 done_
 | [SPB-249](SPB-249-rename-gates-2-to-6-to-their-roles.md) | Rename Gates 2 to 6 to their roles | story | done | P2 | L |
 | [SPB-250](SPB-250-old-gate-records-and-the-words-gate-1-to-gate-6.md) | Old gate records and the words gate 1 to gate 6 keep working | task | done | P2 | M |
 | [SPB-251](SPB-251-release-the-roles-as-3-0-0-and-prove-them-on-the.md) | Release the roles as 3.0.0 and prove them on the throwaway | task | done | P2 | M |
+| [SPB-253](SPB-253-the-suite-works-on-every-studio-pro-version-from.md) | The suite works on every Studio Pro version from 11.12.2 to the newest | epic | done | P2 |  |
 | [SPB-254](SPB-254-one-table-of-studio-pro-version-facts-that-all-t.md) | One table of Studio Pro version facts that all the suite's code reads | story | done | P2 | L |
 | [SPB-255](SPB-255-install-the-12-missing-studio-pro-versions-and-m.md) | Install the 12 missing Studio Pro versions and make a test app for each | task | done | P2 | M |
 | [SPB-256](SPB-256-one-command-that-proves-the-suite-on-a-studio-pr.md) | One command that proves the suite on a Studio Pro version | story | done | P2 | L |
+| [SPB-257](SPB-257-prove-and-support-studio-pro-11-12-3-to-11-12-5.md) | Prove and support Studio Pro 11.12.3 to 11.12.5 and 11.12.7 to 11.12.9 | story | done | P2 | L |
 | [SPB-258](SPB-258-prove-and-support-studio-pro-11-18.md) | Prove and support Studio Pro 11.18 | story | done | P2 | L |
 | [SPB-259](SPB-259-prove-and-support-studio-pro-11-16-0-11-16-1-and.md) | Prove and support Studio Pro 11.16.0, 11.16.1 and 11.17.1 | story | done | P2 | M |
 | [SPB-260](SPB-260-prove-and-support-studio-pro-11-13-and-11-14.md) | Prove and support Studio Pro 11.13 and 11.14 | story | done | P2 | M |

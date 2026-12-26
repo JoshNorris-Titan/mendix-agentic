@@ -424,3 +424,7 @@ push main, move `release`, push both tags, `release-lock.mjs end`, check `git ls
 **Closed 2026-12-26:** SPB-258 to 262, 274, 278, 292, 293, 294, 296, 299, 301, 302, 303. Split off: 312 (combine on 11.18.0), 313 (guide on a real new release), 314 (generated files in the
 cases left), 315 (save-app names the document). **Running:** whole `prove-version` on 11.12.6 then 11.12.2 on the released tag from `main-check` (scratchpad `released-prove/`), for SPB-257 criterion 4;
 then close SPB-257 and look at the epic SPB-253, remove `main-check`, final report.
+
+**2026-12-26, finished.** Whole runs on the released 3.6.0: 11.12.6 70 pass / 0 fail / 8 not possible, 11.12.2 67 / 0 / 11. SPB-257 and the epic SPB-253 closed; `main-check` gone; only Titan Time's Studio Pro
+(pid 7184) open. **For Josh:** replace `MENDIX_PAT`; `planning\tools\studio-box\install.ps1` on both boxes; SPB-295 (about 10 min); what to delete: `throwaway-11.17.1-before-262`,
+`throwaway-11.17.1-remote.git-before-262`, `talon-1118-proof` and its remote, folder `agent-a8b1916abde17d2e6`, six old branches; Mendix CLI 0.9.0-beta. Not done by design: 252, 267, 277, 285, 287, 295, 297, 298, 300, 304 to 315.

@@ -19,5 +19,5 @@ answers all they did, and they stay as the record of the earlier tries.
 11.17.1 again on 58499c29): all 16 pass. Where they say the suite's table "has no row for this version", the row was there, with hands-off still unknown
 in it; the words are corrected since. For 11.17.1's the row really was out, for SPB-262's trial, though it says only that the table doesn't say yet.
 
-`11.12.2-final` and `11.12.6-final` are whole runs again on 2026-12-25 with the merged code (commit eb56670e, before SPB-303's change to how
-Studio Pro is closed): 67 pass, 0 fail, 11 not possible on 11.12.2; 70 pass, 0 fail, 8 not possible on 11.12.6.
+`11.12.2-final` and `11.12.6-final` are whole runs on the released 3.6.0 (a6cee84f, 2026-12-26): 67 pass, 0 fail, 11 not possible on 11.12.2; 70 pass, 0 fail,
+8 not possible on 11.12.6. (The runs of 2026-12-25 on eb56670e, with the same counts, are in git history.)

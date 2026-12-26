@@ -41,6 +41,8 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   still answering as themselves; then either was closed with the other still answering (`version-runs/<version>.md`, or its `-screen.md`).
   The second Studio Pro has shown its Crash Report box on 11.17.1 (one try in three) and 11.18.0, with no crash in 11.17.1's log. It answers over its connection
   all the same, but can't be closed from outside until the box is closed; Send Report isn't needed.
+- **A commit that has to combine, on 11.18.0,** stopped short once in three runs on 2026-12-26 (SPB-312): Studio Pro made the commit and never began the rebase. The suite says after
+  5 minutes that the commit is here and not pushed. Don't commit again: `vc.mjs pull`, then `vc.mjs push`.
 - **Hands-off runs** passed on all 16 (2026-12-25, `version-runs/<version>-hands-off.md`): one small ticket, a flow and its unit test, from the
   plan to a pushed branch in 10 to 13 minutes. Studio Pro rewrote 50 generated files as the app started, and none got into a commit
   (SPB-299). The commit goes through git there. Not shown: a bigger ticket, a screen change, an app with its whole model in one file.

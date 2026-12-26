@@ -2,7 +2,7 @@
 id: SPB-253
 title: The suite works on every Studio Pro version from 11.12.2 to the newest
 type: epic
-status: backlog
+status: done
 priority: P2
 epic: 
 estimate: 
@@ -66,10 +66,10 @@ One table of facts, one command that proves a version, then the versions in grou
 
 ## Acceptance criteria
 
-- [ ] SPB-254 to SPB-262 are done, or cancelled with a reason.
-- [ ] Every release from 11.12.2 to the newest one out when this closes has a row in the version table, with evidence from a run on that version.
-- [ ] Every limit found is in `tested-limits.md` with what to do instead.
-- [ ] The README says which versions are supported, generated from or tested against the table.
+- [x] SPB-254 to SPB-262 are done, or cancelled with a reason.
+- [x] Every release from 11.12.2 to the newest one out when this closes has a row in the version table, with evidence from a run on that version.
+- [x] Every limit found is in `tested-limits.md` with what to do instead.
+- [x] The README says which versions are supported, generated from or tested against the table.
 
 ## Notes
 
@@ -82,3 +82,13 @@ One table of facts, one command that proves a version, then the versions in grou
 - **Release-note items to watch** are in the ticket for each version. They come from a summary of Mendix's notes: check the page before relying on one.
 - Sources: https://docs.mendix.com/releasenotes/studio-pro/11/ and https://docs.mendix.com/releasenotes/studio-pro/lts-mts/
 - **Prep done 2026-12-22, read-only** (`planning/reviews/spb-253-prep/findings.md`): the versions compared from their own files, and the suite's answer for each of the 16. Nothing in it is proof; SPB-256 is.
+
+**Closed 2026-12-26, released in suite 3.6.0.**
+  1. SPB-254 to 262 are done, and SPB-278, 292, 293, 294, 302 and 303, which joined on the way.
+  2. `new-releases.mjs`, 2026-12-26: 16 releases from 11.12.2 to 11.18.0, every one in the table; a run for each in `planning/reviews/version-runs/`.
+  3. `tested-limits.md` has the limits by version. The combine that stopped short once on 11.18.0 (SPB-312) was added after 3.6.0, so projects get that line with the next release.
+  4. `planning/tools/supported-versions.test.mjs` compares the README's list with the table, and fails on a wrong list.
+- **Used on real things:** test apps on all 16; a copy of Talon Scheduler moved to 11.18.0 (SPB-258). No real project has taken 3.6.0 yet.
+- **Retro.** *Closed:* 12 more versions, hands-off and side by side on all 16. *Surprises:* newer isn't always ahead (11.13.0 lacks what 11.12.5 has; the files compared beforehand couldn't show it), most fails
+  were the proof's own, and closing Studio Pro could throw an edit away (a forced stop was in the code from the start; only reviewers who ran stand-ins found the worst cases). *Decision records:* none to supersede.
+  *Next:* left over in SPB-300, 304 to 315; none is `ready` until Josh picks.
