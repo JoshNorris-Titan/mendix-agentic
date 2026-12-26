@@ -404,3 +404,11 @@ install and the release weren't exercised in the trial); say so, and split what'
 **SPB-303 review, round 1:** criterion 2 not met. A Studio Pro that still answers was force-stopped, also in the middle of a slow save; a save error box with no
 owner was closed unread; one blocked look could pass the 120 s limit. Back with the same agent. Rule set: force only one that doesn't answer (or has no window left); otherwise leave it open, exit 1.
 Reviewer's probes: scratchpad `review-303/`. After this round, rerun the probes myself.
+
+**SPB-303 round 1 fixes in (0fdca675)**, full run 1932 pass / 7 skipped / 1 fail (`after-sign-in` "(round 2)…", passes alone 3/3). Live on 11.17.0: revive, closeStudioPro, and a
+real failed save (box has an owner, app left open, text named). Limits now 240 s / 300 s, reopen 42 min, documented 48/52 min. Second fresh review running on the whole branch.
+The changelog fragment is replaced by the one in the agent's second report (answers Save, forced only when silent 60 s or no window left, close-app names boxes, 48/52 min, merge command, sign-in named).
+
+**SPB-303 review, round 2 (last):** the close loop holds in the same Windows session. Sent back: from another session or ssh the windows can't be listed and an answering Studio Pro is
+force-stopped; a second `park.mjs` after a close that saved throws the saved edit away without a copy (older gap); lost messages in run/commit/park; smaller text. Then I rerun
+the probes (`review-303/`, `review-303b/`) myself, merge, whole suite, release. Ticket if left out: the splash taken for the main window.
