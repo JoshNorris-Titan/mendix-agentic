@@ -132,7 +132,8 @@ if (!remote || remote !== head) finish(`stopped: ticket/${ticket} on the remote 
 if (!fs.existsSync(path.join(served, "summary.html"))) finish("stopped: pushed, but phase C wrote no summary page", 1);
 // ready for the next ticket: Studio Pro closed (start.mjs --branch needs it), the side repos back on main
 const close = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "close-app.ps1"), "-App", cfg.app], { encoding: "utf8" });
-say(close.status === 0 ? close.stdout.trim().split("\n").pop() : `Studio Pro didn't close: ${(close.stdout + close.stderr).trim().split("\n").pop()}`);
+const open = close.status === 0 ? null : (close.stderr.trim() || close.stdout.trim() || close.error?.message || `close-app.ps1 ended with ${close.status}`).split("\n").pop().trim();
+say(open ? `Studio Pro didn't close: ${open}` : close.stdout.trim().split("\n").pop());
 state.leftSide = leaveSide(ticket, JSON.parse(fs.readFileSync(path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}.json`), "utf8")).side);
 for (const line of state.leftSide) say(line);
-finish(`done: ticket/${ticket} pushed at ${head.slice(0, 10)}; summary ${cfg.links?.review ?? reviewUrl}/${ticket}/summary.html`, 0);
+finish(`done: ticket/${ticket} pushed at ${head.slice(0, 10)}; summary ${cfg.links?.review ?? reviewUrl}/${ticket}/summary.html${open ? `; but Studio Pro is still open, and has to be closed before the next ticket: ${open}` : ""}`, 0);

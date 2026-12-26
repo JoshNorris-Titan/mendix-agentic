@@ -12,7 +12,7 @@ import path from "node:path";
 const AUTO = path.join(import.meta.dirname, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32";
 // config.ps1's stand-ins, for close-app.ps1: the app, and its Studio Pro
 const CONFIG = `\nfunction Get-AutoConfig { [pscustomobject]@{ app = 'x'; apps = [pscustomobject]@{ x = [pscustomobject]@{ mpr = (Join-Path $PSScriptRoot 'App.mpr') } } } }
-function Get-Process { $o = [pscustomobject]@{ Id = 4242; ProcessName = 'studiopro'; HasExited = $false; MainWindowHandle = 0; Handle = 1 }; $o | Add-Member ScriptMethod Refresh { }; $o }\n`;
+function Get-Process { $o = [pscustomobject]@{ Id = 4242; SessionId = $env:TEST_SESSION; ExitCode = $env:TEST_CODE; ProcessName = 'studiopro'; HasExited = $false; MainWindowHandle = 0; Handle = 1 }; $o | Add-Member ScriptMethod Refresh { }; $o }\n`;
 const run = (t, file, stub, args = [], windows = "") => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "save-question-")); t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   fs.cpSync(AUTO, d, { recursive: true }); fs.writeFileSync(path.join(d, "App.mpr"), "x"); fs.writeFileSync(path.join(d, "App.mpr.lock"), '{"ProcessId":4242}');
@@ -224,12 +224,18 @@ test("closing: each save question is answered Save, never Discard, and the docum
 });
 
 test("closing: a question that was open before, another question, and one that can't be answered are left and named with their text", { skip }, (t) => {
-  for (const o of [{ asks: [A], before: true }, { asks: ["Close the app?"] }]) { const r = close(t, o); assert.equal(r.status, 1); assert.ok(r.did.every((d) => d === "asked to close"), r.stdout); assert.ok(flat(r).includes(`it still answers; open windows: Question: "${o.asks[0]}"`), r.stderr); assert.match(flat(r), /Nothing was stopped by force/); }
+  for (const o of [{ asks: [A], before: true }, { asks: ["Close the app?"] }]) { const r = close(t, o); assert.equal(r.status, 1); assert.ok(r.did.every((d) => d === "asked to close"), r.stdout); assert.ok(flat(r).includes(`it answers, but a window holds it open (Question: "${o.asks[0]}")`), r.stderr); assert.match(r.stderr, /^Studio Pro pid 4242 didn't close; [^\r\n]*Nothing was stopped by force\r?\n$/, "one line, which its callers pass on"); }
   const r = close(t, { asks: [A], saves: false }); assert.equal(r.status, 1); assert.doesNotMatch(r.stderr, /was answered Save/); assert.ok(!r.did.some((d) => /Discard|Cancel/.test(d)));
 });
 
 test("closing: after a Save, a box is named and never asked to close; one that doesn't answer is looked at no more", { skip }, (t) => {
   const r = close(t, { asks: [A, "Error: it could not be saved"] }); assert.equal(r.status, 1); assert.deepEqual(r.did, ["asked to close", "Question: Save"]);
-  assert.match(flat(r), /didn't close; it asked about SUB_A \[M\] and was answered Save; it still answers; open windows: Error: "Error: it could not be saved"/);
-  const blind = close(t, { asks: ["x"], more: "function Test-CloseAnswers { $false }\nfunction Start-CloseLook { Say 'look' }" }); assert.equal(blind.status, 1); assert.deepEqual(blind.did, ["asked to close"]); assert.match(flat(blind), /it doesn't answer; open windows: Question/);
+  assert.match(flat(r), /didn't close; it asked about SUB_A \[M\] and was answered Save; it answers, but a window holds it open \(Error: "Error: it could not be saved"\)/);
+  const blind = close(t, { asks: ["x"], more: "function Test-CloseAnswers { $false }\nfunction Start-CloseLook { Say 'look' }" }); assert.equal(blind.status, 1); assert.deepEqual(blind.did, ["asked to close"]); assert.match(flat(blind), /didn't close; it doesn't answer\. Nothing was stopped by force/);
+});
+
+test("closing: one in another Windows session isn't asked; one that ended with an error code says the save isn't certain", { skip }, (t) => {
+  process.env.TEST_SESSION = "7777"; const r = close(t, { asks: [A] }); delete process.env.TEST_SESSION;
+  assert.equal(r.status, 1); assert.deepEqual(r.did, []); assert.match(r.stderr, /^Studio Pro pid 4242 wasn't closed: it is open in another Windows session \(7777; this runs in \d+\)[^\r\n]*Run this in that session\r?\n$/);
+  process.env.TEST_CODE = "3"; const c = close(t, { asks: [A] }); delete process.env.TEST_CODE; assert.equal(c.status, 0, c.stderr); assert.match(c.said, /took it for unsaved: SUB_A \[M\]; it ended with exit code 3, so whether everything was saved isn't certain$/);
 });

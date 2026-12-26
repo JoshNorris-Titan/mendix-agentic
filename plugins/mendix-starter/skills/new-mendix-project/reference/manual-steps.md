@@ -70,7 +70,7 @@ close when asked (a save prompt, or someone still working in it); nothing was fo
 Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt showing, close it
 by hand), then run this again". The cause is usually Studio
 Pro's own save prompt, with the close still pending behind it: Claude asks Josh to answer it. Discard
-closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel
+closed Studio Pro by itself (proven on 11.12.6, SPB-097); Save does too (seen on 11.17.0, SPB-303); Cancel
 leaves it open. If no prompt is showing, Josh finishes what's open in Studio Pro and closes it himself.
 Then Claude runs `revive.mjs --model-service --no-force` again, which opens it with the model service; if
 Studio Pro is still open, that run says so again and Claude hands it back to Josh.

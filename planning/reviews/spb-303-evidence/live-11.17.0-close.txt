@@ -1,11 +1,12 @@
-  38s 11.17.0 opened in 36 s, pid 17620
-  64s an edit on SUB_Number_Double's canvas (exit 0): an activity added on its canvas; File: Save=True, Save All=True
-  64s ok    Studio Pro holds an unsaved edit
-  64s ok    its file is unchanged on disk (c225122fb7c9)
-  72s   studiopro pid 17620 asked whether to save SUB_Number_Double [MyFirstModule]; answered Save
-  72s   closed: studiopro pid 17620
-  72s ok    closed in 7 s
-  72s ok    the edit is on disk (c225122fb7c9, then 86843837be54)
+  39s 11.17.0 opened in 35 s, pid 9232
+  65s an edit on SUB_Number_Double's canvas (exit 0): an activity added on its canvas; File: Save=True, Save All=True
+  65s ok    Studio Pro holds an unsaved edit
+  65s ok    its file is unchanged on disk (c225122fb7c9)
+  72s   studiopro pid 9232 asked whether to save SUB_Number_Double [MyFirstModule]; answered Save
+  72s   closed: studiopro pid 9232
+  72s ok    closed in 8 s
+  72s ok    the edit is on disk (c225122fb7c9, then 0969fec690c9)
   72s ok    no Studio Pro has the app
-  73s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
-  73s put back
+  72s ok    Studio Pro ended with exit code [0]
+  74s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+  74s put back

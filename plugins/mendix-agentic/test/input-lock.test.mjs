@@ -762,15 +762,15 @@ test("revive's close step: input lock held by another agent -> nothing is closed
   } finally { holder.kill(); target.kill(); fs.rmSync(ready, { force: true }); }
 });
 
-test("revive's close step: lock free -> it closes (here force-stops) the target and releases the lock", { skip: !win, timeout: 120000 }, async () => {
+test("revive's close step: lock free -> it goes ahead, leaves a program whose windows were never seen, and releases the lock", { skip: !win, timeout: 120000 }, async () => {
   const { closeStudioPro } = await loadRevive();
   const name = `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
   const target = dummy();
   try {
     const said = [];
     const ok = await closeStudioPro(target.pid, (m) => said.push(m), { lockName: name, waitSeconds: 2 });
-    assert.equal(ok, true, said.join("\n"));
-    assert.match(said.join("\n"), /force-stopped: studiopro pid \d+/);
+    assert.equal(ok, false, said.join("\n"));
+    assert.match(said.join("\n"), /didn't close: no window of it can be seen from here/); assert.equal(isAlive(target.pid), true, "no window says nothing about it");
     const r = ps(`$m = New-Object System.Threading.Mutex($false, '${name}'); try { $g = $m.WaitOne(0); if ($g) { $m.ReleaseMutex() }; "free=$g" } catch [System.Threading.AbandonedMutexException] { 'abandoned' }`);
     assert.equal(r.out.trim(), "free=True", "released, not left held or abandoned");
   } finally { target.kill(); }

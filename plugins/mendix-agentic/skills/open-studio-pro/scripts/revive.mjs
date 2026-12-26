@@ -26,7 +26,8 @@
 //      with its children, happens only when Studio Pro doesn't answer: its main window took no message for 60 s, up to the
 //      stop itself; it says any unsaved edit in it is lost. One that answers is never force-stopped: still open after 60 s (or when a save's time is
 //      up) it is left as it is, the window that holds it is named with its text, nothing is reopened, exit 1. The one exception is a process still
-//      running with no window left at all: nothing in it can be answered, so it is force-stopped, and it says so. With --no-force it only
+//      running whose windows have all gone: nothing in it can be answered, so it is force-stopped, and it says so. One in another Windows session
+//      (this run over ssh) isn't asked, and one whose windows were never seen is left: exit 1. With --no-force it only
 //      asks, answers nothing and never force-stops: one still open after 20 s is left as it is, nothing is reopened,
 //      exit 1; one that closed is reopened as usual.
 //      This step holds the machine-wide input lock: while another agent holds it, it
@@ -54,7 +55,8 @@
 // would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 48 minutes,
 // 52 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
 // app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again),
-// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 5 (about 53). Usually a few
+// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 5 (about 53; about 57.5 with
+// --model-service). Usually a few
 // minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
@@ -190,7 +192,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
   for (const l of lines) { const m = closeSaid(l, pid); if (m) say(m); }
   if (lines.includes("CLOSED") || lines.includes("FORCED")) return true;
   // the step's own limit ended it part way, or it said nothing
-  if (!lines.some((l) => /^(?:NOT-CLOSED|HELD|STILL-UP|NOT-IT|NO-HELPERS|STILL-RUNNING)/.test(l))) say(`the close of studiopro pid ${pid} didn't finish${lines.length ? "" : " (the close step printed nothing)"}; look at that Studio Pro`);
+  if (!lines.some((l) => /^(?:NOT-CLOSED|HELD|STILL-UP|OTHER-SESSION|NOT-IT|NO-HELPERS|STILL-RUNNING)/.test(l))) say(`the close of studiopro pid ${pid} didn't finish${lines.length ? "" : " (the close step printed nothing)"}; look at that Studio Pro`);
   return false;
 }
 

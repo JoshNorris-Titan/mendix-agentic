@@ -2,7 +2,7 @@
 // closes that Studio Pro (told its model service doesn't answer) and opens it again; or closeStudioPro, a hands-off run's close,
 // closes it; or (fail) closeStudioPro while the document's file and the .mpr are read-only, so the save fails: what Studio Pro
 // shows then, and whether that box has an owner. That Studio Pro, started here, is then ended by its process id. Each time: the document's file before and after. Then the app is put back from git.
-import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path";
+import { spawn } from "node:child_process"; import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path";
 import { Session } from "../../tools/prove-version/session.mjs"; import { takeTurn, putBackLeft, baselineFile } from "../../tools/prove-version/turn.mjs"; import { copyClient } from "../../tools/copy-client.mjs";
 import { revive, closeStudioPro, modelPing, lockPid } from "../../../plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs";
 const [v, how] = process.argv.slice(2), s = new Session(v), t0 = Date.now(), lines = [], out = path.join(import.meta.dirname, `live-${v}-${how}.txt`), NAME = "SUB_Number_Double", F = `MyFirstModule.${NAME}`;
@@ -28,7 +28,10 @@ try {
     } finally { ro(false); }
     if (s.isOpen()) { process.kill(pid); for (let i = 0; i < 30 && s.isOpen(); i++) await new Promise((r) => setTimeout(r, 1000)); fs.rmSync(`${s.mpr}.lock`, { force: true }); say(`ended the Studio Pro this try started (pid ${pid})`); }
   } else { const t = Date.now();
-  check(await closeStudioPro(pid, (m) => say(`  ${m}`)), `closed in ${Math.round((Date.now() - t) / 1000)} s`); check(hash() !== was, `the edit is on disk (${was}, then ${hash()})`); check(!s.isOpen(), "no Studio Pro has the app"); }
+  // the exit code of a normal close, read by a process of its own the same way as close-save.ps1 does: from a handle taken before
+  const watch = spawn("powershell", ["-NoProfile", "-Command", `$p = Get-Process -Id ${pid}; $null = $p.Handle; 'held'; while (-not $p.HasExited) { Start-Sleep -Milliseconds 500 }; "exit code [$($p.ExitCode)]"`], { windowsHide: true, stdio: ["ignore", "pipe", "ignore"] });
+  let seen = ""; watch.stdout.on("data", (d) => (seen += d)); const ended = new Promise((r) => watch.on("close", r)); for (let i = 0; i < 300 && !/held/.test(seen); i++) await new Promise((r) => setTimeout(r, 100));
+  check(await closeStudioPro(pid, (m) => say(`  ${m}`)), `closed in ${Math.round((Date.now() - t) / 1000)} s`); check(hash() !== was, `the edit is on disk (${was}, then ${hash()})`); check(!s.isOpen(), "no Studio Pro has the app"); await ended; check(/exit code \[0\]/.test(seen), `Studio Pro ended with ${seen.trim().split("\n").pop()}`); }
 } catch (e) { bad = 1; say(`STOPPED ${e.stack}`); }
 finally { try { if (s.isOpen()) say(s.close().split("\n").slice(-2).join(" | ")); say(await s.restore(base)); s.portBack(); fs.rmSync(baselineFile(s)); say("put back"); } catch (e) { bad = 1; say(`NOT PUT BACK ${e.message}`); } }
 process.exit(bad);

@@ -1,43 +1,80 @@
-== failowned ok=false in 240.2 s; stand-in alive at return: true, later: true
-studiopro pid 18396 asked whether to save SUB_A [M]; answered Save
-studiopro pid 18396 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+== otherdesktop ok=false in 62.4 s; alive: true
+studiopro pid 9028 didn't close: no window of it can be seen from here, so what it shows isn't known (it may be on another desktop or in another Windows session); nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: look at that Studio Pro, wait for it or close it by hand, then run this again
 -- log
-18:09:19 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+(none)
+== crash ok=true in 6.1 s; alive: false
+studiopro pid 10996 asked whether to save SUB_A [M]; answered Save
+studiopro pid 10996 ended with exit code 3, so whether everything in it was saved isn't certain
+closed: studiopro pid 10996
+-- log
+19:53:05 main asked to close
+19:53:07 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+19:53:07 crashed before writing
 
-== failownerless ok=false in 240.2 s; stand-in alive at return: true, later: true
-studiopro pid 17280 asked whether to save SUB_A [M]; answered Save
-studiopro pid 17280 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+== splash ok=true in 9.1 s; alive: false
+studiopro pid 9492 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 9492
 -- log
-18:13:22 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+19:53:13 splash asked to close
+19:53:17 main shown
+19:53:18 main asked to close
+19:53:19 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+19:53:19 on disk
+19:53:19 ended
+
+== bigpane ok=true in 5.1 s; alive: false
+studiopro pid 19064 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 19064
+-- log
+19:53:24 floating editor asked to close
+19:53:25 main asked to close
+19:53:27 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+19:53:27 on disk
+19:53:27 ended
+
+== failowned ok=false in 240.3 s; stand-in alive at return: true, later: true
+studiopro pid 9840 asked whether to save SUB_A [M]; answered Save
+studiopro pid 9840 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+19:53:34 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== failownerless ok=false in 240.4 s; stand-in alive at return: true, later: true
+studiopro pid 15028 asked whether to save SUB_A [M]; answered Save
+studiopro pid 15028 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+19:57:36 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
 
 == askownerless ok=true in 4.1 s; stand-in alive at return: false, later: false
-studiopro pid 7996 asked whether to save SUB_A [M]; answered Save
-closed: studiopro pid 7996
+studiopro pid 13464 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 13464
 -- log
-18:17:24 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
-18:17:24 ended
+20:01:39 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:01:39 ended
 
-== slowbg ok=true in 83.8 s; stand-in alive at return: false, later: false
-studiopro pid 20136 asked whether to save SUB_A [M]; answered Save
-closed: studiopro pid 20136
+== slowbg ok=true in 83.9 s; stand-in alive at return: false, later: false
+studiopro pid 18036 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 18036
 -- log
-18:17:31 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
-18:17:31 saving
-18:18:51 SAVED
-18:18:51 ended
+20:01:46 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:01:46 saving
+20:03:06 SAVED
+20:03:06 ended
 
 == busyfloat ok=true in 139.3 s; stand-in alive at return: false, later: false
-studiopro pid 13324 asked whether to save SUB_A [M]; answered Save
-closed: studiopro pid 13324
+studiopro pid 14876 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 14876
 -- log
-18:18:57 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
-18:18:57 saving
-18:21:12 SAVED
-18:21:12 ended
+20:03:12 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:03:12 saving
+20:05:27 SAVED
+20:05:27 ended
 
 == busystart4000 ok=true in 73.4 s; stand-in alive at return: false, later: false
-studiopro pid 6440 doesn't answer and didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
-force-stopped: studiopro pid 6440
+studiopro pid 836 doesn't answer and didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 836
 -- log
-18:21:18 busy
+20:05:33 busy
 
+saved, silent from 200s -> Open at 243.5s said=A [M]
+saved, no window from 200s -> Open at 241s said=A [M]
+saved, no window from 5s (background write) -> NoWindow at 241s said=A [M]

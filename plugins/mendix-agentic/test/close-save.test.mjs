@@ -14,14 +14,14 @@ import { removeTemp } from "./temp-helpers.mjs";
 const HERE = import.meta.dirname, OSP = path.join(HERE, "..", "skills", "open-studio-pro", "scripts"), AUTO = path.join(HERE, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32";
 const at = (f) => import(pathToFileURL(path.join(OSP, f)).href), lockName = () => `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } }, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function standIn(t, mode, secs = 8) {
+async function standIn(t, mode, secs = 8, desktop = false) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "close-save-"));
-  const c = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(HERE, "fixtures", "close-stand-in.ps1"), "-Mode", mode, "-Dir", dir, "-Secs", String(secs)], { windowsHide: true, stdio: ["ignore", "ignore", "pipe"] });
-  let err = ""; c.stderr.on("data", (d) => (err += d)); let gone = false; c.on("exit", () => (gone = true));
-  t.after(async () => { c.kill(); await wait(500); removeTemp(dir); });
+  const f = path.join(HERE, "fixtures", "close-stand-in.ps1"), c = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", ...(desktop ? [path.join(HERE, "fixtures", "other-desktop.ps1"), "-Script", f] : [f, "-Secs", String(secs)]), "-Mode", mode, "-Dir", dir], { windowsHide: true, stdio: ["ignore", desktop ? "pipe" : "ignore", "pipe"] });
+  let out = ""; c.stdout?.on("data", (d) => (out += d)); let err = ""; c.stderr.on("data", (d) => (err += d)); let gone = false; c.on("exit", () => (gone = true));
+  t.after(async () => { const own = desktop && Number(out.match(/PID (\d+)/)?.[1]); if (own && alive(own)) process.kill(own); c.kill(); await wait(500); removeTemp(dir); });
   for (let i = 0; i < 1200 && !gone && !fs.existsSync(path.join(dir, "ready")); i++) await wait(100);
   assert.ok(fs.existsSync(path.join(dir, "ready")), `the stand-in never came up: ${err}`);
-  return { pid: c.pid, dir, log: () => { try { return fs.readFileSync(path.join(dir, "log"), "utf8").trim().split("\n"); } catch { return []; } } };
+  return { pid: desktop ? Number(out.match(/PID (\d+)/)[1]) : c.pid, dir, log: () => { try { return fs.readFileSync(path.join(dir, "log"), "utf8").trim().split("\n"); } catch { return []; } } };
 }
 // both ways revive closes: [closed, what is said, seconds]
 const ways = {
@@ -39,20 +39,23 @@ const LOST = "force-stopped it and its children; any unsaved edit in it is lost\
 // each: the stand-in, its seconds, the times given, whether it is closed, what is said in order, the stand-in's log
 const cases = [
   ["each save question is answered Save, and a save longer than the wait is waited for", "ask", 0, {}, true, [A, "asked whether to save Home [M]; answered Save", "closed: "], ["SUB_A [M] Save", "SUB_A [M] on disk", "Home [M] Save", "Home [M] on disk", "ended"]],
-  ["another question is named with its text and left", "other", 0, {}, false, [held('Question: "Close the app?"')], []],
+  ["another question is named with its text and left", "other", 0, {}, false, [held('Question: "Close the app (é)?"')], []],
   ["a save question open before is a person's: named and left", "before", 0, {}, false, [held('Question: "Do you want to save the changes to SUB_A [M]?"')], ["ready"]],
-  ["one that answers and stays open is left", "refuses", 0, {}, false, [`didn't close: it is still open and answers, with no window holding it (it may still be saving); ${LEFT}`], []],
+  ["one that answers and stays open is left", "refuses", 0, {}, false, [`didn't close: it answers, and no window holds it (it may still be saving); ${LEFT}`], []],
   ["a save that fails with a box of its window's: the box is named with its text, not closed", "failowned", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],
   ["a save that fails with a box without an owner: the same", "failownerless", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],
   ["a second question about a document already answered Save is left", "again", 0, { maxSeconds: 25 }, false, [A, held('Question: "Do you want to save the changes to SUB_A [M]?"')], ["SUB_A [M] Save"]],
   ["a slow save that goes on answering is waited for", "slow", 12, { maxSeconds: 90 }, true, [A, "closed: "], ["SUB_A [M] Save", "on disk", "ended"]],
   ["a slow save that doesn't answer meanwhile is waited for", "busy", 15, { maxSeconds: 90 }, true, [A, "closed: "], ["SUB_A [M] Save", "on disk", "ended"]],
-  ["a slow save still answering when the time is up is left", "slow", 90, { maxSeconds: 20 }, false, [A, "didn't close: it is still open and answers"], ["SUB_A [M] Save"]],
+  ["a slow save still answering when the time is up is left", "slow", 90, { maxSeconds: 20 }, false, [A, "didn't close: it answers, and no window holds it (it may still be saving)"], ["SUB_A [M] Save"]],
+  ["one that went silent just before the time is up is left, and that is said", "ending", 10, { waitSeconds: 15, maxSeconds: 24 }, false, [A, "too short a time to tell a hang from a long save"], ["SUB_A [M] Save"]],
+  ["one that ends with an error code after the Save: the save is said not to be certain", "crash", 0, {}, true, [A, "ended with exit code 3, so whether everything in it was saved isn't certain", "closed: "], ["SUB_A [M] Save"]],
+  ["a splash that goes: the main window that comes is asked", "splash", 0, { waitSeconds: 15 }, true, ["closed: "], ["ended"]],
   ["one that doesn't answer is force-stopped, and any unsaved edit is said to be lost", "frozen", 0, { waitSeconds: 8 }, true, [`doesn't answer and didn't close when asked; ${LOST}`], []],
   ["one with no window left is force-stopped, and that is said", "gone", 0, {}, true, [`is still running but has no window left, so nothing in it can be answered; ${LOST}`], ["ended"]],
   ["a look that blocks and comes back: the questions that come then are answered", "reads", 8, { waitSeconds: 20, maxSeconds: 120 }, true, [A, "asked whether to save Home [M]; answered Save", "closed: "], ["read", "read done", "SUB_A [M] Save", "SUB_A [M] on disk", "Home [M] Save", "Home [M] on disk", "ended"]],
   ["a look that never comes back holds nothing up: silent, it is force-stopped in time", "reads", 170, { waitSeconds: 10, maxSeconds: 60 }, true, [`doesn't answer and didn't close when asked; ${LOST}`], ["read"], 60],
-  ["a look that never comes back holds nothing up: answering, it is left open in time", "pane", 170, { waitSeconds: 5, maxSeconds: 20 }, false, [held("Pane")], ["read"], 60],
+  ["a look that never comes back holds nothing up: answering, it is left open in time", "pane", 170, { waitSeconds: 5, maxSeconds: 20 }, false, [`it answers, and no window holds it (it may still be saving); also open: Pane; ${LEFT}`], ["read"], 60],
 ];
 for (const [way, close] of Object.entries(ways)) for (const [what, mode, secs, o, closed, want, log, within] of cases) test(`${way}: ${what}`, { skip, timeout: 300000 }, async (t) => {
   const s = await standIn(t, mode, secs), [ok, said, took] = await close(s, { waitSeconds: 3, maxSeconds: 60, ...o });
@@ -60,6 +63,17 @@ for (const [way, close] of Object.entries(ways)) for (const [what, mode, secs, o
   let i = 0; for (const w of want) { const j = said.indexOf(w, i); assert.ok(j >= 0, `not said (in order): ${w}\n${said}`); i = j + w.length; }
   assert.equal(said.split("\n").length, want.length + (want.at(-1).includes("\n") ? 1 : 0), said); assert.doesNotMatch(said, closed ? /Hand it to Josh/ : /force-stopped it/);
   assert.deepEqual(s.log().filter(Boolean), log); if (within) assert.ok(took < within, `${took} s`);
+});
+
+test("one whose windows can't be seen from here isn't stopped, by either way; one in another Windows session isn't even asked", { skip, timeout: 240000 }, async (t) => {
+  for (const [way, close] of Object.entries(ways)) {
+    const s = await standIn(t, "ask", 0, true), [ok, said] = await close(s, { waitSeconds: 3, maxSeconds: 30 });
+    assert.equal(ok, false, way); assert.match(said, /^studiopro pid \d+ didn't close: no window of it can be seen from here, [^\n]*nothing was force-stopped or reopened[^\n]*$/); assert.ok(alive(s.pid), way); assert.deepEqual(s.log().filter(Boolean), []);
+  }
+  const r = spawnSync("powershell", ["-NoProfile", "-Command", `. '${path.join(AUTO, "close-save.ps1").replaceAll("'", "''")}'; Get-OtherSession ([pscustomobject]@{ SessionId = 7777 }); "same:$(Get-OtherSession (Get-Process -Id $PID))"`], { encoding: "utf8", windowsHide: true });
+  assert.match(r.stdout, /^it is open in another Windows session \(7777; this runs in \d+\)[^\n]*Run this in that session\r?\nsame:\r?\n$/);
+  const { closeStep, closeSaid } = await at("locked-launch.mjs"), step = closeStep({ id: "1", seconds: "1", dir: "'x'", polite: true }).join("\n"); assert.ok(step.indexOf("OTHER-SESSION") > 0 && step.indexOf("OTHER-SESSION") < step.indexOf("Close-AnsweringSave $p"));
+  assert.equal(closeSaid("OTHER-SESSION it is there", 5), "studiopro pid 5 wasn't closed: it is there");
 });
 
 test("--no-force: a save question is left for Josh, unanswered", { skip, timeout: 240000 }, async (t) => {
@@ -89,6 +103,7 @@ function Get-CloseMain { 5 }
 function Send-CloseRequest { $script:requests++ }
 function Test-CloseAnswers { $script:pings++; $ok = Answers; if (-not $ok) { $script:t = $script:t.AddSeconds(5) }; $script:last = $ok; $ok }
 function Answers { $true }
+function Test-CloseEnabled { $true }
 function Start-CloseLook($w, $s) { Look $w $s; $null }
 function Look { }
 $p = [pscustomobject]@{ Id = 1; HasExited = $false }; $p | Add-Member ScriptMethod Refresh { }

@@ -159,15 +159,17 @@ when Studio Pro doesn't answer**: its main window took no message for 60 s, up t
 busy save isn't taken for a hang. **One that answers is never force-stopped.** Still open after 60 s, or when a save's time is
 up, it is left as it is, nothing is reopened, and it exits 1: it names the window that holds it with its text (an unknown
 question, a save question that was open before, the error of a save that failed), or says it is still open and still
-answers, and what to do. One exception: a process still running with no window left at all. Nothing in it can be answered, so it
-is force-stopped, and the message says that is why.
+answers, and what to do. One exception: a process still running whose windows have all gone. Nothing in it can be answered, so it
+is force-stopped, and the message says that is why. A Studio Pro in another Windows session than the one this runs in (over ssh, say)
+is never asked or stopped, since its windows can't be seen from there: it says to run this in that session. One whose windows were never
+seen is left open too.
 Once it is closed, it opens the app again on the same port: through
 `open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
 Both steps hold the machine-wide input lock: while another agent holds it, nothing is closed or opened and it
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
-every wait at its limit about 48 minutes (52 with `--model-service`; a hands-off run's own close adds 5; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
+every wait at its limit about 48 minutes (52 with `--model-service`; a hands-off run's own close adds 5, about 57.5 with both; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
 **It force-stops a Studio Pro that doesn't answer or has no window left, and any unsaved edit in that one is lost** (it says
 so; never with `--no-force`). Only the starter's setup of a new app
@@ -194,6 +196,6 @@ force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Dis
 showing, close it by hand), then run this again" (`NOT-CLOSED` is
 only the close step's internal marker; nobody sees it). The cause is usually Studio Pro's own save prompt, with the
 close it asked for still pending behind it, so Josh answers that prompt. Discard closed Studio Pro by itself (proven on
-11.12.6, SPB-097); Save is expected to but wasn't tried; Cancel leaves it open. If no prompt is showing, Josh finishes
+11.12.6, SPB-097); Save does too (seen on 11.17.0, SPB-303); Cancel leaves it open. If no prompt is showing, Josh finishes
 what's open in Studio Pro and closes it himself. Then run it again; if Studio Pro is still open, it says so again and
 it goes back to Josh.

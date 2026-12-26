@@ -8,6 +8,9 @@
 #   slow    the Save takes -Secs while it goes on answering; busy: the same with its thread busy
 #   gone    after the request it has no window left, and goes on running
 #   reads   has a pane whose text takes -Secs to read, its thread blocked meanwhile; then asks as 'ask' does
+#   crash   ends with exit code 3 after the Save, nothing written
+#   splash  shows a splash first, its main window 4 s after it is up
+#   ending  saves for -Secs while it answers, then its thread takes no messages
 #   pane    refuses, and has a pane on a thread of its own whose text takes -Secs to read
 param([Parameter(Mandatory)][string]$Mode, [Parameter(Mandatory)][string]$Dir, [int]$Secs = 8)
 $ErrorActionPreference = 'Stop'; $WarningPreference = 'SilentlyContinue'
@@ -41,16 +44,21 @@ $main.Add_Closing({ $e = $args[1]
   $script:closing = $true
   try {
     if ($Mode -in 'ask', 'reads') { foreach ($doc in 'SUB_A [M]', 'Home [M]') { if ((Save-Question $doc) -notin 'Save', 'Discard') { $e.Cancel = $true; return } } }
-    elseif ($Mode -eq 'other') { Log "other $(Ask 'Close the app?' 'Save', 'Yes', 'No')"; $e.Cancel = $true }
-    elseif ($Mode -in 'again', 'failowned', 'failownerless', 'slow', 'busy') {
+    elseif ($Mode -eq 'other') { Log "other $(Ask "Close the app ($([char]0xE9))?" 'Save', 'Yes', 'No')"; $e.Cancel = $true }
+    elseif ($Mode -in 'again', 'failowned', 'failownerless', 'slow', 'busy', 'crash', 'ending') {
       if ((Save-Question 'SUB_A [M]') -ne 'Save') { $e.Cancel = $true; return }
       if ($Mode -eq 'again') { $null = Save-Question 'SUB_A [M]'; $e.Cancel = $true }
       elseif ($Mode -like 'fail*') { Log "error '$(Ask 'The document could not be saved' 'OK' 'Error' ($Mode -eq 'failowned'))'"; $e.Cancel = $true }
+      elseif ($Mode -eq 'crash') { [Environment]::Exit(3) }
+      elseif ($Mode -eq 'ending') { Pump $Secs; [Threading.Thread]::Sleep(120000) }
       else { if ($Mode -eq 'slow') { Pump $Secs } else { [Threading.Thread]::Sleep($Secs * 1000) }; Log 'on disk' }
     }
-    elseif ($Mode -ne 'gone') { $e.Cancel = $true }
+    elseif ($Mode -notin 'gone', 'splash') { $e.Cancel = $true }
   } finally { $script:closing = $false } })
 function After([int]$ms, [scriptblock]$do) { $t = New-Object Windows.Threading.DispatcherTimer; $t.Interval = [TimeSpan]::FromMilliseconds($ms); $t.Tag = $do; $t.Add_Tick({ $this.Stop(); & $this.Tag }); $t.Start() }
+if ($Mode -eq 'splash') {
+  $app = New-Object Windows.Application; $app.ShutdownMode = 'OnExplicitShutdown'; $sp = New-Quiet 'Studio Pro is starting'; $main.Add_Closed({ $app.Shutdown() })
+  $sp.Add_Loaded({ [IO.File]::WriteAllText((Join-Path $Dir 'ready'), 'x'); After 4000 { $main.Show(); $sp.Close() } }); $sp.Show(); $null = $app.Run(); Log 'ended'; exit 0 }
 $main.Add_Loaded({ After 300 {
   if ($Mode -eq 'before') { After 700 { Log 'ready'; [IO.File]::WriteAllText((Join-Path $Dir 'ready'), 'x') }; $null = Save-Question 'SUB_A [M]' }
   else {

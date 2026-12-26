@@ -44,9 +44,9 @@ export const CLOSE_S = { wait: 60, polite: 20, max: 240, kill: 20, limit: 300 };
 // Pro to close and answer its save question Save (close-save.ps1, shared with close-app.ps1; SPB-303). A forced stop happens only
 // when Studio Pro doesn't answer, measured then: its main window took no message for the whole wait, or, once a question was
 // answered Save, still none for that long when max is up. One that answers is left open whatever it does; the only other one stopped is alive
-// with no window left, since nothing in it can be answered. id, seconds, max, started (the start time it had when it was
+// with the windows it had gone, since nothing in it can be answered (one whose windows were never found, or in another Windows session, is left). id, seconds, max, started (the start time it had when it was
 // picked) and dir (the folder of the UI scripts) are PowerShell expressions. It prints, a line each, ANSWERED-SAVE <document> as each
-// happens, then one of CLOSED, NOT-CLOSED (polite), HELD <windows>, STILL-UP, NOT-IT <why>, NO-HELPERS <why>, or FORCING <why> and FORCED or
+// happens, EXIT-CODE <code> when it closed with another code than 0, then one of CLOSED, NOT-CLOSED (polite), HELD <windows>, STILL-UP <what was seen>, OTHER-SESSION <why>, NOT-IT <why>, NO-HELPERS <why>, or FORCING <why> and FORCED or
 // STILL-RUNNING (closeSaid puts them in words); any but CLOSED and FORCED ends the script with STILL_RUNNING_EXIT.
 export function closeStep({ id, seconds, dir, max = String(CLOSE_S.max), started = "''", polite = false }) {
   return [
@@ -56,18 +56,19 @@ export function closeStep({ id, seconds, dir, max = String(CLOSE_S.max), started
     "  $alive = { $p -and -not $p.HasExited }",
     "  $p = Get-Process -Id $id -ErrorAction SilentlyContinue; $r = $null",
     "  if ($p) {",
+    `    $other = Get-OtherSession $p; if ($other) { "OTHER-SESSION $other"; exit ${STILL_RUNNING_EXIT} }`,
     `    $not = Get-NotThisProcess $p ${started}; if ($not) { "NOT-IT $not"; exit ${STILL_RUNNING_EXIT} }`,
     `    Close-AnsweringSave $p -Seconds ${seconds} -MaxSeconds ${max} -Since (Get-Process -Id $PID).StartTime${polite ? " -AskOnly" : ""} | ForEach-Object { if ($_ -is [string]) { "ANSWERED-SAVE $_" } else { $r = $_ } }`,
     "  }",
     ...(polite ? [`  if (& $alive) { 'NOT-CLOSED'; exit ${STILL_RUNNING_EXIT} }`] : []),
-    `  if ((& $alive) -and $r.Outcome -notin 'Silent', 'NoWindow') { if ($r.Holding) { "HELD $($r.Holding -join ', ')" } else { 'STILL-UP' }; Exit-LeftOpen ${STILL_RUNNING_EXIT}; exit ${STILL_RUNNING_EXIT} }`,
+    `  if ((& $alive) -and $r.Outcome -notin 'Silent', 'NoWindow') { if ($r.Holding) { "HELD $($r.Holding -join ', ')" } else { "STILL-UP $($r.Seen)" }; Exit-LeftOpen ${STILL_RUNNING_EXIT}; exit ${STILL_RUNNING_EXIT} }`,
     "  if (& $alive) {",
     "    \"FORCING $($r.Outcome)\"",
     "    $null = & taskkill.exe /PID $id /T /F 2>&1",
     `    for ($i = 0; $i -lt ${CLOSE_S.kill} -and (& $alive); $i += 2) { Start-Sleep -Seconds 2 }`,
     `    if (& $alive) { 'STILL-RUNNING'; Exit-LeftOpen ${STILL_RUNNING_EXIT}; exit ${STILL_RUNNING_EXIT} }`,
     "    'FORCED'",
-    "  } else { 'CLOSED' }",
+    "  } else { if ($r.Code) { \"EXIT-CODE $($r.Code)\" }; 'CLOSED' }",
   ];
 }
 
@@ -82,7 +83,9 @@ export function closeSaid(line, pid) {
     case "ANSWERED-SAVE": return `studiopro pid ${pid} asked whether to save ${rest}; answered Save`;
     case "NOT-CLOSED": return notClosed(pid);
     case "HELD": return `studiopro pid ${pid} didn't close: it answers, but a window holds it open (${rest}) that isn't answered here; ${LEFT}. Hand it to Josh: answer that window in Studio Pro and close it, then run this again`;
-    case "STILL-UP": return `studiopro pid ${pid} didn't close: it is still open and answers, with no window holding it (it may still be saving); ${LEFT}. Hand it to Josh: wait for it, or close it by hand, then run this again`;
+    case "STILL-UP": return `studiopro pid ${pid} didn't close: ${rest}; ${LEFT}. Hand it to Josh: look at that Studio Pro, wait for it or close it by hand, then run this again`;
+    case "OTHER-SESSION": return `studiopro pid ${pid} wasn't closed: ${rest}`;
+    case "EXIT-CODE": return `studiopro pid ${pid} ended with exit code ${rest}, so whether everything in it was saved isn't certain`;
     case "NOT-IT": return `not closing the Studio Pro that had the app: ${rest}; nothing was closed or reopened. Run this again`;
     case "NO-HELPERS": return `not closing studiopro pid ${pid}: its windows couldn't be looked at, so a question about unsaved changes would be missed (${rest})`;
     case "FORCING": return `studiopro pid ${pid} ${rest === "NoWindow" ? "is still running but has no window left, so nothing in it can be answered" : "doesn't answer and didn't close when asked"}; force-stopped it and its children; any unsaved edit in it is lost`;

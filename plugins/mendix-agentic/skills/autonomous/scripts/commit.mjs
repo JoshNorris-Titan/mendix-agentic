@@ -114,7 +114,9 @@ if (viaStudioPro) {
   else for (const l of pc.lines.filter((x) => /^note:/.test(x))) console.log(l);
 } else {
   // Studio Pro closed, so the last write is on disk and nothing changes under git
-  console.log(ps(path.join(here, "close-app.ps1"), "-App", cfg.app));
+  let closed; try { closed = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "close-app.ps1"), "-App", cfg.app], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
+  catch (e) { refuse(`Studio Pro didn't close, so nothing was committed: ${String(e.stderr || e.message).trim().split("\n").pop().trim()}`); }
+  console.log(closed);
 }
 // A commit this script made whose push didn't get through is pushed now, never made again. madeFile says which commit that
 // is: its sha once it was seen, or, when this script was stopped first, the commit it was made on and the files it was made of.

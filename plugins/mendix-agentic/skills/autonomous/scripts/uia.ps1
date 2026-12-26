@@ -107,8 +107,9 @@ function Invoke-Uia($el, [string]$what = 'an element') {
 # -TimeoutSec defaults to 300), so a busy Studio Pro no longer stops a search that before SPB-228 would have answered
 # once it was free, unless it stays busy longer than that (before, the managed client waited as long as it stayed busy;
 # a frozen one timed out after about 75 s a try). Callers that make one try a round and state a round's cost as one UI
-# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1, close-app.ps1) pass -hungWaitSec $UiaTimeoutSec
-# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0.
+# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1) pass -hungWaitSec $UiaTimeoutSec
+# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0;
+# close-save.ps1 looks beside its own loop, with 5, and leaves behind a look that doesn't come back (SPB-303).
 # A Find-Uia inside another one's filter shares the outer one's deadline ($UiaState.Deadline): nested waits never add up
 # to more than the outer search's bound.
 # Known limits (SPB-228): a complete answer is thrown away, and the search given up, if the window stops responding just

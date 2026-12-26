@@ -17,6 +17,8 @@ public static class CloseWindows {
   delegate bool Each(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] static extern bool EnumWindows(Each cb, IntPtr l);
   [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindowEnabled(IntPtr h);
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
   [DllImport("user32.dll")] static extern bool GetWindowPlacement(IntPtr h, ref Placement p);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
@@ -40,14 +42,28 @@ public static class CloseWindows {
   }
   // whether the window's thread takes a message (WM_NULL, which does nothing) within ms; one this may not ask (error 5) counts as answering
   public static bool Answers(long h, int ms) { IntPtr r; return SendMessageTimeout(new IntPtr(h), 0, IntPtr.Zero, IntPtr.Zero, 0, (uint)ms, out r) != IntPtr.Zero || Marshal.GetLastWin32Error() == 5; }
+  public static bool Enabled(long h) { return IsWindowEnabled(new IntPtr(h)); }
+  // a window that can be maximized, as a main window can and a message box can't
+  public static bool Maximizable(long h) { return (GetWindowLong(new IntPtr(h), -16) & 0x10000) != 0; }
   public static void End(int code) { TerminateProcess(GetCurrentProcess(), (uint)code); }
 }
 '@ }
+# what is printed is read as UTF-8 by the scripts that start this (names of documents and windows)
+if ([Console]::IsOutputRedirected) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }
 $SaveAsk = 'Do you want to save the changes to *'
 function Get-CloseWindows([int]$id) { [CloseWindows]::Of($id) }
 function Get-CloseMain($p) { [CloseWindows]::MainOf($p.Id, [UiaMainWindow]::Of($p.Id, $p.MainWindowHandle)) }
 function Send-CloseRequest([long]$main) { $null = [UiaMainWindow]::Close([IntPtr]$main) }   # nothing for one a dialog holds
 function Test-CloseAnswers([long]$h) { [CloseWindows]::Answers($h, 5000) }
+function Test-CloseEnabled([long]$h) { [CloseWindows]::Enabled($h) }
+# The window that came in place of the main one (a splash that has gone): the process's one titled window, when it is no box
+function Get-NextMain($p, $wins) { $m = Get-CloseMain $p; $titled = @($wins | Where-Object { $_.Title -and $_.Title -ne 'Notification Stack' }); if ($titled.Count -eq 1 -and $titled[0].Handle -eq $m -and [CloseWindows]::Maximizable($m)) { $m } }
+# Windows lists only the windows of the session it is asked in, so a Studio Pro open in another one (this run over ssh, say) can't be
+# asked or looked at: why, and what to do; nothing when it is in this session.
+function Get-OtherSession($p) {
+  $here = [Diagnostics.Process]::GetCurrentProcess().SessionId
+  if ($null -ne $p.SessionId -and $p.SessionId -ne $here) { "it is open in another Windows session ($($p.SessionId); this runs in $here), where its windows can't be seen or asked to close from here. Nothing was closed or stopped. Run this in that session" }
+}
 # Why $p isn't the process to close; nothing when it is. Its handle, once read, is kept by $p: from then on its number can't go to
 # another process, and HasExited is about this one. $started: the start time it had when it was picked (a file time), when known.
 function Get-NotThisProcess($p, [string]$started = '') {
@@ -91,8 +107,11 @@ function Start-CloseLook($wins, $s, $ticket) {
 # Asks $p to close, again every 15 s while it answers and until a question was answered. Puts out each document answered Save as it
 # happens (a string; saved for certain only if it then exits), and last one object:
 #   Outcome  Closed; Open (it answers, or did within $Seconds); Silent (its main window took no message for $Seconds, now included);
-#            NoWindow (alive, with no window left for $Seconds, so nothing in it can be answered)
-#   Holding  its other titled windows then, with their text
+#            NoWindow (alive, and the windows it had have been gone for $Seconds, so nothing in it can be answered); Unseen (no window of it was ever
+#            found: it may be on another desktop, so that says nothing about it)
+#   Holding  the titled windows that hold its main window, or are left without it, with their text (Open, and it answers)
+#   Seen     for one still open: what was seen, in words
+#   Code     its exit code, when it closed and that could be read
 # $Seconds is how long a Studio Pro that answers has to close, and how long one must be silent. Once a question was answered Save,
 # the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, answers nothing, and waits $Seconds.
 function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Since = $null, [switch]$AskOnly) {
@@ -100,9 +119,10 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
   $s = [hashtable]::Synchronized(@{ Texts = [hashtable]::Synchronized(@{}); Docs = [hashtable]::Synchronized(@{}); Pressing = $null; Answered = New-Object 'Collections.Concurrent.ConcurrentQueue[string]' })
   $start = Get-Date; if (-not $Since) { $Since = $start }; $end = ([datetime]$Since).AddSeconds($MaxSeconds)
   $script:CloseWorker = $null; $script:CloseStuck = $false
-  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $said = @(); $others = @(); $h = 0
+  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $ever = $false; $next = $false; $said = @(); $others = @(); $h = 0
   while (-not $p.HasExited) {
-    $wins = @(Get-CloseWindows $p.Id); $shown = @($wins | ForEach-Object { $_.Handle })
+    $wins = @(Get-CloseWindows $p.Id); $shown = @($wins | ForEach-Object { $_.Handle }); if ($shown.Count) { $ever = $true }
+    if (-not $next -and -not $AskOnly -and -not $said.Count -and $main -notin $shown -and $shown.Count -and ($m = Get-NextMain $p $wins)) { $main = $m; $next = $true; $asked = $null }   # asked once more, that one
     $others = @($wins | Where-Object { $_.Title -and $_.Handle -ne $main -and $_.Title -ne 'Notification Stack' }); $sig = $shown -join ' '
     $h = if ($main -in $shown) { $main } elseif ($shown.Count) { $shown[0] } else { 0 }
     $at = Get-Date; $answers = $h -and (Test-CloseAnswers $h); $now = Get-Date
@@ -139,10 +159,19 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
   $doc = $null; while ($s.Answered.TryDequeue([ref]$doc)) { if ($doc -notin $said) { $said += $doc; $doc } }
   $now = Get-Date; $outcome = 'Open'
   if ($p.HasExited) { $outcome = 'Closed' }
+  elseif (-not $ever) { $outcome = 'Unseen' }
   elseif (-not $AskOnly -and $bare -and ($now - $bare).TotalSeconds -ge $Seconds -and -not @(Get-CloseWindows $p.Id).Count) { $outcome = 'NoWindow' }
   elseif (-not $AskOnly -and $quiet -and ($now - $quiet).TotalSeconds -ge $Seconds -and -not (Test-CloseAnswers $h)) { $outcome = if ($p.HasExited) { 'Closed' } else { 'Silent' } }
-  $holding = @($others | ForEach-Object { $t = "$($s.Texts[$_.Handle])"; if ($t.Length -gt 200) { $t = $t.Substring(0, 200) + '...' }; if ($t) { "$($_.Title): `"$t`"" } else { $_.Title } } | Select-Object -Unique)
-  [pscustomobject]@{ Outcome = $outcome; Holding = $holding }
+  $names = @($others | ForEach-Object { $t = "$($s.Texts[$_.Handle])"; if ($t.Length -gt 200) { $t = $t.Substring(0, 200) + '...' }; if ($t) { "$($_.Title): `"$t`"" } else { $_.Title } } | Select-Object -Unique)
+  $list = $names -join ', '; $holds = $names.Count -and -not ($main -in $shown -and (Test-CloseEnabled $main)); $ago = { param($from) [int]($now - $from).TotalSeconds }
+  $seenAs = if ($outcome -eq 'Unseen') { "no window of it can be seen from here, so what it shows isn't known (it may be on another desktop or in another Windows session)" }
+    elseif ($outcome -eq 'NoWindow') { 'it has no window left' } elseif ($outcome -eq 'Silent') { "it doesn't answer" }
+    elseif ($bare) { "it has had no window for $(& $ago $bare) s (it may still be saving)" }
+    elseif ($quiet) { "it hasn't answered for $(& $ago $quiet) s, too short a time to tell a hang from a long save$(if ($list) { "; open windows: $list" })" }
+    elseif ($holds) { "it answers, but a window holds it open ($list)" }
+    else { "it answers, and no window holds it (it may still be saving)$(if ($list) { "; also open: $list" })" }
+  $code = if ($outcome -eq 'Closed') { try { $p.ExitCode } catch { $null } }
+  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code }
 }
 # Before a script ends with Studio Pro left open: PowerShell waits at its end for a look that is still blocked, so then the lock is
 # released and this process ended here, with that exit code. Otherwise nothing, and the script ends as usual.
