@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.1.2 (2026-12-25)
+
+**What a project must do:** nothing. It needs no newer suite than before (`^3.5.0`).
+
+**Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
+
+**Fixed:** installing the Unit Testing module goes by whether the connection has the install tool, not by the Studio Pro version.
+
 ## 3.1.1 (2026-12-23)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.5.0** (the dependency is now `^3.5.0`).
