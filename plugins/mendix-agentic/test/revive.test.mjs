@@ -146,7 +146,8 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
 test("the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure)", async () => {
   const { studioPros } = await load();
   const out = (stdout, status = 0) => () => ({ status, stdout });
-  assert.deepEqual(studioPros(out(String.raw`{"pid":1,"exe":"C:\\a.exe","cmd":"x"}`)), [{ pid: 1, exe: "C:\\a.exe", cmd: "x", ws: 0 }]);
+  assert.deepEqual(studioPros(out(String.raw`{"pid":1,"exe":"C:\\a.exe","cmd":"x","started":"134423831116577810"}`)), [{ pid: 1, exe: "C:\\a.exe", cmd: "x", ws: 0, started: "134423831116577810" }]);
+  assert.equal(studioPros(out('{"pid":1,"started":""}'))[0].started, null, "not known");
   assert.equal(studioPros(out('[{"pid":1,"exe":null,"cmd":null},{"pid":2,"exe":"e","cmd":"c"}]')).length, 2);
   assert.deepEqual(studioPros(out("")), []);
   assert.equal(studioPros(out("", 1)), null);

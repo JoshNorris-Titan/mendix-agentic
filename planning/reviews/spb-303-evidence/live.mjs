@@ -1,6 +1,7 @@
-// SPB-303, live on a version's own test app: node live.mjs <version> revive|close. An edit made on a microflow's canvas and not saved; revive.mjs
+// SPB-303, live on a version's own test app: node live.mjs <version> revive|close|fail. An edit made on a microflow's canvas and not saved; revive.mjs
 // closes that Studio Pro (told its model service doesn't answer) and opens it again; or closeStudioPro, a hands-off run's close,
-// closes it. Each time: the document's file before and after. Then the app is put back from git.
+// closes it; or (fail) closeStudioPro while the document's file and the .mpr are read-only, so the save fails: what Studio Pro
+// shows then, and whether that box has an owner. That Studio Pro, started here, is then ended by its process id. Each time: the document's file before and after. Then the app is put back from git.
 import crypto from "node:crypto"; import fs from "node:fs"; import path from "node:path";
 import { Session } from "../../tools/prove-version/session.mjs"; import { takeTurn, putBackLeft, baselineFile } from "../../tools/prove-version/turn.mjs"; import { copyClient } from "../../tools/copy-client.mjs";
 import { revive, closeStudioPro, modelPing, lockPid } from "../../../plugins/mendix-agentic/skills/open-studio-pro/scripts/revive.mjs";
@@ -19,6 +20,13 @@ try {
   const code = await revive(s.ws, { modelService: true, pause: 1000, say: (m) => say(`  ${m}`), pingModel: (...a) => (++n <= 3 ? { ok: false, line: "told so for this try" } : modelPing(...a)) });
   check(code === 0, `revive exit ${code}`); check(lockPid(s.mpr) !== pid, `a new Studio Pro has the app (pid ${pid}, then ${lockPid(s.mpr)})`); check(hash() !== was, `the edit is on disk (${was}, then ${hash()}); git: ${s.git("status", "--porcelain", "--", "mprcontents")}`);
   const now = await unit(); check(places(now) !== places(u), `opened again, the app holds the edit: ${places(u)} then ${places(now)}`);
+  } else if (how === "fail") {
+    const locked = [file, s.mpr], ro = (on) => locked.forEach((f) => fs.chmodSync(f, on ? 0o444 : 0o666)); ro(true); const t = Date.now();
+    try {
+      const ok = await closeStudioPro(pid, (m) => say(`  ${m}`)); say(`closeStudioPro gave ${ok} after ${Math.round((Date.now() - t) / 1000)} s`); say(`windows then: ${s.ps(path.join(import.meta.dirname, "windows.ps1"), ["-Id", String(pid)], 60).out}`);
+      check(!ok === s.isOpen(), "left open unless it closed"); check(!ok || hash() !== was, `the file: ${was}, then ${hash()}`);
+    } finally { ro(false); }
+    if (s.isOpen()) { process.kill(pid); for (let i = 0; i < 30 && s.isOpen(); i++) await new Promise((r) => setTimeout(r, 1000)); fs.rmSync(`${s.mpr}.lock`, { force: true }); say(`ended the Studio Pro this try started (pid ${pid})`); }
   } else { const t = Date.now();
   check(await closeStudioPro(pid, (m) => say(`  ${m}`)), `closed in ${Math.round((Date.now() - t) / 1000)} s`); check(hash() !== was, `the edit is on disk (${was}, then ${hash()})`); check(!s.isOpen(), "no Studio Pro has the app"); }
 } catch (e) { bad = 1; say(`STOPPED ${e.stack}`); }

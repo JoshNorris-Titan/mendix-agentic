@@ -1,0 +1,43 @@
+== failowned ok=false in 240.2 s; stand-in alive at return: true, later: true
+studiopro pid 18396 asked whether to save SUB_A [M]; answered Save
+studiopro pid 18396 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+18:09:19 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== failownerless ok=false in 240.2 s; stand-in alive at return: true, later: true
+studiopro pid 17280 asked whether to save SUB_A [M]; answered Save
+studiopro pid 17280 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+18:13:22 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== askownerless ok=true in 4.1 s; stand-in alive at return: false, later: false
+studiopro pid 7996 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 7996
+-- log
+18:17:24 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:17:24 ended
+
+== slowbg ok=true in 83.8 s; stand-in alive at return: false, later: false
+studiopro pid 20136 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 20136
+-- log
+18:17:31 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:17:31 saving
+18:18:51 SAVED
+18:18:51 ended
+
+== busyfloat ok=true in 139.3 s; stand-in alive at return: false, later: false
+studiopro pid 13324 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 13324
+-- log
+18:18:57 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:18:57 saving
+18:21:12 SAVED
+18:21:12 ended
+
+== busystart4000 ok=true in 73.4 s; stand-in alive at return: false, later: false
+studiopro pid 6440 doesn't answer and didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 6440
+-- log
+18:21:18 busy
+

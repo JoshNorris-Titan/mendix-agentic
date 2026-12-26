@@ -1,29 +1,29 @@
- 169s 11.17.0 opened in 168 s, pid 11628
- 196s an edit on SUB_Number_Double's canvas (exit 0): an activity added on its canvas; File: Save=True, Save All=True
- 196s ok    Studio Pro holds an unsaved edit
- 196s ok    its file is unchanged on disk (c225122fb7c9)
- 199s   answering: port 7833, but not the model service (told so for this try; 3 tries 1 s apart); Studio Pro was opened without it, so it is reopened through the suite
- 396s   studiopro pid 11628 asked whether to save SUB_Number_Double [MyFirstModule]; answered Save
- 396s   closed: studiopro pid 11628
- 396s     == throwaway-11.17.0
- 396s       checkout:   C:\Users\josh52\Mendix\throwaway-11.17.0 (branch main; the project's is main)
- 396s       model:      C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (last saved by Studio Pro 11.17.0)
- 396s       studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
- 396s       mcp port:   7833
- 396s       arguments:  (none)
- 396s       model svc:  127.0.0.1:8833 (a new token for throwaway-11.17.0 at launch)
- 396s       free RAM:   8.2 GB (needs 1.5 GB)
- 396s     port: {"version":"11.17.0","before":7833,"after":7833,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-25T23-18-54-592Z.bak"}
- 396s     model service: 127.0.0.1:8833, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-11.17.0.model-token
- 396s     started at normal level (this session is elevated; SPB-206)
- 396s     lock: throwaway-11.17.0 is held by studiopro pid 3620 (44 s after the launch)
- 396s     mcp: {"port":7833,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
- 396s   model service answering on 8833
- 396s   restarted: answering again on port 7833; a running session's connection picks it up by itself
- 396s ok    revive exit 0
- 396s ok    a new Studio Pro has the app (pid 11628, then 3620)
- 396s ok    the edit is on disk (c225122fb7c9, then 2f42dbf450ac); git: M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
- 396s ok    opened again, the app holds the edit: [{"x":0,"y":200},{"x":200,"y":200},{"x":0,"y":200}] then [{"x":-50,"y":200},{"x":234,"y":200},{"x":-50,"y":200},{"x":94,"y":200}]
- 406s closing: throwaway-11.17.0, Studio Pro pid 3620 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 3620); lock present: False
- 410s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
- 411s put back
+  63s 11.17.0 opened in 63 s, pid 13268
+  89s an edit on SUB_Number_Double's canvas (exit 0): an activity added on its canvas; File: Save=True, Save All=True
+  89s ok    Studio Pro holds an unsaved edit
+  89s ok    its file is unchanged on disk (c225122fb7c9)
+  91s   answering: port 7833, but not the model service (told so for this try; 3 tries 1 s apart); Studio Pro was opened without it, so it is reopened through the suite
+ 134s   studiopro pid 13268 asked whether to save SUB_Number_Double [MyFirstModule]; answered Save
+ 134s   closed: studiopro pid 13268
+ 134s     == throwaway-11.17.0
+ 134s       checkout:   C:\Users\josh52\Mendix\throwaway-11.17.0 (branch main; the project's is main)
+ 134s       model:      C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr (last saved by Studio Pro 11.17.0)
+ 134s       studio pro: C:/Program Files/Mendix/11.17.0/modeler/studiopro.exe
+ 134s       mcp port:   7833
+ 134s       arguments:  (none)
+ 134s       model svc:  127.0.0.1:8833 (a new token for throwaway-11.17.0 at launch)
+ 134s       free RAM:   9.3 GB (needs 1.5 GB)
+ 134s     port: {"version":"11.17.0","before":7833,"after":7833,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-26T00-24-10-557Z.bak"}
+ 134s     model service: 127.0.0.1:8833, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-11.17.0.model-token
+ 134s     started at normal level (this session is elevated; SPB-206)
+ 134s     lock: throwaway-11.17.0 is held by studiopro pid 15520 (24 s after the launch)
+ 134s     mcp: {"port":7833,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+ 136s   model service answering on 8833
+ 136s   restarted: answering again on port 7833; a running session's connection picks it up by itself
+ 136s ok    revive exit 0
+ 136s ok    a new Studio Pro has the app (pid 13268, then 15520)
+ 136s ok    the edit is on disk (c225122fb7c9, then 9de830b0d92b); git: M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 136s ok    opened again, the app holds the edit: [{"x":0,"y":200},{"x":200,"y":200},{"x":0,"y":200}] then [{"x":-50,"y":200},{"x":234,"y":200},{"x":-50,"y":200},{"x":94,"y":200}]
+ 143s closing: throwaway-11.17.0, Studio Pro pid 15520 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 15520); lock present: False
+ 144s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+ 144s put back

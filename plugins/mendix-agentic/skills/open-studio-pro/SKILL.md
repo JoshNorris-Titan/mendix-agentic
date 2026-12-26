@@ -154,19 +154,23 @@ version; the port held by nothing but this Studio Pro); any refusal stops it the
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
 does. When Studio Pro asks whether to save a document, it answers Save, never Discard, names the document, and gives
-the save up to 50 s more (SPB-303; the same code as `close-app.ps1`). One that doesn't answer, as a hung one doesn't, is
-force-stopped after 20 s. One that does answer but is held open by another window, or by a save question that was open
-before, is left as it is: the window is named, nothing is stopped or reopened, and it exits 1 for Josh to answer it.
+the save until 4 minutes from the start of the close (SPB-303; the same code as `close-app.ps1`). **A forced stop happens only
+when Studio Pro doesn't answer**: its main window took no message for 60 s, up to the moment of the stop, so a
+busy save isn't taken for a hang. **One that answers is never force-stopped.** Still open after 60 s, or when a save's time is
+up, it is left as it is, nothing is reopened, and it exits 1: it names the window that holds it with its text (an unknown
+question, a save question that was open before, the error of a save that failed), or says it is still open and still
+answers, and what to do. One exception: a process still running with no window left at all. Nothing in it can be answered, so it
+is force-stopped, and the message says that is why.
 Once it is closed, it opens the app again on the same port: through
 `open-studio-pro.ps1`, or in a hands-off run through `autonomous/scripts/open-app.ps1` with the run's arguments.
 Both steps hold the machine-wide input lock: while another agent holds it, nothing is closed or opened and it
 exits 1. Outside hands-off runs the close and the reopen are one step under one hold of the lock; in a hands-off run
 the lock is let go between them, so another agent taking it then leaves Studio Pro closed (a known limit).
 A running session's connection picks it up by itself, so no `/mcp` is needed. It usually takes a few minutes, but with
-every wait at its limit about 46 minutes (50 with `--model-service`; a hands-off run's own close adds 2; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
+every wait at its limit about 48 minutes (52 with `--model-service`; a hands-off run's own close adds 5; `reviveWorstCaseS` in `revive.mjs`), so run it as a background command and wait for it to finish; don't cut it short.
 
-**It force-stops a Studio Pro that doesn't answer, and any unsaved edit in that one is lost** (it says so; never with
-`--no-force`). Only the starter's setup of a new app
+**It force-stops a Studio Pro that doesn't answer or has no window left, and any unsaved edit in that one is lost** (it says
+so; never with `--no-force`). Only the starter's setup of a new app
 runs it on its own: its model-structure step runs it after every module creation; its workspace check 3 runs it once
 with `--model-service` before Sitting A; on resume new-mendix-project runs `--model-service --dry-run`, and for real
 only while Sitting A isn't handed out yet; and its final pass runs `--model-service --dry-run`, then, once Josh has

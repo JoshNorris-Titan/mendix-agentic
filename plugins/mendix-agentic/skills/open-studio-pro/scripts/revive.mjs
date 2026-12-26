@@ -4,8 +4,8 @@
 // out, the window couldn't be read, and only closing it helped. It could not be made to happen again on purpose, so
 // the defence is this check after each module creation in the starter's setup.
 //
-// It force-stops a Studio Pro that doesn't answer (unless --no-force), and anything unsaved in that one
-// is lost. Only the starter's setup of a new
+// It force-stops a Studio Pro only when it doesn't answer (or has no window left), never with --no-force, and says anything
+// unsaved in that one is lost; one that answers is left open. Only the starter's setup of a new
 // app runs it on its own (after each module creation, at workspace check 3, on a resumed
 // setup before Sitting A, and in the final pass); anywhere else it runs
 // only when Josh asks for it.
@@ -22,11 +22,13 @@
 //      version. Any refusal: exit 1, nothing closed. A hands-off run's own launcher has a few more checks
 //      (its settings, the run configuration) that are not repeated here; the kickoff already passed them.
 //   3. Asks the holder to close (closeStep in locked-launch.mjs). When it asks whether to save a document, that is answered Save,
-//      never Discard, the document is named, and the save gets up to 50 s more (SPB-303). One that doesn't answer is force-stopped
-//      after 20 s with its children, and it says any unsaved edit in it is lost; a hung Studio Pro doesn't close when asked. One that
-//      answers but is held open by any other window, or by a question that was open before, is left as it is: the window is named, nothing is
-//      reopened, exit 1. With --no-force it only asks, answers nothing and never force-stops: one still open after 20 s is left as it
-//      is, nothing is reopened, exit 1; one that closed is reopened as usual.
+//      never Discard, the document is named, and the save has until 4 minutes from the start of the close (SPB-303). A forced stop,
+//      with its children, happens only when Studio Pro doesn't answer: its main window took no message for 60 s, up to the
+//      stop itself; it says any unsaved edit in it is lost. One that answers is never force-stopped: still open after 60 s (or when a save's time is
+//      up) it is left as it is, the window that holds it is named with its text, nothing is reopened, exit 1. The one exception is a process still
+//      running with no window left at all: nothing in it can be answered, so it is force-stopped, and it says so. With --no-force it only
+//      asks, answers nothing and never force-stops: one still open after 20 s is left as it is, nothing is reopened,
+//      exit 1; one that closed is reopened as usual.
 //      This step holds the machine-wide input lock: while another agent holds it, it
 //      says "input lock held by another agent", closes nothing and exits 1.
 //   4. Opens the app again with open-studio-pro.ps1 (every launch check, the same port), or in a hands-off run
@@ -49,10 +51,10 @@
 // Exit 2 when the workspace has no model-service settings.
 // Exit 0: answering, or answering again after the restart. 1: still not answering, it wouldn't close Studio Pro
 // (a launch check refused), or it couldn't restart. 2: no workspace or settings. --dry-run pings and says what it
-// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 46 minutes,
-// 50 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
+// would do, and closes and starts nothing. Worst case (reviveWorstCaseS, every step to its limit): about 48 minutes,
+// 52 with --model-service (pings 3 x 50 s + 2 x 20 s; with --model-service the service's 3 x 15 s + 2 x 20 s and the
 // app check; the process list 30 s; the launch checks; the reopen up to REOPEN_TIMEOUT_MS, where it is cut; the pings again),
-// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 2 (about 48). Usually a few
+// for a session Josh drives (the starter's path); a hands-off run's own close comes first and adds 5 (about 53). Usually a few
 // minutes. The reopen is cut at REOPEN_TIMEOUT_MS (exit 1; it may still finish). Run it as a background command.
 import path from "node:path";
 import fs from "node:fs";
@@ -62,7 +64,7 @@ import { fileURLToPath } from "node:url";
 import { findWorkspace, readSettings, LOCK_WAIT_MAX_MINUTES } from "../../../lib/settings.mjs";
 import { plan, sideBySide } from "./launch.mjs";
 import { portOwner, proveApp, NETSH_SLOW_MS } from "../../studio-pro-authoring/scripts/lib/app-identity.mjs";
-import { closeSaid, closeStep, lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
+import { CLOSE_S, closeSaid, closeStep, lockedLaunch, LOCK_HELD_EXIT, STILL_RUNNING_EXIT } from "./locked-launch.mjs";
 export { notClosed } from "./locked-launch.mjs";
 import { readModelToken } from "../../../lib/model-token.mjs";
 
@@ -76,9 +78,7 @@ const PINGS = 3;
 // so the reopen is never killed while it holds the input lock; open-on-start's LOCK_MS (no close) does too.
 const NETSH_S = NETSH_SLOW_MS / 1000;
 export const REOPEN_STEPS_S = {
-  // the close and force-stop: closeStudioPro's own limit. closeStep fits in it (about 105): loading 10, the ask and the
-  // saves 70 (20 with no save), a last look and the kill 5, the kill's wait 20
-  close: 120,
+  close: CLOSE_S.limit,              // the close and force-stop: closeStudioPro's own limit, which closeStep's times fit in
   powershell: 10,                    // starting PowerShell and dot-sourcing the launcher
   launchChecks: 2 * 45,              // launch.mjs before and again inside the lock (~39 s seen each)
   launchLock: 120 + 2,               // the version's launch lock under the input lock (Get-LaunchWaitSeconds), one poll over
@@ -91,7 +91,7 @@ export const REOPEN_STEPS_S = {
   portsAfter: NETSH_S,               // the others' ports again
 };
 export const REOPEN_WORST_CASE_S = Object.values(REOPEN_STEPS_S).reduce((a, b) => a + b, 0);
-export const REOPEN_TIMEOUT_MS = 40 * 60 * 1000;
+export const REOPEN_TIMEOUT_MS = 42 * 60 * 1000;
 // revive's own worst case in seconds, every wait to its limit (the docs quote it in minutes; a test keeps them equal)
 const PING_S = 50, MODEL_PING_S = 15, PAUSE_S = 20, PROCESS_LIST_S = 30;
 // handsOff: a hands-off run closes Studio Pro itself (closeStudioPro, up to REOPEN_STEPS_S.close) before the reopen,
@@ -122,15 +122,15 @@ export function lockPid(mpr) {
   try { return JSON.parse(fs.readFileSync(`${mpr}.lock`, "utf8").replace(/^﻿/, "")).ProcessId ?? null; } catch { return null; }
 }
 
-// Every running studiopro: [{ pid, exe, cmd }] (exe null when it can't be read, e.g. one run as administrator).
+// Every running studiopro: [{ pid, exe, cmd, ws, started }] (started: its start time as a file time, a string; exe null when it can't be read, e.g. one run as administrator).
 // null when the list itself couldn't be read.
 export function studioPros(run = spawnSync) {
-  const ps = "@(Get-CimInstance Win32_Process -Filter \"Name='studiopro.exe'\" | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; exe = $_.ExecutablePath; cmd = $_.CommandLine; ws = $_.WorkingSetSize } }) | ConvertTo-Json -Compress";
+  const ps = "@(Get-CimInstance Win32_Process -Filter \"Name='studiopro.exe'\" | ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; exe = $_.ExecutablePath; cmd = $_.CommandLine; ws = $_.WorkingSetSize; started = [string]$(if ($_.CreationDate) { $_.CreationDate.ToFileTimeUtc() }) } }) | ConvertTo-Json -Compress";
   const r = run("powershell", ["-NoProfile", "-Command", ps], { encoding: "utf8", timeout: 30000 }); // PROCESS_LIST_S
   if (r.status !== 0) return null;
   const text = String(r.stdout || "").trim();
   if (!text) return [];
-  try { const j = JSON.parse(text); return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.pid, exe: p.exe || null, cmd: p.cmd || "", ws: Number(p.ws) || 0 })); }
+  try { const j = JSON.parse(text); return (Array.isArray(j) ? j : [j]).map((p) => ({ pid: p.pid, exe: p.exe || null, cmd: p.cmd || "", ws: Number(p.ws) || 0, started: /^\d+$/.test(p.started) ? p.started : null })); }
   catch { return null; }
 }
 
@@ -163,19 +163,18 @@ export function sortOut(procs, { pid, mpr, version }) {
 // The close and force-stop run in one PowerShell process that holds the machine-wide input lock (the mutex
 // Global\agentic-input shared with studio-agentic) for the whole step: closing a window changes what is in front, so it
 // must not happen while another agent is using the mouse and keyboard. Held by another agent: nothing is closed.
-// lockName and waitSeconds are for the tests only (a test mutex, a short wait).
+// started: the start time the process had when it was picked. lockName, waitSeconds and maxSeconds are for the tests only.
 const INPUT_LOCK = path.join(HERE, "..", "..", "autonomous", "scripts", "input-lock.ps1");
-export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = false } = {}) {
+export function closeScript(pid, { lockName = null, started = null, polite = false, waitSeconds = polite ? CLOSE_S.polite : CLOSE_S.wait, maxSeconds = CLOSE_S.max } = {}) {
   // PowerShell also ends a single-quoted string at U+2018-U+201B, so those are doubled too (review round 1)
   const q = (s) => `'${String(s).replace(/['\u2018-\u201B]/g, "$&$&")}'`;
-  const n = Math.max(1, Math.round(waitSeconds / 2));
   return [
     "$ErrorActionPreference = 'Stop'",
     `. ${q(INPUT_LOCK)}`,
     lockName ? `$script:InputLockName = ${q(lockName)}` : "",
     "try { Assert-UiInputLock } catch { if ($_.Exception.Message -like 'refused: another agent*') { 'LOCK-HELD'; exit 3 }; \"LOCK-ERROR $($_.Exception.Message)\"; exit 4 }",
     "try {",
-    ...closeStep({ id: String(Number(pid)), seconds: String(2 * n), dir: q(path.dirname(INPUT_LOCK)), polite }),
+    ...closeStep({ id: String(Number(pid)), seconds: String(Number(waitSeconds)), max: String(Number(maxSeconds)), started: q(started ?? ""), dir: q(path.dirname(INPUT_LOCK)), polite }),
     "} finally { Exit-UiInputLock }",
   ].filter(Boolean).join("\n");
 }
@@ -183,7 +182,7 @@ export function closeScript(pid, { lockName = null, waitSeconds = 20, polite = f
 export async function closeStudioPro(pid, say, opts = {}) {
   const enc = Buffer.from(closeScript(pid, opts), "utf16le").toString("base64");
   const out = await new Promise((resolve) => execFile("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", enc],
-    { windowsHide: true, timeout: 120000 }, (err, stdout) => resolve(String(stdout || ""))));
+    { windowsHide: true, timeout: CLOSE_S.limit * 1000 }, (err, stdout) => resolve(String(stdout || ""))));
   const lines = out.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (lines.includes("LOCK-HELD")) { say(`not closing studiopro pid ${pid}: input lock held by another agent (another agent is using the mouse and keyboard)`); return false; }
   const err = lines.find((l) => l.startsWith("LOCK-ERROR"));
@@ -191,7 +190,7 @@ export async function closeStudioPro(pid, say, opts = {}) {
   for (const l of lines) { const m = closeSaid(l, pid); if (m) say(m); }
   if (lines.includes("CLOSED") || lines.includes("FORCED")) return true;
   // the step's own limit ended it part way, or it said nothing
-  if (!lines.some((l) => /^(?:NOT-CLOSED|HELD|NO-HELPERS|STILL-RUNNING)/.test(l))) say(`the close of studiopro pid ${pid} didn't finish${lines.length ? "" : " (the close step printed nothing)"}; look at that Studio Pro`);
+  if (!lines.some((l) => /^(?:NOT-CLOSED|HELD|STILL-UP|NOT-IT|NO-HELPERS|STILL-RUNNING)/.test(l))) say(`the close of studiopro pid ${pid} didn't finish${lines.length ? "" : " (the close step printed nothing)"}; look at that Studio Pro`);
   return false;
 }
 
@@ -300,19 +299,19 @@ export async function revive(ws, { dryRun = false, say = console.log, pause = 20
   }
   const mprName = path.basename(project.mprPath);
   if (dryRun) {
-    say(holder ? `dry run: would close studiopro pid ${holder.pid} (${polite ? "asking only, never force-stopping it" : "answering Save if it asks to save, force-stopping it if it doesn't answer"}), then open the app again with ${launcher}`
+    say(holder ? `dry run: would close studiopro pid ${holder.pid} (${polite ? "asking only, never force-stopping it" : "answering Save if it asks to save, force-stopping it only if it doesn't answer"}), then open the app again with ${launcher}`
                : `dry run: ${mprName} isn't open in Studio Pro; would open it with ${launcher}`);
     return 1;
   }
   // A hands-off run closes (closeStudioPro, holding the lock) and then reopens with open-app.ps1, which takes the lock
   // again itself: another agent can take it in between and leave Studio Pro closed (a known limit). Outside hands-off
   // runs the close and the reopen are one locked PowerShell process (locked-launch.mjs with closePid, review round 2).
-  if (handsOff && holder && !(await closeStudioPro(holder.pid, say, { polite }))) return 1;
+  if (handsOff && holder && !(await closeStudioPro(holder.pid, say, { polite, started: holder.started }))) return 1;
   if (!holder) say(`${mprName} isn't open in Studio Pro; opening it`);
   // REOPEN_TIMEOUT_MS outlasts the whole reopen (REOPEN_WORST_CASE_S: the close, the launch lock, which waits only
   // 2 minutes under the input lock, the app's lock, MCP and the side-by-side checks), so the reopen isn't killed while
   // it holds the input lock (review rounds 1 and SPB-049).
-  const locked = handsOff ? null : lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite });
+  const locked = handsOff ? null : lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite });
   const open = handsOff
     ? spawnSync("powershell", ["-NoProfile", "-File", OPEN_RUN], { cwd: ws, env: { ...process.env, MENDIX_WORKSPACE: ws }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS })
     : spawnSync("powershell", locked.args, { env: { ...process.env, ...locked.env }, encoding: "utf8", timeout: REOPEN_TIMEOUT_MS, windowsHide: true });

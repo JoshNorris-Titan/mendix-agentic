@@ -323,10 +323,10 @@ const REGISTRY = {
     kind: "node-entry", launcher: "OPEN", allowFunctions: Array.of("closeScript"),
     // the launcher's name in the dry run's message
     allowLines: Array.of('const launcher = handsOff ? "autonomous/scripts/open-app.ps1" : "open-studio-pro.ps1";'),
-    locked: Array.of("lockedLaunch(OPEN,ws,{closePid:holder?holder.pid:null,polite})"), // polite: --no-force (SPB-097)
+    locked: Array.of("lockedLaunch(OPEN,ws,{closePid:holder?holder.pid:null,started:holder?.started,polite})"), // polite: --no-force (SPB-097)
     calls: Array.of(
       /^run\("powershell",\["-NoProfile","-Command",ps\],\{encoding:"utf8",timeout:30000\}\)$/, // studioPros(): a read-only process list (its text is scanned)
-      /^execFile\("powershell",\["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",enc\],\{windowsHide:true,timeout:120000\},\(err,stdout\)=>resolve\(String\(stdout\|\|""\)\)\)$/, // closeScript, checked below
+      /^execFile\("powershell",\["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",enc\],\{windowsHide:true,timeout:CLOSE_S\.limit\*1000\},\(err,stdout\)=>resolve\(String\(stdout\|\|""\)\)\)$/, // closeScript, checked below
       /^spawnSync\("powershell",\["-NoProfile","-File",OPEN_RUN\],\{cwd:ws,env:\{\.\.\.process\.env,MENDIX_WORKSPACE:ws\},encoding:"utf8",timeout:REOPEN_TIMEOUT_MS\}\)$/, // open-app.ps1, an entry that takes the lock itself
       /^spawnSync\("powershell",locked\.args,\{env:\{\.\.\.process\.env,\.\.\.locked\.env\},encoding:"utf8",timeout:REOPEN_TIMEOUT_MS,windowsHide:true\}\)$/,
     ),
@@ -498,10 +498,10 @@ test("the registry's own checks: a new drive in a listed file, and node-entry ca
     // review round 2 (review-twins2/sc m1, m10)
     "a drive inside the text an allowed call runs (m1)": real.replace("const ps = \"@(Get-CimInstance", "const ps = \"Get-Process studiopro | Stop-Process -Force; @(Get-CimInstance"),
     "cmd.exe running the launcher (m10)": real + "\nexport const sneaky = (dir) => execFile(\"cmd.exe\", [\"/c\", `powershell -NoProfile -File \"${path.join(HERE, \"open-studio-pro.ps1\")}\" -Workspace \"${dir}\"`]);\n",
-    "a lockName option": real.replace("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite })", "lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite, lockName: \"Global\\\\agentic-input-test-x\" })"),
+    "a lockName option": real.replace("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite })", "lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite, lockName: \"Global\\\\agentic-input-test-x\" })"),
     "a call with more options than its listed shape": real.replace("{ env: { ...process.env, ...locked.env }, encoding: \"utf8\", timeout: REOPEN_TIMEOUT_MS, windowsHide: true }", "{ env: { ...process.env, ...locked.env }, encoding: \"utf8\", timeout: REOPEN_TIMEOUT_MS, windowsHide: true, shell: true }"),
   })) assert.ok(nodeEntryProblems(bad, entry).length, name);
-  assert.ok(real.includes("const ps = \"@(Get-CimInstance") && real.includes("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite })"), "the mutations above change something");
+  assert.ok(real.includes("const ps = \"@(Get-CimInstance") && real.includes("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite })"), "the mutations above change something");
 });
 
 // The rule's own check, one case per form the old check missed (its earlier "Known limits" list): each sample
