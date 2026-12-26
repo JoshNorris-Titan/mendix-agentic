@@ -25,3 +25,4 @@ The hooks watch a server named mendix; one named mendix-studio-pro isn't watched
 - [ ] A write as slow as 12 s isn't missed, without making every check wait longer
 
 ## Notes
+- 2026-12-25 (review of the 3.6.0 notes): the waits in `hooks/after-tool.mjs` can add up to more than the hook's 30 s limit, so its message could be lost.

@@ -1,0 +1,522 @@
+{
+ "version": "11.18.0",
+ "app": "throwaway-11.18.0",
+ "commit": "697fae34",
+ "started": "2026-12-26T02:53:24.347Z",
+ "parts": {
+  "reads": {
+   "id": "reads",
+   "title": "Opening and looking at the app",
+   "facts": {},
+   "checks": {
+    "open": {
+     "what": "Opens on its own port and answers",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "kind": {
+     "what": "The connection is one of the two kinds the suite knows",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "modules": {
+     "what": "Lists the app's modules",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "find": {
+     "what": "Finds a module's documents",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "domain": {
+     "what": "Reads a domain model in full",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "microflow": {
+     "what": "Reads a microflow",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "page": {
+     "what": "Reads a page, its title and layout included",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "jobs": {
+     "what": "Every job behind execute_handler is one the suite has sorted into read or write",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "shape": {
+     "what": "The error check takes a form the suite knows, and a clean app reads as clean",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "outside": {
+     "what": "Studio Pro's own command-line check agrees the app is clean",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "writes": {
+   "id": "writes",
+   "title": "Changing the app",
+   "facts": {},
+   "checks": {
+    "module": {
+     "what": "Makes a module",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "entity": {
+     "what": "Makes an entity with attributes",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "role": {
+     "what": "Makes a module role",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "association": {
+     "what": "Makes an association",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "update": {
+     "what": "Changes something already there",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "saves": {
+     "what": "Whether a change is on disk at once is known",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "refused": {
+     "what": "A wrong change is refused, and changes nothing",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "remove": {
+     "what": "The suite's delete removes a microflow and its check agrees",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "clean": {
+     "what": "No errors afterwards, inside and out",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "errors": {
+   "id": "errors",
+   "title": "Finding errors",
+   "facts": {},
+   "checks": {
+    "found": {
+     "what": "A real error is reported, on the right document",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "outside": {
+     "what": "The command-line check finds the same one",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "fixed": {
+     "what": "Once put right, it reads as clean again",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "access": {
+   "id": "access",
+   "title": "Who can see what",
+   "facts": {},
+   "checks": {
+    "member-rights": {
+     "what": "Changes one member's rights",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "default-rights": {
+     "what": "Changes the rights new members get",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "create": {
+     "what": "Turns creating off",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "delete": {
+     "what": "Turns deleting on",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "xpath": {
+     "what": "Changes which rows a role sees",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "add-role": {
+     "what": "Gives a rule to one more role",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "remove-role": {
+     "what": "Takes a role off a rule",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "new-rule": {
+     "what": "Adds a rule",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "remove-rule": {
+     "what": "Removes a rule",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "level": {
+     "what": "How much of this the connection takes matches a level the suite knows",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "microflows": {
+   "id": "microflows",
+   "title": "Building microflows",
+   "facts": {},
+   "checks": {
+    "returns": {
+     "what": "A new flow keeps its return type",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "places": {
+     "what": "A new flow's steps stand in order, left to right",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "range": {
+     "what": "Whether a retrieve can take a range is known",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "steps": {
+     "what": "Every kind of step builds, and reads back as asked",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "clean": {
+     "what": "No errors in what was built",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "queued": {
+     "what": "A queued call to a flow that returns a value is refused before anything is written",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "background": {
+   "id": "background",
+   "title": "Background work: queues and timed jobs",
+   "facts": {},
+   "checks": {
+    "queue": {
+     "what": "Makes and changes a queue",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "use": {
+     "what": "Puts a call on it with a retry, and takes it off",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "event": {
+     "what": "Makes and changes a timed job",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "remove": {
+     "what": "Deletes both; the flow that used the queue stays",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "clean": {
+     "what": "No errors afterwards",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "json": {
+   "id": "json",
+   "title": "JSON structures and mappings",
+   "facts": {},
+   "checks": {
+    "structure": {
+     "what": "Makes a JSON structure from a sample",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "mappings": {
+     "what": "Makes the import and export mappings, with their entities",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "clean": {
+     "what": "Studio Pro's own check finds no errors",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "design": {
+   "id": "design",
+   "title": "Pages, layouts, snippets, Java actions, nanoflows and rules",
+   "facts": {},
+   "checks": {
+    "page": {
+     "what": "Changes a page, and keeps the rest of it as it was",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "snippet": {
+     "what": "Makes a snippet over the connection",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "layout": {
+     "what": "Makes a layout over the connection",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "java": {
+     "what": "Makes a Java action over the connection",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "nanoflow": {
+     "what": "Makes a nanoflow over the connection, with a step in it",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "rule": {
+     "what": "Makes a rule over the connection",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "clean": {
+     "what": "No errors afterwards",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "session": {
+   "id": "session",
+   "title": "The suite's watch over a live session",
+   "started": "2026-12-26T02:54:47.732Z",
+   "checks": {
+    "start": {
+     "what": "A session's start says which app and version it's on",
+     "result": "pass",
+     "said": "- **Claude calls `vc_commit` / `vc_push` directly only on 11.17.0 to 11.18.0 after checks.** Elsewhere Mendix workspace: throwaway-11.18.0 (checkout: C:\\Users\\josh52\\Mendix\\throwaway-11.18.0).",
+     "seconds": 0.5
+    },
+    "owed": {
+     "what": "After a change, the session can't finish until it is checked",
+     "result": "pass",
+     "said": "{\"decision\":\"block\",\"reason\":\"These model documents were written but have not passed the error check: MyFirstModule.SUB_Order_Target. Run the error check on them and fix anything it reports before finishing. On this project's Studio Pro the check is a script command: lisp_run_script with (check-errors :type Microflows$Microflow :document MyFirstModule.SUB_Order_Target) (one script may hold them al",
+     "seconds": 4.1
+    },
+    "paid": {
+     "what": "Once checked, it can",
+     "result": "pass",
+     "said": "let go after 2 error check(s)",
+     "seconds": 21.1
+    },
+    "other": {
+     "what": "A change meant for another app is refused",
+     "result": "pass",
+     "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\".mcp.json sends this session's connection to port 7836, but .claude/mendix-project.json says mcpPort 7835. Which app port 7836 serves can't be proven against this checkout. Make the two agree (and restart the session), then retry. Check with: node \\\"C:\\\\Users\\\\Josh\\\\code\\\\JoshNorris-Titan\\\\m",
+     "seconds": 1
+    },
+    "commit": {
+     "what": "A direct commit is let through only where it's proven",
+     "result": "pass",
+     "said": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A",
+     "seconds": 5.8
+    }
+   },
+   "facts": {},
+   "finished": "2026-12-26T02:55:21.001Z",
+   "seconds": 117
+  },
+  "running": {
+   "id": "running",
+   "title": "Running the app and its tests",
+   "facts": {},
+   "checks": {
+    "start": {
+     "what": "Starts the app, and it answers",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "tests": {
+     "what": "Runs the unit tests, and they pass",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "red": {
+     "what": "With the tested flow broken, the same test fails",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "stop": {
+     "what": "Stops the app",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "compile": {
+     "what": "Compiles the app's Java over the connection",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "sharing": {
+   "id": "sharing",
+   "title": "Saving, and sharing work",
+   "started": "2026-12-26T02:56:49.518Z",
+   "checks": {
+    "save": {
+     "what": "Saves, and the change is on disk",
+     "result": "pass",
+     "said": "on disk 10 s after the change, before the save was pressed; the save then said: not confirmed: C:\\Users\\josh52\\Mendix\\throwaway-11.18.0\\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (Save All has nothing it can save. A change made through the connection or the model service is on disk already; Studio Pro can still count an open document as unsaved and ask about it before a commit, which save-app.ps1 -ForCommit clears). Name it in your report as not confirmed and carry on; don't ask Josh to save",
+     "seconds": 47.2
+    },
+    "commit": {
+     "what": "Commits and sends to the server, with Studio Pro's note on the commit",
+     "result": "pass",
+     "said": "committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed fe3b095689 on main; pushed; main at fe3b095689; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 45
+    },
+    "pull": {
+     "what": "Brings in a colleague's work",
+     "result": "pass",
+     "said": "updated | pulled 1 commit(s); main at 03a7656de9; nothing pushed; Studio Pro note: yes | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 35
+    },
+    "push": {
+     "what": "Sends a commit made earlier",
+     "result": "pass",
+     "said": "pushed through Studio Pro's connection (Push succeeded.) | pushed 1 commit(s) on main | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)",
+     "seconds": 12.4
+    },
+    "direct": {
+     "what": "Whether Studio Pro commits and sends without its window is known",
+     "result": "pass",
+     "said": "the suite's own commit: committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed c1e07a1b7a on main; pushed; main at c1e07a1b7a; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 46.2
+    },
+    "route": {
+     "what": "Claude's own commit, then push, over the connection, as the suite tells it to",
+     "result": "pass",
+     "said": "the guard let both through; Committed successfully.; Push succeeded.; 812a027eb6 is on the server with Studio Pro's note (no sign-in is saved for this Windows user: 4 Sign In box(es) declined)",
+     "seconds": 29.9
+    }
+   },
+   "facts": {
+    "directCommit": true,
+    "directBy": "suite"
+   },
+   "finished": "2026-12-26T03:00:25.258Z",
+   "seconds": 304
+  },
+  "nanoflows": {
+   "id": "nanoflows",
+   "title": "Turning a microflow into a nanoflow and back",
+   "facts": {},
+   "checks": {
+    "there": {
+     "what": "A microflow becomes a nanoflow",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "back": {
+     "what": "And a microflow again, with its steps",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  },
+  "clash": {
+   "id": "clash",
+   "title": "Two people's changes at once",
+   "started": "2026-12-26T03:01:59.896Z",
+   "checks": {
+    "combine": {
+     "what": "Work on different things is put together and sent",
+     "result": "fail",
+     "said": "note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused\nnote: if 'Default' is the active one, its private constants all have a value\nDoing: on main through Studio Pro: COMMIT Josh's changes (2 file(s) changed on disk; model changes in Studio Pro aren't counted here), PULL the server's 1 newer commit(s) and combine them by REBASE (your work goes on top of the server's), then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.\nProject: throwaway-11.18.0\nCheckout: C:\\Users\\josh52\\Mendix\\throwaway-11.18.0\nBranch now: main\nCommit message: Mine, beside theirs\nHere: HEAD went from 34447e3075 to f6368d6b3f; this run's commit: f6368d6b3f; its files still changed on disk: none\nREFUSED: the rebase didn't finish in time; look at Studio Pro. Your changes ARE committed locally (f6368d6b3f) but not pushed: never commit them again. Push it (vc.mjs push); if the server is ahead, pull first (vc.mjs pull, which combines without pushing), then push\n(no sign-in is saved for this Windows user: 1 Sign In box(es) declined)\n(the first try did nothing: REFUSED: FAILED: UNSAVED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Order_Target' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Nothing was committed: put right what stopped it, then run the commit again. Save the...",
+     "seconds": 451.1
+    },
+    "clash": {
+     "what": "Work on the same thing is caught: nothing is sent, the file is named, and my change is still here",
+     "result": "pass",
+     "said": "REFUSED: CLASH: you and the server both changed mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (b3016dadab) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push. | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined)",
+     "seconds": 118.3
+    }
+   },
+   "facts": {},
+   "finished": "2026-12-26T03:11:29.392Z",
+   "seconds": 664
+  },
+  "together": {
+   "id": "together",
+   "title": "Two apps open at once",
+   "facts": {},
+   "checks": {
+    "beside": {
+     "what": "The suite's own launcher opens a second app beside the first",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "own": {
+     "what": "Each keeps its own port and its own app",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "taken": {
+     "what": "An app whose port is taken isn't opened, and both apps still answer as themselves",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "after": {
+     "what": "The first still answers when the second is closed",
+     "result": "not run",
+     "said": "not reached in this run"
+    },
+    "first": {
+     "what": "The second still answers, as itself, when the first is closed",
+     "result": "not run",
+     "said": "not reached in this run"
+    }
+   }
+  }
+ },
+ "restored": "checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite"
+}

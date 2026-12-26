@@ -3,13 +3,13 @@
 
 # Backlog
 
-_309 tickets, 35 open._
+_310 tickets, 36 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 15 |
+| backlog | 16 |
 | in-progress | 17 |
 | blocked | 3 |
 | done | 235 |
@@ -412,6 +412,7 @@ _backlog · 14/20 done_
 | [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | backlog | P2 | M |
 | [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | backlog | P3 | M |
 | [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | backlog | P3 | S |
+| [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | backlog | P2 |  |
 
 ## Closed
 

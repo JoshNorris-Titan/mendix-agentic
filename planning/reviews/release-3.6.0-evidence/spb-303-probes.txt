@@ -1,0 +1,81 @@
+2026-12-26T02:22:40.131Z screen MY-PROBE1 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/review-303b/probe2.mjs otherdesktop crash splash bigpane
+== otherdesktop ok=false in 62.5 s; alive: true
+studiopro pid 17524 didn't close: no window of it can be seen from here, so what it shows isn't known (it may be on another desktop or in another Windows session); nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: look at that Studio Pro, wait for it or close it by hand, then run this again
+-- log
+(none)
+== crash ok=true in 6.1 s; alive: false
+studiopro pid 11292 asked whether to save SUB_A [M]; answered Save
+studiopro pid 11292 ended with exit code 3, so whether everything in it was saved isn't certain
+closed: studiopro pid 11292
+-- log
+20:23:49 main asked to close
+20:23:51 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:23:51 crashed before writing
+
+== splash ok=true in 8.2 s; alive: false
+studiopro pid 11928 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 11928
+-- log
+20:23:56 splash asked to close
+20:24:00 main shown
+20:24:00 main asked to close
+20:24:02 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:24:02 on disk
+20:24:02 ended
+
+== bigpane ok=true in 5.2 s; alive: false
+studiopro pid 8236 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 8236
+-- log
+20:24:07 floating editor asked to close
+20:24:08 main asked to close
+20:24:09 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:24:09 on disk
+20:24:09 ended
+
+2026-12-26T02:24:11.394Z screen MY-PROBE1 end, exit 0
+2026-12-26T02:24:11.489Z screen MY-PROBE2 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/review-303/probe.mjs failowned failownerless askownerless slowbg busyfloat busystart4000
+== failowned ok=false in 240.4 s; stand-in alive at return: true, later: true
+studiopro pid 1548 asked whether to save SUB_A [M]; answered Save
+studiopro pid 1548 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+20:24:16 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== failownerless ok=false in 240.4 s; stand-in alive at return: true, later: true
+studiopro pid 1108 asked whether to save SUB_A [M]; answered Save
+studiopro pid 1108 didn't close: it answers, but a window holds it open (Error: "The document could not be saved") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+20:28:19 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== askownerless ok=true in 4.1 s; stand-in alive at return: false, later: false
+studiopro pid 17012 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 17012
+-- log
+20:32:22 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:32:22 ended
+
+== slowbg ok=true in 83.9 s; stand-in alive at return: false, later: false
+studiopro pid 1664 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 1664
+-- log
+20:32:29 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:32:29 saving
+20:33:49 SAVED
+20:33:49 ended
+
+== busyfloat ok=true in 139.3 s; stand-in alive at return: false, later: false
+studiopro pid 9352 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 9352
+-- log
+20:33:55 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+20:33:55 saving
+20:36:10 SAVED
+20:36:10 ended
+
+== busystart4000 ok=true in 73.5 s; stand-in alive at return: false, later: false
+studiopro pid 13080 doesn't answer and didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 13080
+-- log
+20:36:16 busy
+
+2026-12-26T02:37:28.521Z screen MY-PROBE2 end, exit 0
