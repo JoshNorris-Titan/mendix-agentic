@@ -412,3 +412,8 @@ The changelog fragment is replaced by the one in the agent's second report (answ
 **SPB-303 review, round 2 (last):** the close loop holds in the same Windows session. Sent back: from another session or ssh the windows can't be listed and an answering Studio Pro is
 force-stopped; a second `park.mjs` after a close that saved throws the saved edit away without a copy (older gap); lost messages in run/commit/park; smaller text. Then I rerun
 the probes (`review-303/`, `review-303b/`) myself, merge, whole suite, release. Ticket if left out: the splash taken for the main window.
+
+**2026-12-26 02:45Z. RELEASE UNDER WAY.** SPB-303 merged after round 2 (d0397441; both reviewers' probes rerun by the orchestrator, all as the rule says); worktree gone.
+Release lock held (3.6.0, 8 h). Release commit 697fae34 (suite 3.6.0, starter 3.1.2), **not tagged or released yet**. Running on it from `main-check`: every test set
+(scratchpad `rel-suite/`), live hands-off + session/sharing/clash on 11.18.0 and 11.12.2 (`rel-live/`), a fresh check of the notes. Then: fixes, tag both,
+push main, move `release`, push both tags, `release-lock.mjs end`, check `git ls-remote`, close the tickets.
