@@ -8,6 +8,7 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -107,7 +108,7 @@ const COMBINED = "git commit -qam $Message; git rebase -q origin/main; ", PUSH =
 // and a stand-in for the look at Studio Pro's windows. By default the server is one commit (theirs) ahead and b.txt is
 // changed. older: a commit not yet pushed, under it; mine: "new" (only a new, untracked file) or "both"; level: the
 // server isn't ahead; clean: no change on disk; stale: the server has older, but the tracking branch doesn't know;
-// silent: the body breaks the remote ("first": it is broken from the start), put back at the end; look: false when the windows can't be looked at. In a body,
+// silent: the body breaks the remote ("first": it is broken from the start; an address: it is that one from the start), put back at the end; look: false when the windows can't be looked at. In a body,
 // Open 'X' leaves a window open. look "later": only the first look (before the step) fails. setup: more state; message: the
 // commit's. limit: vc.mjs is stopped after so many ms.
 async function vcRun(t, body, { step = "commit", older, mine, level, clean, stale, silent, look = true, was = [], limit = 400000, message = "T-1: mine", setup, closed = false, late = 0 } = {}) {
@@ -137,7 +138,7 @@ async function vcRun(t, body, { step = "commit", older, mine, level, clean, stal
   const exe = path.join(root, "fake-studiopro.exe"); fs.copyFileSync(path.join(process.env.SystemRoot, "System32", "PING.EXE"), exe);
   const fake = spawn(exe, ["-n", "500", "127.0.0.1"], { stdio: "ignore", windowsHide: true }), gone = new Promise((r) => fake.on("exit", r));
   const before = g(co, "rev-parse", "--short=10", "HEAD"), theirs = g(co, "ls-remote", "origin", "refs/heads/main").slice(0, 10);
-  if (silent === "first") g(co, "remote", "set-url", "origin", "no-such-place");
+  if (typeof silent === "string") g(co, "remote", "set-url", "origin", silent === "first" ? "no-such-place" : silent);
   try {
     fs.writeFileSync(path.join(co, ".git", "info", "exclude"), "*.lock\n"); if (!closed) fs.writeFileSync(path.join(co, "App.mpr.lock"), JSON.stringify({ ProcessId: fake.pid }));
     process.env.MENDIX_VC_PASS_DIR = passes;
@@ -292,6 +293,23 @@ test("vc.mjs branch: a name is free only when the server says so, and an existin
 test("a lock file that stops the fetch is named and left alone; it isn't 'couldn't reach the server'", { skip }, async (t) => {
   const r = await vcRun(t, OKC, { setup: (g, co) => { g("update-ref", "refs/remotes/origin/main", "HEAD"); w(co, ".git/refs/remotes/origin/main.lock", ""); } });
   assert.equal(r.status, 1); assert.match(r.stderr, /a lock file stops git \([^)]*origin\/main\.lock\)[^\n]*nothing was deleted/); assert.doesNotMatch(r.stderr, /couldn't reach/); assert.ok(fs.existsSync(path.join(r.co, ".git/refs/remotes/origin/main.lock")));
+});
+
+test("a server that isn't reached: git's sign-in or the connection, whichever git's own words tell, else both", { skip }, async (t) => {
+  // a server that wants a sign-in, and git with none saved, as on a Windows user who never signed in
+  const srv = http.createServer((q, r) => { r.writeHead(401, { "WWW-Authenticate": 'Basic realm="x"' }); r.end(); }); await new Promise((r) => srv.listen(0, "127.0.0.1", r)); t.after(() => srv.close());
+  const none = (g) => g("config", "credential.helper", ""), url = `http://127.0.0.1:${srv.address().port}/x.git`, signIn = /sign-in to the server is missing or has expired for this Windows user: have Josh run git fetch in [^\n]*main in a terminal of his own, where git's sign-in window can open; then (run it|ask) again/;
+  for (const o of [{}, { step: "branch T-1", closed: true, level: true, clean: true }]) {
+    const r = await vcRun(t, OKC, { ...o, silent: url, setup: none }); assert.equal(r.status, 1, r.out); assert.match(r.stderr, signIn); assert.doesNotMatch(r.stderr, /check the connection|couldn't reach/);
+  }
+  const off = await vcRun(t, OKC, { silent: "http://127.0.0.1:9/x.git", setup: none }); assert.match(off.stderr, /couldn't reach the server .*; check the connection and run it again/); assert.doesNotMatch(off.stderr, /sign-in/);
+  const either = await vcRun(t, OKC, { silent: "first" }); assert.match(either.stderr, /couldn't reach the server .*; check the connection; git's sign-in to the server may also be missing or have expired for this Windows user: have Josh run git fetch in /);
+});
+test("git's words for a missing or refused sign-in, and for no connection, are told apart", async () => {
+  const { whyNoServer } = await import("../lib/net-git.mjs"), why = (list, want) => { for (const m of list) assert.equal(whyNoServer(m), want, m); };
+  why(["fatal: Cannot prompt because user interactivity has been disabled.\nfatal: could not read Username for 'https://x': terminal prompts disabled", "fatal: Authentication failed for 'https://x/y.git/'", "fatal: unable to access 'https://x/': The requested URL returned error: 401"], "sign-in");
+  why(["fatal: unable to access 'https://x/': Could not resolve host: x", "fatal: unable to access 'https://x/': Failed to connect to x port 443 after 1 ms: Could not connect to server", "fatal: the server didn't answer within 40 s"], "connection");
+  why(["remote: Repository not found.", "fatal: 'x' does not appear to be a git repository", "", undefined], null);
 });
 
 test("our fetch starts no clean-up; one stopped after its work was done counts as done", { skip }, async (t) => {

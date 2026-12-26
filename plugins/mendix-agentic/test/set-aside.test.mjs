@@ -246,7 +246,7 @@ let own; const suite = () => { if (own) return own; const to = fs.mkdtempSync(pa
   // in its words; ASIDE_LATE: files it writes that were only in memory; ASIDE_LOCK: a file with how many more times the lock is held
   const save = "function Save { $f = Join-Path $env:MENDIX_WORKSPACE 'flagged'; if (-not (Test-Path $f)) { return $false }; Remove-Item $f; $m = [IO.File]::Open((Join-Path $env:ASIDE_DIR 'App.mpr'), 'Open', 'ReadWrite'); $null = $m.Seek(63, 'Begin'); $n = $m.ReadByte(); $null = $m.Seek(63, 'Begin'); $m.WriteByte(($n + 1) % 256); $m.Close(); $true }\n";
   fs.renameSync(path.join(own, "close-app.ps1"), path.join(own, "close-app-real.ps1"));
-  fs.writeFileSync(path.join(own, "close-app.ps1"), `param([string]$App)\nif (-not $env:ASIDE_OPEN) { & (Join-Path $PSScriptRoot 'close-app-real.ps1') -App $App; exit $LASTEXITCODE }\n${save}$s = Save; Remove-Item (Join-Path $env:ASIDE_DIR 'App.mpr.lock') -ErrorAction SilentlyContinue\n"closed: run (studiopro pid 1); lock present: False$(if ($s) { '; saved on closing, since Studio Pro took it for unsaved: SUB_New [Tools]' })"\n`);
+  fs.writeFileSync(path.join(own, "close-app.ps1"), `param([string]$App)\nif (-not $env:ASIDE_OPEN) { & (Join-Path $PSScriptRoot 'close-app-real.ps1') -App $App; exit $LASTEXITCODE }\n${save}$s = Save; if ($env:ASIDE_STAYS) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; [Console]::Error.WriteLine($env:ASIDE_STAYS); exit 1 }; Remove-Item (Join-Path $env:ASIDE_DIR 'App.mpr.lock') -ErrorAction SilentlyContinue\n"closed: run (studiopro pid 1); lock present: False$(if ($s) { '; saved on closing, since Studio Pro took it for unsaved: SUB_New [Tools]' })"\n`);
   fs.writeFileSync(path.join(own, "save-app.ps1"), `param([string]$Mpr, [string]$StateDir, [switch]$ForCommit, [int]$Seconds)\nif (-not $env:ASIDE_OPEN -or -not $ForCommit -or $Seconds -gt 170) { throw 'not expected' }\n${save}if ($env:ASIDE_LOCK) { $n = [int](Get-Content $env:ASIDE_LOCK); if ($n) { Set-Content $env:ASIDE_LOCK ($n - 1); throw 'refused: another agent is using the mouse and keyboard on this machine (input lock Global\\agentic-input)' } }\nif ($env:ASIDE_LATE) { foreach ($f in $env:ASIDE_LATE -split ',') { [IO.File]::AppendAllText((Join-Path $env:ASIDE_DIR $f), 'late') } }\nif ($env:ASIDE_SAVE) { $env:ASIDE_SAVE; exit 2 }\nif (Save) { 'saved: x' } else { 'nothing is unsaved: x' }\n`);
   return own; };
 function run(o) {
@@ -423,12 +423,12 @@ test("the save before the review's green isn't stopped before it ends by itself,
   assert.ok(limit >= own + 40 && limit + 30 <= 240, `${own} s of its own, ${limit} s here`);
 });
 
-test("a park keeps copies of the changed files when closing Studio Pro saved something, and says where; without that, none", WIN, () => {
+test("a park keeps copies of the changed files it takes away, and says where and what closing Studio Pro saved", WIN, () => {
   const go = (flagged) => { const a = ticketRun(); a.put("theme/a b é.txt", "a person's"); opened(a); if (!flagged) fs.rmSync(path.join(a.ws, "flagged")); a.w(".claude/state/autonomous/tickets/T-1.json", JSON.stringify({ ticket: "T-1", checkout: a.dir, restore: a.g("rev-parse", "main"), branch: "ticket/T-1", side: [] }));
-    const r = a.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(r.status, 0, r.out); assert.equal(a.g("status", "--porcelain"), ""); return { a, r, dirs: fs.readdirSync(path.join(a.ws, ".claude/state/autonomous/tickets")).filter((f) => /saved-on-closing/.test(f)) }; };
-  const { a, r, dirs } = go(true), at = path.join(a.ws, ".claude/state/autonomous/tickets", dirs[0]); assert.equal(dirs.length, 1); assert.ok(r.stdout.includes(`(SUB_New [Tools]): the 9 changed file(s) as they were then are kept in ${at}`), r.stdout);
+    const r = a.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(r.status, 0, r.out); assert.equal(a.g("status", "--porcelain"), ""); return { a, r, dirs: fs.readdirSync(path.join(a.ws, ".claude/state/autonomous/tickets")).filter((f) => /changed-files/.test(f)) }; };
+  const { a, r, dirs } = go(true), at = path.join(a.ws, ".claude/state/autonomous/tickets", dirs[0]); assert.equal(dirs.length, 1); assert.ok(r.stdout.includes(`saved something as it closed (SUB_New [Tools]). The 9 changed file(s) as they were are kept in ${at}`), r.stdout);
   assert.equal(fs.readFileSync(path.join(at, "theme/a b é.txt"), "utf8"), "a person's"); assert.ok(fs.existsSync(path.join(at, "App.mpr"))); assert.match(fs.readFileSync(path.join(at, JS("Mine")), "utf8"), /return 42;/);
-  assert.ok(fs.readFileSync(path.join(a.ws, "work/plans/T-1.md"), "utf8").includes(at)); const none = go(false); assert.deepEqual(none.dirs, []); assert.doesNotMatch(none.r.stdout, /are kept in/);
+  assert.ok(fs.readFileSync(path.join(a.ws, "work/plans/T-1.md"), "utf8").includes(at)); const none = go(false); assert.equal(none.dirs.length, 1); assert.match(none.r.stdout, /^The 8 changed file\(s\) as they were are kept in /m); assert.doesNotMatch(none.r.stdout, /saved something/);
 });
 
 test("a park keeps a commit that wasn't pushed, and says where; without one it says nothing of it", WIN, () => {
@@ -440,7 +440,7 @@ test("a park keeps a commit that wasn't pushed, and says where; without one it s
   const again = a.script("park.mjs", "--step", "the commit", "--why", "the push failed"); assert.equal(again.status, 0, again.out); assert.ok(plan().includes(`under refs/mendix-agentic/parked/T-1-${sha.slice(0, 10)}: git branch`), "a second park"); assert.doesNotMatch(plan() + again.stdout, /T-1-2-/, "another ticket's");
   assert.match(JSON.parse(fs.readFileSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-1-parked.json"), "utf8")).discarded, /refs\/mendix-agentic\/parked\/T-1-/);
   const b = ticketRun(); b.w(".claude/state/autonomous/tickets/T-1.json", JSON.stringify({ ticket: "T-1", checkout: b.dir, restore: b.g("rev-parse", "main"), branch: "ticket/T-1", side: [] }));
-  const q = b.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(q.status, 0, q.out); assert.doesNotMatch(q.stdout, /are kept in/); assert.equal(b.g("for-each-ref", "refs/mendix-agentic"), "");
+  const q = b.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(q.status, 0, q.out); assert.doesNotMatch(q.stdout, /are kept in the checkout/); assert.equal(b.g("for-each-ref", "refs/mendix-agentic"), "");
 });
 
 test("a ticket's edit a start erased: set-aside.mjs and commit.mjs say so, in the stale refusal, with nothing else to commit, and as it commits", WIN, () => {
@@ -522,4 +522,26 @@ test("only a run's own scripts use it: Josh's sessions commit as before; the run
   assert.match(read("skills/autonomous/reference/run.md"), /never park, ask or review over them, and never put them back\s+yourself/);
   assert.match(read("agents/model-reviewer.md"), /In a hands-off run, leave out the files `node "\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/autonomous\/scripts\/set-aside\.mjs"` lists/);
   assert.equal(named(["a/b.js", "a/c.js"]), "  a: b.js, c.js");
+});
+
+const STAYS = "Studio Pro pid 1 didn't close; it asked about SUB_Né [Tools] and was answered Save; it answers, but a window holds it open (Oops!: \"x\"). Nothing was stopped by force";
+test("Studio Pro saves an edit and then stays open: park says so in one line and resets nothing; run again once it is closed, it keeps the edit", WIN, () => {
+  const a = ticketRun(); a.put("theme/edit.txt", "a person's"); opened(a); a.w(".claude/state/autonomous/tickets/T-1.json", JSON.stringify({ ticket: "T-1", checkout: a.dir, restore: a.g("rev-parse", "main"), branch: "ticket/T-1", side: [] }));
+  const before = a.changed(); a.env.ASIDE_STAYS = STAYS; const first = a.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(first.status, 1);
+  assert.equal(first.stderr.trim(), `PARK FAILED: Studio Pro didn't close, so nothing was reset: ${STAYS}`); const now = a.changed(); assert.ok(now.includes("App.mpr") && before.every((f) => now.includes(f)), "what was changed is, and so is what the close saved");
+  delete a.env.ASIDE_STAYS; delete a.env.ASIDE_OPEN; fs.rmSync(path.join(a.dir, "App.mpr.lock"), { force: true }); const again = a.script("park.mjs", "--step", "QA", "--why", "x"); assert.equal(again.status, 0, again.out); assert.match(again.stdout, /^not open: /m);
+  const at = /as they were are kept in (.+)\.\r?$/m.exec(again.stdout)[1]; assert.equal(fs.readFileSync(path.join(at, "theme/edit.txt"), "utf8"), "a person's"); assert.ok(fs.existsSync(path.join(at, "App.mpr"))); assert.equal(a.g("status", "--porcelain"), "");
+});
+test("a Studio Pro that stays open: commit.mjs refuses with what holds it, and nothing is committed; run.mjs's outcome says it is still open", WIN, async (t) => {
+  const a = ticketRun(); a.green(); opened(a); fs.rmSync(path.join(a.ws, "flagged")); a.env.ASIDE_STAYS = STAYS; const head = a.g("rev-parse", "HEAD");
+  const c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 1); assert.equal(c.stderr.trim(), `REFUSED: Studio Pro didn't close, so nothing was committed: ${STAYS}`); assert.equal(a.g("rev-parse", "HEAD"), head);
+  // the end of a run: its build phase played, the ticket pushed
+  delete a.env.ASIDE_OPEN; delete a.env.ASIDE_STAYS; const pushed = a.script("commit.mjs", "--via", "git"); assert.equal(pushed.status, 0, pushed.out); opened(a); a.env.ASIDE_STAYS = STAYS;
+  const srv = spawn(process.execPath, ["-e", "require('http').createServer((q, r) => r.end('{}')).listen(0, '127.0.0.1', function () { console.log(this.address().port) })"], { stdio: ["ignore", "pipe", "ignore"], windowsHide: true }); t.after(() => srv.kill());
+  const port = Number(await new Promise((r) => srv.stdout.once("data", (d) => r(String(d))))), sf = path.join(a.ws, ".claude/mendix-project.json"), s = JSON.parse(fs.readFileSync(sf, "utf8")); s.autonomous.reviewPort = port; fs.writeFileSync(sf, JSON.stringify(s));
+  const kick = path.join(suite(), "kickoff.ps1"), was = fs.readFileSync(kick), log = path.join(a.ws, "c.jsonl"); t.after(() => fs.writeFileSync(kick, was)); fs.writeFileSync(kick, `'log ${log}'\nexit 0\n`); fs.writeFileSync(log, JSON.stringify({ type: "result", subtype: "success", is_error: false }) + "\n");
+  a.w("work/tickets/T-1.md", "x"); a.w(".claude/state/autonomous/tickets/T-1.json", JSON.stringify({ side: [], restore: a.g("rev-parse", "main") })); a.w(".claude/state/autonomous/tickets/T-1-run.json", JSON.stringify({ ticket: "T-1", sessionId: "s", phases: [], waits: [] }));
+  const dir = a.node("--input-type=module", "-e", `const { cfg } = await import(${JSON.stringify(pathToFileURL(path.join(suite(), "approvals.mjs")).href)}); console.log(cfg.servedDir);`).stdout.trim(); fs.mkdirSync(path.join(dir, "T-1"), { recursive: true }); fs.writeFileSync(path.join(dir, "T-1", "summary.html"), "x");
+  const r = a.script("run.mjs", "T-1", "--from", "C", "--unproven"); assert.equal(r.status, 0, r.out); assert.ok(r.stdout.includes(`Studio Pro didn't close: ${STAYS}`), r.stdout);
+  const o = JSON.parse(fs.readFileSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-1-run.json"), "utf8")).outcome; assert.match(o, /^done: ticket\/T-1 pushed at /); assert.ok(o.endsWith(`; but Studio Pro is still open, and has to be closed before the next ticket: ${STAYS}`), o);
 });

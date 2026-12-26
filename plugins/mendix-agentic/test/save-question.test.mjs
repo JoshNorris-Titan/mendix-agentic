@@ -12,8 +12,8 @@ import path from "node:path";
 const AUTO = path.join(import.meta.dirname, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32";
 // config.ps1's stand-ins, for close-app.ps1: the app, and its Studio Pro
 const CONFIG = `\nfunction Get-AutoConfig { [pscustomobject]@{ app = 'x'; apps = [pscustomobject]@{ x = [pscustomobject]@{ mpr = (Join-Path $PSScriptRoot 'App.mpr') } } } }
-function Get-Process { $o = [pscustomobject]@{ Id = 4242; ProcessName = 'studiopro'; HasExited = $false; MainWindowHandle = 0 }; $o | Add-Member ScriptMethod Refresh { }; $o }\n`;
-const run = (t, file, stub, args = []) => {
+function Get-Process { $o = [pscustomobject]@{ Id = 4242; SessionId = $env:TEST_SESSION; ExitCode = $env:TEST_CODE; ProcessName = 'studiopro'; HasExited = $false; MainWindowHandle = 0; Handle = 1 }; $o | Add-Member ScriptMethod Refresh { }; $o }\n`;
+const run = (t, file, stub, args = [], windows = "") => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "save-question-")); t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
   fs.cpSync(AUTO, d, { recursive: true }); fs.writeFileSync(path.join(d, "App.mpr"), "x"); fs.writeFileSync(path.join(d, "App.mpr.lock"), '{"ProcessId":4242}');
   const f = path.join(d, "save-app.ps1"), text = fs.readFileSync(f, "utf8"), key = "[Windows.Forms.SendKeys]::SendWait('^s')"; assert.equal(text.split(key).length, 2); fs.writeFileSync(f, text.replace(key, "Say 'KEY'"));
@@ -30,6 +30,7 @@ function Find-In($d, $n, $t) { Find-Button $d $n }
 function Find-TopMenu { }
 $ASK = "The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n\`r\`nMicroflow 'M.A'\`r\`nPage 'M.B' Do not ask me again"
 ${stub}`);
+  if (windows) fs.appendFileSync(path.join(d, "close-save.ps1"), windows);   // Windows' own answers, and a look made at once
   const r = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(d, file), ...args.map((a) => (a === "MPR" ? path.join(d, "App.mpr") : a === "STATE" ? d : a))], { encoding: "utf8", timeout: 60000, windowsHide: true });
   let state = null; try { state = JSON.parse(fs.readFileSync(path.join(d, "save-attempt.json"), "utf8").replace(/^\uFEFF/, "")); } catch {}
   const all = [...r.stdout.matchAll(/^ {2}>(.*?)\r?$/gm)].map((m) => m[1]);
@@ -197,18 +198,24 @@ test("run-question.ps1 -Refuse answers a commit's question Cancel, never Save an
   assert.deepEqual(go().did, [SAVE], "a run's own"); for (const bad of ["", "pull"]) { const r = go("-Refuse", bad); assert.notEqual(r.status, 0); assert.deepEqual(r.did, []); }
 });
 
-// asks: the questions that come one after another once it is asked to close; before: one open already
+// asks: the questions that come one after another once it is asked to close, "Error: <text>" an error box; before: one open already
 const close = (t, { asks = [], before = false, saves = true, more = "" } = {}) => run(t, "close-app.ps1", `
-$script:asks = @(${asks.map((a) => `'${a}'`).join(",")}); $script:t = [datetime]'2026-01-01'
+$script:asks = @(${asks.map((a) => `'${a}'`).join(",")}); $script:t = [datetime]'2026-01-01'; $script:at = 10
 function Get-Date { $script:t = $script:t.AddSeconds(1); $script:t }
-function Next { if ($script:asks.Count) { $script:text = $script:asks[0]; $script:asks = @($script:asks | Select-Object -Skip 1); $script:wins = @('Question') } else { $script:wins = @(); $p.HasExited = $true } }
+function Next { if ($script:asks.Count) { $script:text = $script:asks[0]; $script:asks = @($script:asks | Select-Object -Skip 1); $script:at++; $script:wins = @($(if ($script:text -like 'Error: *') { 'Error' } else { 'Question' })) } else { $script:wins = @(); $p.HasExited = $true } }
+Add-Type 'public static class NoAE { public static object FromHandle(System.IntPtr h) { return null; } }'
+$AE = [NoAE]
 function Get-Message($d) { $script:text }
+function Find-Button($d, $n) { [pscustomobject]@{ On = $script:wins[0]; Name = $n } }
 function Press($b, $w) { Say "$($b.On): $($b.Name)"; ${saves ? "Next" : "throw 'no'"} }
-$p | Add-Member -Force ScriptMethod CloseMainWindow { Say 'asked to close'; if (-not $script:wins.Count) { Next }; $true }
-function Find-Uia { foreach ($o in $script:wins) { [pscustomobject]@{ Name = $o } } }
-${before ? "$script:wins = @('Question'); $script:text = $script:asks[0]" : ""}
+${before ? "$script:wins = @('Question'); $script:text = $script:asks[0]" : ""}`, [], `
+function Get-CloseMain { 5 }
+function Get-CloseWindows { [pscustomobject]@{ Handle = 5; Title = 'main' }; foreach ($o in $script:wins) { [pscustomobject]@{ Handle = $script:at; Title = $o } } }
+function Send-CloseRequest($main) { Say 'asked to close'; if (-not $script:wins.Count) { Next } }
+function Test-CloseAnswers { $true }
+function Start-CloseLook($w, $s, $ticket) { Invoke-CloseLook $w $s $ticket }
 ${more}`);
-const A = "Do you want to save the changes to SUB_A [M]?", B = "Do you want to save the changes to Home [M]?";
+const A = "Do you want to save the changes to SUB_A [M]?", B = "Do you want to save the changes to Home [M]?", flat = (r) => r.stderr.replace(/\s+/g, " ");
 
 test("closing: each save question is answered Save, never Discard, and the documents are named", { skip }, (t) => {
   const none = close(t); assert.equal(none.status, 0, none.stderr); assert.doesNotMatch(none.said, /saved on closing/);
@@ -216,12 +223,19 @@ test("closing: each save question is answered Save, never Discard, and the docum
   assert.match(r.said, /^closed: x .*saved on closing.*: SUB_A \[M\], Home \[M\]$/);
 });
 
-test("closing: a question that was open before, another question, and one that can't be answered are left and named", { skip }, (t) => {
-  for (const o of [{ asks: [A], before: true }, { asks: ["Close the app?"] }]) { const r = close(t, o); assert.equal(r.status, 1); assert.ok(r.did.every((d) => d === "asked to close"), r.stdout); assert.match(r.stderr, /open windows: Question/); }
+test("closing: a question that was open before, another question, and one that can't be answered are left and named with their text", { skip }, (t) => {
+  for (const o of [{ asks: [A], before: true }, { asks: ["Close the app?"] }]) { const r = close(t, o); assert.equal(r.status, 1); assert.ok(r.did.every((d) => d === "asked to close"), r.stdout); assert.ok(flat(r).includes(`it answers, but a window holds it open (Question: "${o.asks[0]}")`), r.stderr); assert.match(r.stderr, /^Studio Pro pid 4242 didn't close; [^\r\n]*Nothing was stopped by force\r?\n$/, "one line, which its callers pass on"); }
   const r = close(t, { asks: [A], saves: false }); assert.equal(r.status, 1); assert.doesNotMatch(r.stderr, /was answered Save/); assert.ok(!r.did.some((d) => /Discard|Cancel/.test(d)));
 });
 
-test("closing: a Studio Pro that didn't exit after a Save still names what it saved; one that doesn't answer UI Automation is looked at once", { skip }, (t) => {
-  const r = close(t, { asks: [A, "Close the app?"] }); assert.equal(r.status, 1); assert.match(r.stderr.replace(/\s+/g, " "), /didn't exit within 2 minutes; it asked about SUB_A \[M\] and was answered Save; open windows: Question/);
-  const blind = close(t, { asks: ["x"], more: "function Get-Dialogs($p) { Say 'look'; throw (New-Object TimeoutException 'no answer') }" }); assert.equal(blind.status, 1); assert.equal(blind.did.filter((d) => d === "look").length, 1, blind.stdout);
+test("closing: after a Save, a box is named and never asked to close; one that doesn't answer is looked at no more", { skip }, (t) => {
+  const r = close(t, { asks: [A, "Error: it could not be saved"] }); assert.equal(r.status, 1); assert.deepEqual(r.did, ["asked to close", "Question: Save"]);
+  assert.match(flat(r), /didn't close; it asked about SUB_A \[M\] and was answered Save; it answers, but a window holds it open \(Error: "Error: it could not be saved"\)/);
+  const blind = close(t, { asks: ["x"], more: "function Test-CloseAnswers { $false }\nfunction Start-CloseLook { Say 'look' }" }); assert.equal(blind.status, 1); assert.deepEqual(blind.did, ["asked to close"]); assert.match(flat(blind), /didn't close; it doesn't answer\. Nothing was stopped by force/);
+});
+
+test("closing: one in another Windows session isn't asked; one that ended with an error code says the save isn't certain", { skip }, (t) => {
+  process.env.TEST_SESSION = "7777"; const r = close(t, { asks: [A] }); delete process.env.TEST_SESSION;
+  assert.equal(r.status, 1); assert.deepEqual(r.did, []); assert.match(r.stderr, /^Studio Pro pid 4242 wasn't closed: it is open in another Windows session \(7777; this runs in \d+\)[^\r\n]*Run this in that session\r?\n$/);
+  process.env.TEST_CODE = "3"; const c = close(t, { asks: [A] }); delete process.env.TEST_CODE; assert.equal(c.status, 0, c.stderr); assert.match(c.said, /took it for unsaved: SUB_A \[M\]; it ended with exit code 3, so whether everything was saved isn't certain$/);
 });

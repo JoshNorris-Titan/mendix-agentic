@@ -553,17 +553,20 @@ test("a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review r
 });
 
 // revive's close and reopen as one locked step: the "Studio Pro" is a windowless node process this test starts.
-const dummyProc = () => spawn(process.execPath, Array.of("-e", "setTimeout(() => {}, 120000)"), { windowsHide: true, stdio: "ignore" });
+// a stand-in with a window that goes when it is asked to close, the process running on: the one case still force-stopped here (SPB-303)
+const windowedProc = (dir) => spawn("powershell.exe", Array.of("-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(import.meta.dirname, "fixtures", "close-stand-in.ps1"), "-Mode", "gone", "-Dir", dir), { windowsHide: true, stdio: "ignore" });
 const aliveP = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 300000 }, async () => {
   const { lockedLaunch, LOCK_HELD_EXIT } = await import(pathToFileURL(LL2).href);
   const w = workspace(PROJECT);
-  const target = dummyProc();
+  const target = windowedProc(w.ws);
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
   const holder = standInAgent(name, ready);
   try {
     assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
+    for (let i = 0; i < 600 && !fs.existsSync(path.join(w.ws, "ready")); i++) await new Promise((res) => setTimeout(res, 100));
+    assert.ok(fs.existsSync(path.join(w.ws, "ready")), "the stand-in Studio Pro is up");
     const l = recordingLauncher(w.ws);
     let run = lockedLaunch(l.file, w.ws, { lockName: name, closePid: target.pid, waitSeconds: 2 });
     let r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });

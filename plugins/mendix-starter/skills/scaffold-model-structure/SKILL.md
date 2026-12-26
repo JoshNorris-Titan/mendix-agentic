@@ -39,15 +39,16 @@ defaults).
    one message**: `ped_create_module`, then, from the workspace root,
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`,
    as a background command (Bash with run_in_background), then wait for it to finish before the
-   next module: a restart can take up to about 46 minutes with every wait at its limit, longer than any command
+   next module: a restart can take up to about 48 minutes with every wait at its limit, longer than any command
    timeout, and cutting it short can leave Studio Pro closed. Never start a second one while it runs.
    It prints `answering` at once when Studio Pro is fine. When Studio Pro has gone silent
    (11.12.6 did, twice, right after a new app's third module) it closes Studio Pro,
-   force-stopping it if it won't close, and opens the app again on the same port. That takes
+   answering Save if it asks to save, and opens the app again on the same port. It force-stops it only
+   if it doesn't answer or has no window left; one that answers but stays open is left open and named. That takes
    2 to 4 minutes, and the session's connection picks it up by itself. Record a restart in
    `work/setup.md` and carry on with the next module. Exit 1 means it couldn't bring Studio Pro
-   back (or wouldn't close it, because the app couldn't be reopened, or another agent holds the
-   input lock): park the step (`park.mjs`) with its output. Use it only here: anywhere else,
+   back (or wouldn't close it, because the app couldn't be reopened, it still answers but
+   something holds it open, or another agent holds the input lock): park the step (`park.mjs`) with its output. Use it only here: anywhere else,
    a silent Studio Pro is reported to Josh, not restarted.
 3. **The new-app leftovers are Sitting A1** (`new-mendix-project/reference/manual-steps.md`):
    the connection has no delete. Josh points the Responsive home page at `Core.Entry` if it

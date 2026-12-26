@@ -1,0 +1,72 @@
+== failowned ok=false in 55.8 s; stand-in alive at return: true, later: true
+studiopro pid 20300 asked whether to save SUB_A [M]; answered Save
+studiopro pid 20300 didn't close: it answers, but a window holds it open (Error) that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer it in Studio Pro, then run this again
+-- log
+18:04:34 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== failownerless ok=true in 73.8 s; stand-in alive at return: false, later: false
+studiopro pid 19440 asked whether to save SUB_A [M]; answered Save
+studiopro pid 19440 didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 19440
+-- log
+18:05:32 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:05:46 Error 'The document could not be saved' -> ''
+18:06:05 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:06:19 Error 'The document could not be saved' -> ''
+18:06:37 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+
+== askownerless ok=true in 6.2 s; stand-in alive at return: false, later: false
+studiopro pid 6792 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 6792
+-- log
+18:06:48 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:06:48 ended
+
+== slowbg ok=true in 54.5 s; stand-in alive at return: false, later: false
+studiopro pid 1532 asked whether to save SUB_A [M]; answered Save
+studiopro pid 1532 didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 1532
+-- log
+18:06:57 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:06:57 saving
+
+== busyfloat ok=true in 55.3 s; stand-in alive at return: false, later: false
+studiopro pid 5368 asked whether to save SUB_A [M]; answered Save
+studiopro pid 5368 didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 5368
+-- log
+18:07:54 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+18:07:54 saving
+
+== busystart4000 ok=true in 25.5 s; stand-in alive at return: false, later: false
+studiopro pid 14556 didn't close when asked; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 14556
+-- log
+18:08:50 busy
+
+
+The second review's probes, before its fixes:
+== otherdesktop ok=true in 62.5 s; alive: false
+studiopro pid 14352 is still running but has no window left, so nothing in it can be answered; force-stopped it and its children; any unsaved edit in it is lost
+force-stopped: studiopro pid 14352
+-- log
+(none)
+== crash ok=true in 6.1 s; alive: false
+studiopro pid 20288 asked whether to save SUB_A [M]; answered Save
+closed: studiopro pid 20288
+-- log
+19:18:08 main asked to close
+19:18:10 Question 'Do you want to save the changes to SUB_A [M]?' -> 'Save'
+19:18:10 crashed before writing
+
+== splash ok=false in 62.6 s; alive: true
+studiopro pid 5284 didn't close: it answers, but a window holds it open (Throwaway (main, Git)) that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+19:18:16 splash asked to close
+19:18:20 main shown
+
+== bigpane ok=false in 62.7 s; alive: true
+studiopro pid 15972 didn't close: it answers, but a window holds it open (Throwaway (main, Git)) that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+-- log
+19:19:21 floating editor asked to close
+

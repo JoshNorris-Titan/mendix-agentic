@@ -41,7 +41,8 @@ converting a flow, `commitVia: studio-pro`) wasn't part of those runs: `studio-p
 was tried. Where it names no run on your version, check the result before relying on it.
 
 - **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
-  service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.
+  service), `close-app.ps1`, `run-app.ps1 -Action start|stop`. `close-app.ps1` and `commit.mjs`, which closes Studio Pro too, can
+  take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
 - **A Windows firewall question on the screen:** `powershell -File <scripts>/windows-prompt.ps1 -Action check|rules|set-up`
   and `allow-windows-prompt.ps1`. `check` says whether one is open; the second presses Allow, only for Java or Node under
   Program Files; `rules` lists what

@@ -427,7 +427,7 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const appLockMin = LOCK_WAIT_MAX_MINUTES, mcpMin = num(/function Wait-AppMcp\(\[int\]\$Port, \[int\]\$Minutes = (\d+)\)/);
   const tries = num(/\$script:PortTableTries = (\d+)/), pause = num(/\$script:PortTableRetryPauseSeconds = (\d+)/);
   assert.ok(appLockMin === 15 && mcpMin === 4 && tries === 3 && pause === 5, `${appLockMin} ${mcpMin} ${tries} ${pause}`);
-  const close = 120, launchChecks = 2 * 39, settingsAndStart = 30;
+  const close = 300, launchChecks = 2 * 39, settingsAndStart = 30;
   const launch = launchChecks + locked + netsh + settingsAndStart + (appLockMin * 60 + 3) + (mcpMin * 60 + 5 + 45) + 15 + (tries * netsh + (tries - 1) * pause) + netsh;
   assert.ok(REOPEN_TIMEOUT_MS > (close + launch) * 1000 * 1.2, `revive: ${REOPEN_TIMEOUT_MS / 1000} s vs ${close + launch} s`);
   assert.ok(LOCK_MS > launch * 1000 * 1.2, `open-on-start: ${LOCK_MS / 1000} s vs ${launch} s`);

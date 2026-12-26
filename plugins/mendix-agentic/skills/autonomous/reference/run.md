@@ -38,7 +38,8 @@ and notes for the ticket.
   `CLAUDE_CONFIG_DIR` may not see that trust.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
   other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
-  then `powershell -File <scripts>/open-app.ps1`.
+  then `powershell -File <scripts>/open-app.ps1`. It can take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
+  If it says Studio Pro is still open, park with its words.
 - **What you leave running ends with your phase.** When your session exits, everything it started
   and left running (a dev server, a running app) is stopped and listed in the run's
   record; Studio Pro, the review page server and hooks are kept. Nothing you start carries into the next
@@ -72,6 +73,7 @@ and notes for the ticket.
 - **Error check:** `mx check` is the one to trust. `gate-result.mjs qa-tester green` and `commit.mjs` run
   it themselves, and it needs Studio Pro closed: `gate-result.mjs` does **not** close it, so close
   it yourself first (`powershell -File <scripts>/close-app.ps1`). `commit.mjs` closes it on its own.
+  Either can take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
   Every script that runs `mx.exe` (`gate-result.mjs`, `commit.mjs`, `merge.mjs`, `restructure.mjs`,
   `set-run-config.mjs`, `run-app.ps1`) runs the one in the project's Studio Pro install folder, or
   the one the `MENDIX_MX` environment variable names when it is set: a full path, or a bare name
@@ -238,7 +240,7 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    changed: say so, and still check home for each affected role. A change to the theme's styling
    also lists every screen it can reach and, where the project allows running the app, pictures
    them before and after (`qa-tester`, *Styling reach*). Then stop the app
-   (`run-app.ps1 -Action stop`), close Studio Pro (`close-app.ps1`), and end with
+   (`run-app.ps1 -Action stop`), close Studio Pro (`close-app.ps1`, with a time limit of 10 minutes), and end with
    `node <scripts>/gate-result.mjs qa-tester green` (it runs the checks that stop a commit, lint and the
    project's `preCommit.checks`, then `mx check`), or `red "<reason>"` and park. A green that comes
    back red names what stopped it: fix it if it's the run's (a lint finding on what it built), then
@@ -252,13 +254,13 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    which must hold the Developer's `**Tier:**` line and name no logic or risk tier anywhere) ends with
    `gate-result.mjs qa-tester green --no-logic "<why>"`, and the summary says the unit tests weren't run
    clean and why.
-5. **Commit:** `node <scripts>/commit.mjs`. It checks every result, commits and pushes to
+5. **Commit:** `node <scripts>/commit.mjs`, with a time limit of 10 minutes (it closes Studio Pro). It checks every result, commits and pushes to
    `ticket/<TICKET>`. If it refuses, fix the cause if it's yours, or park. "Nothing to commit"
    means the build didn't land: park, never go on to the summary. Copy its `SET ASIDE` lines (the count, the names, where
    the copies are), its `LOST OUTSIDE THE MARKS` and `NOT IN THE STARTED APP` lines and its `note:` lines about action files into the summary.
    A refusal that says the commit was made but isn't known to be on the remote: run `commit.mjs` once more. It pushes that
    commit, makes no other, and prints the same lines again. If that fails too, park: `park.mjs` keeps the commit under a name of its
-   own and says how to get it back. When closing Studio Pro saved something, it also keeps copies of the changed files and says where. A refusal
+   own and says how to get it back. It also keeps copies of every changed file it takes away and says where. A refusal
    that says files were put back needs nothing undone: fix the cause and run `commit.mjs` again, which names all of them
    again. If Studio Pro was open (`commitVia: studio-pro`), close it and open it again before anything starts the app.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for

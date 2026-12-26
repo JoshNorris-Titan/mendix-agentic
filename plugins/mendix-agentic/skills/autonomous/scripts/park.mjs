@@ -1,6 +1,6 @@
 // Parks the current ticket when a step has no route: nothing is pushed, the checkout goes back to the ticket's
-// restore point (start.mjs), commits made for the ticket kept under a ref of their own, and copies of the changed files kept when
-// closing Studio Pro saved something, the plan's Status says which step stopped it and why, and the review pages show
+// restore point (start.mjs), commits made for the ticket kept under a ref of their own, and copies kept of every
+// changed file the reset takes away, the plan's Status says which step stopped it and why, and the review pages show
 // the park as a setup gap. Run it instead of guessing or leaving half-done work. The ticket's side repo (the
 // project's own tests repo, side-repos.mjs) is put back too: the
 // tests' working copy removed. A ticket started on its own branch ends back on main, its empty branch deleted from the remote.
@@ -30,19 +30,21 @@ const remote = git("ls-remote", "origin", `refs/heads/ticket/${ticket}`);
 if (remote && !remote.startsWith(state.restore)) fail(`ticket/${ticket} is already on the remote (${remote.split(/\s/)[0]}); a park can't take it back`);
 
 // 2. Studio Pro mustn't have the app open while files change under it
-const closed = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-  path.join(here, "close-app.ps1"), "-App", cfg.app], { encoding: "utf8" }).trim();
+let closed;
+try { closed = execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "close-app.ps1"), "-App", cfg.app], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim(); }
+catch (e) { fail(`Studio Pro didn't close, so nothing was reset: ${String(e.stderr || e.message).trim().split("\n").pop().trim()}`); }
 console.log(closed);
-// Something was saved only now, as Studio Pro closed (SPB-301). It can be a person's edit, and which file it is in isn't said, so
-// every changed file is copied before the reset takes it away; without the copies, no reset
+// Studio Pro may have saved a person's edit as it closed (SPB-301): just now, or in an earlier close that nothing here knows of (a park
+// that stopped because something then held the app open, commit.mjs, a close by hand). So every changed file is
+// copied before the reset takes it away, always; without the copies, no reset
 let copies = "";
-if (/; saved on closing, /.test(closed)) {
-  const to = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-saved-on-closing-${Date.now()}`), top = git("rev-parse", "--show-toplevel");
+{
+  const to = path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-changed-files-${Date.now()}`), top = git("rev-parse", "--show-toplevel"), saved = closed.match(/took it for unsaved: (.*)/)?.[1]?.trim();
   try {
     const files = execFileSync("git", ["-C", state.checkout, "status", "--porcelain", "-z", "-uall", "--no-renames"], { encoding: "utf8", maxBuffer: 1 << 28 }).split("\0").filter(Boolean).map((l) => l.slice(3)).filter((f) => fs.existsSync(path.join(top, f)));
     for (const f of files) { const at = path.join(to, f); fs.mkdirSync(path.dirname(at), { recursive: true }); fs.copyFileSync(path.join(top, f), at); }
-    if (files.length) copies = ` Studio Pro saved something as it closed (${closed.match(/took it for unsaved: (.*)/)?.[1]?.trim() ?? "not named"}): the ${files.length} changed file(s) as they were then are kept in ${to}.`;
-  } catch (e) { fail(`Studio Pro saved something as it closed, and the changed files couldn't be copied to ${to} (${e.message.split("\n")[0]}), so nothing was reset`); }
+    if (files.length) copies = `${saved ? ` Studio Pro saved something as it closed (${saved}).` : ""} The ${files.length} changed file(s) as they were are kept in ${to}.`;
+  } catch (e) { fail(`${saved ? `Studio Pro saved something as it closed (${saved}), and the` : "the"} changed files couldn't be copied to ${to} (${e.message.split("\n")[0]}), so nothing was reset`); }
 }
 
 // 3. back to the restore point: tracked files reset, untracked ones removed (ignored ones, such as dev add-ons, stay)

@@ -28,9 +28,12 @@ const git = (...a) => execFileSync("git", ["-C", cfg.checkout, ...a], { encoding
 const mpr = fs.readdirSync(cfg.checkout).find((f) => f.endsWith(".mpr"));
 const stamp = () => new Date().toISOString();
 const log = (msg) => { const line = `${stamp()} ${msg}`; fs.appendFileSync(path.join(state, "merges.log"), line + "\n"); console.log(line); };
+// what clears a step Studio Pro stopped to ask about unsaved changes (ui.ps1 Get-QuestionRefusal), as vc.mjs gives it; else "".
+// Not while that window is still open: what it said then is to press Cancel there, and a save would find the window in its way (lib/vc-connection.mjs)
+const saveFirst = (said) => (/\bUNSAVED:/.test(said) && !/ still open /.test(said) ? `. Save the app first: powershell -NoProfile -File "${path.join(here, "save-app.ps1")}" -Mpr "${cfg.mpr}" -ForCommit` : "");
 function sp(step, ...args) {
   const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "sp-merge.ps1"), "-Step", step, "-App", cfg.app, ...args], { encoding: "utf8" });
-  if (r.status !== 0) throw new Error(`Studio Pro ${step}: ${(r.stderr || r.stdout).trim().split("\n")[0]}`);
+  if (r.status !== 0) { const said = (r.stderr || r.stdout).trim().split("\n")[0].trim(); throw new Error(`Studio Pro ${step}: ${said}${saveFirst(said)}`); }
   return r.stdout.trim().split("\n").pop();
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
