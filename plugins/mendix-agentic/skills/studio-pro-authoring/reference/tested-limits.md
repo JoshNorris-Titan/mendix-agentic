@@ -34,7 +34,7 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   route committed and pushed through the connection on all six: 11.17.0 (SPB-069, SPB-153), 11.17.1 (SPB-261, `version-runs/11.17.1-direct.md`), 11.18.0 (SPB-258), and on
   2026-12-25 11.15.0, 11.16.0 and 11.16.1 (`sharing/direct`, from a copy whose table allows it, with the 4 Sign In boxes declined). It is used on the three marked "yes".
   On the other three the suite keeps Studio Pro's Commit window: there it answers No when Studio Pro asks whether to commit an app with errors (seen on 11.15), and
-  whether a commit over the connection goes through over errors isn't known, on 11.17.0 to 11.18.0 either (SPB-300). On 11.15.0 two earlier tries also ran
+  whether a commit over the connection goes through over errors is known on 11.18.0 only: it did, with a CE0098 in the app (SPB-300). On 11.15.0 two earlier tries also ran
   past the connection's 30 s limit behind a Sign In box nobody had answered (SPB-069).
 - **Side by side** was shown in two ways. 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049): either app closed, and the port setting changed
   under a running Studio Pro. On all 16 (2026-12-25): the suite's own launcher opened a second test app, and refused a third that names the first's port, with both
@@ -462,7 +462,7 @@ value was entered for `Core.CONST_TestAccountPassword` and Studio Pro closed and
 present and the second as missing: the same. (Studio Pro's first `check-errors` right after a reopen can answer "No
 problems found" before its checker has run; ask again.) Where Studio Pro's commit is known to refuse over errors (its Commit window on 11.12 and 11.15: `vc.mjs` commit and pull,
 `commit.mjs --via studio-pro`), the suite refuses on it before anything is done. **Not proven, so notes only:** whether
-11.17's commit over the connection (`vc_commit`, SPB-124) refuses an app with errors (the 11.17 guard and the scripts'
+11.17's commit over the connection (`vc_commit`, SPB-124) refuses an app with errors (11.18.0's doesn't, SPB-300; the 11.17 guard and the scripts'
 connection commits name the constants as notes and go ahead); which configuration Studio Pro uses with none recorded
 in an app with more than one; and whether Studio Pro reads a value stored only under another spelling of the path. When
 the spelling Studio Pro has open is known and has an entry, only that entry is judged; a value only under another

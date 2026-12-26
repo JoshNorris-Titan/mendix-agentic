@@ -2,7 +2,9 @@
 
 ## 3.1.2 (2026-12-25)
 
-**What a project must do:** nothing. It needs no newer suite than before (`^3.5.0`).
+**What a project must do:** nothing by hand. **Needs mendix-agentic 3.6.0** (the dependency is now `^3.6.0`), which the upgrade brings.
+
+**Changed (SPB-303):** when setup has to restart Studio Pro, its save question is answered Save, and one that still answers is left open and named. A restart takes up to about 48 minutes at worst (52 with the model service).
 
 **Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
 

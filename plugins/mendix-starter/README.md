@@ -2,7 +2,7 @@
 
 Creates a new Mendix app already set up on the **mendix-agentic** suite, unattended from one kickoff
 line, and adds features to it afterwards. Turning it on turns the suite on too: it declares
-`mendix-agentic` 1.x as a dependency.
+`mendix-agentic` 3.6.0 or newer 3.x as a dependency.
 
 ## What it does
 

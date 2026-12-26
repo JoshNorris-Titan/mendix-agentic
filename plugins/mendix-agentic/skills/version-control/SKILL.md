@@ -147,8 +147,9 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   local commit a pull makes first (the pull then doesn't run). Fix the errors (`check-all.mjs`, `mx check`),
   then run the step again; his ask is given back. If the refusal says the Warning is still open, wasn't
   answered, or the step didn't finish, his ask stays spent: Josh answers it No in Studio Pro and checks
-  `git log`. **Unproven on 11.17.0, 11.17.1 and 11.18.0**, where the commit goes through Studio Pro's connection (`vc_commit`) and no
-  window: whether that commits over errors hasn't been checked. Errors Studio Pro counts that `mx check`
+  `git log`. **On 11.17.0, 11.17.1 and 11.18.0** the commit goes through Studio Pro's connection (`vc_commit`) and no
+  window, and nothing stops it over errors: on 11.18.0 one went through with an error in the app (SPB-300; not tried on
+  the other two). Check the app for errors first. Errors Studio Pro counts that `mx check`
   doesn't include private constant values with nothing entered (a copy, a new machine): the next point.
 - **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the
   active run configuration whose value this machine doesn't have (none stored, or stored by another machine or
