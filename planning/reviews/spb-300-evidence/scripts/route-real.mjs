@@ -21,7 +21,8 @@ await run(file, async (s, w) => {
       s.log(`  HEAD ${s.git("log", "-1", "--format=%h %s")}; on the bare remote: ${remote() === s.git("rev-parse", "HEAD")}`);
     }
     // an error: a microflow's end that returns a variable that isn't there
-    let u, end; for (const f of flows) { u = await s.model.get(f.$ID); end = u.objectCollection.objects.find((o) => o.$Type === "Microflows$EndEvent" && o.returnValue); if (end) break; }
+    let u, end; for (const f of await s.model.list(T)) { u = await s.model.get(f.$ID); end = u.objectCollection?.objects.find((o) => o.$Type === "Microflows$EndEvent" && o.returnValue); if (end) break; }
+    if (!end) throw new Error("no microflow with a return value");
     const set = (value) => s.model.ops(u.$ID, [{ type: "setProperty", unitId: u.$ID, targetId: end.$ID, propertyName: "returnValue", value }]), before = s.git("rev-parse", "HEAD");
     try { await set("$NoSuchVariable"); await wait(10); s.log(`with an error in ${u.name}:`); await step("vc_commit", { message: "SPB-300: over an error" }); s.log(`  HEAD moved: ${s.git("rev-parse", "HEAD") !== before}`); }
     finally { await set(end.returnValue); await wait(10); }

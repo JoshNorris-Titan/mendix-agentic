@@ -26,3 +26,6 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
   Tickets to file: debugger error box makes run-app stop report failure and blocks close-app (11.12.9, once); session-starts/ and session-set-aside/ are never cleaned up.
 - **314/307 review, round 1:** 1 high (a staged edit is thrown away by the put-back), 2 medium (an edit during a start, and a regeneration a committed model change needs, are put back), 3 low. 307 criterion 3 not met. Back with
   the same agent; probes in scratchpad `review-314/`, rerun them before merging.
+- **314/307 round 1 fixed** (1e63c952): files are put back only when nothing is staged and the change is one Studio Pro is known to make (generated-text.mjs; all 50 files on all 16 versions fit). Live pass on 11.12.9. Second
+  fresh review running. Fragment, replacing the first: `start.mjs`/`merge.mjs` no longer stop on action files that starting the app in your own session rewrote; they put them back and keep copies, only then; any other change
+  still stops them; if merge.mjs put files back its last message says to close and reopen Studio Pro; an action file rewritten for a model change committed on its own is now part of the ticket's commit. Projects: nothing.

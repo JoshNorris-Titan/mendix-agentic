@@ -1,0 +1,157 @@
+23:06:53 Studio Pro 11.18.0: opened in 52 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+23:06:56 ## commit over the connection (vc.mjs), the suite's own decliner
+23:07:36    exit 0: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.18.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.18.0
+Branch now: main
+Commit message: Sign In box
+Here: HEAD went from 34447e3075 to d9e8049269; this run's commit: d9e8049269; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed d9e8049269 on main; pushed; main at d9e8049269; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+23:07:36    server has it: true
+23:07:36    40 s; windows:
+17:06:54.3 []
+17:07:21.6 [Prepare commit]
+17:07:23.0 [Sign In + Prepare commit]
+17:07:23.6 [Prepare commit]
+17:07:24.1 []
+17:07:24.3 [Commit]
+17:07:25.1 [Sign In + Commit]
+17:07:25.3 [Commit]
+17:07:28.8 []
+17:07:30.9 [Push changes]
+17:07:31.7 [Sign In + Push changes]
+17:07:32.2 [Push changes]
+17:07:32.8 [Sign In + Push changes]
+17:07:33.0 [Push changes]
+17:07:33.6 []
+
+23:07:39 ## Claude's own vc_commit and vc_push through the hooks
+23:08:06 -- sharing/route: ok the guard let both through; Committed successfully.; Push succeeded.; 44bc5e4985 is on the server with Studio Pro's note
+23:08:06    27 s; windows:
+17:07:37.9 []
+17:07:40.3 [Progress]
+17:07:40.5 []
+17:07:52.9 [Prepare commit]
+17:07:53.9 [Sign In + Prepare commit]
+17:07:54.7 [Prepare commit]
+17:07:55.2 []
+17:07:55.4 [Commit]
+17:07:56.1 [Sign In + Commit]
+17:07:56.3 [Commit]
+17:07:59.5 []
+17:08:02.8 [Push changes]
+17:08:03.7 [Sign In + Push changes]
+17:08:04.1 [Push changes]
+17:08:04.8 [Sign In + Push changes]
+17:08:05.0 [Push changes]
+17:08:05.8 []
+
+23:08:09 ## commit over the connection (vc.mjs), the suite's own decliner
+23:09:01    exit 0: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.18.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.18.0
+Branch now: main
+Commit message: Sign In box
+Here: HEAD went from 44bc5e4985 to 97a1c6eb65; this run's commit: 97a1c6eb65; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed 97a1c6eb65 on main; pushed; main at 97a1c6eb65; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+23:09:01    server has it: true
+23:09:01    52 s; windows:
+17:08:08.0 []
+17:08:37.2 [Prepare commit]
+17:08:39.0 [Sign In + Prepare commit]
+17:08:39.9 [Prepare commit]
+17:08:41.2 []
+17:08:41.4 [Commit]
+17:08:43.2 [Sign In + Commit]
+17:08:43.4 [Commit]
+17:08:48.9 []
+17:08:52.1 [Push changes]
+17:08:53.0 [Sign In + Push changes]
+17:08:54.1 [Push changes]
+17:08:55.2 [Sign In + Push changes]
+17:08:55.3 [Push changes]
+17:08:56.6 []
+
+23:09:04 ## Claude's own vc_commit and vc_push through the hooks
+23:09:43 -- sharing/route: ok the guard let both through; Committed successfully.; Push succeeded.; 51bd7892b1 is on the server with Studio Pro's note
+23:09:43    39 s; windows:
+17:09:03.0 []
+17:09:20.3 [Prepare commit]
+17:09:22.1 [Sign In + Prepare commit]
+17:09:23.0 [Prepare commit]
+17:09:24.0 [Commit]
+17:09:25.5 [Sign In + Commit]
+17:09:25.8 [Commit]
+17:09:31.0 []
+17:09:36.7 [Push changes]
+17:09:38.2 [Sign In + Push changes]
+17:09:39.0 [Push changes]
+17:09:40.0 [Sign In + Push changes]
+17:09:40.1 [Push changes]
+17:09:41.3 []
+
+23:09:46 ## commit over the connection (vc.mjs), the suite's own decliner
+23:10:36    exit 0: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.18.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.18.0
+Branch now: main
+Commit message: Sign In box
+Here: HEAD went from 51bd7892b1 to 254e5c0769; this run's commit: 254e5c0769; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed 254e5c0769 on main; pushed; main at 254e5c0769; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+23:10:36    server has it: true
+23:10:36    50 s; windows:
+17:09:44.6 []
+17:10:14.1 [Prepare commit]
+17:10:15.6 [Sign In + Prepare commit]
+17:10:16.4 [Prepare commit]
+17:10:17.2 []
+17:10:17.4 [Commit]
+17:10:18.9 [Sign In + Commit]
+17:10:19.1 [Commit]
+17:10:23.8 []
+17:10:27.3 [Push changes]
+17:10:28.4 [Sign In + Push changes]
+17:10:29.2 [Push changes]
+17:10:30.1 [Sign In + Push changes]
+17:10:30.2 [Push changes]
+17:10:31.6 []
+
+23:10:39 ## Claude's own vc_commit and vc_push through the hooks
+23:11:21 -- sharing/route: ok the guard let both through; Committed successfully.; Push succeeded.; 00e13acb0b is on the server with Studio Pro's note
+23:11:21    42 s; windows:
+17:10:37.4 []
+17:10:39.8 [Progress]
+17:10:39.9 []
+17:10:57.3 [Prepare commit]
+17:10:58.8 [Sign In + Prepare commit]
+17:10:59.8 [Prepare commit]
+17:11:00.7 []
+17:11:00.9 [Commit]
+17:11:02.1 [Sign In + Commit]
+17:11:02.4 [Commit]
+17:11:07.6 []
+17:11:14.1 [Push changes]
+17:11:15.6 [Sign In + Push changes]
+17:11:16.6 [Push changes]
+17:11:17.5 [Sign In + Push changes]
+17:11:17.6 [Push changes]
+17:11:18.8 []
+
+23:11:31 closed: closing: throwaway-11.18.0, Studio Pro pid 21708 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 21708); lock present: False
+23:11:37 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

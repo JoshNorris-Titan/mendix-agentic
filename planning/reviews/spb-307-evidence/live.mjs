@@ -26,7 +26,9 @@ try {
   app("start"); app("stop"); assert.equal(source(), n, "and the app still starts in that Studio Pro");
   say("==== Studio Pro closed: a person's edit in one of them stops start.mjs --branch; without it, they are put back");
   s.close(); const f = path.join(s.dir, WAIT), was = fs.readFileSync(f, "utf8"); fs.writeFileSync(f, was.replace("if (delay == null) {", "if (delay == null || Number(delay) < 0) { // a person's")); assert.notEqual(fs.readFileSync(f, "utf8"), was);
-  r = run("start.mjs", ["SPB307-B", "--branch"]); assert.equal(r.status, 1); assert.match(r.out, /1 are action files that may be somebody's edit/); assert.match(fs.readFileSync(f, "utf8"), /a person's/); assert.equal(source(), n); fs.writeFileSync(f, was);
+  r = run("start.mjs", ["SPB307-B", "--branch"]); assert.equal(r.status, 1); assert.match(r.out, /1 are action files that may be somebody's edit/); assert.match(fs.readFileSync(f, "utf8"), /a person's/); assert.equal(source(), n);
+  s.git("add", WAIT); fs.writeFileSync(f, was); const staged = s.git("diff", "--cached"); assert.match(staged, /a person's/);
+  r = run("start.mjs", ["SPB307-B", "--branch"]); assert.equal(r.status, 1); assert.equal(s.git("diff", "--cached"), staged, "a staged edit stays staged"); assert.equal(source(), n); s.git("restore", "--staged", WAIT); assert.equal(fs.readFileSync(f, "utf8"), was);
   r = run("start.mjs", ["SPB307-B", "--branch"]); assert.equal(r.status, 0); assert.ok(r.out.includes(`put back ${n} generated file(s)`)); assert.equal(changed().length, 0); assert.equal(s.git("symbolic-ref", "--short", "HEAD"), "ticket/SPB307-B");
   say(`copies kept: ${fs.readdirSync(path.join(state, "session-set-aside"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).length}`);
   say("==== merge.mjs, on main, after a start in a person's session");
@@ -35,7 +37,7 @@ try {
   fs.writeFileSync(path.join(state, "tickets", "SPB307-B-gates.json"), JSON.stringify({ version: 3, "code-reviewer": "green", "qa-tester": "green" }));
   await reopen(); app("start"); app("stop"); say(`${source()} source files rewritten; all changes: ${changed().length}`); assert.equal(source(), n);
   const dir = path.join(s.vcSuite(), "skills/autonomous/scripts"), done = s.watch(); try { r = run("merge.mjs", ["SPB307-B"], dir); } finally { say(`sign-in boxes declined by the watcher: ${done()}`); }
-  say(`left in the checkout: ${changed().join(", ") || "nothing"}; main: ${s.git("log", "-1", "--format=%h %s (parents %p)", "main")}`); assert.ok(r.out.includes(`put back ${n} generated file(s)`)); assert.equal(r.status, 0);
+  say(`left in the checkout: ${changed().join(", ") || "nothing"}; main: ${s.git("log", "-1", "--format=%h %s (parents %p)", "main")}`); assert.ok(r.out.includes(`put back ${n} generated file(s)`)); assert.equal(r.status, 0); assert.match(r.out, /MERGED into main.*close it and open it again before the app is started/);
   s.close(); await reopen(); app("start"); say(`after the merge, in a new Studio Pro: ${source()} source files rewritten`); app("stop"); say(`PASS ${v}`);
 } catch (e) { bad = 1; say(`STOPPED ${e.stack}`); }
 finally {

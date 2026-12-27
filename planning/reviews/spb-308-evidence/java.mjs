@@ -15,7 +15,10 @@ export default async ({ s, w, say, step, V }) => {
     const tp = n === "JA_GetObjectKey";
     if (w.script) {
       await step(`create ${n}`, () => w.lisp(`(create ${T} Core "${folder}" (JavaAction "${n}" :returnName "Result" :returnType (:type "${ret}")${tp ? ' :typeParameters ("RecordType")' : ""} :documentation "Starter step"))`).then((r) => r.join(" ")));
-      if (tp) await step("its parameter", async () => { const t = (await w.lisp(`(read (${T} Core.${n} :depth 3))`))[0]; say(`READ ${t}`); const act = t.match(/\(id "(\w+)"\)/)[1], p = t.match(/TypeParameter \(id "(\w+)"\)/)?.[1]; return (await w.lisp(`(update ${T} Core.${n} (insert (into (id "${act}") actionParameters) (JavaActionParameter "Record" (:type "Object" :typeParameterId "${p}"))))`)).join(" "); });
+      if (tp) {
+        const t = (await w.lisp(`(read (${T} Core.${n} :depth 3))`))[0], act = t.match(/\(id "(\w+)"\)/)[1], p = t.match(/TypeParameter \(id "(\w+)"\)/)?.[1], guid = (await w.unit(T, `Core.${n}`)).actionTypeParameters[0].$ID;
+        for (const [how, ref] of [["(id …) of the read", `(id "${p}")`], ["its full id as text", `"${guid}"`]]) if (await step(`its parameter, by ${how}`, async () => { const r = (await w.lisp(`(update ${T} Core.${n} (insert (into (id "${act}") actionParameters) (JavaActionParameter "Record" (:type "Object" :typeParameterId ${ref}))))`)).join(" "); if (/\(?error/i.test(r)) throw new Error(r.slice(0, 500)); return r; })) break;
+      }
     } else {
       await step(`create ${n}`, () => s.call("ped_create_document", { documents: [{ documentType: T, moduleName: "Core", documentName: n, folderPath: folder, documentContent: { $Type: T, name: n, returnName: "Result", returnType: { type: ret }, documentation: "Starter step", ...(tp ? { typeParameters: ["RecordType"] } : {}) } }] }));
       if (tp) {
@@ -43,11 +46,11 @@ export default async ({ s, w, say, step, V }) => {
   await compile("put right");
   // a flow that calls all three and logs what they gave, as the app's start-up flow
   const form = fact(V, "returnType") === null ? V : "11.15.0", spec = { name: "ASU_Proof", module: "Core", folder: "", documentation: "proof", params: [], returnType: "Boolean", returnValue: "true", steps: [
-    { kind: "create", entity: "MyFirstModule.Order", out: "Rec", commit: "No", items: {} }, { kind: "log", level: "Info", node: "'SPB308'", text: "url={1} key={2} registered={3}", args: ["'a'", "'b'", "'c'"] }] };
+    { kind: "create", entity: "MyFirstModule.Order", out: "Rec", commit: "No", items: {} }, ...(w.script ? ["1", "2", "3"].map((x) => ({ kind: "log", level: "Info", node: "'x'", text: `placeholder ${x}`, args: [] })) : []), { kind: "log", level: "Info", node: "'SPB308'", text: "url={1} key={2} registered={3}", args: ["'a'", "'b'", "'c'"] }] };
   await step("the flow", async () => { await w.microflow(spec, form); return "built"; });
   const mk = (n, out, maps) => ({ n, out, maps }), calls = [mk("JA_GetApplicationRootUrl", "Url", []), mk("JA_GetObjectKey", "Key", [["RecordType", "entity", "MyFirstModule.Order"], ["Record", "value", "$Rec"]]), mk("JA_TestProof_Register", "Registered", [])];
   await step("the three calls, over the connection", () => connectionCalls({ s, w, say, calls }));
-  await step("the log line's arguments", async () => { const u = await w.unit("Microflows$Microflow", "Core.ASU_Proof"), log = u.objectCollection.objects.find((o) => /LogMessage/.test(o.action?.$Type ?? "")); const ps = log.action.messageTemplate.arguments ?? log.action.messageTemplate.parameters; await s.model.ops(u.$ID, ps.map((p, i) => ({ type: "setProperty", unitId: u.$ID, targetId: p.$ID, propertyName: "expression", value: ["$Url", "$Key", "toString($Registered)"][i] }))); return "set"; });
+  await step("the log line's arguments", async () => { const u = await w.unit("Microflows$Microflow", "Core.ASU_Proof"), log = u.objectCollection.objects.findLast((o) => /LogMessage/.test(o.action?.$Type ?? "")); const ps = log.action.messageTemplate.arguments ?? log.action.messageTemplate.parameters; await s.model.ops(u.$ID, ps.map((p, i) => ({ type: "setProperty", unitId: u.$ID, targetId: p.$ID, propertyName: "expression", value: ["$Url", "$Key", "toString($Registered)"][i] }))); return "set"; });
   await step("checks", async () => { await s.settle(w); const x = s.mxCheck(); return `${x.summary} ${x.errors.join("; ")}`; });
   const st = await s.model.get((await s.model.list("Settings$ProjectSettings"))[0].$ID), rt = st.settingsParts.find((x) => x.$Type === "Settings$RuntimeSettings");
   await step("start-up flow", () => s.model.ops(st.$ID, [{ type: "setProperty", unitId: st.$ID, targetId: rt.$ID, propertyName: "afterStartupMicroflow", value: "Core.ASU_Proof" }]).then(() => "Core.ASU_Proof")); await wait(5);
@@ -60,13 +63,10 @@ export default async ({ s, w, say, step, V }) => {
 async function connectionCalls({ s, w, say, calls }) {
   const F = "Core.ASU_Proof", MF = "Microflows$Microflow", said = [];
   if (w.script) {
-    for (const c of calls) {
-      const t = (await w.lisp(`(read (${MF} ${F} :depth 3))`))[0], u = await w.unit(MF, F), before = c === calls[0] ? null : null;
-      const maps = c.maps.map(([p, k, v]) => `(JavaActionParameterMapping "Core.${c.n}.${p}" ${k === "entity" ? `(EntityTypeCodeActionParameterValue "${v}")` : `(BasicCodeActionParameterValue "${v}")`})`).join(" ");
-      if (c === calls[0]) say(`FLOW ${t.slice(0, 2500)}`);
-      const flow = t.match(/\(SequenceFlow \(id "(\w+)"\)/g)?.map((x) => x.match(/"(\w+)"/)[1]), root = t.match(/\(id "(\w+)"\)/)[1], act = `(ActionActivity (JavaActionCallAction :javaAction "Core.${c.n}" :outputVariableName "${c.out}" :parameterMappings (${maps})))`;
-      said.push(await insertBeforeLog({ s, w, F, act, root, flow, t }));
-    }
+    const t = (await w.lisp(`(read (${MF} ${F} :depth 3))`))[0], ids = [...t.matchAll(/\(ActionActivity \(id "(\w+)"\)/g)].map((m) => m[1]); say(`FLOW ${t.slice(0, 1200)}`);
+    const act = (c) => `(JavaActionCallAction :javaAction "Core.${c.n}" :outputVariableName "${c.out}" :parameterMappings (${c.maps.map(([p, k, v]) => `(JavaActionParameterMapping "Core.${c.n}.${p}" (${k === "entity" ? "EntityTypeCodeActionParameterValue" : "BasicCodeActionParameterValue"} "${v}"))`).join(" ")}))`;
+    const script = `(update ${MF} ${F} ${calls.map((c, i) => `(set (id "${ids[i + 1]}") :action ${act(c)})`).join(" ")})`; say(`SCRIPT ${script}`);
+    const r = (await w.lisp(script)).join(" "); if (/\(error/.test(r)) throw new Error(r.slice(0, 700)); said.push(r);
     return said.join(" | ");
   }
   for (const c of calls) {
@@ -81,12 +81,4 @@ async function connectionCalls({ s, w, say, calls }) {
     say(`   ${c.n}: ${slim((await w.unit(MF, F)).objectCollection.objects[at].action)}`);
   }
   return said.join(" | ").slice(0, 1200);
-}
-// script form: the new step goes between the step before the log line and the log line
-async function insertBeforeLog({ s, w, F, act, root }) {
-  const u = await w.unit("Microflows$Microflow", F), hex = (g) => g; void hex;
-  const r = (await w.lisp(`(read (Microflows$Microflow ${F} :depth 4))`))[0];
-  const log = r.match(/\(ActionActivity \(id "(\w+)"\)(?:(?!\(ActionActivity).)*?LogMessageAction/s)?.[1], fl = [...r.matchAll(/\(SequenceFlow \(id "(\w+)"\)[^()]*(?:\(id "(\w+)"\))[^()]*(?:\(id "(\w+)"\))/g)].map((m) => [m[1], m[2], m[3]]), mine = fl.find((x) => x[2] === log);
-  if (!log || !mine) throw new Error(`the read isn't in the shape expected: ${r.slice(0, 1800)}`);
-  return (await w.lisp(`(let ((a ${act})) (update Microflows$Microflow ${F} (insert (into (id "${root}") objects) a) (delete (id "${mine[0]}")) (insert (into (id "${root}") flows) (SequenceFlow (id "${mine[1]}") (id a))) (insert (into (id "${root}") flows) (SequenceFlow (id a) (id "${log}")))))`)).join(" ");
 }

@@ -1,19 +1,117 @@
-21:24:06 Studio Pro 11.12.6: opened in 76 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
-21:24:06 -- schema of a page's title and a text: ok {"schemas":[{"elementType":"Texts$Text","schema":{"description":"Describes text that is translatable, however we will use only english -- this means translations array will have only one element with languageCode 'en' and text set to the actual text.","type":"$constructor","elementType":"Texts$Text","properties":{"text":{"type":"string","description":"Text content"},"languageCode":{"type":"string","description":"Whenever possible, AVOID SETTING this property as it defaults to 'en_US'."}}}},{"elementType":"Pages$ClientTemplate","schema":{"type":"$constructor","elementType":"Pages$ClientTemplate","properties":{"text":{"type":"string"},"languageCode":{"type":"string"}}}}]}
-21:24:07 THE PROBE STOPPED: Error: ped_read_document: MCP error -32602: Input validation error: Invalid arguments for tool ped_read_document: [
-  {
-    "code": "unrecognized_keys",
-    "keys": [
-      "depth"
-    ],
-    "path": [],
-    "message": "Unrecognized key: \"depth\""
-  }
-]
-    at Session.call (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-308-version-questions/planning/tools/prove-version/session.mjs:348:110)
-    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
-    at async Module.default (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-308-evidence/pageset.mjs:12:27)
-    at async file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-308-evidence/lib.mjs:15:92
-21:24:33 closed: closing: throwaway-11.12.6, Studio Pro pid 8740 [Throwaway (Main line ('main'), private server, Git)]
-closed: throwaway-11.12.6 (Studio Pro pid 8740); lock present: False
-21:24:35 checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite
+22:56:00 Studio Pro 11.12.6: opened in 46 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+22:56:00 -- schema of a page and its texts: ok {"schemas":[{"elementType":"Pages$Page","schema":{"type":"$constructor","elementType":"Pages$Page","properties":{"name":{"type":"string"},"layout":{"type":"string"}}}},{"elementType":"Texts$Text","schema":{"description":"Describes text that is translatable, however we will use only english -- this means translations array will have only one element with languageCode 'en' and text set to the actual text.","type":"$constructor","elementType":"Texts$Text","properties":{"text":{"type":"string","description":"Text content"},"languageCode":{"type":"string","description":"Whenever possible, AVOID SETTING this property as it defaults to 'en_US'."}}}},{"elementType":"Pages$ClientTemplate","schema":{"type":"$constructor","elementType":"Pages$ClientTemplate","properties":{"text":{"type":"string"},"languageCode":{"type":"string"}}}},{"elementType":"Pages$DynamicText","schema":{"type":"$constructor","elementType":"Pages$DynamicText","properties":{"name":{"type":"string"},"content":{"type":"string"},"renderMode":{"type":"anyOfValues","values":["Text","Paragraph","H1","H2","H3","H4","H5","H6"]}}}}]}
+22:56:01 -- read: ok {"folderPath":"","results":[{"path":"/","result":{"$Type":"Pages$Page","name":"Order_Page","documentation":"","excluded":false,"canvasWidth":1200,"canvasHeight":600,"parameters":[],"layoutCall":{"$Type":"Pages$LayoutCall"},"title":{"$Type":"Texts$Text"},"appearance":{"$Type":"Pages$Appearance"},"allowedRoles":["MyFirstModule.Manager"],"popupCloseAction":"","popupWidth":0,"popupHeight":0,"popupResizable":true,"markAsUsed":false,"url":"","autofocus":"DesktopOnly","variables":[]}}]}
+22:56:01 -- read a widget: ok {"folderPath":"","results":[{"path":"/layoutCall/arguments/0/widgets/0","result":{"$Type":"Pages$LayoutGrid","name":"layoutGrid3","appearance":{"$Type":"Pages$Appearance"},"tabIndex":0,"conditionalVisibilitySettings":null,"width":"FixedWidth","rows":[{"$Type":"Pages$LayoutGridRow"},{"$Type":"Pages$LayoutGridRow"},{"$Type":"Pages$LayoutGridRow"},{"$Type":"Pages$LayoutGridRow"}]}}]}
+22:56:01 WIDGETS Pages$Page Order_Page  ; Pages$LayoutGrid layoutGrid3 /layoutCall/arguments/0/widgets/0 ; Pages$DynamicText text1 /layoutCall/arguments/0/widgets/0/rows/0/columns/0/widgets/0 ; Pages$LayoutGrid layoutGrid1 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0 ; CustomWidgets$CustomWidget image8 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text23 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text3 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/1/columns/0/widgets/0 ; Pages$DynamicText text21 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/2/columns/0/widgets/0 ; CustomWidgets$CustomWidget image7 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/2/columns/0/widgets/1 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/2/columns/0/widgets/1/type ; Pages$DynamicText text22 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/2/columns/0/widgets/2 ; Pages$ActionButton actionButton4 /layoutCall/arguments/0/widgets/0/rows/1/columns/0/widgets/0/rows/2/columns/0/widgets/3 ; Pages$LayoutGrid layoutGrid5 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0 ; CustomWidgets$CustomWidget image13 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text31 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text5 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/1/columns/0/widgets/0 ; Pages$DynamicText text2 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/1/columns/0/widgets/1 ; Pages$DynamicText text32 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/0/widgets/0 ; CustomWidgets$CustomWidget image14 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/0/widgets/1 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/0/widgets/1/type ; Pages$DynamicText text33 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/0/widgets/2 ; Pages$ActionButton actionButton8 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/0/widgets/3 ; Pages$DynamicText text34 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/1/widgets/0 ; CustomWidgets$CustomWidget image15 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/1/widgets/1 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/1/widgets/1/type ; Pages$DynamicText text35 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/1/widgets/2 ; Pages$ActionButton actionButton9 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/1/widgets/3 ; Pages$DynamicText text36 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/2/widgets/0 ; CustomWidgets$CustomWidget image16 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/2/widgets/1 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/2/widgets/1/type ; Pages$DynamicText text37 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/2/widgets/2 ; Pages$ActionButton actionButton10 /layoutCall/arguments/0/widgets/0/rows/2/columns/0/widgets/0/rows/2/columns/2/widgets/3 ; Pages$LayoutGrid layoutGrid2 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0 ; CustomWidgets$CustomWidget image9 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text24 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text4 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/1/columns/0/widgets/0 ; Pages$LayoutGrid layoutGrid4 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/0 ; CustomWidgets$CustomWidget image20 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text45 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text46 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/1 ; Pages$ActionButton actionButton13 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/0/widgets/2 ; Pages$LayoutGrid layoutGrid6 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/0 ; CustomWidgets$CustomWidget image11 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text47 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text28 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/1 ; Pages$ActionButton actionButton6 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/1/widgets/2 ; Pages$LayoutGrid layoutGrid7 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/0 ; CustomWidgets$CustomWidget image18 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/0/rows/0/columns/0/widgets/0 ; CustomWidgets$CustomWidgetType Image /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/0/rows/0/columns/0/widgets/0/type ; Pages$DynamicText text48 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/0/rows/0/columns/1/widgets/0 ; Pages$DynamicText text30 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/1 ; Pages$ActionButton actionButton11 /layoutCall/arguments/0/widgets/0/rows/3/columns/0/widgets/0/rows/2/columns/2/widgets/2
+22:56:04 -- title, a text: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/title': Validation errors in form {path: message}: {"":"Expected an object, got string"}. Set operations require the value to conform to the $constructor schema if available, otherwise the full $element schema.
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+22:56:07    0 value(s) differ: 
+22:56:08 -- title, with text: FAIL ped_update_document: ERROR: Updating document failed with the following message: No unit specified in operations.
+Details: {
+  "errors": [
+    {
+      "code": "UNIT_MULTIPLE_UNITS",
+      "message": "Operations target 0 different units, expected all operations to target a single unit",
+      "context": {
+        "additionalInfo": {
+          "unitCount": 0
+        }
+      }
+    }
+  ],
+  "summary": "No unit specified in operations"
+}
+22:56:10    0 value(s) differ: 
+22:56:10 -- title, with translations: FAIL ped_update_document: ERROR: Updating document failed with the following message: No unit specified in operations.
+Details: {
+  "errors": [
+    {
+      "code": "UNIT_MULTIPLE_UNITS",
+      "message": "Operations target 0 different units, expected all operations to target a single unit",
+      "context": {
+        "additionalInfo": {
+          "unitCount": 0
+        }
+      }
+    }
+  ],
+  "summary": "No unit specified in operations"
+}
+22:56:13    0 value(s) differ: 
+22:56:15 -- popupWidth: ok SUCCESS: All operations have been performed successfully.
+22:56:17    1 value(s) differ: /popupWidth: 0 -> 640
+22:56:19 -- popupResizable: ok SUCCESS: All operations have been performed successfully.
+22:56:21    1 value(s) differ: /popupResizable: true -> false
+22:56:22 -- documentation: ok SUCCESS: All operations have been performed successfully.
+22:56:25    1 value(s) differ: /documentation: "" -> "proof"
+22:56:26 -- url: ok SUCCESS: All operations have been performed successfully.
+22:56:28    1 value(s) differ: /url: "" -> "proof-order"
+22:56:29 -- a role added: ok SUCCESS: All operations have been performed successfully.
+22:56:31    1 value(s) differ: /allowedRoles/1: undefined -> "MyFirstModule.User"
+22:56:32 -- the page's class: ok SUCCESS: All operations have been performed successfully.
+22:56:34    1 value(s) differ: /appearance/class: "" -> "proof-page"
+22:56:34 widget used: Pages$LayoutGrid,layoutGrid3,/layoutCall/arguments/0/widgets/0
+22:56:36 -- a class on layoutGrid3: ok SUCCESS: All operations have been performed successfully.
+22:56:38    1 value(s) differ: /layoutCall/arguments/0/widgets/0/appearance/class: "" -> "proof-widget"
+22:56:38 -- a text added beside it: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/layoutCall/arguments/0/widgets': Validation errors in form {path: message}: {"/content":"Expected string, got object"}
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+22:56:40    0 value(s) differ: 
+22:56:40 -- pg_read_page afterwards: ok {"title":"Homepage","layout":"Atlas_Core.Atlas_TopBar","parameters":[],"variables":[],"widgets":[{"$Type":"Pages$Content","slot":"Main","widgets":[{"$Type":"Pages$LayoutGrid","appearance":{"$Type":"Pages$Appearance","class":"proof-widget","style":"","dynamicClasses":"","designProperties":{"option:Row gap":"Large"}},"rows":[{"$Type":"Pages$LayoutGridRow","columns":[{"$Type":"Pages$LayoutGridColumn","widgets":[{"$Type":"Pages$DynamicText","appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"ct:content":{"$Type":"Pages$ClientTemplate","t:template":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Tekst"},{"$Type":"Texts$Translation","languageCode":"en_US","text":"Welcome to your homepage"}]},"parameters":[],"t:fallback":{"$Type":"Texts$Text","translations":[]}},"name":"text1","tabIndex":0,"renderMode":"H1","nativeTextStyle":"Text"}],"appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"weight":-1,"tabletWeight":-1,"phoneWeight":-1,"previewWidth":-1,"verticalAlignment":"None"}],"appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"verticalAlignment":"None","horizontalAlignment":"None","spacingBetweenColumns":true},{"$Type":"Pages$LayoutGridRow","columns":[{"$Type":"Pages$LayoutGridColumn","widgets":[{"$Type":"Pages$LayoutGrid","appearance":{"$Type":"Pages$Appearance","class":
+22:56:41 page with a data grid: Administration.Account_Overview
+22:56:42 -- a copy of it in our own module: ok made
+22:56:47 widgets inside the grid: CustomWidgets$CustomWidget textFilter1, CustomWidgets$CustomWidget textFilter2, CustomWidgets$CustomWidget drop_downFilter1, CustomWidgets$CustomWidget dateFilter1, Pages$DynamicText text2, Pages$DynamicText text3, CustomWidgets$CustomWidget drop_downFilter2, CustomWidgets$CustomWidget drop_downFilter3, CustomWidgets$CustomWidget drop_downFilter4, Pages$ActionButton actionButton3, Pages$ActionButton actionButton4, Pages$ActionButton actionButton1, Pages$ActionButton actionButton2; styled: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:56:50 styled before: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:56:52 -- the grid page's documentation: ok SUCCESS: All operations have been performed successfully.
+22:56:54    1 value(s) differ: /documentation: "" -> "x"
+22:56:54 styled after ped_update_document on the page's own settings: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:56:55 -- the grid page's class: ok SUCCESS: All operations have been performed successfully.
+22:56:57    1 value(s) differ: /appearance/class: "page-tabs page-tabs-fullwidth" -> "x"
+22:56:57 styled after ped_update_document on its class: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:56:58 -- a text added to the grid page, outside the grid: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/layoutCall/arguments/0/widgets': Validation errors in form {path: message}: {"/content":"Expected string, got object"}
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+22:57:00    0 value(s) differ: 
+22:57:00 styled after ped_update_document added a widget: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:57:01 -- and removed: ok SUCCESS: All operations have been performed successfully.
+22:57:03    28692 value(s) differ: /layoutCall/arguments/0/widgets/0/$Type: "Pages$DivContainer" -> "Pages$LayoutGrid" ; /layoutCall/arguments/0/widgets/0/appearance/class: "pageheader pageheader-fullwidth " -> "" ; /layoutCall/arguments/0/widgets/0/widgets/0/$Type: "Pages$LayoutGrid" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/appearance/$Type: "Pages$Appearance" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/appearance/class: "" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/appearance/style: "" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/appearance/dynamicClasses: "" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/conditionalVisibilitySettings: null -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/$Type: "Pages$LayoutGridRow" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/$Type: "Pages$LayoutGridColumn" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/$Type: "Pages$DynamicText" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/appearance/$Type: "Pages$Appearance" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/appearance/class: "pageheader-title" -> undefined ; /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/appearance/style: "" -> undefined
+22:57:04 styled after it removed one: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:57:04 text2, in a column: /layoutCall/arguments/0/widgets/0/rows/0/columns/0/widgets/0/tabPages/0/widgets/0/object/properties/6/value/objects/4/properties/2/value/widgets/0
+22:57:04 -- Weight "Bold" on text2: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/layoutCall/arguments/0/widgets/0/rows/0/columns/0/widgets/0/tabPages/0/widgets/0/object/properties/6/value/objects/4/properties/2/value/widgets/0/appearance/designProperties': Validation errors in form {path: message}: {"/value":"Expected an object, got string"}
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+22:57:06    0 value(s) differ: 
+22:57:06 -- Weight {"$Type":"Pages$OptionDesignPropertyValue","option":"Bold"} on text2: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/layoutCall/arguments/0/widgets/0/rows/0/columns/0/widgets/0/tabPages/0/widgets/0/object/properties/6/value/objects/4/properties/2/value/widgets/0/appearance/designProperties': Validation errors in form {path: message}: {"/value/$Type":"Type Pages$OptionDesignPropertyValue is not a valid concrete subtype of Pages$AbstractDesignPropertyValue."}
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+22:57:09    0 value(s) differ: 
+22:57:10 -- text2's class: ok SUCCESS: All operations have been performed successfully.
+22:57:12    1 value(s) differ: /layoutCall/arguments/0/widgets/0/rows/0/columns/0/widgets/0/tabPages/0/widgets/0/object/properties/6/value/objects/4/properties/2/value/widgets/0/appearance/class: "badge label-success" -> "in-grid"
+22:57:12 styled now: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:57:13 -- the grid page's title: FAIL ped_update_document: ERROR: Updating document failed with the following message: No unit specified in operations.
+Details: {
+  "errors": [
+    {
+      "code": "UNIT_MULTIPLE_UNITS",
+      "message": "Operations target 0 different units, expected all operations to target a single unit",
+      "context": {
+        "additionalInfo": {
+          "unitCount": 0
+        }
+      }
+    }
+  ],
+  "summary": "No unit specified in operations"
+}
+22:57:15    0 value(s) differ: 
+22:57:15 styled after ped_update_document on its title: actionButton3: Size=Large ; actionButton4: Size=Large,Spacing=Pages$CompoundDesignPropertyValue ; actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:57:17 -- the same title by pg_patch_page: ok Page 'ZZ_Grid' patched successfully.
+22:57:19 styled after pg_patch_page: actionButton1: Spacing=Pages$CompoundDesignPropertyValue ; actionButton2: Spacing=Pages$CompoundDesignPropertyValue
+22:57:45 -- checks: ok suite's check: Module  (asked again)
+CLEAN      Page:MyFirstModule.Order_Page
+{"checked":2,"clean":2,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"MyFirstModule","status":"CLEAN","errors":0,"checkId":null},{"doc":"Page:MyFirstModule.Order_Page","status":"CLEAN","errors":0,"checkId":null}]} | The app contains: 0 errors. 
+22:57:46 -- on disk: ok M Throwaway.mpr ;  M mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit ;  M mprcontents/aa/3d/aa3db288-345f-46f4-9a2f-f380f4e8775c.mxunit ; ?? mprcontents/a3/
+22:57:52 closed: closing: throwaway-11.12.6, Studio Pro pid 15184 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.12.6 (Studio Pro pid 15184); lock present: False
+22:57:53 checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

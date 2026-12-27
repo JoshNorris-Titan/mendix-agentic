@@ -14,7 +14,7 @@ export default async ({ s, w, say, step, args, reopen, S }) => {
     const [what, n] = a.split(":");
     if (what === "stall") { s.vcSuite = stalled; for (const c of ["combine", "clash"]) await seen(`the rebase never begins, ${c}`, () => run([c])); s.vcSuite = suite; }
     if (what === "clash") for (let i = 1; i <= Number(n || 1); i++) await seen(`real run ${i}`, () => run(["combine", "clash"]));
-    if (what === "signin") { // the suite as it ships, with the proof's own watcher off
+    if (what === "signin") for (let i = 0; i < Number(n || 1); i++) { // the suite as it ships, with the proof's own watcher off
       const watch = s.watch; s.watch = () => () => 0;
       await seen("commit over the connection (vc.mjs), the suite's own decliner", async () => { await w.documentation(MF, F, `signin ${Date.now()}`); await pause(8); const r = vc(s, "commit", "Sign In box", { direct: true }); say(`   exit ${r.status}: ${r.out}`); say(`   server has it: ${onServer(s) === s.git("rev-parse", "HEAD")}`); });
       await seen("Claude's own vc_commit and vc_push through the hooks", async () => {

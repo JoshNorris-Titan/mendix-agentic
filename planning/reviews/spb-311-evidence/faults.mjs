@@ -15,6 +15,7 @@ const FAULTS = [
   ["step-limit-ignored", demo, `await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });`, `await el.waitFor({ state: "visible", timeout: 8000 });`, "screen-demo-live", "^helpers on a Mendix-like page"],
   ["title-card-delay-adds-up", demo, `sleepMs: Math.max(0, holdMs - late), shiftMs: Math.max(0, late - holdMs)`, `sleepMs: holdMs, shiftMs: 0`, "screen-demo-live", "title card stays its old length"],
   ["stop-is-slow", demo, `            stop(why);\n            reject(new Error(why));`, `            setTimeout(() => { stop(why); reject(new Error(why)); }, 30000);`, "screen-demo-live", "steps that run too long"],
+  ["cut-not-corrected", demo, `cutFrom = Math.max(0, fromClock - lag);`, `cutFrom = Math.max(0, fromClock);`, "screen-demo-live", "the cut video lines up"],
   // shows windows: through the queue
   ["dialogs-read-the-whole-tree", "skills/autonomous/scripts/ui.ps1", `$inner += @(Get-InnerWindows $d)`, `$inner += @(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Window) 'the whole tree')`, "nested-sign-in", "3000|elements|time"],
 ];

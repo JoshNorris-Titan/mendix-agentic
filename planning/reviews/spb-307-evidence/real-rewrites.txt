@@ -48,3 +48,7 @@ Checked with generated-text.mjs:
 11.14.0 50 of 50 known as only rewritten
 11.15.0 50 of 50 known as only rewritten
 11.16.0 50 of 50 known as only rewritten
+11.16.1 50 of 50 known as only rewritten
+11.17.0 50 of 50 known as only rewritten
+11.17.1 50 of 50 known as only rewritten
+11.18.0 50 of 50 known as only rewritten
