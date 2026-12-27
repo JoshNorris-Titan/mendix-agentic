@@ -138,6 +138,14 @@ const WARNINGS = {
 };
 export const warningsFor = (version) => { const r = release(version); return r && Object.hasOwn(WARNINGS, r) ? WARNINGS[r] : []; };
 
+// How long an app's paths may be on a version, on Windows: Mendix's 11.18.0 release notes. From there Studio Pro warns when
+// it opens a versioned app from a longer folder. The .mpr limit is what it allows a new app: the copies it keeps in
+// .mendix-cache have longer paths, and with one over the limit an app couldn't be opened or merged (SPB-310).
+export function pathLimits(version) {
+  const [major, minor] = (release(version) ?? "0.0.0").split(".").map(Number);
+  return major > 11 || (major === 11 && minor >= 18) ? { folder: 177, mpr: 210 } : { folder: 259, mpr: Infinity };
+}
+
 // "11.12.6", "11.12.6.12345" and "11.12.6+sha" are 11.12.6; "11.12", "Mendix 11.12.6" and nothing are no version
 export function release(version) {
   const m = String(version ?? "").trim().match(/^(\d+\.\d+\.\d+)(?=$|[.+])/);

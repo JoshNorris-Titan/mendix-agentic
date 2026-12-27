@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
-import { fact, factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
+import { fact, factsFor, pathLimits, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
 // The app's model files (mprcontents, format 2; settings and texts have theirs too) as { file: hash }, or null where the
@@ -96,12 +96,9 @@ export function lost(from, to) {
   return Object.keys(LOST).filter((k) => worth(k, a[k]) > worth(k, b[k])).map((k) => LOST[k](from, to));
 }
 
-// How long the app's paths may be on a version, on Windows: Mendix's 11.18.0 release notes. From there Studio Pro warns when
-// it opens a versioned app from a longer folder. The .mpr limit is what it allows a new app: the copies it keeps in
-// .mendix-cache have longer paths, and with one over the limit an app couldn't be opened or merged.
-const PATHS = [{ from: "11.18.0", folder: 177, mpr: 210 }, { from: "0.0.0", folder: 259, mpr: Infinity }];
+// the app's paths against what the version takes (lib/studio-pro-versions.mjs)
 export function longPaths(mpr, to) {
-  const max = PATHS.find((p) => compareVersions(to, p.from) >= 0), folder = path.dirname(mpr), over = [];
+  const max = pathLimits(to), folder = path.dirname(mpr), over = [];
   if (folder.length > max.folder) over.push(`the app's folder path is ${folder.length} characters, and Studio Pro ${to} takes ${max.folder} for an app in version control, because git can't work with a longer one (comparing revisions, for example)`);
   if (mpr.length > max.mpr) over.push(`the path of its .mpr is ${mpr.length} characters, and ${to} takes ${max.mpr}: over that, opening or merging the app can fail`);
   return over.length ? `${over.join("; ")}. Move the app to a shorter folder before the upgrade, and set the new place in .claude/mendix-project.json: ${folder}` : null;
