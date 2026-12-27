@@ -83,6 +83,12 @@ test("--no-force: a save question is left for Josh, unanswered", { skip, timeout
   assert.equal(await closeStudioPro(s.pid, (m) => said.push(m), { lockName: lockName(), waitSeconds: 2, polite: true }), false);
   assert.match(said.join("\n"), /^studiopro pid \d+ didn't close when asked \(a save prompt[^\n]*Hand it to Josh[^\n]*$/); assert.ok(alive(s.pid)); assert.deepEqual(s.log().filter(Boolean), []);
 });
+test("the open scripts close a Crash Report box unsent, say so, and leave Studio Pro open; one that stays is named with what to do (SPB-306)", { skip, timeout: 240000 }, async (t) => {
+  const look = (pid) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `. '${path.join(OSP, "launch-core.ps1").replaceAll("'", "''")}'; Close-OpenCrashReport ${pid}`], { encoding: "utf8", windowsHide: true }).stdout.trim();
+  const s = await standIn(t, "report"); assert.equal(look(s.pid), "closed Studio Pro's Crash Report box, unsent"); assert.deepEqual(s.log(), ["box asked to close", "box closed, pressed ''"]); assert.equal(look(s.pid), "", "none left: nothing said"); assert.ok(alive(s.pid));
+  const n = await standIn(t, "reportstays"); assert.match(look(n.pid), /^Studio Pro's Crash Report box is still open: close it there with the X in its corner/); assert.ok(alive(n.pid));
+  for (const f of [path.join(AUTO, "open-app.ps1"), path.join(OSP, "open-studio-pro.ps1")]) assert.match(fs.readFileSync(f, "utf8"), /^\s*Close-OpenCrashReport \$owner\.Id\r?$/m, f);
+});
 test("a number that has gone to another process is not closed", { skip, timeout: 240000 }, async (t) => {
   for (const [way, close] of Object.entries(ways)) {
     const s = await standIn(t, "refuses"), [ok, said] = await close(s, { started: "133000000000000000" });
