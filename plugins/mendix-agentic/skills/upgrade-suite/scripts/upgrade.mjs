@@ -48,13 +48,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import {
-  SUITE, TAG_PREFIX, PROJECT_FILE, pluginsDir, declaredSource, describeSource, newestRelease, releasedChangelog,
-  sectionsBetween, compareVersions, parseVersion, isStrictVersion, plainVersion, readJson, stripBom, cleanGitEnv,
+  SUITE, STARTER, TAG_PREFIX, PROJECT_FILE, installedIn, isBehind as late, declaredSource, describeSource, newestRelease, releasedChangelog,
+  sectionsBetween, compareVersions, parseVersion, isStrictVersion, stripBom, cleanGitEnv,
 } from "../../../hooks/suite-release.mjs";
 import { decodeText } from "../../../lib/settings.mjs";
 import { moveGitRulesToAsk, ASK_RULES } from "../../../lib/git-ask.mjs";
 
-const STARTER = "mendix-starter";
 const argv = process.argv.slice(2);
 const check = argv.includes("--check");
 const pi = argv.indexOf("--project");
@@ -116,13 +115,7 @@ if (source.source !== "github") {
 }
 
 
-function installed(plugin) {
-  const all = (readJson(path.join(pluginsDir(), "installed_plugins.json")) || {}).plugins || {};
-  const mine = (all[`${plugin}@${SUITE}`] || []).filter(
-    (e) => e.scope === "project" && e.projectPath && path.resolve(e.projectPath).toLowerCase() === project.toLowerCase(),
-  );
-  return mine[0] ? { ...mine[0], version: plainVersion(mine[0].version) } : null;
-}
+const installed = (plugin) => installedIn(project, plugin);
 
 const suiteNow = installed(SUITE);
 if (!suiteNow) refuse(`${SUITE} isn't installed for ${project}. Run: claude plugin install ${SUITE}@${SUITE} --scope project. ${changedNote}`);
@@ -132,10 +125,6 @@ if (!parseVersion(from)) refuse(`the installed ${SUITE} has no readable version 
 
 let newest;
 try { newest = newestRelease(); } catch (e) { refuse(`the newest release couldn't be read from GitHub: ${e.message}. ${changedNote}`); }
-const late = (version, release) => {
-  const c = compareVersions(release, version);
-  return Number.isNaN(c) || c > 0 || (c === 0 && !isStrictVersion(version));
-};
 const arrived = (version, release) => isStrictVersion(version) && !late(version, release);
 // The starter has releases of its own; null and why when they can't be read.
 let starterNewest = null, starterUnread = "";

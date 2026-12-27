@@ -154,7 +154,7 @@ _Options A–D for where the work runs (laptop, a box for some jobs, hybrid, a f
 - Its 28 extra jobs are sorted into read and write (`lib/handlers.mjs`); one nobody has sorted counts as a write.
 - Not reached: scheduled events, app authentication, taking a role off an access rule or a user role. A page button that calls a nanoflow needs a script, not `pg_patch_page`.
 - Studio Pro's own terminal pane starts Claude with files in the app's folder and the connection named `mendix-studio-pro`, which the suite's checks don't watch: start Claude from the workspace.
-- The broken client-certificate sign-in is only in our ticket; Mendix's public 11.17 and 11.18 release notes don't list it.
+- Signing in with a client certificate isn't broken on 11.17 or 11.18 (SPB-310). Mendix's release notes said so for a while and took it back on 2026-12-23: "the faulty change was already reverted in 11.16.0, so these versions are not affected" (github.com/mendix/docs/commit/04f2deaa). It is broken on 11.12.5 (mended in 11.12.6) and 11.15.0 (mended in 11.16.0), and the check before an upgrade says it there.
 - Detail: `studio-pro-authoring/reference/studio-pro-11.18.md` and `tested-limits.md` in the suite.
 
 ### Corrections found along the way

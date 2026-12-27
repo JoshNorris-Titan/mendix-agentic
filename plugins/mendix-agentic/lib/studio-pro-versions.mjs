@@ -125,13 +125,15 @@ export const VERSIONS = {
 export const LOOSE_HANDLERS = new Set(["11.15.0", "11.17.0"]);
 
 // What an app should know before it moves to a version (upgrade.mjs ready says it). Kept apart from the rows, since a
-// version can have a warning before it is proven. The certificate one is from SPB-258's ticket; Mendix's public release
-// notes for 11.17 and 11.18 didn't list it on 2026-12-23, so it says to ask Mendix.
-const CERTIFICATES = "signing in with a client certificate is reported broken on this version: if the app uses one (for users signing in, or for a service it calls), ask Mendix whether it is fixed before moving";
+// version can have a warning before it is proven. Client certificates: Mendix's release notes list them as broken in 11.12.5
+// and 11.15.0 only, mended in 11.12.6 and 11.16.0 (read 2026-12-27). 11.17 and 11.18 were listed too until Mendix took that
+// back on 2026-12-23: "the faulty change was already reverted in 11.16.0, so these versions are not affected"
+// (github.com/mendix/docs/commit/04f2deaa43f0a9092716c53dced3658ce3396d08; SPB-310).
+const certificates = (mended) => `REST, OData, web services and everything else that signs in with a client certificate fail, because the certificate isn't sent: if the app uses one, move to ${mended} or later instead, where Mendix mended it (release notes)`;
 const WARNINGS = {
-  "11.17.0": [CERTIFICATES],
-  "11.17.1": [CERTIFICATES],
-  "11.18.0": [CERTIFICATES,
+  "11.12.5": [certificates("11.12.6")],
+  "11.15.0": [certificates("11.16.0")],
+  "11.18.0": [
     "every Send email activity that uses STARTTLS or SSL/TLS gets Check server identity switched on, even where it was off: a mail server with a self-signed or private certificate then refuses, until its authority is in the CACertificates runtime setting or the option is switched off again (11.18 release notes)"],
 };
 export const warningsFor = (version) => { const r = release(version); return r && Object.hasOwn(WARNINGS, r) ? WARNINGS[r] : []; };

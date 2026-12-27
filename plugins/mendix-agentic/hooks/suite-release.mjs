@@ -18,6 +18,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 export const SUITE = "mendix-agentic";
+export const STARTER = "mendix-starter";
 export const TAG_PREFIX = `${SUITE}--v`;
 export const PROJECT_FILE = path.join(".claude", "mendix-project.json");
 const HERE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -60,6 +61,13 @@ export function pluginsDir() {
 export function isInstalledCopy(root = pluginRoot()) {
   const cache = path.join(pluginsDir(), "cache") + path.sep;
   return (path.resolve(root) + path.sep).toLowerCase().startsWith(cache.toLowerCase());
+}
+
+// This project's own install of a plugin ({ version, ... }, its version as the plain release), or null.
+export function installedIn(project, plugin) {
+  const all = (readJson(path.join(pluginsDir(), "installed_plugins.json")) || {}).plugins || {}, here = path.resolve(project).toLowerCase();
+  const mine = (all[`${plugin}@${SUITE}`] || []).find((e) => e.scope === "project" && e.projectPath && path.resolve(e.projectPath).toLowerCase() === here);
+  return mine ? { ...mine, version: plainVersion(mine.version) } : null;
 }
 
 // The plugin's data folder: CLAUDE_PLUGIN_DATA when it is an absolute path, else Claude Code's
@@ -114,6 +122,12 @@ export function compareVersions(a, b) {
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
   return 0;
 }
+
+// Whether an installed version is behind a release: lower, a pre-release of exactly that one, or not readable.
+export const isBehind = (version, release) => {
+  const c = compareVersions(release, version);
+  return Number.isNaN(c) || c > 0 || (c === 0 && !isStrictVersion(version));
+};
 
 // A JSON file's text without a UTF-8 byte-order mark (Windows PowerShell 5.1 writes one).
 export const stripBom = (s) => (s.charCodeAt(0) === 0xfeff ? s.slice(1) : s);
@@ -201,10 +215,11 @@ const changelogFile = (dir, tag) => path.join(dir, `${tag}-changelog.md`);
 export function cachedRelease() {
   try {
     const c = JSON.parse(fs.readFileSync(cacheFile(), "utf8"));
-    if (c.url !== repoUrl()) return { release: null, stale: true };
-    return { release: c.release, stale: !(Date.now() - c.checkedAt < CHECK_TTL_MS) };
+    if (c.url !== repoUrl()) return { release: null, starter: null, stale: true };
+    // no "starter" at all: written by a release that didn't look for it
+    return { release: c.release, starter: c.starter ?? null, stale: c.starter === undefined || !(Date.now() - c.checkedAt < CHECK_TTL_MS) };
   } catch {
-    return { release: null, stale: true };
+    return { release: null, starter: null, stale: true };
   }
 }
 
@@ -212,7 +227,7 @@ export function cachedChangelog(tag) {
   try { return fs.readFileSync(changelogFile(dataDir(), tag), "utf8"); } catch { return null; }
 }
 
-// Looks the newest release up now, remembers it (or the failure), and reads its changelog.
+// Looks the newest release up now, and the starter's, remembers them (or the failure), and reads the changelog.
 export function refresh({ timeout = 30000 } = {}) {
   const url = repoUrl();
   let release = null;
@@ -220,7 +235,9 @@ export function refresh({ timeout = 30000 } = {}) {
   try { release = newestRelease({ url, timeout }); } catch { failed = true; }
   // a failed look-up keeps what was known, so one bad check doesn't hide a "behind" notice
   if (failed) release = cachedRelease().release;
-  fs.writeFileSync(cacheFile(), JSON.stringify({ url, checkedAt: Date.now(), release, failed }));
+  let starter = null;
+  try { starter = newestRelease({ url, timeout, plugin: STARTER }); } catch { starter = cachedRelease().starter; }
+  fs.writeFileSync(cacheFile(), JSON.stringify({ url, checkedAt: Date.now(), release, starter, failed }));
   if (release) releasedChangelog(release.tag, { url });
   return release;
 }

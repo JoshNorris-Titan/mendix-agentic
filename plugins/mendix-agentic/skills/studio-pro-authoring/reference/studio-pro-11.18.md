@@ -120,7 +120,8 @@ know counts as a write.**
 - **Start Claude from the workspace, never from Studio Pro's own terminal pane.** That pane writes its own `.mcp.json`,
   `CLAUDE.md` and `.claude` into the app's folder and names the connection `mendix-studio-pro`; the suite's checks watch the one
   named `mendix`, so nothing would be checked. If those files are there, `workspace-doctor.mjs` names them.
-- **Path length:** Mendix's limit is 177 characters for a versioned app's folder and 210 for a new app's `.mpr` path (11.18 release notes).
+- **Path length:** Mendix's limit is 177 characters for a versioned app's folder and 210 for a new app's `.mpr` path (11.18 release notes). `upgrade.mjs ready` says so when the app's are longer.
 - **`mx module-import` still loses a module's stored ids** (its exit codes changed to 10–15). The suite doesn't use it; don't.
-- **Before a project moves to 11.18,** `upgrade.mjs ready` says what to know: the client-certificate report, and that every
-  Send email activity gets *Check server identity* switched on.
+- **Before a project moves to 11.18,** `upgrade.mjs ready` says what to know: that every Send email activity gets *Check server identity*
+  switched on, for one. Client certificates work on 11.17 and 11.18: Mendix took its report of a fault there back on 2026-12-23
+  (the fault is in 11.12.5 and 11.15.0 only).

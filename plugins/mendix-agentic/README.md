@@ -107,7 +107,9 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
-  conversion is put back.
+  conversion is put back. Before that it warns when the path of the app's folder or its `.mpr` is too long for the new version. After
+  the first start in a newer Studio Pro it offers, and only offers, to commit the action files Studio Pro wrote anew on their
+  own (`generated-files.mjs`), leaving out any that lost code.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
