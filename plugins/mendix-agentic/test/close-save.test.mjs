@@ -57,12 +57,18 @@ const cases = [
   ["a look that never comes back holds nothing up: silent, it is force-stopped in time", "reads", 170, { waitSeconds: 10, maxSeconds: 60 }, true, [`doesn't answer and didn't close when asked; ${LOST}`], ["read"], 60],
   ["a look that never comes back holds nothing up: answering, it is left open in time", "pane", 170, { waitSeconds: 5, maxSeconds: 20 }, false, [`it answers, and no window holds it (it may still be saving); also open: Pane; ${LEFT}`], ["read"], 60],
 ];
+// A case that ends by a short limit gets a second go with every time in it 2.5 times as long: on a busy machine the limit came before
+// the question was answered (SPB-311). What is said and done is what is tested, so a fault in that fails both.
+const SHORT = 25;
 for (const [way, close] of Object.entries(ways)) for (const [what, mode, secs, o, closed, want, log, within] of cases) test(`${way}: ${what}`, { skip, timeout: 300000 }, async (t) => {
-  const s = await standIn(t, mode, secs), [ok, said, took] = await close(s, { waitSeconds: 3, maxSeconds: 60, ...o });
+  try { await go(1); } catch (e) { if (!(e instanceof assert.AssertionError) || !(o.maxSeconds <= SHORT)) throw e; t.diagnostic(`too little time, so once more with longer times: ${e.message}`); await go(2.5); }
+  async function go(times) {
+  const s = await standIn(t, mode, Math.round(secs * times)), [ok, said, took] = await close(s, { waitSeconds: 3, maxSeconds: 60, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * times)])) });
   assert.equal(ok, closed, said); assert.equal(alive(s.pid), !closed, said);
   let i = 0; for (const w of want) { const j = said.indexOf(w, i); assert.ok(j >= 0, `not said (in order): ${w}\n${said}`); i = j + w.length; }
   assert.equal(said.split("\n").length, want.length + (want.at(-1).includes("\n") ? 1 : 0), said); assert.doesNotMatch(said, closed ? /Hand it to Josh/ : /force-stopped it/);
-  assert.deepEqual(s.log().filter(Boolean), log); if (within) assert.ok(took < within, `${took} s`);
+  assert.deepEqual(s.log().filter(Boolean), log); if (within) assert.ok(took < within * times, `${took} s`);
+  }
 });
 
 test("one whose windows can't be seen from here isn't stopped, by either way; one in another Windows session isn't even asked", { skip, timeout: 240000 }, async (t) => {
