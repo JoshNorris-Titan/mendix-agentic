@@ -75,3 +75,175 @@
 ✔ builder and build-step texts name events, editability and {1} among the page-check findings (79.6176ms)
 ✔ SPB-276: a temporary check is documents of its own, never on an existing page, and deleted before a commit (376.5883ms)
 ✔ a merge step refused over unsaved changes gives the command that clears it; any other refusal is passed on as it is (35714.8558ms)
+✔ hooks.json runs every hook it runs for Bash for Monitor too, and portal-yes.mjs still sees Monitor (3.4796ms)
+✔ each check refuses a command from Monitor as it does from Bash (42939.6726ms)
+✔ a yes to a git command run through Monitor covers that Monitor call once, and not the same command through Bash (12668.1183ms)
+✔ a write Monitor's time limit could cut off is refused there, with no pass or key, and points to Bash (157026.7357ms)
+✔ Studio Pro's commit scripts: a read that names one passes, every launch is refused (22705.308ms)
+✔ watching a plan passes when it only reads, from Bash and Monitor alike; anything that could write it is refused (122109.4157ms)
+✔ watching a file, a job or an address isn't refused by any check (71145.8929ms)
+✔ a Monitor call with no command to read and no WebSocket is refused; one with both is read by its command (7754.996ms)
+✔ mxPath: unset is the install folder's; MENDIX_MX wins, full path or bare name on PATH, quotes dropped (63.9958ms)
+✔ config.mjs (cfg.mx, and `apps` for run-app.ps1) honours MENDIX_MX, and says when it can't run (4029.9562ms)
+✔ set-run-config.mjs runs MENDIX_MX's mx, and names MENDIX_MX when it points at nothing (2857.5945ms)
+✔ every script that runs mx takes it from config.mjs or lib/mx-path.mjs, never a path of its own (455.0602ms)
+✔ mxPath refuses a .cmd or .bat shim, bare or full; runMx says when mx couldn't start (1079.3613ms)
+✔ merge.mjs refuses before it starts when mx can't run; commit.mjs and merge.mjs run mx through runMx (2248.7908ms)
+✔ left-running lines parse into the run record's shape (2.1506ms)
+✔ the runner moves on when the process exits, though a child it left still holds its output (1508.2035ms)
+✔ a phase whose session leaves a child holding its output moves on within seconds, and the child is stopped and named (16318.8418ms)
+✔ session.ps1 passes the session's exit code through and stops nothing when nothing is left (8660.9353ms)
+✔ a review page server the session left running is kept, and named as kept (14284.9147ms)
+✔ the suite's own hook still running as the session exits (the backup push) is kept (13504.4859ms)
+✔ a child that ends by itself within the grace period is neither stopped nor listed (13932.1394ms)
+✔ a personal or project hook in a .claude hooks folder is kept; a command run through the Bash tool's shell is not (32862.052ms)
+✔ a session that stays alive after its result, waiting on a background command, is ended; the command is stopped and named (16361.2324ms)
+✔ an ended session whose result is an error exits 1 (13032.7713ms)
+✔ a new turn after the result (a task notification, then the model's lines) clears the wait; the session ending by itself is not ended (19322.6046ms)
+✔ ended-by-the-run lines parse (0.2632ms)
+✔ what the session keeps outlives the run that started the phase (the session's job isn't nested in node's) (13588.7912ms)
+✔ a background task's news after the result, with no new turn, doesn't clear the wait (17556.4176ms)
+warning: in the working copy of 'themesource/main/web/tokens.scss', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'themesource/main/web/main.scss', LF will be replaced by CRLF the next time Git touches it
+✔ style-reach: SCSS nesting, lists and the classes a selector needs (142.0656ms)
+✔ style-reach: a changed rule reaches the pages that set its class, through snippets, layouts and dynamic classes (909.8824ms)
+✔ style-reach: a selector list over several lines, an @media header and a header whose { is on the next line (816.316ms)
+✔ style-reach: CRLF on one side only, a two-class selector, a token defined from a token, renamed files (6471.856ms)
+✔ style-reach on the command line: the changed file against git HEAD, then the pages, then RESULT (6338.7789ms)
+✔ style-reach: where writes aren't known to save themselves it says the model on disk is the last save, and not on 11.12.6 (4895.9574ms)
+✔ hands-off run: the build needs the plan approved, nothing else; another line counts for nothing (12343.0699ms)
+✔ a session Josh drives: model writes pass on his approval of the summary and the design with the plan written; a run still needs the review page (SPB-057) (21426.2598ms)
+✔ no numbered gate is left in what the suite ships, except where it handles the old names (5025.3269ms)
+✔ a screen change needs the design approved too; a record that doesn't say is treated as one (550.4573ms)
+✔ reopening the Project Manager after approval voids the design's approval, even once the summary is approved again (194.9552ms)
+✔ an approved old Gate 1 record covers the summary and its design; an unapproved one doesn't, and says how to go on (170.144ms)
+✔ the scripts a hands-off run starts ask for the build by the role's name (40.8388ms)
+✔ role-records.mjs --designer asks what the Designer's builder asks: the summary approved and a screen changing (SPB-248) (1310.6615ms)
+✔ an approved design record that still holds several designs doesn't count: it doesn't say which one (17.4397ms)
+✔ role-records.mjs says whether the work is approved, for a session to check before its first write (1066.9291ms)
+✔ a session Josh drives: an old record with its plan opens writes, a newer one in any folder is the work in progress (6419.0932ms)
+✔ hands-off run: gate results are the review and QA with a version marker; commit and merge read them the same way (9738.0395ms)
+✔ hands-off run: the plan's hash covers everything but the review page's own approval lines (712.0385ms)
+✔ the approval hook: no session edits, rewrites or adds to a plan's Approvals section (19907.0444ms)
+✔ the approval hook: quoting the approval wording passes; a full approval line is refused wherever it goes (SPB-059) (28875.0082ms)
+✔ the approval hook: plain and chained reads of an approved plan pass; a command that could write it is refused (SPB-083) (25257.2933ms)
+✔ the approval hook: the review's probes (hidden options, expansions, globs, split edits, other tools) are refused (117560.2547ms)
+✔ the approval hook: the final review's probes are refused; Phase A's setup and globbed reads pass (64355.6134ms)
+✔ style-reach: a changed @keyframes reaches the rules that animate with it; a working-tree rename gives both names (199.5854ms)
+✔ hands-off run: commit.mjs and merge.mjs refuse red, missing and old gate results, and pass green ones (21932.9265ms)
+✔ hands-off run: the approval hook holds a Studio Pro write until the plan is approved, and ignores file edits (8512.7819ms)
+✔ the write hooks run on Studio Pro tools only, through anchored matchers; one pre-write hook (17.2963ms)
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'merged.txt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'new.test.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'App.mpr', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'spec.sh', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'page.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'old.test.sh', LF will be replaced by CRLF the next time Git touches it
+✔ start --branch puts the checkout and a working copy of the tests repo on the ticket's branch, and nothing else (22435.4429ms)
+✔ commitSide commits and pushes the tests copy to the ticket's branch; leaveSide removes it (34903.8644ms)
+✔ the next ticket's start takes the checkout back to main, brought up to date with the remote (33104.5176ms)
+✔ the next ticket's start refuses a checkout left with uncommitted changes on the last ticket's branch (17535.8134ms)
+✔ undoSide (a park) removes the tests' working copy and its branch (26206.845ms)
+✔ leaveSide drops a tests branch the run left empty (28780.4462ms)
+✔ a rerun of a ticket whose branch exists is refused before any repo moves (36039.0882ms)
+✔ commitSide never throws: a side repo that fails is a line for the summary (28387.2645ms)
+✔ a ticket record naming a side repo of another kind leaves that repo alone (13587.4952ms)
+✔ addedTestFiles lists the files a run added to its tests copy, committed or not, and not the specs it only changed (39228.1078ms)
+✔ addedTestFiles: a spec moved to another folder isn't a new one, staged or not (42313.0689ms)
+✔ the versions proven first answer as in 3.1.0, the others as their own runs found them, a build number or not (2.511ms)
+✔ a version with no row is unknown and careful everywhere, next to a proven one or newer than all (0.6644ms)
+✔ each version's microflow form is its own run's answer (0.3839ms)
+✔ every row has every fact and its evidence; a misspelt fact throws (1.0592ms)
+✔ session start says it once for a version with no row, and nothing for a proven one (3041.5474ms)
+✔ the check sees the ways the suite used to decide by version (23.7808ms)
+✔ no live file of either plugin decides by a Studio Pro version number (5925.8629ms)
+✔ subtitles: the .vtt beside a video, not the chapters; a track tag; a data URL (SPB-175) (44.1327ms)
+✔ deployment-summary's page embeds each video's subtitles with it (SPB-175) (4008.8522ms)
+✔ the hands-off summary page copies the recording's subtitles beside it and shows them (SPB-175) (8070.8989ms)
+ℹ tests 154
+ℹ suites 0
+ℹ pass 154
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 920786.2696
+✔ refused before anything is touched: no version, a project's name or folder, a version with no test app (15554.7913ms)
+✔ its sessions get only what they need: no marks of the session it was started from, and no credential but Claude's own (34.921ms)
+✔ a path in a command line counts only as itself (23.8599ms)
+✔ everything the work left going ends with it, and a program just like it outside the job goes on (42727.2808ms)
+✔ the work ends its own leavings and goes on itself; nothing can leave the job (21523.823ms)
+✔ a session in session.ps1's own job is in the run's too: what it left going ends with the run (16527.9191ms)
+✔ when the command is killed its work is ended, by the process that holds the job, and the time is noted (14632.9844ms)
+✔ git and hooks are let finish; the rest isn't waited for (13470.7412ms)
+✔ a Studio Pro that is in the job is let close by itself at an ordinary end, and ended with the rest when the run is cut short (27256.554ms)
+✔ an app that doesn't close is tried once more after what the run left is ended, and then it is an error (2.6099ms)
+✔ a command that ended well but left something that can't be ended doesn't exit 0 (12498.8652ms)
+✔ no job of that name, as after a restart, is nothing left; a used-again number is left alone (9725.5937ms)
+✔ the lock file's Studio Pro: not a program, or a Studio Pro, that only has its number since (58.4122ms)
+✔ what the test app's Studio Pro started is noted while it is open; a Studio Pro from before the run, or another's, isn't looked under (0.4021ms)
+✔ what Studio Pro left behind once it closed is stopped by its number and start, and nothing else (19806.0578ms)
+✔ the workspace is one the suite can read, isn't trusted in Claude Code, and the ticket says it is a test (83.3844ms)
+✔ Approve is pressed on the suite's own page, and the approval names the command, not a person (36193.7991ms)
+✔ a session that loaded the suite from anywhere else doesn't count (0.5143ms)
+✔ the new test counts as shown red only from the suite's test script's own run, not from a file or what a session wrote (735.0475ms)
+✔ another Studio Pro that lost its port is found in what a session's command gave back, not in what it read or wrote (20.817ms)
+✔ the tests an app holds: flows named as tests, and the Java ones (44.6016ms)
+✔ documents are compared by name, a module's nameless ones too (0.4998ms)
+✔ a container that is the unit itself, isn't there, or goes round ends the walk; same names are told apart (0.2466ms)
+✔ a loop that never comes back to its own clock is ended at the limit, from outside (7863.3751ms)
+✔ Approve is refused for anything but this command's own test ticket in the version's own test app (463.1539ms)
+✔ a run that says it is done, with nothing on the remote, fails (9615.7894ms)
+✔ a branch pushed with nothing on it fails, and so does one that was only committed here (18452.8198ms)
+✔ a pushed branch passes that check; main moved, or another branch pushed, fails the next (46610.9121ms)
+✔ one JavaScript file too many in what was pushed fails the run, by name and count; the ticket's own files alone don't (65047.8073ms)
+✔ the app is started once before the ticket: what that rewrote is waited for and is a commit of its own, after the settings' (32779.9257ms)
+✔ a resumed session's cost is counted once (194.9812ms)
+✔ earlier tries of the version are listed, not written over, whichever folder their results went to (343.1997ms)
+✔ a run that was stopped fails even with its branch on the remote (14305.158ms)
+✔ unit tests: none, a failure, a run broken on purpose, or only the old test, all fail (18563.1865ms)
+✔ the page says fail and what stopped it, and that no person approved (7078.6917ms)
+✔ PASS is only said of this run's own result, written last: an older file, a command that broke off, or an app not put back is a fail (0.8343ms)
+✔ the first cause of a fail stays when putting the app back fails too, or works at a later try (0.6893ms)
+✔ a killed run names the stage it was in, and its minutes end when it did, not at --restore (0.2071ms)
+✔ prove-version leaves a hands-off run that was left alone, and says what puts it back (49.9912ms)
+✔ what had ended the run is said first when the command broke off after it (0.1656ms)
+✔ a turn is held by the process that took it, not by one that has its number since (5485.9046ms)
+✔ the README names the versions in the table: first, last, how many, and each one (87.2856ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 459304.6863

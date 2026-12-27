@@ -9,11 +9,14 @@ const FAULTS = [
   ["wait-never-gives-up", runs, `++failures >= 3`, `++failures >= 1e9`, "screen-demo-present", "waitForOtherRuns ends"],
   ["listing-holds-the-loop", runs, `const run = (cmd, args) => new Promise((done) => {`, `const run = (cmd, args) => new Promise((done) => { try { return done(execFileSync(cmd, args, { encoding: "utf8", windowsHide: true, maxBuffer: 1 << 26 })); } catch { return done(null); }`, "screen-demo-present", "nodeProcesses: a real", [`import { execFile } from`, `import { execFile, execFileSync } from`]],
   ["git-wait-does-not-wait", "lib/after-sign-in.mjs", `now() - since >= quietMs)`, `true)`, "after-sign-in", "LANDED by rebase"],
-  ["old-library-suffix", demo, `[0-9a-f]{12}`, `[0-9a-f]{99}`, "screen-demo-present", "older|OLD LIBRARY"],
+  ["old-library-suffix", demo, `[0-9a-f]{12}`, `[0-9a-f]{99}`, "screen-demo-present", "old copy of the library"],
+  ["hook-does-not-ask-again", "hooks/after-tool.mjs", `  if (!left) return text;`, `  return text;`, "error-check", "after-tool 11.15.0"],
   ["ok-waits-for-a-box", demo, `    if (!(await box.count())) return false;`, `    if (!(await box.count())) { await sleep(8000); return false; }`, "screen-demo-live", "^helpers on a Mendix-like page"],
-  ["step-limit-ignored", demo, `await el.click({ timeout: opts.timeout ?? timeout });`, `await el.click({ timeout: 8000 });`, "screen-demo-live", "^helpers on a Mendix-like page"],
+  ["step-limit-ignored", demo, `await el.waitFor({ state: "visible", timeout: opts.timeout ?? timeout });`, `await el.waitFor({ state: "visible", timeout: 8000 });`, "screen-demo-live", "^helpers on a Mendix-like page"],
   ["title-card-delay-adds-up", demo, `sleepMs: Math.max(0, holdMs - late), shiftMs: Math.max(0, late - holdMs)`, `sleepMs: holdMs, shiftMs: 0`, "screen-demo-live", "title card stays its old length"],
   ["stop-is-slow", demo, `            stop(why);\n            reject(new Error(why));`, `            setTimeout(() => { stop(why); reject(new Error(why)); }, 30000);`, "screen-demo-live", "steps that run too long"],
+  // shows windows: through the queue
+  ["dialogs-read-the-whole-tree", "skills/autonomous/scripts/ui.ps1", `$inner += @(Get-InnerWindows $d)`, `$inner += @(Find-Uia $d $Desc (Cond $AE::ControlTypeProperty $CT::Window) 'the whole tree')`, "nested-sign-in", "3000|elements|time"],
 ];
 for (const [name, file, a, b, test, pattern, also] of FAULTS.filter(([n]) => n.includes(only))) {
   const f = path.join(root, file), was = fs.readFileSync(f, "utf8"); let t = was.replace(/\r\n/g, "\n");
