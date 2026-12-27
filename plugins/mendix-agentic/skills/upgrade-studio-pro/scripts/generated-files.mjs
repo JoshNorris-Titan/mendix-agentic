@@ -46,11 +46,13 @@ function look(ws) {
   return 0;
 }
 
-// what is gone from a file outside the marks and would be missed: not a comment, and not an export that is written on the function now
+// what is gone from a file outside the marks and would be missed: not a comment, not an export that is written on the function now,
+// and not a Java import of a class nothing in the file names (the start tidies those away)
 function missed(ws, f, lost) {
   const text = fs.readFileSync(path.join(ws.dir, f), "latin1"), COMMENT = /^(\/\/|\*|\/\*((?!\*\/).)*(\*\/)?$)/;
   const exported = (l) => { const n = l.match(/^export \{ ?(\w+) ?\};?$/)?.[1]; return n && new RegExp(`^export (async )?function ${n}\\b`, "m").test(text); };
-  return lost.filter((l) => !COMMENT.test(l) && !exported(l));
+  const unused = (l) => { const n = l.match(/^import (?:\w+\.)+(\w+);$/)?.[1]; return n && !new RegExp(`\\b${n}\\b`).test(text); };
+  return lost.filter((l) => !COMMENT.test(l) && !exported(l) && !unused(l));
 }
 
 function commit(ws) {

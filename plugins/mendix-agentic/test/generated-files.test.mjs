@@ -49,6 +49,13 @@ test("a file the start took code out of, one whose code was changed, a new one a
   assert.match(c.out, /Two\.js: its hand-written code was changed/); assert.match(c.out, /New\.js: the last commit doesn't have it/); assert.match(c.out, /Same\.js: it is gone/);
   assert.deepEqual(a.changed(), [JS("Default"), JS("New"), JS("Same"), JS("Two")], "as they were");
 });
+test("a Java import the start tidied away is no loss while nothing names its class; one that is still named holds the file back", () => {
+  const a = app(), J = (n) => `javasource/tools/actions/${n}.java`, java = (imports, body) => `package tools.actions;\n\n${imports.map((i) => `import ${i};\n`).join("")}\npublic class X extends UserAction\n{\n\t// BEGIN USER CODE\n\t${body}\n\t// END USER CODE\n}\n`;
+  const was = ["com.mendix.webui.CustomJavaAction", "com.mendix.systemwideinterfaces.core.UserAction"];
+  a.put(J("Unused"), java(was, "return 1;")); a.put(J("Used"), java(was, "return new CustomJavaAction();")); a.g("add", "-A"); a.g("commit", "-q", "-m", "java");
+  a.run("look"); a.put(J("Unused"), java(was.slice(1), "return 1;")); a.put(J("Used"), java(was.slice(1), "return new CustomJavaAction();"));
+  const c = a.run("commit"); assert.equal(c.code, 1, c.out); assert.deepEqual(a.last().slice(1), [J("Unused")]); assert.match(c.out, /Used\.java: the start dropped this from outside the marks: import com\.mendix\.webui\.CustomJavaAction;/);
+});
 test("nothing is committed when it can't be told whose the files are: changes at look, a changed model, a new commit, no look", () => {
   const a = app(), nothing = (re, r) => { assert.equal(r.code, 2, r.out); assert.match(r.out, re); };
   nothing(/run look first/, a.run("commit"));
