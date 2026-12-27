@@ -1,2 +1,4 @@
 git-wait-does-not-wait: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: nothing was pulled: main is still at 8879b3cd20, without the server's 3d23c9e140 (git read after waiting 0 s for Studio Pro)
 old-library-suffix: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+step-limit-ignored: CAUGHT (0 passed, 1 failed) Error: STEP FAILED: 8003 ms
+hook-does-not-ask-again: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:

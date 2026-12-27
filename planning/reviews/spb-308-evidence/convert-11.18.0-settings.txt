@@ -1,0 +1,104 @@
+21:07:33 Studio Pro 11.18.0: opened in 74 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+21:07:33 FeedbackModule: {"sortIndex":4,"name":"FeedbackModule","fromAppStore":true,"appStoreGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersionGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersion":"4.0.2","appStorePackageIdString":"205506","isThemeModule":true,"testFolderName":""}
+21:07:33 FeedbackModule settings unit: {"$ID":"1abd0dfb-44a0-4695-9a41-0569a1c818d0","$Type":"Projects$ModuleSettings","$UnitID":"1abd0dfb-44a0-4695-9a41-0569a1c818d0","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"FeedbackModule","jarDependencies":[],"moduleDependencies":null,"exportLevel":"Source","protectedModuleType":"AddOn","version":"1.0.0","solutionIdentifier":"","extensionName":"","basedOnVersion":"","packageId":"17f1d711-d000-5f00-be3d-5920ec300a1e","originalPackageId":"","checksum":"","convertedChecksum":"","enableDetailedTroubleshooting":false,"importState":"Imported","isCoreSolutionModule":false}
+21:07:33 Administration: {"sortIndex":-0.5,"name":"Administration","fromAppStore":true,"appStoreGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersionGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersion":"4.3.2","appStorePackageIdString":"23513","isThemeModule":false,"testFolderName":""}
+21:07:33 Administration settings unit: {"$ID":"aa80c863-b14c-4b94-9abc-f595365b458d","$Type":"Projects$ModuleSettings","$UnitID":"aa80c863-b14c-4b94-9abc-f595365b458d","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"Administration","jarDependencies":[],"moduleDependencies":null,"exportLevel":"Source","protectedModuleType":"AddOn","version":"1.0.0","solutionIdentifier":"","extensionName":"","basedOnVersion":"","packageId":"a833aa5c-5c03-5d92-ba33-894be2bcf798","originalPackageId":"","checksum":"","convertedChecksum":"","enableDetailedTroubleshooting":false,"importState":"Imported","isCoreSolutionModule":false}
+21:07:34 Administration's flows: NewWebServiceAccount, NewAccount, SaveNewAccount, ShowPasswordForm, ChangePassword, ShowMyPasswordForm, ManageMyAccount, ChangeMyPassword
+21:07:34 -- our own flow in Administration: ok made
+21:07:34 -- our own flow in FeedbackModule: ok made
+21:07:42 importState of our own module: "Source"
+21:07:42 -- Administration's importState set to "Source", model service: FAIL POST /model/operations -> 400 {"errors":[{"code":"IMPORTED_MODULE_DOCUMENT_MODIFICATION_FORBIDDEN","message":"Modification of a document in an imported module is not allowed","context":{"unitId":"aa80c863-b14c-4b94-9abc-f595365b458d"}}],"summary":"Can not modify a document of an imported module"}
+21:08:26 $ convert-flow Administration.MF_Ours nanoflow: exit 1
+saved: nothing was unsaved
+REFUSED: no microflow Administration.MF_Ours in the saved model
+21:08:42 $ module-settings -DocId 1abd0dfb-44a0-4695-9a41-0569a1c818d0 -Search Settings -Shot C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-308-evidence\module-settings-11.18.0.png: exit 0
+ROWS: App 'Throwaway' [9e1e6f51-1034-4594-b345-5320481ee011] ; Settings [4e70063d-53e1-477a-ab92-6b763330c293] ; Styling [21b7a2c2-375f-5c49-979b-8e7c84f888b9] ; web [b2dc11cc-cad7-5a99-94ec-892535d5c2f2] ; settings.json [e47eb25c-ceff-5656-82c4-98d526a0f15e] ; Imported modules [dc789ab9-7ac1-40de-b9cf-6cc443a38e32] ; Administration [fdafe34d-b7e7-4f5d-b3da-e28bce7c6cee] ; Settings [aa80c863-b14c-4b94-9abc-f595365b458d] ; Atlas_Core [0e80ce99-3bb6-4e88-bd3e-a1dafd3a33bf] ; Settings [f2c89737-df45-4905-b59d-eab8a8c23e87] ; Atlas_Web_Content [eb218b30-f187-4700-bcb6-2150e51c222c] ; Settings [8f9ce474-911e-4dd7-9ce1-3a99d17c443d] ; Styling [001edb4c-0308-5ba1-b66b-b774a729fdf7] ; web [58e4fd35-1435-54d8-949a-9e30b1081574] ; pagetemplates [b9a16839-8a01-5fdf-9173-88d6ce790379] ; _dashboard_page_settings.scss [653b6ef3-8e79-55e4-b715-2f0ed435aebb] ; Responsive [45734014-e51e-4f2f-9449-00c032f8a358] ; PageTemplates [88984114-0f12-4510-8e7a-e742d23e5f52] ; Dashboards [ae8d4abd-7ba0-415d-bdba-ba10ff1af810] ; Dashboard_Page_Settings [0088e865-5eb6-4fb0-9d57-26470cc4dff3] ; DataWidgets [555aa6f9-3f85-45f5-8b4d-6ef9f9e2ac3c] ; Settings [4b11efe7-765e-4d2e-a5f3-68a738232015] ; FeedbackModule [28fa546f-7d30-4691-b94e-da63ec20b840] ; Settings [1abd0dfb-44a0-4695-9a41-0569a1c818d0] ; Styling [5798c680-4512-5d95-bc78-425ab10e81f8] ; settings.json [af715983-0cb8-5d4b-8cf4-91123086cd97] ; NanoflowCommons [7e25a170-efe2-40de-8f99-1c04fb6a6352]
+DIALOGS: Module settings
+  Button id='MaximizeWindow' '' on=True toggle=Indeterminate
+  Button id='CloseWindow' '' on=True toggle=Indeterminate
+  TabItem id='' 'System.Windows.Controls.TabItem Header: Content:' on=True toggle=Indeterminate
+  Text id='' 'General' on=True toggle=Indeterminate
+  Text id='' 'Imported module' on=True toggle=Indeterminate
+  Text id='' 'Imported module' on=True toggle=Indeterminate
+  Button id='Importedmodule' '' on=True toggle=On
+  Text id='Markthis' 'Mark this module as an imported module. Imported modules are read-only and listed under the Imported modules node in the App Explorer.' on=True toggle=Indeterminate
+  Text id='' 'Mark this module as an imported module. Imported modules are read-only and listed under the Imported modules node in the App Explorer.' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='ModuleID' 'Module ID' on=True toggle=Indeterminate
+  Text id='' 'Module ID' on=True toggle=Indeterminate
+  Text id='17f1d711d' '17f1d711-d000-5f00-be3d-5920ec300a1e' on=True toggle=Indeterminate
+  Text id='' '17f1d711-d000-5f00-be3d-5920ec300a1e' on=True toggle=Indeterminate
+  Text id='SourceID' 'Source ID' on=True toggle=Indeterminate
+  Text id='' 'Source ID' on=True toggle=Indeterminate
+  Text id='' '-' on=True toggle=Indeterminate
+  Text id='' '-' on=True toggle=Indeterminate
+  Text id='Checksumi' 'Checksum is only available for modules imported from a package.' on=True toggle=Indeterminate
+  Text id='' 'Checksum is only available for modules imported from a package.' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  TabItem id='' 'System.Windows.Controls.TabItem Header: Content:' on=True toggle=Indeterminate
+  Text id='' 'Java Dependencies' on=True toggle=Indeterminate
+  Button id='HelpF1' '' on=True toggle=Indeterminate
+  Button id='OK' 'OK' on=True toggle=Indeterminate
+  Text id='' 'OK' on=True toggle=Indeterminate
+  Text id='' 'OK' on=True toggle=Indeterminate
+  Button id='Cancel' 'Cancel' on=True toggle=Indeterminate
+  Text id='' 'Cancel' on=True toggle=Indeterminate
+  Text id='' 'Cancel' on=True toggle=Indeterminate
+pressed Cancel
+21:08:58 $ module-settings -DocId 1abd0dfb-44a0-4695-9a41-0569a1c818d0 -Search Settings -Uncheck Imported module -Shot C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-308-evidence\module-settings-11.18.0-2.png: exit 1
+ROWS: App 'Throwaway' [9e1e6f51-1034-4594-b345-5320481ee011] ; Settings [4e70063d-53e1-477a-ab92-6b763330c293] ; Styling [21b7a2c2-375f-5c49-979b-8e7c84f888b9] ; web [b2dc11cc-cad7-5a99-94ec-892535d5c2f2] ; settings.json [e47eb25c-ceff-5656-82c4-98d526a0f15e] ; Imported modules [dc789ab9-7ac1-40de-b9cf-6cc443a38e32] ; Administration [fdafe34d-b7e7-4f5d-b3da-e28bce7c6cee] ; Settings [aa80c863-b14c-4b94-9abc-f595365b458d] ; Atlas_Core [0e80ce99-3bb6-4e88-bd3e-a1dafd3a33bf] ; Settings [f2c89737-df45-4905-b59d-eab8a8c23e87] ; Atlas_Web_Content [eb218b30-f187-4700-bcb6-2150e51c222c] ; Settings [8f9ce474-911e-4dd7-9ce1-3a99d17c443d] ; Styling [001edb4c-0308-5ba1-b66b-b774a729fdf7] ; web [58e4fd35-1435-54d8-949a-9e30b1081574] ; pagetemplates [b9a16839-8a01-5fdf-9173-88d6ce790379] ; _dashboard_page_settings.scss [653b6ef3-8e79-55e4-b715-2f0ed435aebb] ; Responsive [45734014-e51e-4f2f-9449-00c032f8a358] ; PageTemplates [88984114-0f12-4510-8e7a-e742d23e5f52] ; Dashboards [ae8d4abd-7ba0-415d-bdba-ba10ff1af810] ; Dashboard_Page_Settings [0088e865-5eb6-4fb0-9d57-26470cc4dff3] ; DataWidgets [555aa6f9-3f85-45f5-8b4d-6ef9f9e2ac3c] ; Settings [4b11efe7-765e-4d2e-a5f3-68a738232015] ; FeedbackModule [28fa546f-7d30-4691-b94e-da63ec20b840] ; Settings [1abd0dfb-44a0-4695-9a41-0569a1c818d0] ; Styling [5798c680-4512-5d95-bc78-425ab10e81f8] ; settings.json [af715983-0cb8-5d4b-8cf4-91123086cd97] ; NanoflowCommons [7e25a170-efe2-40de-8f99-1c04fb6a6352]
+DIALOGS: Module settings
+  Button id='MaximizeWindow' '' on=True toggle=Indeterminate
+  Button id='CloseWindow' '' on=True toggle=Indeterminate
+  TabItem id='' 'System.Windows.Controls.TabItem Header: Content:' on=True toggle=Indeterminate
+  Text id='' 'General' on=True toggle=Indeterminate
+  Text id='' 'Imported module' on=True toggle=Indeterminate
+  Text id='' 'Imported module' on=True toggle=Indeterminate
+  Button id='Importedmodule' '' on=True toggle=On
+  Text id='Markthis' 'Mark this module as an imported module. Imported modules are read-only and listed under the Imported modules node in the App Explorer.' on=True toggle=Indeterminate
+  Text id='' 'Mark this module as an imported module. Imported modules are read-only and listed under the Imported modules node in the App Explorer.' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='ModuleID' 'Module ID' on=True toggle=Indeterminate
+  Text id='' 'Module ID' on=True toggle=Indeterminate
+  Text id='17f1d711d' '17f1d711-d000-5f00-be3d-5920ec300a1e' on=True toggle=Indeterminate
+  Text id='' '17f1d711-d000-5f00-be3d-5920ec300a1e' on=True toggle=Indeterminate
+  Text id='SourceID' 'Source ID' on=True toggle=Indeterminate
+  Text id='' 'Source ID' on=True toggle=Indeterminate
+  Text id='' '-' on=True toggle=Indeterminate
+  Text id='' '-' on=True toggle=Indeterminate
+  Text id='Checksumi' 'Checksum is only available for modules imported from a package.' on=True toggle=Indeterminate
+  Text id='' 'Checksum is only available for modules imported from a package.' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  Text id='' 'Read more' on=True toggle=Indeterminate
+  TabItem id='' 'System.Windows.Controls.TabItem Header: Content:' on=True toggle=Indeterminate
+  Text id='' 'Java Dependencies' on=True toggle=Indeterminate
+  Button id='HelpF1' '' on=True toggle=Indeterminate
+  Button id='OK' 'OK' on=True toggle=Indeterminate
+  Text id='' 'OK' on=True toggle=Indeterminate
+  Text id='' 'OK' on=True toggle=Indeterminate
+  Button id='Cancel' 'Cancel' on=True toggle=Indeterminate
+  Text id='' 'Cancel' on=True toggle=Indeterminate
+  Text id='' 'Cancel' on=True toggle=Indeterminate
+no tick box 'Imported module'
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-308-evidence\module-settings.ps1:31 char:20
++     if (-not $c) { throw "no tick box '$Uncheck'" }
++                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (no tick box 'Imported module':String) [], RuntimeException
+    + FullyQualifiedErrorId : no tick box 'Imported module'
+21:09:06 FeedbackModule now: importState "Imported" {"sortIndex":4,"name":"FeedbackModule","fromAppStore":true,"appStoreGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersionGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersion":"4.0.2","appStorePackageIdString":"205506","isThemeModule":true,"testFolderName":""}
+21:09:08 $ convert-flow FeedbackModule.MF_Ours nanoflow: exit 1
+saving failed: Studio Pro has a dialog open (Module settings); close it, then save again
+21:09:11 $ convert-flow FeedbackModule.SUB_Feedback_Sanitize nanoflow: exit 1
+saving failed: Studio Pro has a dialog open (Module settings); close it, then save again
+21:09:13 THE PROBE STOPPED: Error: close-app: closing: throwaway-11.18.0, Studio Pro pid 19084 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 19084 already shows another window (Module settings); answer it in Studio Pro first
+    at Session.close (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-308-version-questions/planning/tools/prove-version/session.mjs:267:31)
+    at reopen (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-308-evidence/lib.mjs:13:47)
+    at Module.default (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-308-evidence/convert.mjs:33:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-308-evidence/lib.mjs:15:92
+21:09:15 NOT PUT BACK: close-app: closing: throwaway-11.18.0, Studio Pro pid 19084 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 19084 already shows another window (Module settings); answer it in Studio Pro first

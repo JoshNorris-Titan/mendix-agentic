@@ -1,1 +1,128 @@
-2026-12-27T19:19:16.314Z screen SPB-307 waiting for 7676 SPB-300
+2026-12-27T21:15:02.657Z screen SPB-307 waiting for 17500 SPB-304
+2026-12-27T21:47:44.604Z screen SPB-307 start: bash C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/turn.sh
+closed: An error occurred while communicating with the debugger.
+
+Error message: An error occurred while processing the response from the Debugger.
+still open: 
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (2d35223f); Studio Pro's built files are its own to rewrite
+done
+  67s ==== a start in a person's session, then start.mjs with Studio Pro open
+ 187s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 49 s
+ 197s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8227/ after 5 s
+ 197s 50 source files rewritten; all changes: 50
+ 198s start.mjs SPB307-A -> exit 0
+      50 generated file(s) an earlier start of the app rewrote stay as they are while Studio Pro is open; they aren't the ticket's, and its commit goes by that
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      started SPB307-A: restore point d9a4581518 on main
+ 199s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 50 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      NOT IN THE STARTED APP, in 3 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 234s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 28 s
+ 243s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8227/ after 5 s
+ 243s ==== Studio Pro closed: a person's edit in one of them stops start.mjs --branch; without it, they are put back
+ 250s start.mjs SPB307-B --branch -> exit 1
+      REFUSED: C:\Users\josh52\Mendix\throwaway-11.12.9 has uncommitted changes:
+      M javascriptsource/datawidgets/actions/Reset_All_Filters.js
+       M javascriptsource/datawidgets/actions/Reset_Filter.js
+       M javascriptsource/datawidgets/actions/Set_Filter.js
+       M javascriptsource/nanoflowcommons/actions/Base64Decode.js
+       M javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js
+       M javascriptsource/nanoflowcommons/actions/Base64Encode.js
+       M javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js
+       M javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js
+       M javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js
+       M javascriptsource/nanoflowcommons/actions/DraftEmail.js
+       M javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js
+       M javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js
+       M javascriptsource/nanoflowcommons/actions/Geocode.js
+       M javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js
+       M javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js
+       M javascriptsource/nanoflowcommons/actions/GetGuid.js
+       M javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js
+       M javascriptsource/nanoflowcommons/actions/GetPlatform.js
+       M javascriptsource/nanoflowcommons/actions/GetRemoteUrl.js
+       M javascriptsource/nanoflowcommons/actions/GetStorageItemObject.js
+       M javascriptsource/nanoflowcommons/actions/GetStorageItemObjectList.js
+       M javascriptsource/nanoflowcommons/actions/GetStorageItemString.js
+       M javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js
+       M javascriptsource/nanoflowcommons/actions/HideProgress.js
+       M javascriptsource/nanoflowcommons/actions/IsConnectedToServer.js
+       M javascriptsource/nanoflowcommons/actions/NavigateTo.js
+       M javascriptsource/nanoflowcommons/actions/OpenMap.js
+       M javascriptsource/nanoflowcommons/actions/OpenURL.js
+       M javascriptsource/nanoflowcommons/actions/RefreshEntity.js
+       M javascriptsource/nanoflowcommons/actions/RefreshObject.js
+       M javascriptsource/nanoflowcommons/actions/Reload.js
+       M javascriptsource/nanoflowcommons/actions/RemoveStorageItem.js
+       M javascriptsource/nanoflowcommons/actions/RequestLocationPermission.js
+       M javascriptsource/nanoflowcommons/actions/ReverseGeocode.js
+       M javascriptsource/nanoflowcommons/actions/SendTextMessage.js
+       M javascriptsource/nanoflowcommons/actions/SetStorageItemObject.js
+       M javascriptsource/nanoflowcommons/actions/SetStorageItemObjectList.js
+       M javascriptsource/nanoflowcommons/actions/SetStorageItemString.js
+       M javascriptsource/nanoflowcommons/actions/Share.js
+       M javascriptsource/nanoflowcommons/actions/ShowConfirmation.js
+       M javascriptsource/nanoflowcommons/actions/ShowProgress.js
+       M javascriptsource/nanoflowcommons/actions/SignIn.js
+       M javascriptsource/nanoflowcommons/actions/SignOut.js
+       M javascriptsource/nanoflowcommons/actions/StorageItemExists.js
+       M javascriptsource/nanoflowcommons/actions/TimeBetween.js
+       M javascriptsource/nanoflowcommons/actions/ToggleSidebar.js
+       M javascriptsource/nanoflowcommons/actions/Wait.js
+       M javascriptsource/webactions/actions/TakePicture.js
+       M javasource/feedbackmodule/actions/ValidateEmail.java
+       M javasource/feedbackmodule/actions/XSS_Sanitizer.java
+      49 of these are generated files a start of the app rewrote, and wouldn't stop this by themselves:
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      1 are action files that may be somebody's edit: Studio Pro rewrites such files as the app starts, but no start on record left them as they are now. Look at them, then commit them, or put them back with Studio Pro closed:
+        javascriptsource/nanoflowcommons/actions: Wait.js
+ 252s start.mjs SPB307-B --branch -> exit 0
+      put back 50 generated file(s) an earlier start of the app rewrote, not the ticket's; the rewritten ones are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.9\.claude\state\autonomous\session-set-aside
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      the checkout: on main at d9a4581518
+      started SPB307-B: restore point d9a4581518 on ticket/SPB307-B
+      Switched to a new branch 'ticket/SPB307-B'
+ 252s copies kept: 50
+ 252s ==== merge.mjs, on main, after a start in a person's session
+ 368s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 44 s
+ 378s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8227/ after 4 s
+ 378s 50 source files rewritten; all changes: 50
+ 447s merge.mjs SPB307-B -> exit 0
+      2026-12-27T21:54:22.745Z put back 50 generated file(s) an earlier start of the app rewrote (javascriptsource/datawidgets/actions/Reset_All_Filters.js, javascriptsource/datawidgets/actions/Reset_Filter.js, javascriptsource/datawidgets/actions/Set_Filter.js, javascriptsource/nanoflowcommons/actions/Base64Decode.js, javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js, javascriptsource/nanoflowcommons/actions/Base64Encode.js, javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js, javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js, javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js, javascriptsource/nanoflowcommons/actions/DraftEmail.js, javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js, javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js, javascriptsource/nanoflowcommons/actions/Geocode.js, javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js, javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js, javascriptsource/nanoflowcommons/actions/GetGuid.js, javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js, javascriptsource/nanoflowcommons/actions/GetPlatform.js, javascriptsource/nanoflowcommons/actions/GetRemoteUrl.js, javascriptsource/nanoflowcommons/actions/GetStorageItemObject.js, javascriptsource/nanoflowcommons/actions/GetStorageItemObjectList.js, javascriptsource/nanoflowcommons/actions/GetStorageItemString.js, javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js, javascriptsource/nanoflowcommons/actions/HideProgress.js, javascriptsource/nanoflowcommons/actions/IsConnectedToServer.js, javascriptsource/nanoflowcommons/actions/NavigateTo.js, javascriptsource/nanoflowcommons/actions/OpenMap.js, javascriptsource/nanoflowcommons/actions/OpenURL.js, javascriptsource/nanoflowcommons/actions/RefreshEntity.js, javascriptsource/nanoflowcommons/actions/RefreshObject.js, javascriptsource/nanoflowcommons/actions/Reload.js, javascriptsource/nanoflowcommons/actions/RemoveStorageItem.js, javascriptsource/nanoflowcommons/actions/RequestLocationPermission.js, javascriptsource/nanoflowcommons/actions/ReverseGeocode.js, javascriptsource/nanoflowcommons/actions/SendTextMessage.js, javascriptsource/nanoflowcommons/actions/SetStorageItemObject.js, javascriptsource/nanoflowcommons/actions/SetStorageItemObjectList.js, javascriptsource/nanoflowcommons/actions/SetStorageItemString.js, javascriptsource/nanoflowcommons/actions/Share.js, javascriptsource/nanoflowcommons/actions/ShowConfirmation.js, javascriptsource/nanoflowcommons/actions/ShowProgress.js, javascriptsource/nanoflowcommons/actions/SignIn.js, javascriptsource/nanoflowcommons/actions/SignOut.js, javascriptsource/nanoflowcommons/actions/StorageItemExists.js, javascriptsource/nanoflowcommons/actions/TimeBetween.js, javascriptsource/nanoflowcommons/actions/ToggleSidebar.js, javascriptsource/nanoflowcommons/actions/Wait.js, javascriptsource/webactions/actions/TakePicture.js, javasource/feedbackmodule/actions/ValidateEmail.java, javasource/feedbackmodule/actions/XSS_Sanitizer.java); the rewritten ones are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.9\.claude\state\autonomous\session-set-aside. This Studio Pro won't write them again: close it and open it again before the app is started, or that start fails (Compilation of Java actions failed)
+      2026-12-27T21:54:33.623Z SPB307-B: pull: up to date (main 820e688 -> 820e688)
+      2026-12-27T21:55:09.562Z SPB307-B: merged in Studio Pro; mx check: The app contains: 0 errors.
+      2026-12-27T21:55:28.582Z SPB307-B: MERGED into main as 341ef94 (parents 820e688 2a4d13d), pushed
+ 447s sign-in boxes declined by the watcher: 5
+ 447s left in the checkout: nothing; main: 341ef94 SPB307-B: merge ticket/SPB307-B into main (box-merge) (parents 820e688 2a4d13d)
+ 535s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 30 s
+ 535s after the merge, in a new Studio Pro: 50 source files rewritten
+ 545s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8227/ after 5 s
+ 545s PASS 11.12.9
+ 550s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8227/
+ 553s no box is open
+ 562s checkout, branches, remote and the app's own database are as found (2d35223f); Studio Pro's built files are its own to rewrite
+2026-12-27T21:57:23.276Z screen SPB-307 end, exit 0

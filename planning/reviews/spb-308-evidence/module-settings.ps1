@@ -27,8 +27,8 @@ try {
   $all = @(Find-Uia $where $Desc $Any 'what is in it' { (Read-Uia $_ ControlType) -in $kinds })
   if ($new.Count) { $all | ForEach-Object { "  $(& $show $_)" } } else { $all | Where-Object { (Read-Uia $_ ControlType) -in $CT::CheckBox, $CT::TabItem, $CT::Document } | ForEach-Object { "  $(& $show $_)" } }
   if ($Uncheck) {
-    $c = $all | Where-Object { (Read-Uia $_ Name) -like "*$Uncheck*" -and (Read-Uia $_ ControlType) -eq $CT::CheckBox } | Select-Object -First 1
-    if (-not $c) { throw "no tick box '$Uncheck'" }
+    $c = $all | Where-Object { (Read-Uia $_ AutomationId) -eq ($Uncheck -replace ' ','') -and "$(Read-Uia $_ ([Windows.Automation.TogglePattern]::ToggleStateProperty))" -ne 'Indeterminate' } | Select-Object -First 1
+    if (-not $c) { $no = Find-In $where 'Cancel' $CT::Button; if ($no) { Press $no }; throw "no tick box '$Uncheck'" }
     $t = $c.GetCurrentPattern([Windows.Automation.TogglePattern]::Pattern); if ("$($t.Current.ToggleState)" -eq 'On') { $t.Toggle(); Start-Sleep 1 }; "after: $(& $show $c)"
     foreach ($d in @(Get-Dialogs $p | Where-Object { $had -notcontains (Read-Uia $_ NativeWindowHandle) })) { "WINDOW $(Read-Uia $d Name): $(Get-Message $d)" }
     $ok = Find-In $where 'OK' $CT::Button; if ($ok) { Press $ok; 'pressed OK' }

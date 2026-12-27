@@ -1,0 +1,57 @@
+2026-12-27T19:19:16.314Z screen SPB-307 waiting for 7676 SPB-300
+2026-12-27T21:09:15.853Z screen SPB-307 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/live.mjs 11.12.9
+ 133s ==== a start in a person's session, then start.mjs with Studio Pro open
+ 244s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 54 s
+ 254s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8227/ after 5 s
+ 255s 50 source files rewritten; all changes: 50
+ 257s start.mjs SPB307-A -> exit 0
+      50 generated file(s) an earlier start of the app rewrote stay as they are while Studio Pro is open; they aren't the ticket's, and its commit goes by that
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      started SPB307-A: restore point 1eb748c26d on main
+ 261s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 50 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      NOT IN THE STARTED APP, in 3 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 298s run-app.ps1 -Action start -Port 8227 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8227/ answered 200 after 27 s
+ 308s run-app.ps1 -Action stop -Port 8227 -TimeoutSec 400 -> exit 1
+      FAILED: Studio Pro opened 'Error' instead. It says: An error occurred while communicating with the debugger.
+      
+      Error message: An error occurred while processing the response from the Debugger. | Copy details | Details >> | Close. Screenshot: C:\Users\josh52\AppData\Local\Temp\run-app-throwaway-11.12.9-151423.png
+ 308s STOPPED AssertionError [ERR_ASSERTION]: FAILED: Studio Pro opened 'Error' instead. It says: An error occurred while communicating with the debugger.
+
+Error message: An error occurred while processing the response from the Debugger. | Copy details | Details >> | Close. Screenshot: C:\Users\josh52\AppData\Local\Temp\run-app-throwaway-11.12.9-151423.png
+    at app (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/live.mjs:14:279)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/live.mjs:25:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+ 315s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8227/
+ 315s C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\planning\reviews\spb-299-evidence\scripts\close-failed-build.ps1 : 
+The term 'C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a3d62cac43ed38b69\plugins\mendix-a
+gentic\skills\autonomous\scripts\ui.ps1' is not recognized as the name of a cmdlet, function, script file, or operable 
+program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
+    + CategoryInfo          : ObjectNotFound: (C:\Users\Josh\c...\scripts\ui.ps1:String) [close-failed-build.ps1], Com 
+   mandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,close-failed-build.ps1
+file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-314-generated-files/planning/tools/prove-version/session.mjs:267
+    if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
+                              ^
+
+Error: close-app: closing: throwaway-11.12.9, Studio Pro pid 16328 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 16328 already shows another window (Error); answer it in Studio Pro first
+    at Session.close (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-314-generated-files/planning/tools/prove-version/session.mjs:267:31)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/live.mjs:44:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.15.0
+2026-12-27T21:14:33.504Z screen SPB-307 end, exit 1

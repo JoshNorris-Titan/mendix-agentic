@@ -11,7 +11,8 @@ const base = s.baseline(), stateFile = path.join(s.ws, "baseline.json"); fs.writ
 const port = s.port + 400, state = path.join(s.ws, ".claude/state/autonomous"), WAIT = "javascriptsource/nanoflowcommons/actions/Wait.js";
 const run = (f, args, dir = AUTO) => { const r = f.endsWith(".ps1") ? s.ps(path.join(dir, f), args) : s.node(path.join(dir, f), args, { timeout: 900 }); say(`${f} ${args.join(" ")} -> exit ${r.status}\n      ${r.out.replace(/\n/g, "\n      ")}`); return r; };
 const reopen = async () => { const r = await s.launch(["-App", s.app]); assert.equal(r.status, 0, r.out); await s.connect(); s.model = copyClient(s.app); };
-const app = (action) => { for (let i = 0; ; i++) { const r = run("run-app.ps1", ["-Action", action, "-Port", String(port), "-TimeoutSec", "400"]); if (r.status === 0) return r; if (i > 7 || !/couldn't bring Studio Pro to the front(?!.*already been pressed)/.test(r.out)) assert.fail(r.out); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15000); } };
+const box = () => s.ps(path.join(import.meta.dirname, "close-box.ps1"), ["-Mpr", s.mpr]).out;
+const app = (action) => { for (let i = 0; ; i++) { const r = run("run-app.ps1", ["-Action", action, "-Port", String(port), "-TimeoutSec", "400"]); if (r.status === 0) return r; if (action === "stop" && /communicating with the debugger/.test(r.out) && i < 2) { say(box()); continue; } if (i > 7 || !/couldn't bring Studio Pro to the front(?!.*already been pressed)/.test(r.out)) assert.fail(r.out); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15000); } };
 const changed = () => s.git("status", "--porcelain", "-uall").split("\n").filter(Boolean), source = () => changed().filter((l) => /source\//.test(l)).length;
 let bad = 0;
 try {
@@ -40,7 +41,7 @@ try {
 finally {
   delete s.env.MENDIX_AUTONOMOUS_RUN;
   if (s.isOpen()) say(`last stop: ${s.ps(path.join(AUTO, "run-app.ps1"), ["-Action", "stop", "-Port", String(port)]).out.split("\n").at(-1)}`);
-  if (s.isOpen()) say(s.ps("C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-299-evidence/scripts/close-failed-build.ps1", ["-Mpr", s.mpr]).out);
+  if (s.isOpen()) say(box());
   s.close(); say(await s.restore(base)); s.portBack(); fs.rmSync(stateFile); fs.rmSync(state, { recursive: true, force: true });
 }
 process.exit(bad);

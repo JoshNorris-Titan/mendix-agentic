@@ -3,7 +3,7 @@
 //   node two-apps.mjs <first version> <version> [<version> ...]     (through the screen queue only)
 import { execFileSync, spawnSync } from "node:child_process"; import fs from "node:fs"; import path from "node:path"; import { pathToFileURL } from "node:url";
 const R = "C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-304-wrong-app/", T = R + "planning/tools/", P = R + "plugins/mendix-agentic/", S = import.meta.dirname;
-const load = (f) => import(pathToFileURL(f)), { Session } = await load(T + "prove-version/session.mjs"), { takeTurn, baselineFile, putBackLeft } = await load(T + "prove-version/turn.mjs");
+const load = (f) => import(pathToFileURL(f)), { Session } = await load(T + "prove-version/session.mjs"), { takeTurn, baselineFile } = await load(T + "prove-version/turn.mjs");
 const { mcpPorts } = await load(P + "skills/studio-pro-authoring/scripts/lib/app-identity.mjs"), { connect, resultText } = await load(P + "lib/mcp-rpc.mjs");
 const [first, ...others] = process.argv.slice(2), log = path.join(S, `two-apps-${first}-${others.join("-")}.txt`); fs.writeFileSync(log, "");
 const say = (m) => { const l = `${new Date().toISOString().slice(11, 19)} ${m}`; console.log(l.slice(0, 1800)); fs.appendFileSync(log, l + "\n"); };
@@ -17,14 +17,16 @@ const workspace = (s, mcpPort) => { const ws = path.join(s.ws, "suite-spb304"); 
 const read = (ws) => { const t0 = performance.now(), r = spawnSync(process.execPath, [P + "hooks/connection-app.mjs"], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws, CLAUDE_CONFIG_DIR: ws }, encoding: "utf8", input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "spb304", tool_use_id: "r1", tool_name: "mcp__mendix__ped_read_document", tool_input: {}, cwd: ws }) });
   const ms = Math.round(performance.now() - t0), h = r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null; return `${ms} ms: ${h ? `${h.permissionDecision ?? "goes on, with a note"}: ${h.permissionDecisionReason ?? h.additionalContext}` : "goes on, nothing said"}${r.stderr}`; };
 const answers = async (port) => { try { const c = await connect(port, { timeoutMs: 30000, client: "spb304" }); const mods = resultText(await c.rpc("tools/call", { name: "list_modules", arguments: {} })); return `Studio Pro ${c.init.serverInfo.version}, modules ${mods.replace(/\s+/g, " ").slice(0, 120)}`; } catch (e) { return `no answer (${e.message.slice(0, 120)})`; } };
-let bad = 0; const A = new Session(first); takeTurn(A, refuse); await putBackLeft(A); const baseA = A.baseline(); fs.writeFileSync(baselineFile(A), JSON.stringify(baseA));
+// Only apps this run opens itself: one that is open, or that another run left half done, is somebody else's, and isn't closed or put back here
+const mineToUse = (s) => { if (s.isOpen() || fs.existsSync(baselineFile(s))) throw new Error(`${s.app} is open or was left by another run: not touched`); };
+let bad = 0; const A = new Session(first); try { mineToUse(A); for (const v of others) mineToUse(new Session(v)); } catch (e) { refuse(e.message); } takeTurn(A, refuse); const baseA = A.baseline(); fs.writeFileSync(baselineFile(A), JSON.stringify(baseA));
 try {
   say(`memory free ${free()} GB; before: ${table()}`); say(`${first} opened in ${await A.open()} s on ${A.port}; ${table()}`);
   const bare = () => { const t0 = performance.now(); spawnSync(process.execPath, ["-e", "0"]); return Math.round(performance.now() - t0); }; say(`starting node alone takes ${[bare(), bare(), bare(), bare(), bare()].join(", ")} ms here now`);
   const wsA = workspace(A, A.port); say(`the first app's own session, first read: ${read(wsA)}`); for (let i = 0; i < 5; i++) say(`  next read: ${read(wsA)}`);
   for (const v of others) {
     say(`== ${v} opened by hand with port ${A.port} in its settings; ${free()} GB free`);
-    const B = new Session(v); takeTurn(B, refuse); await putBackLeft(B); const baseB = B.baseline(), was = B.portNow(); fs.writeFileSync(baselineFile(B), JSON.stringify(baseB));
+    const B = new Session(v); mineToUse(B); takeTurn(B, (m) => { throw new Error(m); }); const baseB = B.baseline(), was = B.portNow(); fs.writeFileSync(baselineFile(B), JSON.stringify(baseB));
     try {
       setPort(v, A.port); const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(S, "hand-start.ps1"), "-Version", v, "-Mpr", B.mpr], { encoding: "utf8" }); say(`${r.stdout.trim()} ${r.stderr.trim()}`.slice(0, 600)); if (r.status) throw new Error("it didn't open");
       const ws = workspace(B, A.port), pid = Number(JSON.parse(fs.readFileSync(`${B.mpr}.lock`, "utf8").replace(/^\uFEFF/, "")).ProcessId);

@@ -19,3 +19,8 @@ Studio Pro and the screen: one at a time, through the scratchpad's `lane.mjs scr
 Then: a fresh no-context review of each branch, fixes, merge, whole test suite, live checks, release, close.
 
 ## Log
+- **314 + 307 reported** (a20dc162, one commit). 314: all three cases stay as they are, on purpose. Fresh review running. After merging: rebuild research-notes.html.
+  Changelog fragment: starting the app in your own session (run-app.ps1, app-run.mjs) no longer blocks start.mjs/merge.mjs: rewritten action files are put back, with copies in
+  `.claude/state/autonomous/session-set-aside/`; any other change still stops both; after merge.mjs has put files back, close and reopen Studio Pro before starting the app. The approval page
+  and logs no longer say who approved (not known). The unproven note mentions `--unproven`. run.md's plan status passes the hook. 314 unchanged on purpose. Projects: nothing to do.
+  Tickets to file: debugger error box makes run-app stop report failure and blocks close-app (11.12.9, once); session-starts/ and session-set-aside/ are never cleaned up.

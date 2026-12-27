@@ -8,13 +8,16 @@ const flat = (o, p = "", out = {}) => { if (o && typeof o === "object") for (con
 const diff = (a, b) => { const x = flat(a), y = flat(b); return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter((k) => x[k] !== y[k]).map((k) => `${k}: ${JSON.stringify(x[k])} -> ${JSON.stringify(y[k])}`); };
 export default async ({ s, w, say, step }) => {
   const N = "MyFirstModule.Order_Page", get = (n = N) => w.unit(PT, n), P = { documentType: PT, documentName: N };
-  await step("schema of a page's title and a text", () => s.call("ped_get_schema", { elementTypes: ["Texts$Text", "Pages$ClientTemplate"] }));
-  const read = JSON.parse(await s.call("ped_read_document", { ...P, paths: ["/"], depth: 8 }).then((t) => t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1))); say(`READ ${JSON.stringify(read).slice(0, 2500)}`);
-  const doc = read.results?.[0]?.result ?? read, found = [];
-  const walk = (o, p) => { if (Array.isArray(o)) return o.forEach((x, i) => walk(x, `${p}/${i}`)); if (o && typeof o === "object") { if (o.$Type && !o.$stub) found.push([o.$Type, o.name ?? "", p]); for (const [k, v] of Object.entries(o)) if (!k.startsWith("$")) walk(v, `${p}/${k}`); } }; walk(doc, ""); say(`WIDGETS ${found.filter((f) => f[1]).map((f) => f.join(" ")).join(" ; ")}`);
+  await step("schema of a page and its texts", () => s.call("ped_get_schema", { elementTypes: ["Pages$Page", "Texts$Text", "Pages$ClientTemplate", "Pages$DynamicText"] }));
+  const deep = s.tools.find((t) => t.name === "ped_read_document").inputSchema.properties.depth ? { depth: 8 } : {};   // 11.12's read takes no depth
+  await step("read", () => s.call("ped_read_document", { ...P, paths: ["/"], ...deep }).then((t) => t.slice(0, 2500))); await step("read a widget", () => s.call("ped_read_document", { ...P, paths: ["/layoutCall/arguments/0/widgets/0"], ...deep }).then((t) => t.slice(0, 1200)));
+  const doc = await get(), found = [];
+  const walk = (o, p) => { if (Array.isArray(o)) return o.forEach((x, i) => walk(x, `${p}/${i}`)); if (o && typeof o === "object") { if (o.$Type) found.push([o.$Type, o.name ?? "", p]); for (const [k, v] of Object.entries(o)) if (!k.startsWith("$")) walk(v, `${p}/${k}`); } }; walk(doc, ""); say(`WIDGETS ${found.filter((f) => f[1]).map((f) => f.join(" ")).join(" ; ")}`);
   const change = async (what, operations, name = N) => { const before = await get(name), t0 = Date.now(); const said = await step(what, () => s.call("ped_update_document", { documentType: PT, documentName: name, operations })); await wait(2); const d = diff(before, await get(name)); say(`   ${d.length} value(s) differ: ${d.slice(0, 14).join(" ; ").slice(0, 1800)}`); return { said, d, t0 }; };
   const set = (path, value) => [{ path, operation: { type: "set", value } }], add = (path, value, index) => [{ path, operation: { type: "add", value, ...(index === undefined ? {} : { index }) } }];
-  await change("title", set("/title", { $Type: "Texts$Text", text: "Changed by ped_update" }));
+  const forms = { "a text": (t) => t, "with text": (t) => ({ $Type: "Texts$Text", text: t }), "with translations": (t) => ({ $Type: "Texts$Text", translations: [{ $Type: "Texts$Translation", languageCode: "en_US", text: t }] }) }; let T = null;
+  for (const [n, f] of Object.entries(forms)) if ((await change(`title, ${n}`, set("/title", f("Changed by ped_update")))).said) { T = f; say(`the title form this version takes: ${n}`); break; }
+  T ??= forms["with text"]; const CT = (t) => (T === forms["with translations"] ? { $Type: "Pages$ClientTemplate", template: T(t) } : { $Type: "Pages$ClientTemplate", text: t });
   for (const [k, v] of [["popupWidth", 640], ["popupResizable", false], ["documentation", "proof"], ["url", "proof-order"]]) await change(k, set(`/${k}`, v));
   await change("a role added", add("/allowedRoles", "MyFirstModule.User"));
   await change("the page's class", set("/appearance/class", "proof-page"));
@@ -22,8 +25,8 @@ export default async ({ s, w, say, step }) => {
   if (wd) {
     const list = wd[2].replace(/\/\d+$/, "");
     await change(`a class on ${wd[1]}`, set(`${wd[2]}/appearance/class`, "proof-widget"));
-    const a = await change("a text added beside it", add(list, { $Type: "Pages$DynamicText", name: "txtProof", renderMode: "H2", content: { $Type: "Pages$ClientTemplate", text: "Proof text" } }, 0));
-    if (a.said) { await change("its text changed", set(`${list}/0/content`, { $Type: "Pages$ClientTemplate", text: "Proof text two" })); await change("two in one call, the second one wrong", [...set(`${list}/0/appearance/class`, "half"), ...set("/noSuchThing", 1)]); await change("the text removed", [{ path: list, operation: { type: "remove", index: 0 } }]); }
+    const a = await change("a text added beside it", add(list, { $Type: "Pages$DynamicText", name: "txtProof", renderMode: "H2", content: CT("Proof text") }, 0));
+    if (a.said) { await change("its text changed", set(`${list}/0/content`, CT("Proof text two"))); await change("two in one call, the second one wrong", [...set(`${list}/0/appearance/class`, "half"), ...set("/noSuchThing", 1)]); await change("the text removed", [{ path: list, operation: { type: "remove", index: 0 } }]); }
   }
   await step("pg_read_page afterwards", () => s.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page", depth: 200 }).then((t) => t.slice(0, 1500)));
   // a data grid's own text, bold, and an unrelated change by each tool
@@ -39,12 +42,12 @@ export default async ({ s, w, say, step }) => {
       if (!(await props()).length) await step("made one bold through the model service", bold); await wait(3); say(`styled before: ${(await props()).join(" ; ") || "none"}`);
       await change("the grid page's documentation", set("/documentation", "x"), G); say(`styled after ped_update_document on the page's own settings: ${(await props()).join(" ; ") || "NONE"}`);
       await change("the grid page's class", set("/appearance/class", "x"), G); say(`styled after ped_update_document on its class: ${(await props()).join(" ; ") || "NONE"}`);
-      const list = "/layoutCall/arguments/0/widgets"; await change("a text added to the grid page, outside the grid", add(list, { $Type: "Pages$DynamicText", name: "txtProof", content: { $Type: "Pages$ClientTemplate", text: "Proof" } }, 0), G); say(`styled after ped_update_document added a widget: ${(await props()).join(" ; ") || "NONE"}`);
+      const list = "/layoutCall/arguments/0/widgets"; await change("a text added to the grid page, outside the grid", add(list, { $Type: "Pages$DynamicText", name: "txtProof", content: CT("Proof") }, 0), G); say(`styled after ped_update_document added a widget: ${(await props()).join(" ; ") || "NONE"}`);
       await change("and removed", [{ path: list, operation: { type: "remove", index: 0 } }], G); say(`styled after it removed one: ${(await props()).join(" ; ") || "NONE"}`);
       // a design property written inside the grid, which pg_patch_page drops
       const at = (u) => { let hit = null; const go = (o, p) => { if (Array.isArray(o)) return o.forEach((x, i) => go(x, `${p}/${i}`)); if (o && typeof o === "object") { if (o.name === "text2" && o.appearance) hit ??= p; for (const [k, v] of Object.entries(o)) if (!k.startsWith("$")) go(v, `${p}/${k}`); } }; go(u, ""); return hit; }, path = at(await get(G)); say(`text2, in a column: ${path}`);
       if (path) { for (const v of ["Bold", { $Type: "Pages$OptionDesignPropertyValue", option: "Bold" }]) { const r = await change(`Weight ${JSON.stringify(v)} on text2`, add(`${path}/appearance/designProperties`, { $Type: "Pages$DesignPropertyValue", key: "Weight", value: v }), G); if (r.said) break; } await change("text2's class", set(`${path}/appearance/class`, "in-grid"), G); say(`styled now: ${(await props()).join(" ; ") || "NONE"}`); }
-      await change("the grid page's title", set("/title", { $Type: "Texts$Text", text: "Grid proof" }), G); say(`styled after ped_update_document on its title: ${(await props()).join(" ; ") || "NONE"}`);
+      await change("the grid page's title", set("/title", T("Grid proof")), G); say(`styled after ped_update_document on its title: ${(await props()).join(" ; ") || "NONE"}`);
       await step("the same title by pg_patch_page", async () => { const r = await s.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "ZZ_Grid", depth: 30 }), j = JSON.parse(r.slice(r.indexOf("{"), r.lastIndexOf("}") + 1)); return s.call("pg_patch_page", { moduleName: "MyFirstModule", pageName: "ZZ_Grid", patches: [{ op: "replace", path: "/title", value: j.title }] }); }); await wait(2); say(`styled after pg_patch_page: ${(await props()).join(" ; ") || "NONE"}`);
     }
   }
