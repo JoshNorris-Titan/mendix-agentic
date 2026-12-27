@@ -182,6 +182,19 @@ test("Studio Pro's own time limit, which comes as an error answer (seen on 11.17
   }
 });
 
+test("a Sign In box the step brings up is cancelled while it runs: a step that worked is a success with a note, one that failed says so (SPB-306)", async () => {
+  for (const [answer, boxes, ok] of [["Committed successfully.", 2, true], ["Error: no", 1, false], ["Error: no", 0, false]]) {
+    const sp = await fakeStudioPro({ version: "11.17.0", isError: !ok, answers: { vc_commit: answer } }), order = [], warned = [];
+    try {
+      const c = await open(sp.port, { mpr: MPR, signIn: () => { order.push("look"); return { state: "absent", detail: "", windows: [] }; }, decline: (m) => { order.push(`start ${m === MPR}`); return { go: () => order.push("go"), end: async () => { order.push("end"); return boxes; } }; }, warn: (m) => warned.push(m) });
+      const r = await c.commit("x"); assert.deepEqual(order, ["start true", "look", "go", "end"]); assert.equal(r.ok, ok);
+      if (ok) { assert.equal(r.signIn, undefined); assert.match(warned[0], /^note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered\. Only Josh can sign in/); }
+      else if (boxes) { assert.equal(r.signIn, true); assert.match(r.text, /^Error: no; Studio Pro's Sign In box came up and was cancelled/); }
+      else assert.deepEqual(r, { ok: false, text: "Error: no" });
+    } finally { sp.close(); }
+  }
+});
+
 test("vc.mjs and commit.mjs turn the box into a refusal that names it", () => {
   const vc = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
   assert.match(vc, /const boxFirst = \(r\) => r\.signIn && !r\.timedOut \? \{ failed: `FAILED: \$\{r\.text\}` \} : null;/);

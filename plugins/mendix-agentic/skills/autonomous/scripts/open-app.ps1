@@ -78,5 +78,6 @@ if ($p.sideBySide) {
 $after = Get-VersionMcpPorts $cfg.version $owner.Id
 if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
 foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
+Close-OpenCrashReport $owner.Id
 } finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

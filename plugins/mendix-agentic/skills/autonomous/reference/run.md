@@ -39,7 +39,8 @@ and notes for the ticket.
 - **Studio Pro:** it's open when your phase starts (the kickoff opens it). Don't open it any
   other way. If it stops answering, reopen it with `powershell -File <scripts>/close-app.ps1`
   then `powershell -File <scripts>/open-app.ps1`. It can take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
-  If it says Studio Pro is still open, park with its words.
+  If it says Studio Pro is still open, park with its words. When every change times out though Studio Pro is open, look for
+  `WebView2 process failed` in `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`: only closing and opening it again helps (tested-limits.md).
 - **What you leave running ends with your phase.** When your session exits, everything it started
   and left running (a dev server, a running app) is stopped and listed in the run's
   record; Studio Pro, the review page server and hooks are kept. Nothing you start carries into the next
@@ -197,8 +198,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
   to the version control server, the commit refuses and says so: park, since only Josh can sign
   in. On 11.17.0, 11.17.1 and 11.18.0 a box that is already showing is caught before anything is sent ("answer Studio
   Pro's sign-in box first"); a box the commit itself raises (the first commit or fetch for this
-  Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
-  box: it may still land once answered, so never commit again. There any push that fails after
+  Windows user) can't be seen beforehand: it is cancelled within seconds and the answer names it. A commit
+  that times out all the same may still land, so never commit again. There any push that fails after
   Studio Pro's commit (timed out, held by the box, or refused outright) refuses the same way:
   "Never commit again; park". An outright refused push may be tried once more by running `commit.mjs` again (Phase C, step 5). A refusal after generated files were put back: close Studio Pro and open it again before
   the app is started, or that start fails.

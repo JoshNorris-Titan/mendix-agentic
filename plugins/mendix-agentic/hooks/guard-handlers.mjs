@@ -18,6 +18,7 @@
 // Fails closed: an execute_handler call this hook cannot read is denied.
 import fs from "node:fs";
 import { readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
+import { beginDecline, endDecline, goDecline } from "../lib/decline-sign-in.mjs";
 import { checkBefore, directRoute, noteFile, stepOf } from "../lib/direct-vc.mjs";
 import { latestWords } from "../lib/vc-words.mjs";
 import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
@@ -49,8 +50,12 @@ if (!name) {
   else if (!directRoute(project)) out("deny", `BLOCKED: '${name}' is called directly only on a Studio Pro it is proven on (${listed(versionsWith("directCommit"))}); this project is on ${project.studioProVersion || "an unknown version"}. ${VIA_VC}; don't call the handler directly.`);
   else {
     const said = event.transcript_path ? (latestWords(event.transcript_path)?.text ?? null) : null;
-    let r;
+    // a Sign In box this step brings up is cancelled until after-vc.mjs ends it: it would hold the step past the connection's 30 s
+    // (SPB-306). Started before the checks, since it takes seconds to come up; it looks at nothing until they have passed.
+    let r, stop = `${noteFile(dir, name)}.stop`;
+    try { stateDir(dir); beginDecline(project.mprPath, stop, { alone: true, waits: true }); } catch {}
     try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
+    if (r.ok) goDecline(stop); else endDecline(stop);
     if (!r.ok) out("deny", `BLOCKED: ${r.reason}. Nothing was sent to Studio Pro.`);
     else {
       // what HEAD was, for after-vc.mjs to tell a commit made from one that wasn't

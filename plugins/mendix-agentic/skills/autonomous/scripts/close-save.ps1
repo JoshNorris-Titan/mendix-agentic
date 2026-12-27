@@ -4,7 +4,8 @@
 # The question is "Do you want to save the changes to <document>?", asked once a document that has unsaved changes, or was
 # changed through the model service while open in a tab: answered Save, never Discard. No other window is ever answered: not one
 # that was open before this asked it to close (a person's), nor a second question about a document already answered Save (that
-# save failed). The request to close goes to the main window found at the start only: a box without an owner is .NET's "main
+# save failed). One box is closed, open before or not: Studio Pro's Crash Report, by its window's own close, so nothing is typed in it
+# or sent (SPB-306: it comes on a Studio Pro opened beside another, or after one that was stopped, and keeps it from closing). The request to close goes to the main window found at the start only: a box without an owner is .NET's "main
 # window" while it shows, and a request sent to it closes it unread.
 # Time: everything the loop itself does asks Windows only, each at most 5 s. A look at a window's text goes through UI Automation,
 # which can block for minutes on a busy Studio Pro and can't be cut short, so it runs beside the loop (Start-CloseLook) and is
@@ -50,6 +51,7 @@ public static class CloseWindows {
 '@ }
 # what is printed is read as UTF-8 by the scripts that start this (names of documents and windows)
 if ([Console]::IsOutputRedirected) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }
+$CrashReportStays = "Studio Pro's Crash Report box is still open: close it there with the X in its corner (Send Report isn't needed)"
 $SaveAsk = 'Do you want to save the changes to *'
 function Get-CloseWindows([int]$id) { [CloseWindows]::Of($id) }
 function Get-CloseMain($p) { [CloseWindows]::MainOf($p.Id, [UiaMainWindow]::Of($p.Id, $p.MainWindowHandle)) }
@@ -58,6 +60,15 @@ function Test-CloseAnswers([long]$h) { [CloseWindows]::Answers($h, 5000) }
 function Test-CloseEnabled([long]$h) { [CloseWindows]::Enabled($h) }
 # The window that came in place of the main one (a splash that has gone): the process's one titled window, when it is no box
 function Get-NextMain($p, $wins) { $m = Get-CloseMain $p; $titled = @($wins | Where-Object { $_.Title -and $_.Title -ne 'Notification Stack' }); if ($titled.Count -eq 1 -and $titled[0].Handle -eq $m -and [CloseWindows]::Maximizable($m)) { $m } }
+# Closes Studio Pro's Crash Report box unsent, for a script that needs its windows free or has just opened it: what it did, or nothing
+# when there was none. Its Yes, No and Send Report are never pressed.
+function Close-CrashReport($p) {
+  $its = { @(Get-CloseWindows $p.Id | Where-Object { $_.Title -eq 'Crash Report' }) }; $box = & $its
+  if (-not $box.Count) { return }
+  foreach ($w in $box) { Send-CloseRequest $w.Handle }
+  for ($i = 0; $i -lt 10; $i++) { if (-not (& $its).Count) { return "closed Studio Pro's Crash Report box, unsent" }; Start-Sleep -Milliseconds 500 }
+  $CrashReportStays
+}
 # Windows lists only the windows of the session it is asked in, so a Studio Pro open in another one (this run over ssh, say) can't be
 # asked or looked at: why, and what to do; nothing when it is in this session.
 function Get-OtherSession($p) {
@@ -112,6 +123,7 @@ function Start-CloseLook($wins, $s, $ticket) {
 #   Holding  the titled windows that hold its main window, or are left without it, with their text (Open, and it answers)
 #   Seen     for one still open: what was seen, in words
 #   Code     its exit code, when it closed and that could be read
+#   Reports  how many Crash Report boxes it closed on the way, unsent
 # $Seconds is how long a Studio Pro that answers has to close, and how long one must be silent. Once a question was answered Save,
 # the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, answers nothing, and waits $Seconds.
 function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Since = $null, [switch]$AskOnly) {
@@ -119,11 +131,16 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
   $s = [hashtable]::Synchronized(@{ Texts = [hashtable]::Synchronized(@{}); Docs = [hashtable]::Synchronized(@{}); Pressing = $null; Answered = New-Object 'Collections.Concurrent.ConcurrentQueue[string]' })
   $start = Get-Date; if (-not $Since) { $Since = $start }; $end = ([datetime]$Since).AddSeconds($MaxSeconds)
   $script:CloseWorker = $null; $script:CloseStuck = $false
-  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $ever = $false; $next = $false; $said = @(); $others = @(); $h = 0
+  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $ever = $false; $next = $false; $said = @(); $others = @(); $h = 0; $reports = @{}
   while (-not $p.HasExited) {
     $wins = @(Get-CloseWindows $p.Id); $shown = @($wins | ForEach-Object { $_.Handle }); if ($shown.Count) { $ever = $true }
     if (-not $next -and -not $AskOnly -and -not $said.Count -and $main -notin $shown -and $shown.Count -and ($m = Get-NextMain $p $wins)) { $main = $m; $next = $true; $asked = $null }   # asked once more, that one
     $others = @($wins | Where-Object { $_.Title -and $_.Handle -ne $main -and $_.Title -ne 'Notification Stack' }); $sig = $shown -join ' '
+    if (-not $AskOnly) {
+      foreach ($w in @($others | Where-Object { $_.Title -eq 'Crash Report' -and -not $reports.ContainsKey($_.Handle) })) { Send-CloseRequest $w.Handle; $reports[$w.Handle] = $false }
+      # it held the main window, which is asked again once it has gone
+      foreach ($k in @($reports.Keys | Where-Object { -not $reports[$_] -and $_ -notin $shown })) { $reports[$k] = $true; if (-not $said.Count) { $asked = $null } }
+    }
     $h = if ($main -in $shown) { $main } elseif ($shown.Count) { $shown[0] } else { 0 }
     $at = Get-Date; $answers = $h -and (Test-CloseAnswers $h); $now = Get-Date
     if ($answers) { $quiet = $bare = $null; if (-not $answersSince) { $answersSince = $now } }
@@ -171,7 +188,7 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
     elseif ($holds) { "it answers, but a window holds it open ($list)" }
     else { "it answers, and no window holds it (it may still be saving)$(if ($list) { "; also open: $list" })" }
   $code = if ($outcome -eq 'Closed') { try { $p.ExitCode } catch { $null } }
-  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code }
+  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code; Reports = $(if ($outcome -eq 'Closed') { $reports.Count } else { @($reports.Values | Where-Object { $_ }).Count }) }
 }
 # Before a script ends with Studio Pro left open: PowerShell waits at its end for a look that is still blocked, so then the lock is
 # released and this process ended here, with that exit code. Otherwise nothing, and the script ends as usual.

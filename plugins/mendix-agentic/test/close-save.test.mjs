@@ -41,6 +41,8 @@ const cases = [
   ["each save question is answered Save, and a save longer than the wait is waited for", "ask", 0, {}, true, [A, "asked whether to save Home [M]; answered Save", "closed: "], ["SUB_A [M] Save", "SUB_A [M] on disk", "Home [M] Save", "Home [M] on disk", "ended"]],
   ["another question is named with its text and left", "other", 0, {}, false, [held('Question: "Close the app (é)?"')], []],
   ["a save question open before is a person's: named and left", "before", 0, {}, false, [held('Question: "Do you want to save the changes to SUB_A [M]?"')], ["ready"]],
+  ["its Crash Report box is closed on the way, unsent, and that is said", "report", 0, { waitSeconds: 20 }, true, ["Crash Report box", "unsent"], ["box asked to close", "box closed, pressed ''", "ended"]],
+  ["a Crash Report box that won't close is named", "reportstays", 0, {}, false, [held('Crash Report: "We detected that something went wrong"')], ["box asked to close"]],
   ["one that answers and stays open is left", "refuses", 0, {}, false, [`didn't close: it answers, and no window holds it (it may still be saving); ${LEFT}`], []],
   ["a save that fails with a box of its window's: the box is named with its text, not closed", "failowned", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],
   ["a save that fails with a box without an owner: the same", "failownerless", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],

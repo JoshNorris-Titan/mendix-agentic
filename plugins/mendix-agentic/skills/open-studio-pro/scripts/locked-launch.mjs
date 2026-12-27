@@ -46,7 +46,7 @@ export const CLOSE_S = { wait: 60, polite: 20, max: 240, kill: 20, limit: 300 };
 // answered Save, still none for that long when max is up. One that answers is left open whatever it does; the only other one stopped is alive
 // with the windows it had gone, since nothing in it can be answered (one whose windows were never found, or in another Windows session, is left). id, seconds, max, started (the start time it had when it was
 // picked) and dir (the folder of the UI scripts) are PowerShell expressions. It prints, a line each, ANSWERED-SAVE <document> as each
-// happens, EXIT-CODE <code> when it closed with another code than 0, then one of CLOSED, NOT-CLOSED (polite), HELD <windows>, STILL-UP <what was seen>, OTHER-SESSION <why>, NOT-IT <why>, NO-HELPERS <why>, or FORCING <why> and FORCED or
+// happens, CRASH-REPORT when its box was closed on the way, EXIT-CODE <code> when it closed with another code than 0, then one of CLOSED, NOT-CLOSED (polite), HELD <windows>, STILL-UP <what was seen>, OTHER-SESSION <why>, NOT-IT <why>, NO-HELPERS <why>, or FORCING <why> and FORCED or
 // STILL-RUNNING (closeSaid puts them in words); any but CLOSED and FORCED ends the script with STILL_RUNNING_EXIT.
 export function closeStep({ id, seconds, dir, max = String(CLOSE_S.max), started = "''", polite = false }) {
   return [
@@ -61,6 +61,7 @@ export function closeStep({ id, seconds, dir, max = String(CLOSE_S.max), started
     `    Close-AnsweringSave $p -Seconds ${seconds} -MaxSeconds ${max} -Since (Get-Process -Id $PID).StartTime${polite ? " -AskOnly" : ""} | ForEach-Object { if ($_ -is [string]) { "ANSWERED-SAVE $_" } else { $r = $_ } }`,
     "  }",
     ...(polite ? [`  if (& $alive) { 'NOT-CLOSED'; exit ${STILL_RUNNING_EXIT} }`] : []),
+    "  if ($r.Reports) { 'CRASH-REPORT' }",
     `  if ((& $alive) -and $r.Outcome -notin 'Silent', 'NoWindow') { if ($r.Holding) { "HELD $($r.Holding -join ', ')" } else { "STILL-UP $($r.Seen)" }; Exit-LeftOpen ${STILL_RUNNING_EXIT}; exit ${STILL_RUNNING_EXIT} }`,
     "  if (& $alive) {",
     "    \"FORCING $($r.Outcome)\"",
@@ -81,6 +82,7 @@ export function closeSaid(line, pid) {
   switch (word) {
     case "CLOSED": return `closed: studiopro pid ${pid}`;
     case "ANSWERED-SAVE": return `studiopro pid ${pid} asked whether to save ${rest}; answered Save`;
+    case "CRASH-REPORT": return `studiopro pid ${pid} showed its Crash Report box; closed it, unsent`;
     case "NOT-CLOSED": return notClosed(pid);
     case "HELD": return `studiopro pid ${pid} didn't close: it answers, but a window holds it open (${rest}) that isn't answered here; ${LEFT}. Hand it to Josh: answer that window in Studio Pro and close it, then run this again`;
     case "STILL-UP": return `studiopro pid ${pid} didn't close: ${rest}; ${LEFT}. Hand it to Josh: look at that Studio Pro, wait for it or close it by hand, then run this again`;
