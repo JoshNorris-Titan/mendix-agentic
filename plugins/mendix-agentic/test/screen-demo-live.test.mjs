@@ -858,7 +858,9 @@ async function lineUp(ff, capture, attempt) {
     return black - (now.start + gap);
   });
   const mean = errs.reduce((x, e) => x + e, 0) / errs.length;
-  return { out, errs, mean, lagAt: testHooks.lastLagAt };
+  // how much later the recorder put the picture at the end card than at the title card, both measured in the video itself
+  const drift = capture === "playwright" && testHooks.lastLag !== null && testHooks.lastEndLag !== null ? testHooks.lastLag - testHooks.lastEndLag : 0;
+  return { out, errs, mean, drift, lagAt: testHooks.lastLagAt };
 }
 // The time limit: opts' 10 minutes, times the up to three tries each capture may take. node's test
 // timeout covers the test's own body only, not the beforeEach above that waits for this file's lock (checked on node 26:
@@ -878,10 +880,13 @@ test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (
       process.stderr.write(`screen-demo-live: ${capture}'s line-up was ${got.mean.toFixed(3)} s off (${got.errs.map((e) => e.toFixed(2)).join(", ")}); recording again, ${attempt + 1} of 3 (SPB-232)\n`);
       lastWait = await waitForOtherRuns(RETRY_QUIET_MS);
     }
-    const { out, errs, mean } = got;
-    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
+    const { out, errs, mean, drift } = got;
+    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")}), the recorder ${drift.toFixed(3)} s later at the end card than at the title card${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
     // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
-    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
+    // The flashes lie between the two cards, so a recorder that fell behind on the way puts them up to that much late, which the
+    // cut can't mend and the run says (SPB-240). So much is let through, late only (SPB-311). Without drift, as on a quiet
+    // machine, the limit is the old 0.05 s; and a cut that isn't corrected lands early, where the limit is always 0.05 s
+    assert.ok(mean > -0.05 && mean < Math.max(0, drift) + 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")}), with a drift of ${drift.toFixed(3)} s${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
     // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
     const endCard = readVtt(out).at(-1);
     assert.match(endCard.text, /^That's it/);
