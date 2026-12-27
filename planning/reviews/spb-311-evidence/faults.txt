@@ -5,3 +5,5 @@ wait-never-gives-up: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]:
 listing-holds-the-loop: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: 0 ticks in 5844 ms
 git-wait-does-not-wait: NOT CAUGHT (1 passed, 0 failed) 
 old-library-suffix: NOT CAUGHT (2 passed, 0 failed) 
+ok-waits-for-a-box: CAUGHT (0 passed, 1 failed) Error: STEP FAILED: 8022 ms
+step-limit-ignored: NOT CAUGHT (1 passed, 0 failed) 
