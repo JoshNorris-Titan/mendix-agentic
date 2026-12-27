@@ -55,8 +55,8 @@ ${more}`, ["-Mpr", "MPR", "-StateDir", "STATE", ...args]);
 const MENUS = ["File > Save All*", "Version Control > Commit*"], SAVE = "Question: Save and continue";
 const is = (r, status, did, said, state) => { assert.equal(r.status, status, r.stdout + r.stderr); assert.deepEqual(r.did, did); assert.match(r.said, said); assert.deepEqual(r.state && [r.state.saved, r.state.nothingToSave], state); assert.ok(!(r.secs >= 110), `${r.secs} s`); };
 
-test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words name what -ForCommit clears", { skip }, (t) => {
-  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already; .*still count an open document as unsaved.*-ForCommit clears/, [false, true]);
+test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words say it can't tell which document, and give the command that can (SPB-315)", { skip }, (t) => {
+  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already, .*still count an open document as unsaved.* Which one can't be told from here; this names it and clears it: powershell -NoProfile -File "[^"]+save-app\.ps1" -Mpr "[^"]+\.mpr" -ForCommit\)\. Name it/, [false, true]);
   assert.doesNotMatch(r.said, /nothing to save|nothing (was )?unsaved/);
   const file = "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)"; is(save(t, { args: [], file }), 0, ["File > Save All*"], /^saved: .* by File > Save All$/, [true, false]);
   is(save(t, { args: [], file: "throw 'File > Save All* not found'" }), 2, ["File > Save All*", "KEY", "KEY"], /nothing was unsaved, or the save didn't go through/, [false, false]);
