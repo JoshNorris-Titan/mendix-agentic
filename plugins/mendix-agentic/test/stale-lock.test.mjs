@@ -10,6 +10,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEAD_PID } from "./temp-helpers.mjs";
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "open-studio-pro", "scripts", "launch-core.ps1");
 const win = process.platform === "win32";
@@ -36,7 +37,7 @@ const run = `${process.pid}-${Math.random().toString(36).slice(2, 8)}`;
 // "dies" exits 1.5 s in without one (SPB-227)
 const app = (tag = "") => { const dir = path.join(root, `app ${++n}`); fs.mkdirSync(dir); const mpr = path.join(dir, `App ${run} ${n}${tag}.mpr`); fs.writeFileSync(mpr, ""); return { mpr, lock: `${mpr}.lock` }; };
 const writeLock = (a, pid) => { fs.writeFileSync(a.lock, JSON.stringify({ SessionId: "left-by-a-crash", ProcessId: pid })); const old = new Date(Date.now() - 3600e3); fs.utimesSync(a.lock, old, old); };
-const deadPid = () => spawnSync(process.execPath, ["-e", ""]).pid;
+const deadPid = () => DEAD_PID;
 // a running process that refuses to say whether it has exited, as the crash's did: a Windows service's or session's
 const refusingPid = () => Number(ps(["foreach ($p in Get-Process) { if ($p.Id -gt 4 -and $p.ProcessName -ne 'studiopro') { try { $null = [Diagnostics.Process].GetProperty('HasExited').GetValue($p) } catch { $p.Id; break } } }"]).out.trim()) || null;
 const launch = (a) => ps([`$o = Start-AppInStudioPro '${exe}' @() '${a.mpr}' 'the app'`, "\"OWNER $($o.Id)\""]);

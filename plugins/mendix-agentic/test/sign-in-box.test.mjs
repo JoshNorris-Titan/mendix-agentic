@@ -10,6 +10,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findSignInBox, parseProbe, runProbe, SIGN_IN_REFUSAL, signInMessage } from "../lib/sign-in-box.mjs";
+import { needsScreen, onScreen } from "./screen-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FIX = path.join(PLUGIN, "test", "fixtures", "sign-in-box");
@@ -86,6 +87,7 @@ test("a recorded answer from Studio Pro 11.17 parses to what it showed", () => {
 // UI Automation (-ProcessName powershell in place of studiopro); nothing is clicked. The box is owned by the main
 // window, as a Studio Pro dialog is. The stand-in prints "ready" once its windows are up.
 function standIn(box) {
+  needsScreen();
   const second = {
     name: `$b = New-Object Windows.Forms.Form; $b.Text = 'Sign In'; $b.Controls.Add((New-Object Windows.Forms.TextBox)); $b.Show($m)`,
     text: `$b = New-Object Windows.Forms.Form; $b.Text = 'Version Control'; $l = New-Object Windows.Forms.Label; $l.AutoSize = $true; $l.Text = 'Please enter the username and password for the version control server.'; $b.Controls.Add($l); $b.Show($m)`,
@@ -98,7 +100,7 @@ function standIn(box) {
   return child;
 }
 for (const [box, expect, match] of [["name", "present", "name"], ["text", "present", "text"], ["none", "absent", null]]) {
-  test(`live stand-in window: ${box === "none" ? "no box" : `a box found by its ${box}`} → ${expect}`, { skip: !win && "Windows only", timeout: 90000 }, async () => {
+  onScreen(`live stand-in window: ${box === "none" ? "no box" : `a box found by its ${box}`} → ${expect}`, { skip: !win && "Windows only", timeout: 90000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-box-"));
     const child = standIn(box);
     try {
@@ -137,6 +139,7 @@ test("a Studio Pro that isn't responding is 'failed': the probe asks Windows bef
 // The WPF test window from SPB-118's review probe (test/fixtures/blocked-wpf-window.ps1; Studio Pro is WPF). Its UI
 // thread can be blocked (it sleeps; nothing is suspended). Shown without activation, never clicked.
 function wpfWindow(dir, name, { title = "Sign In", text = "Please enter the username and password for the version control server", blockSec = 30 } = {}) {
+  needsScreen();
   const info = path.join(dir, `${name}.info`), flag = path.join(dir, `${name}.flag`);
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "blocked-wpf-window.ps1"),
     "-Title", title, "-Text", text, "-Info", info, "-BlockFlag", flag, "-BlockSec", String(blockSec), "-LifeSec", "120"], { stdio: "ignore", windowsHide: true });
@@ -148,7 +151,7 @@ function wpfWindow(dir, name, { title = "Sign In", text = "Please enter the user
   return child;
 }
 for (const [label, opts, expect] of [["a Sign In box", {}, "present"], ["no box", { title: "Stand-in Studio Pro", text: "Nothing to sign in to" }, "absent"]]) {
-  test(`live WPF window, responsive, ${label} → ${expect}`, { skip: !win && "Windows only", timeout: 90000 }, async () => {
+  onScreen(`live WPF window, responsive, ${label} → ${expect}`, { skip: !win && "Windows only", timeout: 90000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
     const child = wpfWindow(dir, "w", opts);
     try {
@@ -164,7 +167,7 @@ for (const [label, opts, expect] of [["a Sign In box", {}, "present"], ["no box"
     } finally { child.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
   });
 }
-test("live WPF window showing the box, its UI thread blocked → failed, never absent (SPB-224)", { skip: !win && "Windows only", timeout: 90000 }, async () => {
+onScreen("live WPF window showing the box, its UI thread blocked → failed, never absent (SPB-224)", { skip: !win && "Windows only", timeout: 90000 }, async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));
   const child = wpfWindow(dir, "w", { blockSec: 40 });
   try {
@@ -188,7 +191,7 @@ test("live WPF window showing the box, its UI thread blocked → failed, never a
 // The kill has to land inside the look. How long the look takes depends on the machine (and got shorter in SPB-228), so
 // a kill that came after the probe had already answered proves nothing about this case: that try is made again with an
 // earlier kill. Every kill that landed while the probe ran must give 'failed', and two must have landed.
-test("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 180000 }, async () => {
+onScreen("live WPF window showing the box, its process killed during the look → failed, never absent (SPB-224 review)", { skip: !win && "Windows only", timeout: 180000 }, async () => {
   const landed = [];
   for (let ms = 850; landed.length < 2 && ms >= 100; ms = landed.length ? ms - 150 : Math.round(ms * 0.7)) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sign-in-wpf-"));

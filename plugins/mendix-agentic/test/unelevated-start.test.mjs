@@ -12,6 +12,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
+import { DEAD_PID } from "./temp-helpers.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CORE = path.join(ROOT, "skills", "open-studio-pro", "scripts", "launch-core.ps1");
@@ -187,7 +188,7 @@ test("a '%' in the arguments, program or folder keeps the start off the task rou
 // review 2 of SPB-206: a task left by a launcher killed before its clean-up is removed by the next start; a live
 // launcher's is kept
 test("start tasks whose launcher is gone are removed; one whose launcher runs is kept", { skip: !win, timeout: 120000 }, () => {
-  const dead = spawnSync(process.execPath, ["-e", ""]).pid;
+  const dead = DEAD_PID;
   const id = crypto.randomUUID().replace(/-/g, "").slice(0, 8);
   const gone = `mendix-agentic start ${dead} ${id}`, live = `mendix-agentic start ${process.pid} ${id}`;
   const reg = (n) => `$null = Register-ScheduledTask -TaskName '${n}' -Action (New-ScheduledTaskAction -Execute '${CMD}' -Argument '/c exit 0') -Principal (New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited)`;

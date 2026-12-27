@@ -175,6 +175,12 @@ test("an old copy of the library is named, a source checkout or the newest is no
   const list = () => ["2.22.0", "2.33.0", "2.9.1", "README"];
   assert.deepEqual(olderLibrary(lib("2.22.0"), list), { mine: "2.22.0", newest: "2.33.0" });
   assert.equal(olderLibrary(lib("2.33.0"), list), null);
+  // with the starter installed too, the folder has the release's commit on its name (SPB-311)
+  const suffixed = () => ["3.4.0", "3.5.0-c8a6225ef04e", "3.6.0-beta.1", "3.10.0-01b9fe79e66d"];
+  assert.deepEqual(olderLibrary(lib("3.5.0-c8a6225ef04e"), suffixed), { mine: "3.5.0-c8a6225ef04e", newest: "3.10.0-01b9fe79e66d" });
+  assert.deepEqual(olderLibrary(lib("3.4.0"), suffixed), { mine: "3.4.0", newest: "3.10.0-01b9fe79e66d" });
+  assert.equal(olderLibrary(lib("3.10.0-01b9fe79e66d"), suffixed), null);
+  assert.equal(olderLibrary(lib("3.5.0"), () => ["3.5.0", "3.5.0-c8a6225ef04e", "3.6.0-beta.1"]), null, "the same release under both names, and a pre-release, aren't newer");
   assert.equal(olderLibrary(path.join("C:\\code", "plugins", "mendix-agentic", "skills", "screen-demo", "scripts", "demo-lib.mjs"), list), null);
   assert.equal(olderLibrary(), null, "this checkout");
 });
@@ -305,40 +311,45 @@ test("waitForOtherRuns ends by its limit, retries a failed listing, and the last
   const busy = [{ pid: 9000, ppid: 1, cmd: "node --test C:/x/test/hooks.test.mjs" }, { pid: 9001, ppid: 9000, cmd: "node C:/x/test/hooks.test.mjs" }];
   const lines = [];
   const log = (m) => lines.push(m);
-  const timed = async (f) => { const t = Date.now(); const r = await f(); return [r, Date.now() - t]; };
+  // on a clock of its own, which only a listing and a pause move on: what is measured is the wait's own sums, never how
+  // busy this machine is (SPB-311)
+  let clock = 1e12;
+  const pass = async (ms) => { clock += ms; };
+  const wait = (max, o) => waitForOtherRuns(max, { log, now: () => clock, sleep: pass, ...o });
+  const timed = async (f) => { const t = clock; const r = await f(); return [r, clock - t]; };
   const got = {};
   // a listing that takes 1.5 s (or the time it is given, as the child's timeout does) and finds a busy run
-  const slow = (left) => new Promise((r) => setTimeout(() => r(left >= 1500 ? busy : null), Math.min(1500, left)));
-  let [r, took] = await timed(() => waitForOtherRuns(2000, { list: slow, pause: 15000, log }));
+  const slow = async (left) => { await pass(Math.min(1500, left)); return left >= 1500 ? busy : null; };
+  let [r, took] = await timed(() => wait(2000, { list: slow, pause: 15000 }));
   got.slow = took;
   assert.equal(r, "load");
-  assert.ok(took < 3000, `took ${took} ms against a 2000 ms limit`);
+  assert.equal(took, 2000, "ended by its limit, and not before it");
   assert.match(lines.at(-1), /recording anyway, UNDER LOAD/);
   // the listing is given at most 60 s, however long the wait
   let asked = 0;
-  await waitForOtherRuns(45 * 60000, { list: (left) => { asked = left; return []; }, log });
+  await wait(45 * 60000, { list: (left) => { asked = left; return []; } });
   assert.equal(asked, 60000);
   // a listing that never answers in time, and none ever did: "unknown", not under load, and ended by the limit
-  [r, took] = await timed(() => waitForOtherRuns(1000, { list: (left) => new Promise((res) => setTimeout(() => res(null), left)), log }));
+  [r, took] = await timed(() => wait(1000, { list: async (left) => { await pass(left); return null; } }));
   got.neverAnswers = took;
   assert.equal(r, "unknown");
-  assert.ok(took < 2000, `took ${took} ms against a 1000 ms limit`);
+  assert.equal(took, 1000);
   assert.match(lines.at(-1), /could not be listed/);
   // busy, then a failure, a throw, then quiet: the failures are passing, the wait goes on to "quiet"
   const seq = [busy, null, "throw", []];
-  [r] = await timed(() => waitForOtherRuns(10000, { list: () => { const v = seq.shift(); if (v === "throw") throw new Error("WMI"); return v; }, pause: 10, log }));
+  [r] = await timed(() => wait(10000, { list: () => { const v = seq.shift(); if (v === "throw") throw new Error("WMI"); return v; }, pause: 10 }));
   assert.equal(r, "quiet");
   // busy, then failures to the end: the last good listing showed other runs, so "load"
   let n = 0;
-  [r, took] = await timed(() => waitForOtherRuns(500, { list: () => (n++ ? null : busy), pause: 50, log }));
+  [r, took] = await timed(() => wait(500, { list: () => (n++ ? null : busy), pause: 50 }));
   assert.equal(r, "load");
-  assert.ok(took < 1500, `took ${took} ms`);
+  assert.equal(took, 500);
   // never a good listing: three failures in a row end it early ("unknown"); nothing else running: "quiet" at once
-  [r, took] = await timed(() => waitForOtherRuns(60000, { list: () => { throw new Error("no WMI"); }, pause: 10, log }));
+  [r, took] = await timed(() => wait(60000, { list: () => { throw new Error("no WMI"); }, pause: 10 }));
   got.threeFailures = took;
   assert.equal(r, "unknown");
-  assert.ok(took < 1000, `took ${took} ms`);
-  assert.equal(await waitForOtherRuns(60000, { list: () => [], log }), "quiet");
+  assert.equal(took, 20, "two pauses, not the whole wait");
+  assert.equal(await wait(60000, { list: () => [] }), "quiet");
   process.stderr.write(`waitForOtherRuns: ${JSON.stringify(got)} ms; lines: ${JSON.stringify(lines)}\n`);
 });
 
@@ -353,7 +364,9 @@ test("nodeProcesses: a real listing leaves the event loop free; a timer keeps fi
   clearInterval(iv);
   assert.ok(Array.isArray(procs) && procs.some((p) => p.pid === process.pid), "this process is in the listing");
   process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile\n`);
-  if (took >= 300) assert.ok(ticks >= 1 && ticks >= Math.floor(took / 100) - 2, `${ticks} ticks in ${took} ms`);
+  // a listing that held the loop leaves no tick at all, since the interval is stopped before a timer gets its turn; how many
+  // there are otherwise is the machine's doing (SPB-245, SPB-311)
+  if (took >= 300) assert.ok(ticks >= 1, `${ticks} ticks in ${took} ms`);
 });
 
 test("Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240)", () => {

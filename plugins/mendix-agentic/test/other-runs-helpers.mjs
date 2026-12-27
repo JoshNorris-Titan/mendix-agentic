@@ -48,13 +48,13 @@ export function nodeProcesses(timeoutMs = 60000) {
 // each pause no more than the time left. A listing that fails (or throws) is tried again at the next pause; but when
 // none has succeeded yet, three failures in a row end the wait ("unknown"), so a machine that can't list its processes
 // doesn't wait the whole time. At `max` the last good listing decides: other runs in it, "load" (the recording is made
-// anyway, and a line says under load); none ever, "unknown". Returns "quiet", "load" or "unknown". list, pause and log
-// are for the tests.
-export async function waitForOtherRuns(max, { list = nodeProcesses, pause = 15000, log = (m) => process.stderr.write(m) } = {}) {
-  const until = Date.now() + max;
+// anyway, and a line says under load); none ever, "unknown". Returns "quiet", "load" or "unknown". list, pause, log,
+// now and sleep are for the tests.
+export async function waitForOtherRuns(max, { list = nodeProcesses, pause = 15000, log = (m) => process.stderr.write(m), now = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  const until = now() + max;
   let said = 0, waited = false, last = null, failures = 0;
   for (;;) {
-    const left = until - Date.now();
+    const left = until - now();
     if (left <= 0) break;
     let procs = null;
     try { procs = await list(Math.min(left, 60000)); } catch { procs = null; }
@@ -63,10 +63,10 @@ export async function waitForOtherRuns(max, { list = nodeProcesses, pause = 1500
       last = otherRunFiles(procs);
       if (!last.length) { if (waited) log("screen-demo-live: no other test run's files are running now; recording\n"); return "quiet"; }
     } else if (!last && ++failures >= 3) break;
-    if (Date.now() >= until) break;
-    if (last && Date.now() - said >= 60000) { said = Date.now(); log(`screen-demo-live: waiting for other test runs to finish ${last.length} file(s) before recording (${[...new Set(last)].slice(0, 5).join(", ")}${last.length > 5 ? ", ..." : ""}) (SPB-236)\n`); }
+    if (now() >= until) break;
+    if (last && now() - said >= 60000) { said = now(); log(`screen-demo-live: waiting for other test runs to finish ${last.length} file(s) before recording (${[...new Set(last)].slice(0, 5).join(", ")}${last.length > 5 ? ", ..." : ""}) (SPB-236)\n`); }
     waited = true;
-    await new Promise((r) => setTimeout(r, Math.max(0, Math.min(pause, until - Date.now()))));
+    await sleep(Math.max(0, Math.min(pause, until - now())));
   }
   if (!last) { log("screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"); return "unknown"; }
   const mins = max >= 60000 ? `${Math.round(max / 60000)} min` : `${Math.round(max / 1000)} s`;

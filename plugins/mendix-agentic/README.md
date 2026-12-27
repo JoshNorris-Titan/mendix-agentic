@@ -386,6 +386,12 @@ in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-li
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`; a release also runs the
 starter's and `planning/tools`' tests (*Releasing*, step 2).
 
+**Tests that need the screen.** Four files show real windows: `convert-ui-search`, `nested-sign-in`, `sign-in-box` and
+`uia-hung`. They are named, with what each shows, in `test/screen-helpers.mjs`, and nowhere else decides it: a test there
+is defined with `onScreen`, and a new file that shows a window and isn't named there fails `screen-helpers.test.mjs`. While an
+agent has the mouse and keyboard on the machine they are skipped, with "the screen is in use: ..." as the reason. A skipped
+test hasn't passed: before a release, run those four files again once the screen is free.
+
 Two full runs on one machine at once (two agents, two worktrees) take turns on `screen-demo-live`'s tests: they
 record a real browser and check the video to a tenth of a second, which a second recording at the same moment upsets,
 so each test takes a cross-run lock, `mx-screen-demo-live.lock` in the temp folder (SPB-198). The wait is not
@@ -498,6 +504,7 @@ remove uninstalls the suite everywhere, so each real project then ran
 
    `planning/tools`' tests (`apps`, `fetch-log`, `open-app`, `studio-box`) aren't in either plugin's folder,
    so a run of the plugin's tests alone misses them (two were failing unseen when 2.27.0 was released, SPB-130).
+   Look at the skipped ones too: a test skipped because the screen was in use hasn't passed (*Using it*).
 3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
    release from its tag, so the tag goes up only once `release` carries it. Remove the lock last:
 

@@ -50,16 +50,19 @@ function workspace(version, port = 7790) {
     openedAgo(ms) { const t = new Date(Date.now() - ms); fs.utimesSync(lock, t, t); },
     pending: () => Object.values(JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")).pending).map((p) => p.name),
     // a write a session makes, and Studio Pro saving it
-    async wrote(...names) { await hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: (names.length ? names : ["ACT_Save"]).map((documentName) => ({ documentType: MF, moduleName: "Main", documentName })) } }, w); const t = new Date(); fs.utimesSync(mpr, t, t); },
+    async wrote(...names) { w.fresh = 0; await hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: (names.length ? names : ["ACT_Save"]).map((documentName) => ({ documentType: MF, moduleName: "Main", documentName })) } }, w); const t = new Date(); fs.utimesSync(mpr, t, t); w.fresh = Date.now(); },
     done: () => fs.rmSync(ws, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) };
   w.mx(); w.open(); return w;
 }
+// The hook that runs straight after a write does so on its own clock too: that starts at the write and moves on only
+// by the pauses made. By the machine's, a busy one started node more than 3 s later, when nothing has to be asked again (SPB-311).
+const CLOCK = `data:text/javascript,${encodeURIComponent("let t = +process.env.MX_TEST_NOW; const later = setTimeout; Date.now = () => t; globalThis.setTimeout = (f, ms, ...a) => later(() => { t += ms || 0; f(...a); }, ms);")}`;
 // not spawnSync: these ask the fake Studio Pro, which runs in this process
-const run = (args, w, input = "") => new Promise((resolve) => { const p = spawn(process.execPath, args, { cwd: w.ws, env: w.env }); let out = "", err = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d)); p.on("close", (code) => resolve({ code, out, err })); p.stdin.end(input); });
-async function hook(name, event, w) { const r = await run([path.join(HOOKS, name)], w, JSON.stringify(event)); assert.equal(r.code, 0, r.err); return (r.out && JSON.parse(r.out).hookSpecificOutput?.additionalContext) || ""; }
+const run = (args, w, input = "", at = 0) => new Promise((resolve) => { const p = spawn(process.execPath, at ? ["--import", CLOCK, ...args] : args, { cwd: w.ws, env: at ? { ...w.env, MX_TEST_NOW: String(at) } : w.env }); let out = "", err = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d)); p.on("close", (code) => resolve({ code, out, err })); p.stdin.end(input); });
+async function hook(name, event, w) { const at = w.fresh; w.fresh = 0; const r = await run([path.join(HOOKS, name)], w, JSON.stringify(event), at); assert.equal(r.code, 0, r.err); return (r.out && JSON.parse(r.out).hookSpecificOutput?.additionalContext) || ""; }
 const answered = (v, text, w, name = N) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :type ${MF} :document ${name})` } }
   : { tool_name: "mcp__mendix__ped_check_errors", tool_input: v.startsWith("11.12") ? { documents: [{ documentType: MF, documentName: name }] } : { filters: { documentNamePrefix: name } } }), tool_response: [{ type: "text", text }] }, w);
-async function checkAll(w, docs = [N]) { const r = await run([CHECK_ALL, "--docs", docs.map((d) => `Microflow:${d}`).join(","), "--wait", "0"], w); let s; try { s = JSON.parse(r.out.trim().split("\n").pop()).results.map((x) => x.status).join(); } catch {} return { ...r, status: s }; }
+async function checkAll(w, docs = [N]) { w.fresh = 0; const r = await run([CHECK_ALL, "--docs", docs.map((d) => `Microflow:${d}`).join(","), "--wait", "0"], w); let s; try { s = JSON.parse(r.out.trim().split("\n").pop()).results.map((x) => x.status).join(); } catch {} return { ...r, status: s }; }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 test("which Studio Pro: the lock's process and time; unknown with no lock or a dead process; another port than the project's is its own", () => {

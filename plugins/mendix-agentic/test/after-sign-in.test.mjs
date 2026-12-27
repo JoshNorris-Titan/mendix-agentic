@@ -16,10 +16,16 @@ import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
-// quiet 4 s: a margin over the stand-in's 1.2 s delay plus starting node and git on a loaded machine
-const FAST = { quietMs: 4000, maxMs: 30000, pollMs: 200 };
+// The wait's own clock: a second a look, and the stand-in that carries on starts when its delay is over on that clock, which
+// stands still until it is done. By the machine's clock a busy one took longer to start node and git than the quiet time, so
+// the wait ended before anything had moved, or everything had moved before the first look (SPB-311). A wait that doesn't wait
+// ends before the stand-in starts.
+const FAST = { quietMs: 4000, maxMs: 30000, pollMs: 1000 };
+let going = null, clock = 0;
+const ownClock = { now: () => clock, sleep: async (ms) => { clock += ms; if (going && clock >= going.at) { going.start(); await going.done; going = null; } } };
 
 function setup() {
+  going = null;
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "after-sign-in-"));
   const server = path.join(dir, "server.git");
   git(dir, "init", "-q", "--bare", "-b", "main", server);
@@ -46,15 +52,16 @@ function setup() {
   const view = gitView(app, "main");
   return { dir, app, server, commit, theirs, view, done: () => removeTemp(dir) };
 }
-// "Studio Pro carrying on": git commands run in the checkout after delayMs, in a child process
+// "Studio Pro carrying on": git commands run in the checkout after delayMs of the wait's clock, in a child process
 function carryOn(cwd, delayMs, cmds) {
-  const script = `setTimeout(() => { const { execFileSync } = require("node:child_process"); for (const c of ${JSON.stringify(cmds)}) execFileSync("git", ["-C", ${JSON.stringify(cwd)}, ...c], { stdio: "ignore" }); }, ${delayMs});`;
-  const child = spawn(process.execPath, ["-e", script], { stdio: "ignore" });
+  const script = `process.stdin.once("data", () => { const { execFileSync } = require("node:child_process"); for (const c of ${JSON.stringify(cmds)}) execFileSync("git", ["-C", ${JSON.stringify(cwd)}, ...c], { stdio: "ignore" }); process.exit(0); });`;
+  const child = spawn(process.execPath, ["-e", script], { stdio: ["pipe", "ignore", "ignore"] });
   child.done = new Promise((r) => child.on("exit", r));
+  going = { at: clock + delayMs, start: () => child.stdin.write("go\n"), done: child.done };
   return child;
 }
 async function after(w, step, before, opts = {}) {
-  const r = await waitForGit(w.view.read, FAST);
+  const r = await waitForGit(w.view.read, { ...FAST, ...ownClock });
   return { ...r, ...describeAfterSignIn(step, before, r.state, { branch: "main", has: w.view.has, count: w.view.count, settled: r.settled, waitedSec: Math.round(r.waitedMs / 1000), ...opts }) };
 }
 
@@ -326,7 +333,7 @@ test("vc.mjs: landed-open is said as done and exits 1, for commit, push and pull
 // a view that also reads the changed files, as vc.mjs's for a commit
 async function afterCommit(w, before, opts = {}) {
   const v = gitView(w.app, "main", { changes: true });
-  const r = await waitForGit(v.read, FAST);
+  const r = await waitForGit(v.read, { ...FAST, ...ownClock });
   return { ...r, ...describeAfterSignIn("commit", before, r.state, { branch: "main", has: v.has, count: v.count, settled: r.settled, waitedSec: Math.round(r.waitedMs / 1000), ...opts }) };
 }
 const readChanged = (w) => gitView(w.app, "main", { changes: true }).read();
