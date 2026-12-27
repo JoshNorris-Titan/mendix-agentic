@@ -1,1 +1,10 @@
 23:45:44 memory free 9.7 GB; before: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/
+23:46:58 11.12.7 opened in 73 s on 7825; pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 7060 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
+23:46:59 starting node alone takes 281, 197, 78, 74, 97 ms here now
+23:46:59 the first app's own session, first read: 336 ms: goes on, nothing said
+23:46:59   next read: 91 ms: goes on, nothing said
+23:47:00   next read: 79 ms: goes on, nothing said
+23:47:00   next read: 73 ms: goes on, nothing said
+23:47:00   next read: 74 ms: goes on, nothing said
+23:47:00   next read: 129 ms: goes on, nothing said
+23:47:01 == 11.12.8 opened by hand with port 7825 in its settings; 7.9 GB free

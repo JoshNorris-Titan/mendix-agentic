@@ -29,3 +29,9 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 - **314/307 round 1 fixed** (1e63c952): files are put back only when nothing is staged and the change is one Studio Pro is known to make (generated-text.mjs; all 50 files on all 16 versions fit). Live pass on 11.12.9. Second
   fresh review running. Fragment, replacing the first: `start.mjs`/`merge.mjs` no longer stop on action files that starting the app in your own session rewrote; they put them back and keep copies, only then; any other change
   still stops them; if merge.mjs put files back its last message says to close and reopen Studio Pro; an action file rewritten for a model change committed on its own is now part of the ticket's commit. Projects: nothing.
+- **312 + 315 + 306 reported** (8e024206, f2402b00, 83946652, d09a1bcf, 24aeebe9). Fresh review running. Touches lib/vc-connection.mjs `handler()` (304's file: small merge). Crash Report box shown on stand-ins only; 312's
+  cause: Studio Pro logged "Unable to perform either hidden or inactive command" 3 s after the commit (that this was the update before the rebase is inferred).
+  Fragment: a commit whose rebase never begins (seen on 11.18.0) is pulled and pushed through Studio Pro after 20 s, or NOT-COMBINED with what to run, instead of five minutes. `save-app.ps1` gives the command that names and
+  clears a document still counted unsaved. A Sign In box a commit or push over the connection brings up is cancelled in seconds and the answer says so. The Crash Report box is closed unsent when the suite opens, saves or
+  closes the app. Projects: nothing; signing in once per version with "Keep me signed in" still stops the boxes.
+  Tickets to file: revive.mjs may take a Studio Pro whose web page crashed for answering (untested); a cancelled sign-in on a real Team Server with no saved sign-in may stop the step (untried).
