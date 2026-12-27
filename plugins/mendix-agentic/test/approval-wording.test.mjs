@@ -30,6 +30,7 @@ test("the page says when the plan was approved and that who did it isn't known, 
 test("the run's log, its record, the next session's prompt and the server's log name nobody", () => {
   const code = ["run.mjs", "serve.mjs"].map((f) => read(`skills/autonomous/scripts/${f}`).split("\n").filter((l) => !/^\s*\/\//.test(l)).join("\n"));
   for (const t of code) assert.doesNotMatch(t, /Josh/);
+  for (const f of ["skills/autonomous/scripts/approvals.mjs", "skills/autonomous/reference/run.md"]) assert.doesNotMatch(read(f), /Josh's approval(, recorded| is pinned)|what Josh approved, so/);
   assert.match(code[0], /was approved on the review page.*who pressed Approve isn't known/); assert.match(code[0], /rec\.approvedBy = null/); assert.match(code[1], /APPROVED \$\{ticket\} \$\{gate\}, by whom isn't known/);
 });
 test("the note for a version with no row and --unproven say the same: refused, unless it is an onboarding's proof run", () => {

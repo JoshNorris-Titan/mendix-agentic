@@ -16,7 +16,7 @@
 // Written whole or not at all (a temporary file, renamed). A record that can't be read is moved aside, never guessed at.
 // In a session Josh drives, those two note their starts too, in <state>/session-starts.json (the same shape, no ticket), and
 // say nothing when that fails. No commit goes by that one: it only lets start.mjs and merge.mjs tell a file a start wrote
-// from an edit (set-aside.mjs sessionWrote; SPB-307). A start by hand in Studio Pro isn't on record anywhere.
+// from an edit, together with what changed in it (set-aside.mjs sessionWrote; SPB-307). A start by hand in Studio Pro isn't on record anywhere.
 // Usage: node start-record.mjs before|after    silent when it worked
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
@@ -44,6 +44,13 @@ export const changedFiles = (checkout) => readFresh(checkout, ["diff", "--relati
 export const newFiles = (checkout) => readFresh(checkout, ["ls-files", "--others", "--exclude-standard", "-z"]);
 // a commit's action files: Map file -> blob
 export const committed = (checkout, rev = "HEAD") => new Map(list(git(checkout, ["ls-tree", "-r", "-z", rev, "--", "javasource", "javascriptsource"])).map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t([\s\S]+)$/)).filter((m) => m && ACTION.test(m[2])).map((m) => [m[2], m[1]]));
+// blobs' texts: Map id -> text
+export function blobTexts(checkout, ids) {
+  const want = [...new Set(ids)], out = new Map(); if (!want.length) return out;
+  const b = Buffer.from(git(checkout, ["cat-file", "--batch"], { encoding: "latin1", input: `${want.join("\n")}\n` }), "latin1");
+  for (let at = 0, i = 0; i < want.length; i++) { const nl = b.indexOf(10, at), n = Number(b.toString("latin1", at, nl).split(" ")[2]); if (!Number.isInteger(n)) throw new Error(`git has no ${want[i]}`); out.set(want[i], b.toString("utf8", nl + 1, nl + 1 + n)); at = nl + n + 2; }
+  return out;
+}
 export const hash = (checkout, f) => { try { return createHash("sha256").update(fs.readFileSync(path.join(checkout, f))).digest("hex"); } catch (e) { if (e.code === "ENOENT") return "gone"; throw e; } };
 // every action file on disk -> its hash, by the name git has for it where the two differ only in case, or one file would be two
 function scan(checkout, blobs) {

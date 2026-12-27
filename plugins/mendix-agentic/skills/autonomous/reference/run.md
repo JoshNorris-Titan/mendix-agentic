@@ -65,8 +65,9 @@ and notes for the ticket.
   it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
   is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.
   Files that a start in a session Josh drove had rewritten don't stop a new ticket or a merge: `start.mjs` and `merge.mjs` put them back
-  (or, with Studio Pro open, `start.mjs` leaves them and notes that they aren't the ticket's) and name them. Any other change still stops both.
-- **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
+  (or, with Studio Pro open, `start.mjs` leaves them and notes that they aren't the ticket's) and name them. That is only for files with nothing staged, in which nothing changed but what Studio Pro is known to
+  change by itself. Any other change still stops both.
+- **The plan file is frozen once Phase A ends.** The approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
   plan (its Status, its Decision log, a document added to its list), write it to

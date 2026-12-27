@@ -1,7 +1,7 @@
 // Starts a ticket on the box: makes it the current ticket and records its restore point, the commit the checkout is
 // on now. Refuses unless the checkout is clean, so the restore point is exactly what the ticket started from.
 // Generated action files that a start in a session Josh drove rewrote, and nobody changed since, don't count (set-aside.mjs
-// sessionWrote, SPB-307): put back, copies kept, or, while Studio Pro has the app open, left as they are and
+// sessionWrote, SPB-307): put back, copies kept, once nothing is left that refuses, or, while Studio Pro has the app open, left as they are and
 // on the ticket's record, so that its commit leaves them out (put back under an open Studio Pro, its next start would fail).
 // park.mjs resets to it. With --branch it also creates ticket/<ticket> there and pushes it, so a Studio Pro opened
 // afterwards is on that branch and sees it (an unpushed branch shows as "(, , Git)"). Studio Pro must be
@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { cfg, validTicket } from "./approvals.mjs";
-import { startSide, toMain, undoSide } from "./side-repos.mjs";
+import { branchRefusal, startSide, toMain, undoSide } from "./side-repos.mjs";
 import { named, putBack, sessionWrote } from "./set-aside.mjs";
 import { recordFile, writeWhole } from "./start-record.mjs";
 
@@ -32,7 +32,7 @@ if (wrote && !wrote.only) { console.error(`REFUSED: ${cfg.checkout} has uncommit
 const open = fs.existsSync(`${cfg.mpr}.lock`);
 const clean = () => {
   if (!wrote) return;
-  try { putBack(wrote.at, wrote.files); } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); }
+  try { putBack(wrote.at, wrote.files); } catch (e) { undoSide(ticket, side); console.error(`REFUSED: ${e.message}`); process.exit(1); }
   console.log(`put back ${wrote.files.length} generated file(s) an earlier start of the app rewrote, not the ticket's; the rewritten ones are kept in ${wrote.at.copies}\n${named(wrote.files)}`);
 };
 let side = [];
@@ -42,11 +42,13 @@ if (process.argv.includes("--branch")) {
   }
   // found before anything moves, so a refusal leaves every repo as it was
   if (git("branch", "--list", `ticket/${ticket}`)) { console.error(`REFUSED: the checkout already has a ticket/${ticket} branch; a rerun of a ticket needs it deleted (here and on the remote) first`); process.exit(1); }
-  clean();
+  const no = wrote ? branchRefusal(cfg.checkout, "the checkout", ticket) : null;
+  if (no) { console.error(`REFUSED: --branch starts from main: ${no}`); process.exit(1); }
+  const toSide = () => { try { side = startSide(ticket, process.argv.includes("--restart")); } catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); } };
+  if (wrote) { toSide(); clean(); }
   try { console.log(toMain(cfg.checkout, "the checkout")); }
-  catch (e) { console.error(`REFUSED: --branch starts from main: ${e.message}`); process.exit(1); }
-  try { side = startSide(ticket, process.argv.includes("--restart")); }
-  catch (e) { console.error(`REFUSED: ${e.message}`); process.exit(1); }
+  catch (e) { undoSide(ticket, side); console.error(`REFUSED: --branch starts from main: ${e.message}`); process.exit(1); }
+  if (!wrote) toSide();
   for (const s of side) console.log(`${s.kind}: on ticket/${ticket} (${s.dir})`);
   try { git("switch", "-c", `ticket/${ticket}`); }
   catch (e) { undoSide(ticket, side); console.error(`REFUSED: couldn't create ticket/${ticket}: ${e.message.split("\n")[0]}`); process.exit(1); }
