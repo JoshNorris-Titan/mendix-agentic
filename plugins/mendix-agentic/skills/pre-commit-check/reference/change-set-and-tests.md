@@ -22,7 +22,8 @@ Sources, in order:
 
    Every model document changed since `--base` (default `HEAD`: everything uncommitted), by
    name, with its module, folder and kind, `ADDED` / `MODIFIED` / `DELETED`; a domain model also
-   lists the entities and associations added, changed or removed in it; a rename says so. Then
+   lists the entities and associations added, changed or removed in it; a rename says so, and so does a document
+   moved to another folder or module, which changes only the `.mpr` (an `MPR` line says what else changed in it). Then
    every other changed file (`javasource/`, `javascriptsource/`, `themesource/`, `theme/`,
    `widgets/`, `userlib/`) as `FILE`, and its `SAVED` line says when the model on disk was last
    written. It sees Josh's own edits too. Where 2 exists it is a cross-check of 2; elsewhere it is the

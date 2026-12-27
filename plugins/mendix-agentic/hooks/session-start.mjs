@@ -6,7 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, loadLedger, summary, saveCommand, unwatchedConnections, MCP_PREFIX } from "./lib.mjs";
 import { readSettings, sessionNotes } from "../lib/settings.mjs";
 import { readClaudeSettings, missingAskRules, leftoverDenyRules } from "../lib/git-ask.mjs";
 import { sessionCheckout, plainAppCheckout } from "../lib/session-checkout.mjs";
@@ -74,6 +74,14 @@ export function checkoutNote(dir, project = null) {
   return `mendix-agentic: WARNING: this session runs from the Mendix checkout (${where}), not the workspace. Anything written under this folder, Claude Code's .claude/agent-memory/ included, is inside the app and can be committed with it.${unloaded} Before any work, tell Josh in one line, write no files here, and ask him to start the session from ${ws}.`;
 }
 
+// SPB-309: a line, or null, when this session also reaches Studio Pro under a name the suite's hooks don't watch.
+export async function unwatchedNote(dir, project, options) {
+  const found = await unwatchedConnections(dir, project, options);
+  if (!found.length) return null;
+  const tools = found.map((s) => `mcp__${s.name.replace(/[^A-Za-z0-9_-]/g, "_")}__*`).join(", ");
+  return `mendix-agentic: WARNING: ${found.map((s) => `"${s.name}" (port ${s.port}, in ${s.from})`).join(", ")} also connect${found.length === 1 ? "s" : ""} this session to Studio Pro, and the suite watches only the connection named "mendix": a change through another gets no restore point, no check of which app it is and no error check. Don't use ${tools}; use ${MCP_PREFIX}* tools. Tell Josh in one line: remove it (claude mcp remove "${found[0].name}"), or name it "mendix" if there is no other.`;
+}
+
 async function projectLines(dir, settings, project) {
   const { pending, unsavedNames } = summary(dir, project);
   const lines = [];
@@ -91,6 +99,7 @@ async function projectLines(dir, settings, project) {
   lines.push(...sessionNotes(project));
   const git = gitRulesNote(dir);
   if (git) lines.push(git);
+  try { const other = await unwatchedNote(dir, project); if (other) lines.push(other); } catch {}
   if (pending.length) lines.push(`Model documents written but not yet through a clean error check (ped_check_errors, or check-errors on 11.17): ${pending.join(", ")}.`);
   const parked = Object.values(loadLedger(dir).parked || {});
   if (parked.length) lines.push(`Parked, to re-check in the final pass: ${parked.map((p) => `${p.name} (${p.reason})`).join("; ")}.`);

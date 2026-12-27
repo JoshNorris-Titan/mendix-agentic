@@ -243,11 +243,11 @@ let own; const suite = () => { if (own) return own; const to = fs.mkdtempSync(pa
   fs.writeFileSync(path.join(own, "sp-merge.ps1"), "param([string]$Step, [string]$App)\nif ($Step -ne 'push') { exit 1 }\nSet-Location $env:ASIDE_DIR\ngit push -q origin HEAD refs/notes/mx_metadata\n'pushed'\n");
   // a Studio Pro that takes a document for unsaved (SPB-301), played while ASIDE_OPEN is set: the file "flagged" says it does, and a
   // save, or closing it, changes the .mpr then (the number a .mpr has free for its user) and clears it. ASIDE_SAVE: a save that can't be settled,
-  // in its words; ASIDE_LATE: files it writes that were only in memory; ASIDE_LOCK: a file with how many more times the lock is held
+  // in its words; ASIDE_LATE: files it writes that were only in memory; ASIDE_MOVE: a script it runs; ASIDE_LOCK: a file with how many more times the lock is held
   const save = "function Save { $f = Join-Path $env:MENDIX_WORKSPACE 'flagged'; if (-not (Test-Path $f)) { return $false }; Remove-Item $f; $m = [IO.File]::Open((Join-Path $env:ASIDE_DIR 'App.mpr'), 'Open', 'ReadWrite'); $null = $m.Seek(63, 'Begin'); $n = $m.ReadByte(); $null = $m.Seek(63, 'Begin'); $m.WriteByte(($n + 1) % 256); $m.Close(); $true }\n";
   fs.renameSync(path.join(own, "close-app.ps1"), path.join(own, "close-app-real.ps1"));
   fs.writeFileSync(path.join(own, "close-app.ps1"), `param([string]$App)\nif (-not $env:ASIDE_OPEN) { & (Join-Path $PSScriptRoot 'close-app-real.ps1') -App $App; exit $LASTEXITCODE }\n${save}$s = Save; if ($env:ASIDE_STAYS) { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false; [Console]::Error.WriteLine($env:ASIDE_STAYS); exit 1 }; Remove-Item (Join-Path $env:ASIDE_DIR 'App.mpr.lock') -ErrorAction SilentlyContinue\n"closed: run (studiopro pid 1); lock present: False$(if ($s) { '; saved on closing, since Studio Pro took it for unsaved: SUB_New [Tools]' })"\n`);
-  fs.writeFileSync(path.join(own, "save-app.ps1"), `param([string]$Mpr, [string]$StateDir, [switch]$ForCommit, [int]$Seconds)\nif (-not $env:ASIDE_OPEN -or -not $ForCommit -or $Seconds -gt 170) { throw 'not expected' }\n${save}if ($env:ASIDE_LOCK) { $n = [int](Get-Content $env:ASIDE_LOCK); if ($n) { Set-Content $env:ASIDE_LOCK ($n - 1); throw 'refused: another agent is using the mouse and keyboard on this machine (input lock Global\\agentic-input)' } }\nif ($env:ASIDE_LATE) { foreach ($f in $env:ASIDE_LATE -split ',') { [IO.File]::AppendAllText((Join-Path $env:ASIDE_DIR $f), 'late') } }\nif ($env:ASIDE_SAVE) { $env:ASIDE_SAVE; exit 2 }\nif (Save) { 'saved: x' } else { 'nothing is unsaved: x' }\n`);
+  fs.writeFileSync(path.join(own, "save-app.ps1"), `param([string]$Mpr, [string]$StateDir, [switch]$ForCommit, [int]$Seconds)\nif (-not $env:ASIDE_OPEN -or -not $ForCommit -or $Seconds -gt 170) { throw 'not expected' }\n${save}if ($env:ASIDE_LOCK) { $n = [int](Get-Content $env:ASIDE_LOCK); if ($n) { Set-Content $env:ASIDE_LOCK ($n - 1); throw 'refused: another agent is using the mouse and keyboard on this machine (input lock Global\\agentic-input)' } }\nif ($env:ASIDE_LATE) { foreach ($f in $env:ASIDE_LATE -split ',') { [IO.File]::AppendAllText((Join-Path $env:ASIDE_DIR $f), 'late') } }\nif ($env:ASIDE_MOVE) { node --no-warnings $env:ASIDE_MOVE }\nif ($env:ASIDE_SAVE) { $env:ASIDE_SAVE; exit 2 }\nif (Save) { 'saved: x' } else { 'nothing is unsaved: x' }\n`);
   return own; };
 function run(o) {
   const a = app(o), bare = path.join(a.ws, "origin.git"); execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
@@ -400,6 +400,13 @@ test("what the save before the review's green writes besides the .mpr was never 
   a.env.ASIDE_LATE = ".gitignore"; a.script("gate-result.mjs", "code-reviewer", "green"); assert.match(gatesOf(a)["code-reviewer"], /^red: saved only now, not reviewed: \.gitignore \(Studio Pro adds its own lines/);
   a.env.ASIDE_SAVE = "not confirmed: x. LOOK AT STUDIO PRO: Studio Pro's Commit window is still open"; a.script("gate-result.mjs", "code-reviewer", "green");
   assert.match(gatesOf(a)["code-reviewer"], /not reviewed: .* Also: a window the save before this result opened may still be open.*Close it there with Cancel, never Commit/);
+});
+
+test("what that save changes only in the .mpr is named too: a document moved to another folder (SPB-309)", WIN, () => {
+  const a = ticketRun(); opened(a); a.w("move.cjs", `const { DatabaseSync } = require("node:sqlite"), db = new DatabaseSync(${JSON.stringify(path.join(a.dir, "App.mpr"))}); db.exec("UPDATE Unit SET ContainerID = X'0102030405060708090A0B0C0D0E0F10' WHERE hex(UnitID) LIKE '3333%'"); db.close();`);
+  a.env.ASIDE_MOVE = path.join(a.ws, "move.cjs"); const r = a.script("gate-result.mjs", "code-reviewer", "green"); assert.equal(r.status, 1, r.out);
+  assert.match(gatesOf(a)["code-reviewer"], /^red: saved only now, not reviewed: Microflow \S+ \(moved to another folder or module\)\. Review it again/);
+  delete a.env.ASIDE_MOVE; assert.equal(a.script("gate-result.mjs", "code-reviewer", "green").status, 0, "seen now"); assert.equal(gatesOf(a)["code-reviewer"], "green");
 });
 
 test("an app with everything in its .mpr: any change that save makes is red", WIN, () => {

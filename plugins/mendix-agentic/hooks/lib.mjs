@@ -159,6 +159,36 @@ export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || proc
   return user ? portOf(user.mcpServers) : null;
 }
 
+// Connections of this session to a Studio Pro under another name than "mendix" (SPB-309): the suite's hooks watch the tools
+// of the server of that name only (MCP_PREFIX, hooks.json), so a write through "mendix-studio-pro" gets no restore point, no
+// which-app check and no error check. From the same three places as connectionPort. A server here is one on this machine whose
+// address (or, started as a program, whose command) ends in /mcp, and that uses this app's port, has Mendix or Studio Pro
+// in its name, or says it is Studio Pro when it is asked. One switched off for this project is left out.
+// → [{ name, port, from }]. `ask(port)` → the name the server gives itself, or null; seam for the tests.
+export async function unwatchedConnections(dir, project, { home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "", ask = askServer } = {}) {
+  const read = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(...f), "utf8")); } catch { return null; } };
+  const same = (p) => path.resolve(p).replace(/\\/g, "/").toLowerCase(), user = read(home, ".claude.json");
+  const entry = Object.entries(user?.projects ?? {}).find(([k]) => same(k) === same(dir))?.[1];
+  const off = new Set([entry, read(dir, ".claude", "settings.json"), read(dir, ".claude", "settings.local.json"), read(home, "settings.json")]
+    .flatMap((s) => [s?.disabledMcpServers, s?.disabledMcpjsonServers]).filter(Array.isArray).flat());
+  const own = new Set([project?.mcpPort, connectionPort(dir, home)].filter(Boolean)), found = new Map();
+  for (const [from, servers] of [["~/.claude.json, this project's part", entry?.mcpServers], [".mcp.json", read(dir, ".mcp.json")?.mcpServers], ["~/.claude.json", user?.mcpServers]]) {
+    for (const [name, server] of Object.entries(servers && typeof servers === "object" ? servers : {})) {
+      const port = Number(JSON.stringify(server ?? "").match(/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):(\d+)\/mcp\b/i)?.[1]);
+      if (name !== "mendix" && port && !off.has(name) && !found.has(name)) found.set(name, { name, port, from });
+    }
+  }
+  const is = await Promise.all([...found.values()].map(async (s) => own.has(s.port) || /mendix|studio[-_ ]?pro/i.test(s.name) || /mendix|studio[-_ ]?pro/i.test((await ask(s.port)) ?? "")));
+  return [...found.values()].filter((_, i) => is[i]);
+}
+// at most 1.5 s: session start waits for it
+async function askServer(port) {
+  try {
+    const { connect } = await import("../lib/mcp-rpc.mjs");
+    return (await Promise.race([connect(port, { timeoutMs: 1500, client: "mendix-agentic-hook" }), new Promise((r) => setTimeout(r, 1500, null).unref())]))?.init?.serverInfo?.name ?? null;
+  } catch { return null; }
+}
+
 export function saveLedger(dir, ledger) {
   // Keep the write log bounded; it only feeds "writes since your last save".
   ledger.writes = ledger.writes.slice(-500);
