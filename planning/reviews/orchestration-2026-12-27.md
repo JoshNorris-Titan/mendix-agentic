@@ -24,3 +24,5 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
   `.claude/state/autonomous/session-set-aside/`; any other change still stops both; after merge.mjs has put files back, close and reopen Studio Pro before starting the app. The approval page
   and logs no longer say who approved (not known). The unproven note mentions `--unproven`. run.md's plan status passes the hook. 314 unchanged on purpose. Projects: nothing to do.
   Tickets to file: debugger error box makes run-app stop report failure and blocks close-app (11.12.9, once); session-starts/ and session-set-aside/ are never cleaned up.
+- **314/307 review, round 1:** 1 high (a staged edit is thrown away by the put-back), 2 medium (an edit during a start, and a regeneration a committed model change needs, are put back), 3 low. 307 criterion 3 not met. Back with
+  the same agent; probes in scratchpad `review-314/`, rerun them before merging.

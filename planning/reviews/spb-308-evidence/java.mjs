@@ -20,8 +20,8 @@ export default async ({ s, w, say, step, V }) => {
       await step(`create ${n}`, () => s.call("ped_create_document", { documents: [{ documentType: T, moduleName: "Core", documentName: n, folderPath: folder, documentContent: { $Type: T, name: n, returnName: "Result", returnType: { type: ret }, documentation: "Starter step", ...(tp ? { typeParameters: ["RecordType"] } : {}) } }] }));
       if (tp) {
         await step("read it", () => s.call("ped_read_document", { documentType: T, documentName: `Core.${n}`, paths: ["/"], depth: 5 }));
-        const u = await w.unit(T, `Core.${n}`), tpId = u?.typeParameters?.[0]?.$ID;
-        for (const [how, ref] of [["$id(/typeParameters/0)", "$id(/typeParameters/0)"], ["its own id", tpId]]) if (await step(`its parameter, by ${how}`, () => s.call("ped_update_document", { documentType: T, documentName: `Core.${n}`, operations: [{ path: "/actionParameters", operation: { type: "add", value: { $Type: "JavaActions$JavaActionParameter", name: "Record", type: { type: "Object", typeParameterId: ref } } } }] }))) break;
+        const u = await w.unit(T, `Core.${n}`), tpId = u?.actionTypeParameters?.[0]?.$ID;
+        for (const [how, ref] of [["$id(/actionTypeParameters/0)", "$id(/actionTypeParameters/0)"], ["its own id", tpId]]) if (await step(`its parameter, by ${how}`, () => s.call("ped_update_document", { documentType: T, documentName: `Core.${n}`, operations: [{ path: "/actionParameters", operation: { type: "add", value: { $Type: "JavaActions$JavaActionParameter", name: "Record", type: { type: "Object", typeParameterId: ref } } } }] }))) break;
       }
     }
     say(`${n} in the model: ${slim(await w.unit(T, `Core.${n}`))}`);
@@ -72,7 +72,7 @@ async function connectionCalls({ s, w, say, calls }) {
   for (const c of calls) {
     const u = await w.unit(MF, F), os = u.objectCollection.objects, log = os.find((o) => /LogMessage/.test(o.action?.$Type ?? "")), li = os.indexOf(log), fi = u.flows.findIndex((f) => f.destination === log.$ID), from = os.findIndex((o) => o.$ID === u.flows[fi].origin), n = os.length;
     said.push(await s.call("ped_update_document", { documentType: MF, documentName: F, operations: [
-      { path: "/objectCollection/objects", operation: { type: "add", value: { $Type: "Microflows$ActionActivity" } } }] }));
+      { path: "/objectCollection/objects", operation: { type: "add", value: { $Type: "Microflows$ActionActivity", x: 400, y: 100 } } }] }));
     const at = (await w.unit(MF, F)).objectCollection.objects.findIndex((o) => o.$Type === "Microflows$ActionActivity" && !os.some((x) => x.$ID === o.$ID));
     said.push(await s.call("ped_update_document", { documentType: MF, documentName: F, operations: [{ path: `/objectCollection/objects/${at}/action`, operation: { type: "set", value: { $Type: "Microflows$JavaActionCallAction", javaAction: `Core.${c.n}`, outputVariableName: c.out } } }] }));
     for (const [p, k, v] of c.maps) said.push(await s.call("ped_update_document", { documentType: MF, documentName: F, operations: [{ path: `/objectCollection/objects/${at}/action/parameterMappings`, operation: { type: "add", value: { $Type: "Microflows$JavaActionParameterMapping", parameter: `Core.${c.n}.${p}`, parameterValue: k === "entity" ? { $Type: "Microflows$EntityTypeCodeActionParameterValue", entity: v } : { $Type: "Microflows$BasicCodeActionParameterValue", argument: v } } } }] }));
