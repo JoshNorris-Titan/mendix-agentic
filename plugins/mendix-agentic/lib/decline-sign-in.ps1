@@ -13,22 +13,16 @@ $ErrorActionPreference = 'Stop'
 $until = (Get-Date).AddSeconds($(if ($Go) { 120 } else { $Seconds }))
 . (Join-Path $PSScriptRoot '..\skills\autonomous\scripts\uia.ps1')
 . (Join-Path $PSScriptRoot '..\skills\autonomous\scripts\input-lock.ps1')
+. (Join-Path $PSScriptRoot '..\skills\autonomous\scripts\close-save.ps1')   # the list of its windows only
 if ($LockName -like '*test*') { $script:InputLockName = $LockName }
 $UiaHungWaitSec = 0   # a busy Studio Pro is looked at again, not waited for
 $id = try { (Get-Content -LiteralPath "$Mpr.lock" -Raw | ConvertFrom-Json).ProcessId } catch { $null }
 $p = if ($id) { Get-Process -Id $id -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -eq $ProcessName } }
 if (-not $p) { [Console]::Error.WriteLine("Studio Pro isn't open on $Mpr"); exit 1 }
 function Test-Over { (Test-Path -LiteralPath $Stop) -or (Get-Date) -ge $until -or $p.HasExited }
-# the box, also one opened inside another of its windows (SPB-242); nothing when it can't be read just now
-function Find-SignInBox {
-  try {
-    $wins = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" -tries 1)
-    $wins += @(foreach ($w in @($wins)) { Find-Uia $w $Kids (Cond $AE::ControlTypeProperty $CT::Window) 'its dialogs' -tries 1 })
-    $box = $wins | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
-    if (-not $box) { $box = @(foreach ($w in @($wins)) { if ([long](Read-Uia $w NativeWindowHandle) -ne [long]$p.MainWindowHandle) { Get-InnerWindows $w -tries 1 } }) | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1 }
-    $box
-  } catch { }
-}
+# The box's handle, also of one opened inside another of its windows (SPB-242); 0 when there is none. From Windows' own list: asking
+# UI Automation for a busy Studio Pro's windows took so long that a box stayed 18 s (11.17.0). Only the box itself is asked about.
+function Find-SignInBox { [long](@([CloseWindows]::Of($p.Id) | Where-Object { $_.Title -eq 'Sign In' } | ForEach-Object { $_.Handle }) | Select-Object -First 1) }
 [IO.File]::WriteAllText("$Stop.up", '')
 if ($Go) {
   while (-not (Test-Over) -and -not (Test-Path -LiteralPath $Go)) { Start-Sleep -Milliseconds 200 }
@@ -37,20 +31,19 @@ if ($Go) {
 }
 while (-not (Test-Over)) {
   if (Find-SignInBox) { try { Assert-UiInputLock; break } catch { } }
-  Start-Sleep -Milliseconds 700
+  Start-Sleep -Milliseconds 300
 }
 if (Test-Over) { Exit-UiInputLock; exit 0 }
 try {
   $n = 0; $last = 0
   while (-not (Test-Over)) {
-    $box = Find-SignInBox
-    if ($box) {
+    $h = Find-SignInBox
+    if ($h) {
       try {
-        $h = [long](Read-Uia $box NativeWindowHandle)
-        $c = Find-Uia $box $Desc (New-Object Windows.Automation.AndCondition((Cond $AE::ControlTypeProperty $CT::Button), (Cond $AE::NameProperty 'Cancel'))) 'its Cancel' -First -tries 1
+        $c = Find-Uia $AE::FromHandle([IntPtr]$h) $Desc (New-Object Windows.Automation.AndCondition((Cond $AE::ControlTypeProperty $CT::Button), (Cond $AE::NameProperty 'Cancel'))) 'its Cancel' -First -tries 1
         if ($c) { Invoke-Uia $c 'Cancel'; if ($h -ne $last) { $n++; $last = $h }; [IO.File]::WriteAllText("$Stop.n", "$n") }
       } catch { }   # gone, or busy: looked at again
     }
-    Start-Sleep -Milliseconds 700
+    Start-Sleep -Milliseconds 300
   }
 } finally { Exit-UiInputLock }
