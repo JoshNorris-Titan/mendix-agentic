@@ -96,7 +96,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
   const input = event.tool_input || {};
   // execute_handler counts only when the handler changes the app (lib/handlers.mjs).
   // (install_marketplace_module, the direct tool on older versions, always counts.)
-  if (tool === "execute_handler" && !handlerWrites(input.name, project.studioProVersion)) return null;
+  if (tool === "execute_handler" && !handlerWrites(input.name)) return null;
   const session = event.session_id || "none";
 
   let answered = false;

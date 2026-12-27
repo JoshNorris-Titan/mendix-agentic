@@ -37,8 +37,8 @@ export function scope(event) {
     return null;
   }
 
-  // a job behind execute_handler that doesn't count as a change on this version (lib/handlers.mjs) needs no brief
-  if (toolName === `${MCP_PREFIX}execute_handler` && !handlerWrites(event.tool_input && event.tool_input.name, project.studioProVersion)) return null;
+  // a job behind execute_handler that doesn't count as a change (lib/handlers.mjs) needs no brief
+  if (toolName === `${MCP_PREFIX}execute_handler` && !handlerWrites(event.tool_input && event.tool_input.name)) return null;
   const docs = documentsWritten(toolName, event.tool_input);
   if (!docs.length) return null; // write_file and other non-document writes: the other parts cover them
 

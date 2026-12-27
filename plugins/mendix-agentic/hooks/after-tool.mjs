@@ -207,7 +207,7 @@ if (tool === "ped_check_errors") {
 }
 
 // A write tool.
-if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name, loadProject(dir)?.studioProVersion)) process.exit(0);
+if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name)) process.exit(0);
 const parts = [...scriptNotes];
 // A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,
 // "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a

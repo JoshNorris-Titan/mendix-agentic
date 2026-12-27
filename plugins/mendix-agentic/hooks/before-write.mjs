@@ -21,7 +21,7 @@ export function recordWrite(event) {
   if (toolName.endsWith("lisp_run_script") && !isModelWrite(toolName, event.tool_input)) return;
   const dir = projectDir(event), project = loadProject(dir);
   // a handler that changes nothing in the app (lib/handlers.mjs) gets neither, too
-  if (toolName.endsWith("execute_handler") && !handlerWrites(event.tool_input && event.tool_input.name, project?.studioProVersion)) return;
+  if (toolName.endsWith("execute_handler") && !handlerWrites(event.tool_input && event.tool_input.name)) return;
   const now = Date.now();
   try {
     recordWrites(dir, event, documentsWritten(toolName, event.tool_input), now);
