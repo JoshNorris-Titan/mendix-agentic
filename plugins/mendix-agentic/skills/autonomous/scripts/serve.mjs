@@ -2,12 +2,13 @@
 // forward; nothing on the network can. GET and HEAD for files inside the served folder, plus two calls for the
 // Approve button on each page (approve.js):
 //   GET  /status?ticket=X              the plan approval and whether it still matches
-//   POST /approve {ticket, gate, hash}  records Josh's approval in the plan file (approvals.mjs), only when
+//   POST /approve {ticket, gate, hash}  records the approval in the plan file (approvals.mjs), only when
 //                                      hash (what the page showed) is still what's there
 // Every request must name this machine as its Host (127.0.0.1 or localhost), so a web page elsewhere that points its
 // own name at the forward (DNS rebinding) is refused. /approve only takes a request a browser makes from the page
 // itself (Origin is this server, Sec-Fetch-Site same-origin). Pages are served with a Content-Security-Policy that
 // runs only this server's scripts and the pinned CDN libraries, so HTML inside a plan can't run a script.
+// Nobody signs in here, so who pressed Approve isn't known, and nothing written about an approval names anyone (SPB-307).
 // A program on the box could still fake all of this; it stops an approval by mistake, not on purpose.
 // Starting it also lists the workspace on this machine (setup-ids.mjs), so the workspace doctor and setup.mjs elsewhere see
 // its review port, one set up before SPB-140 included.
@@ -49,7 +50,7 @@ http.createServer((req, res) => {
         const { ticket, gate, hash } = JSON.parse(body);
         const ua = String(req.headers["user-agent"] ?? "").replace(/[`\n\r·]/g, "").slice(0, 120);
         const r = record(ticket, gate, hash, `browser: ${ua}`);
-        log(`APPROVED ${ticket} ${gate} ua=${ua}`);
+        log(`APPROVED ${ticket} ${gate}, by whom isn't known; ua=${ua}`);
         json(res, 200, r);
       } catch (e) {
         log(`REFUSED approve: ${e.message}`);

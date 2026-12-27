@@ -21,7 +21,7 @@ and notes for the ticket.
 - **No route means park, not a hand-off.** If a step can't be done with the tools here (the
   connection, `<scripts>`), run
   `node <scripts>/park.mjs --step "<role and step>" --why "<what's missing>" --evidence "<what you tried and what it said>"`
-  and end your turn. Don't half-do it and don't work around a refusal from a hook or a script:
+  and end your turn. Say "the plan" there, never its path: the approval hook refuses a command that names the plans folder. Don't half-do it and don't work around a refusal from a hook or a script:
   a refusal is the mode doing its job.
 - **Your tools are the run's own list:** the connection (`mcp__mendix`), Bash, PowerShell, the file
   tools, WebSearch and the Code Reviewer's model-review workflow. Kickoff trusts the workspace in Claude Code
@@ -64,6 +64,8 @@ and notes for the ticket.
   `node <scripts>/set-aside.mjs` after the start at QA and again before the commit; for each such line, look whether the action needs
   it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
   is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.
+  Files that a start in a session Josh drove had rewritten don't stop a new ticket or a merge: `start.mjs` and `merge.mjs` put them back
+  (or, with Studio Pro open, `start.mjs` leaves them and notes that they aren't the ticket's) and name them. Any other change still stops both.
 - **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
@@ -215,7 +217,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    alters what a user sees, say what the changed part will look like under **Requirements**.
 3. For a risk-surface plan, run the `mendix-agentic:plan-critic` agent on the plan file and put
    its findings and your verdicts under **Review → Plan critique**, as `solution-architect` says.
-4. Set **Status** to `plan, awaiting approval on the review page`.
+4. Set **Status** to `plan, awaiting approval`, and nothing longer: the approval hook refuses a plan that says where it is approved,
+   since only the review page writes that.
 5. Write the plan page: a manifest `work/autonomous/<TICKET>-plan.json` with
    `{ "ticket": "<TICKET>", "title": "<title>" }`, then `node <scripts>/page.mjs plan <manifest>`.
    Don't change the plan after this: an edit voids the approval.
@@ -264,7 +267,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    that says files were put back needs nothing undone: fix the cause and run `commit.mjs` again, which names all of them
    again. If Studio Pro was open (`commitVia: studio-pro`), close it and open it again before anything starts the app.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for
-   Josh: write the summary to `work/summaries/<TICKET>.md`, then a manifest
+   Josh: write the summary to `work/summaries/<TICKET>.md` (the plan was approved on the review page, which has no sign-in, so who
+   pressed Approve isn't known: never write that Josh or anyone else did), then a manifest
    `work/autonomous/<TICKET>-summary.json` with `ticket`, `title`, `summaryFile`, `recording` (the
    demo video, or null) and `commit` (`{ "repo": "<checkout path>", "sha": "<the pushed commit>" }`),
    and `node <scripts>/page.mjs summary <manifest>`. Keep the plan file: the approval lives in it.

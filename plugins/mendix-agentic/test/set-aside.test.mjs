@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { removeTemp } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
-const { named, rewritten, setAside } = await import(pathToFileURL(path.join(SCRIPTS, "set-aside.mjs")).href);
+const { named, rewritten, sessionWrote, setAside } = await import(pathToFileURL(path.join(SCRIPTS, "set-aside.mjs")).href);
 const { after: ended, before: starting, dropped, readRecord } = await import(pathToFileURL(path.join(SCRIPTS, "start-record.mjs")).href);
 process.removeAllListeners("warning"); // node:sqlite is experimental on Node 22
 const { DatabaseSync } = await import("node:sqlite");
@@ -258,7 +258,7 @@ function run(o) {
   w("check", 'console.log("The app contains: 0 errors.");\n'); // `node check <mpr>`, for `mx check <mpr>`
   const env = {}, node = (...args) => { const r = spawnSync(process.execPath, args, { cwd: a.ws, encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: a.ws, CLAUDE_PROJECT_DIR: a.ws, MENDIX_MX: process.execPath, ASIDE_DIR: a.dir, LOCALAPPDATA: a.ws, ...env } }); return { ...r, out: r.stdout + r.stderr }; };
   const rec = node("--input-type=module", "-e", `const a = await import(${JSON.stringify(pathToFileURL(path.join(suite(), "approvals.mjs")).href)}); a.record("T-1", "plan", a.planHash("T-1"), "test");`); assert.equal(rec.status, 0, rec.out);
-  return { ...a, node, env, green: () => { for (const x of ["code-reviewer", "qa-tester"]) { const q = node(path.join(suite(), "gate-result.mjs"), x, "green"); assert.equal(q.status, 0, q.out); } }, w, script: (n, ...x) => node(path.join(suite(), n), ...x), copies: path.join(a.ws, state, "tickets", "T-1-set-aside"), record: path.join(a.ws, state, "tickets", "T-1-starts.json"), made: path.join(a.ws, state, "tickets", "T-1-commit.json") };
+  return { ...a, node, env, green: () => { for (const x of ["code-reviewer", "qa-tester"]) { const q = node(path.join(suite(), "gate-result.mjs"), x, "green"); assert.equal(q.status, 0, q.out); } }, w, script: (n, ...x) => node(path.join(suite(), n), ...x), copies: path.join(a.ws, state, "tickets", "T-1-set-aside"), record: path.join(a.ws, state, "tickets", "T-1-starts.json"), session: path.join(a.ws, state, "session-starts.json"), made: path.join(a.ws, state, "tickets", "T-1-commit.json") };
 }
 
 test("a run, start after start: the review and QA stand, the commit holds the ticket's files only, names the rest, and leaves a clean checkout", { skip: process.platform !== "win32" }, () => {
@@ -468,7 +468,8 @@ test("starting a ticket over forgets what its earlier try's starts did and the c
 
 test("start-record.mjs, as the two starting scripts call it: a hands-off run's only, silent; what goes wrong is one warning", () => {
   const a = run(), call = (step, extra = { MENDIX_AUTONOMOUS_RUN: "T-1" }) => { Object.assign(a.env, { MENDIX_AUTONOMOUS_RUN: "" }, extra); return a.script("start-record.mjs", step); };
-  assert.equal(call("before", {}).out, ""); assert.equal(fs.existsSync(a.record), false, "not in Josh's session");
+  assert.equal(call("before", {}).out, ""); assert.equal(fs.existsSync(a.record), false, "not in Josh's session"); assert.ok(readRecord(a.session).rec.open, "that one has a record of its own");
+  const git = path.join(a.dir, ".git"); fs.renameSync(git, `${git}x`); const quiet = call("after", {}); assert.deepEqual([quiet.status, quiet.out], [1, ""], "nothing to say there when it fails"); fs.renameSync(`${git}x`, git);
   let r = call("before"); assert.deepEqual([r.status, r.out], [0, ""]); writes(a); r = call("after"); assert.deepEqual([r.status, r.out], [0, ""]); assert.equal(Object.keys(readRecord(a.record).rec.files).length, 6);
   fs.writeFileSync(a.record, "{"); r = call("after"); assert.equal(r.status, 1); assert.match(r.stderr, /^warn: what this start does to the action files isn't recorded \(.*damaged.*\n$/);
 });
@@ -495,14 +496,14 @@ test("app-run.mjs notes its start in a hands-off run, however it ends, and not i
     try {
       const p = spawn(process.execPath, [path.join(suite(), "../../studio-pro-authoring/scripts/app-run.mjs"), "--mcp-port", String(server.address().port)], { cwd: a.ws, env: { ...process.env, MENDIX_WORKSPACE: a.ws, CLAUDE_PROJECT_DIR: a.ws, MENDIX_MX: process.execPath, MENDIX_AUTONOMOUS_RUN: hands } }); let out = "", err = ""; p.stdout.on("data", (c) => (out += c)); p.stderr.on("data", (c) => (err += c));
       const code = await new Promise((r) => p.on("close", r)); assert.equal(code, up ? 0 : 1, out + err); assert.equal(err, ""); if (up) assert.match(out, /\nURL=http:.*\n$/);
-      if (hands) assert.deepEqual([Object.keys(readRecord(a.record).rec.files).length, readRecord(a.record).rec.open], [6, null]); else assert.equal(fs.existsSync(a.record), false);
+      if (hands) assert.deepEqual([Object.keys(readRecord(a.record).rec.files).length, readRecord(a.record).rec.open], [6, null]); else { assert.equal(fs.existsSync(a.record), false); assert.equal(Object.keys(readRecord(a.session).rec.files).length, 6); }
     } finally { server.close(); }
   }
 });
 
 test("run-app.ps1 notes its start right before it presses Run Locally and however it ends; a hands-off run can't start the app past those two", WIN, () => {
   const t = fs.readFileSync(path.join(SCRIPTS, "run-app.ps1"), "utf8").replace(/\r\n/g, "\n");
-  assert.match(t, /if \(\$env:MENDIX_AUTONOMOUS_RUN\) \{ \$recording = Write-StartRecord 'before' \}\n  try \{ Open-Menu \$sp\.Id 'Run' 'Run Locally' \}/); assert.match(t, /\n\} finally \{ if \(\$recording\) \{ \$null = Write-StartRecord 'after' \} \}\n\} finally \{ Exit-UiInputLock \}/);
+  assert.match(t, /\n  \$recording = Write-StartRecord 'before'\n  try \{ Open-Menu \$sp\.Id 'Run' 'Run Locally' \}/); assert.match(t, /\n\} finally \{ if \(\$recording\) \{ \$null = Write-StartRecord 'after' \} \}\n\} finally \{ Exit-UiInputLock \}/);
   // the function itself, played: each step's outcome, and the finally after an exit inside the script
   const a = run(), fn = t.match(/function Write-StartRecord[\s\S]*?\n\}\n/)[0].replaceAll("$PSScriptRoot", `'${own}'`), ps1 = path.join(a.ws, "play.ps1");
   fs.writeFileSync(ps1, `$ErrorActionPreference = 'Stop'\n$recording = $false\ntry {\n${fn}\nfunction Fail { exit 1 }\n$recording = Write-StartRecord 'before'\n"recording $recording"\nSet-Content '${path.join(a.dir, JS("Far"))}' 'x'\nFail\n} finally { if ($recording) { $null = Write-StartRecord 'after' } }\n`);
@@ -517,7 +518,7 @@ test("run-app.ps1 notes its start right before it presses Run Locally and howeve
 
 test("only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told", () => {
   const users = execFileSync("git", ["-C", PLUGIN, "grep", "-l", "--untracked", "set-aside\\.mjs", "--", "skills", "hooks", "lib"], { encoding: "utf8" }).trim().split("\n").filter((f) => /\.(mjs|ps1)$/.test(f)).sort();
-  assert.deepEqual(users, ["commit", "gate-result", "set-aside", "start-record", "start"].map((f) => `skills/autonomous/scripts/${f}.mjs`));
+  assert.deepEqual(users, ["commit", "gate-result", "merge", "set-aside", "start-record", "start"].map((f) => `skills/autonomous/scripts/${f}.mjs`));
   const read = (f) => fs.readFileSync(path.join(PLUGIN, f), "utf8");
   assert.match(read("skills/autonomous/reference/run.md"), /never park, ask or review over them, and never put them back\s+yourself/);
   assert.match(read("agents/model-reviewer.md"), /In a hands-off run, leave out the files `node "\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/autonomous\/scripts\/set-aside\.mjs"` lists/);
@@ -544,4 +545,52 @@ test("a Studio Pro that stays open: commit.mjs refuses with what holds it, and n
   const dir = a.node("--input-type=module", "-e", `const { cfg } = await import(${JSON.stringify(pathToFileURL(path.join(suite(), "approvals.mjs")).href)}); console.log(cfg.servedDir);`).stdout.trim(); fs.mkdirSync(path.join(dir, "T-1"), { recursive: true }); fs.writeFileSync(path.join(dir, "T-1", "summary.html"), "x");
   const r = a.script("run.mjs", "T-1", "--from", "C", "--unproven"); assert.equal(r.status, 0, r.out); assert.ok(r.stdout.includes(`Studio Pro didn't close: ${STAYS}`), r.stdout);
   const o = JSON.parse(fs.readFileSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-1-run.json"), "utf8")).outcome; assert.match(o, /^done: ticket\/T-1 pushed at /); assert.ok(o.endsWith(`; but Studio Pro is still open, and has to be closed before the next ticket: ${STAYS}`), o);
+});
+
+// ---- a start in a session Josh drives, before a ticket starts or a merge (SPB-307, SPB-314) ----
+const mine = (a, did = () => writes(a)) => { starting(a.checkout, a.session); did(); ended(a.checkout, a.session); };
+const onMain = (o) => { const a = run(o); a.g("switch", "-q", "main"); a.g("branch", "-q", "-D", "ticket/T-1"); return { ...a, aside: path.join(path.dirname(a.session), "session-set-aside"), locked: () => fs.writeFileSync(path.join(a.dir, "App.mpr.lock"), JSON.stringify({ ProcessId: 1 })) }; };
+const ignoreLock = (a) => { a.put(".gitignore", "*.lock\n"); a.g("add", "-A"); a.g("commit", "-qm", "ignore"); a.g("push", "-q", "origin", "main"); };
+
+test("start.mjs isn't stopped by files a start in Josh's session rewrote: put back, copies kept, named; with and without a branch, MPR v1 too", WIN, () => {
+  for (const [args, o] of [[["--branch"]], [[]], [["--branch"], { v2: false }]]) {
+    const a = onMain(o); mine(a); assert.equal(a.changed().length, 6); const far = a.get(JS("Far"));
+    const r = a.script("start.mjs", "T-2", ...args); assert.equal(r.status, 0, r.out); assert.match(r.stdout, /^put back 6 generated file\(s\) .* kept in .*session-set-aside\n[^]*Far\.js, Mine\.js, Near\.js/m); assert.match(r.stdout, /^started T-2: /m);
+    assert.equal(a.g("status", "--porcelain"), ""); assert.equal(fs.readFileSync(path.join(a.aside, JS("Far")), "utf8"), far); assert.equal(a.g("rev-parse", "--abbrev-ref", "HEAD"), args.length ? "ticket/T-2" : "main");
+  }
+});
+
+test("a person's own change still stops start.mjs, and nothing is put back: to such a file, beside them, or made where no start is on record", WIN, () => {
+  const cases = { "between the marks": (a) => { mine(a); a.put(JS("Near"), newJs("Near", "return 9;")); }, "outside the marks": (a) => { mine(a); a.put(JS("Near"), outside(a.get(JS("Near")), "const LIMIT = 5;")); },
+    "before the start": (a) => { a.put(JS("Near"), oldJs("Near", "return 9;")); mine(a, () => writes(a) ?? a.put(JS("Near"), newJs("Near", "return 9;"))); }, "between the marks, during the start": (a) => mine(a, () => { writes(a); a.put(JS("Near"), newJs("Near", "return 9;")); }),
+    "another file": (a) => { mine(a); a.put("theme/x.scss", "a"); }, "a new action": (a) => { mine(a); a.put(JS("New"), newJs("New", "return 1;")); }, "the model": (a) => { mine(a); a.unit(DEFINED, { $Type: "JavaScriptActions$JavaScriptAction", Name: "Defined", Documentation: "more" }); },
+    "a file the start removed": (a) => mine(a, () => { writes(a); fs.rmSync(path.join(a.dir, JS("Far"))); }), "no record": (a) => writes(a), "a start that was killed": (a) => { starting(a.checkout, a.session); writes(a); } };
+  const says = (name, said) => {
+    if (/^between|^outside|^before/.test(name)) { assert.match(said, /^5 of these are generated files a start of the app rewrote/m, name); assert.match(said, /^1 are action files that may be somebody's edit[^]*Near\.js$/m, name); }
+    if (/^no rec|killed/.test(name)) assert.match(said, /^6 are action files that may be somebody's edit/m, name);
+  };
+  for (const [name, did] of Object.entries(cases)) {
+    // the script itself for three of them; what it goes by for all
+    if (!["between the marks", "another file", "no record"].includes(name)) { const a = app(), was = { ...a, session: path.join(a.ws, "session-starts.json") }; did(was); const w = sessionWrote({ checkout: a.dir, currentTicketFile: path.join(a.ws, "current-ticket") });
+      assert.equal(w.only, false, name); says(name, w.why); assert.equal(fs.existsSync(w.at.copies), false, name); continue; }
+    const a = onMain(); did(a); const was = a.changed(), texts = was.filter((f) => ACTIONS.test(f) && fs.existsSync(path.join(a.dir, f))).map((f) => a.get(f));
+    const r = a.script("start.mjs", "T-2", "--branch"); assert.equal(r.status, 1, `${name}: ${r.out}`); assert.match(r.stderr, /^REFUSED: .* has uncommitted changes:/, name);
+    says(name, r.stderr);
+    assert.deepEqual(a.changed(), was, name); assert.deepEqual(was.filter((f) => ACTIONS.test(f) && fs.existsSync(path.join(a.dir, f))).map((f) => a.get(f)), texts, name); assert.equal(fs.existsSync(a.aside), false, name); assert.equal(fs.existsSync(path.join(path.dirname(a.session), "tickets", "T-2.json")), false, name);
+  }
+});
+const ACTIONS = /source\/.*\/actions\//;
+
+test("with Studio Pro open they stay as they are, on the ticket's record: its commit leaves them out and takes the ticket's change to one", WIN, () => {
+  const a = onMain(); ignoreLock(a); mine(a); a.locked(); const was = a.changed();
+  const no = a.script("start.mjs", "T-2", "--branch"); assert.equal(no.status, 1); assert.match(no.stderr, /REFUSED: close Studio Pro before branching/); assert.deepEqual(a.changed(), was, "a refusal puts nothing back");
+  const r = a.script("start.mjs", "T-2"); assert.equal(r.status, 0, r.out); assert.match(r.stdout, /^6 generated file\(s\) .* stay as they are while Studio Pro is open/m); assert.deepEqual(a.changed(), was); assert.equal(fs.existsSync(a.aside), false);
+  a.put(JS("Mine"), newJs("Mine", "return 42;")); a.env.MENDIX_AUTONOMOUS_RUN = "T-2"; const s = a.script("set-aside.mjs"); assert.match(s.stdout, /^NOT THE TICKET'S 5 generated/m); assert.match(s.stdout, /committed whole: a start wrote them, and the ticket.*\n.*Mine\.js/);
+});
+
+test("merge.mjs isn't stopped by them either, and says to open Studio Pro anew; a person's change stops it", WIN, () => {
+  const ready = () => { const a = onMain(); ignoreLock(a); a.g("push", "-q", "origin", "main:refs/heads/ticket/T-2"); a.w(".claude/state/autonomous/tickets/T-2-gates.json", JSON.stringify({ version: 3, "code-reviewer": "green", "qa-tester": "green" })); mine(a); a.locked(); return a; };
+  // the merge itself needs Studio Pro: its first step there (played by the copy's sp-merge.ps1) fails, after the checkout was made clean
+  const a = ready(), r = a.script("merge.mjs", "T-2"); assert.equal(r.status, 1); assert.match(r.stdout, /put back 6 generated file\(s\) .*Far\.js.* kept in .*session-set-aside\. This Studio Pro won't write them again: close it and open it again/); assert.match(r.stdout, /T-2: FAILED: Studio Pro pull/); assert.equal(a.g("status", "--porcelain"), ""); assert.ok(fs.existsSync(path.join(a.aside, JV("Check"))));
+  const b = ready(); b.put(JS("Near"), newJs("Near", "return 9;")); const was = b.changed(), x = b.script("merge.mjs", "T-2"); assert.equal(x.status, 1); assert.match(x.stdout, /FAILED: the checkout has uncommitted changes, which block Studio Pro's merge/); assert.deepEqual(b.changed(), was); assert.match(b.get(JS("Near")), /return 9;/);
 });

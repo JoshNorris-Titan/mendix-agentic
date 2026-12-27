@@ -92,7 +92,7 @@ export async function pressApprove(ws, ticket, reviewPort, { browsers = EDGE, ho
     for (let i = 0; i < 40; i++, await wait(0.5)) {
       if (!pressed) pressed = await js(`(() => { const b = document.querySelector('#approval[data-ticket="${ticket}"] button'); if (!b || b.disabled) return false; b.click(); return true; })()`);
       said = await js(`document.querySelector("#approval p")?.textContent ?? ""`);
-      if (pressed && /^You approved the plan at /.test(said)) return said;
+      if (pressed && /^(You approved the plan|Approved) at /.test(said)) return said;
       if (/^Not recorded/.test(said)) break;
     }
     throw new Error(`the review page didn't take the approval: ${said || "no Approve button came up"}`);

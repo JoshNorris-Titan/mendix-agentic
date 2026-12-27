@@ -1,5 +1,6 @@
 // Josh's approval, recorded in the ticket's plan file (<workspace>/work/plans/<ticket>.md) under "## Approvals".
-// Only serve.mjs writes it, when the Approve button on the plan's review page is pressed. The gates read it.
+// Only serve.mjs writes it, when the Approve button on the plan's review page is pressed. The gates read it. The page has no
+// sign-in, so the line holds the time and the browser and nobody's name: who pressed it isn't known (SPB-307).
 //   plan    approves the plan file's text, pinned by its hash: editing the plan afterwards voids the approval
 // The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is
 // there now, so Josh can't approve a version he didn't see.
