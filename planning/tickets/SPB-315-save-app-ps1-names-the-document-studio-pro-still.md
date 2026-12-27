@@ -2,7 +2,7 @@
 id: SPB-315
 title: save-app.ps1 names the document Studio Pro still counts as unsaved
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

@@ -2,7 +2,7 @@
 id: SPB-311
 title: Tests that take the screen or fail under load
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: S

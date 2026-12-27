@@ -2,7 +2,7 @@
 id: SPB-314
 title: Generated files Studio Pro rewrites still go into some commits
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

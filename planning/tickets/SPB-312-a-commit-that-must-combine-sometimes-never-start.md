@@ -2,7 +2,7 @@
 id: SPB-312
 title: A commit that must combine sometimes never starts the rebase on 11.18.0
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

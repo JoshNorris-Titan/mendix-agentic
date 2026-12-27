@@ -2,7 +2,7 @@
 id: SPB-306
 title: Studio Pro boxes that still hold a run up
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M

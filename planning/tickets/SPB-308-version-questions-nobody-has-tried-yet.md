@@ -2,7 +2,7 @@
 id: SPB-308
 title: Version questions nobody has tried yet
 type: spike
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M

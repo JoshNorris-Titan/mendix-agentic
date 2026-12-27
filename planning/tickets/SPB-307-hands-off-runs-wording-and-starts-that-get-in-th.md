@@ -2,7 +2,7 @@
 id: SPB-307
 title: "Hands-off runs: wording and starts that get in the way"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M

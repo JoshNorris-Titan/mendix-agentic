@@ -2,7 +2,7 @@
 id: SPB-304
 title: Reading from the wrong app when another Studio Pro holds the port
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M

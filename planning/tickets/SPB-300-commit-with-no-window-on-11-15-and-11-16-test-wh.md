@@ -2,7 +2,7 @@
 id: SPB-300
 title: "Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on"
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

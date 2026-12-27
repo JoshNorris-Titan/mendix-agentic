@@ -2,7 +2,7 @@
 id: SPB-305
 title: Loose ends of committing over the connection and through the Commit window
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M

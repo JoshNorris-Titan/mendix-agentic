@@ -2,7 +2,7 @@
 id: SPB-309
 title: Small holes in the checks around a model change
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: M

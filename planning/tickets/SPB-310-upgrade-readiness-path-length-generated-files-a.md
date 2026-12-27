@@ -2,7 +2,7 @@
 id: SPB-310
 title: "Upgrade readiness: path length, generated files, a starter left behind"
 type: story
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: M

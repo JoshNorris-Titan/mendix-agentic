@@ -9,8 +9,8 @@ _313 tickets, 22 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 17 |
-| in-progress | 2 |
+| backlog | 5 |
+| in-progress | 14 |
 | blocked | 3 |
 | done | 252 |
 | cancelled | 39 |
@@ -21,6 +21,18 @@ _313 tickets, 22 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
+| [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | in-progress | P2 |  |
+| [SPB-304](SPB-304-reading-from-the-wrong-app-when-another-studio-p.md) | Reading from the wrong app when another Studio Pro holds the port | bug | in-progress | P2 | M |
+| [SPB-305](SPB-305-loose-ends-of-committing-over-the-connection-and.md) | Loose ends of committing over the connection and through the Commit window | bug | in-progress | P2 | M |
+| [SPB-306](SPB-306-studio-pro-boxes-that-still-hold-a-run-up.md) | Studio Pro boxes that still hold a run up | bug | in-progress | P3 | M |
+| [SPB-307](SPB-307-hands-off-runs-wording-and-starts-that-get-in-th.md) | Hands-off runs: wording and starts that get in the way | bug | in-progress | P3 | M |
+| [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | in-progress | P3 | M |
+| [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | in-progress | P2 | M |
+| [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | in-progress | P3 | M |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
+| [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | in-progress | P2 |  |
+| [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | in-progress | P2 |  |
+| [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | in-progress | P2 |  |
 
 ## Blocked
 
@@ -387,20 +399,20 @@ _backlog · 14/20 done_
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | backlog | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | done | P2 |  |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | done | P1 |  |
-| [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | backlog | P2 |  |
+| [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | in-progress | P2 |  |
 | [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | done | P1 |  |
-| [SPB-304](SPB-304-reading-from-the-wrong-app-when-another-studio-p.md) | Reading from the wrong app when another Studio Pro holds the port | bug | backlog | P2 | M |
-| [SPB-305](SPB-305-loose-ends-of-committing-over-the-connection-and.md) | Loose ends of committing over the connection and through the Commit window | bug | backlog | P2 | M |
-| [SPB-306](SPB-306-studio-pro-boxes-that-still-hold-a-run-up.md) | Studio Pro boxes that still hold a run up | bug | backlog | P3 | M |
-| [SPB-307](SPB-307-hands-off-runs-wording-and-starts-that-get-in-th.md) | Hands-off runs: wording and starts that get in the way | bug | backlog | P3 | M |
-| [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | backlog | P3 | M |
-| [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | backlog | P2 | M |
-| [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | backlog | P3 | M |
-| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | backlog | P3 | S |
-| [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | backlog | P2 |  |
+| [SPB-304](SPB-304-reading-from-the-wrong-app-when-another-studio-p.md) | Reading from the wrong app when another Studio Pro holds the port | bug | in-progress | P2 | M |
+| [SPB-305](SPB-305-loose-ends-of-committing-over-the-connection-and.md) | Loose ends of committing over the connection and through the Commit window | bug | in-progress | P2 | M |
+| [SPB-306](SPB-306-studio-pro-boxes-that-still-hold-a-run-up.md) | Studio Pro boxes that still hold a run up | bug | in-progress | P3 | M |
+| [SPB-307](SPB-307-hands-off-runs-wording-and-starts-that-get-in-th.md) | Hands-off runs: wording and starts that get in the way | bug | in-progress | P3 | M |
+| [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | in-progress | P3 | M |
+| [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | in-progress | P2 | M |
+| [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | in-progress | P3 | M |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
+| [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | in-progress | P2 |  |
 | [SPB-313](SPB-313-follow-the-whole-new-release-guide-on-the-next-r.md) | Follow the whole new-release guide on the next real Studio Pro release | task | backlog | P2 |  |
-| [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | backlog | P2 |  |
-| [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | backlog | P2 |  |
+| [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | in-progress | P2 |  |
+| [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | in-progress | P2 |  |
 
 ## Closed
 
