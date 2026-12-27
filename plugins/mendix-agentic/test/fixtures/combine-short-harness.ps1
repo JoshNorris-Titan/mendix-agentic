@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
 foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Get-QuestionRefusal', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
-foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Combine-Begun', 'Pull-Instead', 'Pull-Here', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button' }
 $script:start = [datetime]'2026-12-23T12:00:00'; $script:now = $script:start
@@ -37,7 +37,10 @@ function After([double]$s, [scriptblock]$do) { $script:later += [pscustomobject]
 function Shut($n) { $script:open = @($script:open | Where-Object { $_ -ne $n }) }
 function Press($b, [string]$what = '') { $k = "$($b.Win):$($b.Btn)"; $script:pressed += $k; if (-not $script:stuck) { Shut $b.Win }; if ($script:on[$k]) { & $script:on[$k] } }
 function Test-NoDesktop($e) { $false }
+function Select-Radio($d, [string]$name) { $script:pressed += "$($d.Name):$name" }
+# Studio Pro's Pull is counted apart; $pullFrom: greyed out until then
 function Invoke-Menu($p, [string]$menu, [string]$item) {
+  if ($item -eq 'Pull*') { Later; if ($script:now -lt $script:pullFrom) { throw "$menu > $item is disabled" }; $script:pulls++; $script:open += 'Pull'; return }
   if ($script:now -lt $script:pushFrom) { throw "$menu > $item is disabled" }
   $script:pushes++; & $script:push
 }
@@ -50,6 +53,10 @@ function G {
     'fetch -q --no-tags --refmap= origin refs/heads/main' { $script:git.fetched = $true; break }
     'rev-parse --abbrev-ref HEAD' { $script:git.branch; break }
     'ls-remote origin refs/heads/*' { if (-not $script:git.server) { $global:LASTEXITCODE = 128 } elseif ($script:git.server -ne 'no-branch') { "$($script:git.server)`trefs/heads/main" }; break }
+    'rev-parse @{u}' { 'theirs'; break }
+    'status --porcelain --untracked-files=no' { $script:git.dirty; break }
+    # the server's newer commits under HEAD: not before the combine
+    'merge-base --is-ancestor @{u} HEAD' { $global:LASTEXITCODE = if ($script:git.combined) { 0 } else { 1 }; break }
     # theirs < mine < on-top-of-mine; someone-elses holds theirs only; those last two are known here once fetched;
     # never-known can't be fetched
     'merge-base --is-ancestor *' {
@@ -72,13 +79,13 @@ function Merge-Bar { if ($script:git.open) { [pscustomobject]@{ Text = 'Merge'; 
 $p = [pscustomobject]@{ MainWindowHandle = 1 }; $branch0 = 'main'; $checkout = 'stand-in'; $out = @()
 $landsWithBox = { $script:git.server = 'mine'; $script:open += 'Information' }
 # server: what it has when asked. push: what Studio Pro's own Push does. busy: its main window can't be used
-function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [scriptblock]$push = $landsWithBox, [switch]$stuck, [switch]$busy) {
-  $script:open = $open; $script:pressed = @(); $script:later = @(); $script:on = $on; $script:text = $text; $script:stuck = [bool]$stuck; $script:pushes = 0; $script:push = $push; [StandInAE]::Main = [pscustomobject]@{ IsEnabled = -not $busy }
+function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [scriptblock]$push = $landsWithBox, [switch]$stuck, [switch]$busy, [double]$pullAfter = 0) {
+  $script:open = $open; $script:pressed = @(); $script:later = @(); $script:on = $on; $script:text = $text; $script:stuck = [bool]$stuck; $script:pushes = 0; $script:pulls = 0; $script:push = $push; [StandInAE]::Main = [pscustomobject]@{ IsEnabled = -not $busy }
   $script:git = @{ head = 'mine'; fetched = $false; server = 'theirs'; branch = 'main'; open = $false }; foreach ($k in $git.Keys) { $script:git[$k] = $git[$k] }
-  $script:now = $script:start; $script:pushFrom = $script:start.AddSeconds($pushAfter)
+  $script:now = $script:start; $script:pushFrom = $script:start.AddSeconds($pushAfter); $script:pullFrom = $script:start.AddSeconds($pullAfter)
   $said = New-Object IO.StringWriter; $was = [Console]::Error; [Console]::SetError($said)
   $result = $null; $failed = try { $result = "$(& $run)"; $null } catch { if ("$_" -eq 'EXIT 1') { $said.ToString().TrimEnd() } else { "THREW: $_" } } finally { [Console]::SetError($was) }
-  $script:out += [pscustomobject]@{ name = $name; result = $result; failed = $failed; pressed = @($script:pressed); open = @($script:open); pushes = $script:pushes; seconds = ($script:now - $script:start).TotalSeconds }
+  $script:out += [pscustomobject]@{ name = $name; result = $result; failed = $failed; pressed = @($script:pressed); open = @($script:open); pushes = $script:pushes; pulls = $script:pulls; seconds = ($script:now - $script:start).TotalSeconds }
 }
 $rebase = { Finish-Combine 'Rebase' }
 $press = 'Rebase complete:Push without testing'
@@ -140,4 +147,27 @@ $script:fails = 99; Case 'clash-abort-never-works' @('Detected conflicts while r
 $script:fails = 1; $ask = { $script:open += 'Warning' }
 Case 'merge-clash-abort-fails-once' @('Detected conflicts while merging') { Finish-Combine 'Merge' } @{ 'Detected conflicts while merging:Abort' = $ask; 'bar:Abort Merge' = $ask
   'Warning:Yes' = { $script:open += 'Merge'; After 6 { Shut 'Merge'; if ($script:fails -gt 0) { $script:fails-- } else { $script:git.open = $false } } } } @{ open = $true } -text @{ Warning = 'Are you sure you want to abort?' }
+# SPB-312 (11.18.0): the commit made, its Commit window gone, and nothing after it: no window, no rebase, no error box
+$commit = { Commit-Window 'm' 'Rebase' }; function Close-CommitUnpressed($p, $d, $why) { "UNPRESSED: $why" }; function Set-CommitMessage { }; function Pick-Radio { }
+function Find-In($d, [string]$name, $type = $null) { if ($name -notlike 'Commit*andPush' -and $name -ne 'Commit and Push' -and ($name -ne 'Rebase' -or $d.Name -eq 'Pull')) { Find-Button $d $name } }
+$made = { $script:git.head = 'mine' }; $was = @{ head = 'before' }
+$pulled = { After 3 { $script:open += 'Rebase'; $script:git.open = $true }; After 6 { $script:git.open = $false; $script:git.combined = $true; Shut 'Rebase'; $script:open += 'Rebase complete' } }
+$sent = { $script:open = @('Rebase complete'); $script:text['Rebase complete'] = 'Your changes were pushed to the server successfully.'; $script:git.server = 'mine' }
+$cc = 'Commit:Commit and combine'; $all = @{ $cc = $made; 'Pull:Pull' = $pulled; $press = $sent }
+Case 'never-begun' @('Commit') $commit $all $was
+Case 'never-begun-crash-report' @('Commit', 'Crash Report') $commit $all $was
+Case 'never-begun-pull-greyed' @('Commit') $commit $all $was -pullAfter 9999
+Case 'never-begun-dirty' @('Commit') $commit $all @{ head = 'before'; dirty = ' M App.mpr' }
+Case 'never-begun-held' @('Commit') $commit @{ $cc = { & $made; $script:open += 'Oops!' } } $was -busy
+Case 'never-begun-other-branch' @('Commit') $commit @{ $cc = { & $made; $script:git.branch = 'other' } } $was
+# one that is only slow: begins late, by itself, with or without Pull greyed out meanwhile; one whose window says it is going
+Case 'begins-in-15s' @('Commit') $commit @{ $cc = { & $made; After 12 $pulled }; $press = $sent } $was
+Case 'begins-while-pull-greyed' @('Commit') $commit @{ $cc = { & $made; After 30 $pulled }; $press = $sent } $was -pullAfter 9999
+Case 'going-with-its-window' @('Commit') $commit @{ $cc = { & $made; $script:open += 'Progress'; After 60 { Shut 'Progress'; & $pulled } }; $press = $sent } $was
+Case 'going-held-no-name' @('Commit') $commit @{ $cc = { & $made; [StandInAE]::Main.IsEnabled = $false; After 60 { [StandInAE]::Main.IsEnabled = $true; & $pulled } }; $press = $sent } $was
+Case 'no-commit-made' @('Commit') $commit @{} $was
+# SPB-306: a box over the Commit window after the press is met at once, not after 90 s
+function Close-AfterSignIn($p, $also, [string[]]$only) { $script:pressed += 'Sign In:Cancel'; Shut 'Sign In'; [pscustomobject]@{ Why = '' } }
+function Get-SignInRefusal($r, [switch]$Started) { 'the sign-in box' }
+Case 'sign-in-over-commit' @('Commit') $commit @{ $cc = { $script:open = @('Commit', 'Sign In') } } $was
 $out | ConvertTo-Json -Depth 4 -Compress

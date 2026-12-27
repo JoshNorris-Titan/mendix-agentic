@@ -102,6 +102,26 @@ test("an abort that failed is pressed again, rebase and merge; one that never wo
   assert.match(never.failed, /backing the rebase out didn't finish \(its Abort was pressed 4 times\): it is still open/); assert.ok(never.seconds < 200);
 });
 
+test("a commit whose combine never begins is pulled and pushed within half a minute, or says what is where (SPB-312)", { skip }, () => {
+  for (const n of ["never-begun", "never-begun-crash-report"]) {
+    const c = cases()[n]; assert.equal(c.failed, null, n); assert.match(c.result, /^combined by rebase and pushed \(the rebase hadn't begun 20 s after the commit/, n);
+    assert.deepEqual(c.pressed, ["Commit:Commit and combine", "Pull:Rebase", "Pull:Pull", "Rebase complete:Push without testing", "Rebase complete:OK"], n); assert.equal(c.pulls, 1, n); assert.ok(c.seconds < 40, `${n}: ${c.seconds} s`);
+  }
+  for (const [n, why, within] of [["pull-greyed", /Studio Pro's Pull isn't available: Version Control > Pull\* is disabled$/, 100], ["dirty", /it wasn't pulled here because files have changed since the commit$/, 30], ["held", /a window holds Studio Pro \(Oops!\): close it there first$/, 30], ["other-branch", /the checkout isn't on main any more$/, 30]]) {
+    const c = cases()[`never-begun-${n}`]; assert.match(c.failed, /^FAILED: NOT-COMBINED: Studio Pro made the commit but never began the rebase/, n); assert.match(c.failed, why, n);
+    assert.equal(c.pulls + c.pushes, 0, n); assert.ok(c.seconds < within, `${n}: ${c.seconds} s`);
+  }
+});
+
+test("a combine that is only slow is followed, never pulled a second time (SPB-312)", { skip }, () => {
+  for (const n of ["begins-in-15s", "begins-while-pull-greyed", "going-with-its-window", "going-held-no-name"]) { const c = cases()[n]; assert.equal(c.failed, null, n); assert.match(c.result, /^combined by rebase and pushed/, n); assert.equal(c.pulls, 0, n); }
+  const none = cases()["no-commit-made"]; assert.equal(none.pulls, 0, "no commit, so nothing to combine"); assert.doesNotMatch(none.failed, /made the commit/);
+});
+
+test("a Sign In box over the Commit window after the press is cancelled at once (SPB-306)", { skip }, () => {
+  const c = cases()["sign-in-over-commit"]; assert.equal(c.pressed.at(-1), "Sign In:Cancel"); assert.ok(c.seconds < 10, `${c.seconds} s`);
+});
+
 const FAILS = (m) => `[Console]::Error.WriteLine('FAILED: ${m.replaceAll("'", "''")}'); exit 1`;
 const COMBINED = "git commit -qam $Message; git rebase -q origin/main; ", PUSH = "git push -q origin main 2>$null; ";
 // vc.mjs on real repositories: a checkout, its server, a stand-in sp-merge.ps1 whose work is body (run in the checkout),
