@@ -367,7 +367,7 @@ test("nodeProcesses: a real listing leaves the event loop free; a timer keeps fi
   process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile, at most ${longest} ms apart\n`);
   // How many ticks there are is the machine's doing (SPB-245, SPB-311). A listing that holds the loop, from its start or after a
   // while, shows as one gap about as long as itself; a busy machine's gaps are short and many
-  assert.ok(longest < Math.max(1000, took / 2), `nothing else ran for ${longest} of the listing's ${took} ms (${ticks} ticks)`);
+  assert.ok(longest < Math.max(500, took / 2), `nothing else ran for ${longest} of the listing's ${took} ms (${ticks} ticks)`);
 });
 
 test("Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240)", () => {

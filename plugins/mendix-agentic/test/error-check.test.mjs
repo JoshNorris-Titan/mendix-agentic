@@ -159,7 +159,7 @@ for (const v of ["11.15.0", SCRIPT]) {
       await w.wrote(); sp.every = warnings(v, 4); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.equal(w.runs(), 2, "the number moved");
       // keeps up: the hook asks again itself, late enough, and once is enough
       await w.wrote(); sp.asked = 0; assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(sp.asked, 1); assert.equal(w.runs(), 2);
-      await w.wrote(); sp.doc = () => broken(v, 6); assert.match(await answered(v, CLEAN(v), w), /^Asked again 3 s later.*Undefined variable 'X'/s); assert.deepEqual(w.pending(), [N]);
+      await w.wrote(); sp.doc = () => broken(v, 6); const t0 = Date.now(); assert.match(await answered(v, CLEAN(v), w), /^Asked again 3 s later.*Undefined variable 'X'/s); assert.ok(Date.now() - t0 >= 2500, "it says it waited, and did"); assert.deepEqual(w.pending(), [N]);
       await w.wrote(); sp.close(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/, "it couldn't be asked again"); assert.deepEqual(w.pending(), [N]);
     } finally { sp.close(); w.done(); }
   });
