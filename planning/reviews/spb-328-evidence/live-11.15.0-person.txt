@@ -13,3 +13,12 @@ tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Orde
 tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
   File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
  111s then save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr (studiopro pid 20944) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Order_Target', Microflow 'MyFirstModule.SUB_Number_Double'
+ 156s after that save: guard 35.7 s, vc_commit 8.5 s, timed out: no, commit made: e36ca3b9
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed e36ca3b914 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 156s git: clean
+ 158s ui settle
+
+ 164s closing: throwaway-11.15.0, Studio Pro pid 20944 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.15.0 (Studio Pro pid 20944); lock present: False
+ 165s checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite

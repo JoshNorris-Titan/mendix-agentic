@@ -71,3 +71,13 @@ Studio Pro and the screen: one at a time, through the queue SPB-311's session us
 
 High: a whole-page replace with `pg_patch_page` drops the title's languages with no word before or after, and `revert` calls it a match. Also: a script that sets the title (11.17+) isn't checked; `revert` misses an added language; settings outside the fixed list aren't mentioned. All sent back to the builder (fix round 1). Probes: scratchpad `review-317`.
 SPB-318 criterion 1 is not met as worded until the high one is fixed.
+
+## SPB-328 and SPB-327 reported, in second review
+
+- Branch `spb-328-commits`, head 03fe094c (main merged in at 79f70b21). Not merged into main.
+- Live on 11.15.0 and 11.17.0: commits after a model-service change land in 9 to 14 s; the old guard timed out at 30 s. Limit: with every core overloaded, 2 of 6 commits took over 30 s to answer, though both landed and were reported so.
+- A person's unsaved work: refused by name on 11.17.0 with a real edit; on 11.15.0 with an unsaved document the suite had no note of (the simulated edit didn't take). A person's edit inside a document the suite also changed IS saved, and the answer says so.
+- 327: Studio Pro's log shows its git push refused by the hook, then the commit on the local remote. Its built-in git library is the likely writer (inferred step): called alone it landed 5 of 5 without running the hook. A remote over the network not tried.
+- Hook limit 120 to 235 s: worst case 45 s of checks, up to 125 s for the save plus lock waits, then the last checks. 26 to 42 s live.
+- Changelog fragment:
+  > **Commits no longer time out after a suite script changed an open document (SPB-328).** Before a commit over Studio Pro's connection, documents the suite changed are saved first, and the answer names them. If Studio Pro also has unsaved work the suite didn't make, nothing is saved and the commit is refused with the names. After such a change a commit takes about half a minute longer, up to about four minutes on a very busy computer. Projects need do nothing.
