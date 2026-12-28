@@ -7,7 +7,7 @@
 //     set here; one from before that has its copy's date, or today's), a damaged record from when it was moved aside
 //   - it isn't as new as a ticket that isn't finished (from a day before that ticket's start)
 //   - for a copy or an entry: its file has no uncommitted change now. start.mjs and merge.mjs go by an entry only for such a file
-//     (set-aside.mjs sessionWrote), so what they decide stays the same
+//     (their sessionWrote), so what they decide stays the same
 //   - for a copy: no such ticket's record, start still open or entry that stays names it; it has the path and name such a copy
 //     gets, is a plain file, and no folder on the way to it is a link
 // The record isn't touched while a start in it is open. A ticket is finished when its run ended as done or, with no run and not
