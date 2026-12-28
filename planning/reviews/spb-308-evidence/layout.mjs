@@ -47,10 +47,9 @@ export default async ({ s, w, say, step, V, S }) => {
   const r = s.node(path.join(AUTHOR, "app-run.mjs"), ["--mcp-port", String(s.port), "--wait", "unittests"], { timeout: 700 }); say(`app-run: exit ${r.status} ${r.out.slice(-600)}`);
   if (r.status === 0) {
     const png = path.join(S, `layout-${V}.png`), prof2 = fs.mkdtempSync(path.join(s.ws, "mf-chrome")); 
-    const c = spawnSync("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${prof2}`, "--window-size=1200,700", "--timeout=25000", "--virtual-time-budget=20000", `--screenshot=${png}`, `${url}/`], { encoding: "utf8", timeout: 90000, windowsHide: true });
-    const d = spawnSync("C:/Program Files/Google/Chrome/Application/chrome.exe", ["--headless=new", "--disable-gpu", "--no-first-run", `--user-data-dir=${prof2}`, "--timeout=25000", "--virtual-time-budget=20000", "--dump-dom", `${url}/`], { encoding: "utf8", timeout: 90000, windowsHide: true });
+    const edge = (...x) => spawnSync("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", ["--headless=new", "--disable-gpu", "--no-first-run", "--disable-extensions", `--user-data-dir=${path.normalize(prof2)}`, "--window-size=1200,700", "--timeout=20000", ...x, `${url}/`], { encoding: "utf8", timeout: 90000, windowsHide: true });
+    fs.rmSync(png, { force: true }); edge(`--screenshot=${path.normalize(png)}`); for (let i = 0; i < 40 && !fs.existsSync(png); i++) await wait(1); await wait(3); const d = edge("--dump-dom");
     say(`screenshot ${fs.existsSync(png)}; in the page: ${["In the top bar", "In the main part", "Proof shell", "Start", "Reports", "region-sidebar changed", "layout-proof", "Skip to main content", "mx-navigationtree"].map((t) => `${t}: ${(d.stdout ?? "").includes(t)}`).join(", ")}`);
-    fs.writeFileSync(path.join(S, `layout-${V}.dom.html`), d.stdout ?? "");
   }
   await step("stop the app", () => s.call("execute_handler", { name: "mendix_app", payload: { action: "stop" } }));
   await step("deleted over the connection", async () => `${await s.call("ped_delete_document", { documents: [{ documentType: "Pages$Page", moduleName: M, documentName: PG }] }).catch((e) => e.message)}`);
