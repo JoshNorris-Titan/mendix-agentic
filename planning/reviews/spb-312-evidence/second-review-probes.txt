@@ -1,0 +1,11 @@
+late-20 | 25.2s | pulls 0 | open:  | combined by rebase and pushed
+late-20.5 | 25.9s | pulls 0 | open:  | combined by rebase and pushed
+late-20.7 | 25.9s | pulls 0 | open:  | combined by rebase and pushed
+late-21 | 25.9s | pulls 0 | open:  | combined by rebase and pushed
+late-21.4 | 25.9s | pulls 1 | open:  | combined by rebase and pushed (the rebase hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)
+late-21.8 | 25.9s | pulls 1 | open:  | combined by rebase and pushed (the rebase hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)
+late-22 | 25.9s | pulls 1 | open:  | combined by rebase and pushed (the rebase hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)
+late-22.5 | 25.9s | pulls 1 | open:  | combined by rebase and pushed (the rebase hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)
+begins-during-window-look | 27.9s | pulls 1 | open:  | combined by rebase and pushed (the rebase hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)
+nameless-only | 67.2s | pulls 0 | open:  | combined by rebase and pushed
+nameless-with-find-results | 67.2s | pulls 0 | open:  | combined by rebase and pushed

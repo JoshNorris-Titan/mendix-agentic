@@ -1,0 +1,399 @@
+✔ the page says when the plan was approved and that who did it isn't known, never that the reader or Josh did (200.1153ms)
+✖ the run's log, its record, the next session's prompt and the server's log name nobody (4.6748ms)
+✔ the note for a version with no row and --unproven say the same: refused, unless it is an onboarding's proof run (1.3345ms)
+✔ every command run.md gives, and the plan with the status it gives, passes the approval hook in a run (2382.2459ms)
+node:internal/modules/esm/resolve:989
+    throw error;
+    ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s314\old\plugins\mendix-agentic\skills\autonomous\scripts\generated-text.mjs' imported from C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s314\old\plugins\mendix-agentic\test\generated-text.test.mjs
+    at finalizeResolution (node:internal/modules/esm/resolve:241:11)
+    at moduleResolve (node:internal/modules/esm/resolve:846:10)
+    at defaultResolve (node:internal/modules/esm/resolve:973:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:756:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:776:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:814:56)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:655:27)
+    at ModuleJobSync.syncLink (node:internal/modules/esm/module_job:328:33)
+    at ModuleJobSync.link (node:internal/modules/esm/module_job:626:17)
+    at new ModuleJobSync (node:internal/modules/esm/module_job:616:26) {
+  code: 'ERR_MODULE_NOT_FOUND',
+  url: 'file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/skills/autonomous/scripts/generated-text.mjs'
+}
+
+Node.js v26.15.0
+✖ test\generated-text.test.mjs (99.8145ms)
+✔ the text a start dropped: lines outside the marks that are gone, whatever they are; another layout, line ends or a moved line are nothing (3.7361ms)
+✔ only what a start wrote and nobody touched goes back; the ticket's code, its changed action, its new files and other files stay; a copy is kept and all are named (5501.4887ms)
+✔ the ticket's own change is never undone, whatever it is and whichever side of the start it is on (29989.888ms)
+✔ text a start dropped from a file the ticket changed is named; put back between the marks it isn't any more (4357.384ms)
+✔ start after start: still nobody's but the starts'; with an edit in between, or hand-written code changed while it started, the ticket's (10758.8605ms)
+✔ no record, a damaged one, or a start that was killed: committed whole and named, never guessed; the next start is recorded again (28149.5901ms)
+✔ an action file a start makes or removes (3290.2236ms)
+✔ a renamed action, and a renamed module: the old files go and the new ones come, in one commit (3068.041ms)
+✔ a ticket's edit outside the marks that a start wrote back to just what is committed is named, with its copy; so is a line the ticket took out (6249.4007ms)
+✔ a new action file no recorded start wrote is named: a start that was killed, no record, or the ticket's own; an ignored one isn't (2841.0261ms)
+✔ a start that was killed, or whose record was damaged, still has what it took out of the ticket's files named; also after the next start (5003.2755ms)
+✔ a file whose name differs from git's only in case is one file (2205.1443ms)
+✔ a Java action the ticket gave a parameter stays, though its code is the same; also when the ticket committed the model's half earlier (3531.7308ms)
+✔ core.autocrlf=true, and names with spaces and other letters (2767.697ms)
+✔ a file git shows as changed whatever is in the checkout is committed whole, and named (2493.7739ms)
+✔ where the model can't be read nothing goes back, and it says so (3688.0389ms)
+✔ an app whose folder isn't the top of its repository (2546.7544ms)
+✔ a run, start after start: the review and QA stand, the commit holds the ticket's files only, names the rest, and leaves a clean checkout (10618.412ms)
+✔ a run that changed nothing itself has nothing to commit, and a change after QA still counts (9996.9094ms)
+✔ a generated file changed after the review or QA makes that result stale, whatever the change; what a later start writes doesn't (14392.4496ms)
+✔ an app whose model can't be read (MPR v1): a start between the review and QA doesn't make the review stale; its files are committed and named (13393.2771ms)
+✔ files that change while mx check runs make QA red: the ticket's own and the rewritten ones (8061.8549ms)
+✔ a commit that fails after the put back says so; run again, it names every file it leaves out (11580.9091ms)
+✔ a file that can't be put back stops the commit, saying which did go back; run again, all are named (13571.7826ms)
+✔ through Studio Pro's window: the commit leaves them out; one that fails says to open Studio Pro again before the next start (36611.7358ms)
+✔ a push that fails: the commit is named; run again it is pushed, not made again, with the same names; once more, it is there already (46753.373ms)
+✔ ... and when the app was started again meanwhile, or through Studio Pro's window (79587.1859ms)
+✔ Studio Pro's box after a commit whose push didn't go is closed and said so (sp-commit.ps1, played); any other Warning is left to its own answer (6128.1369ms)
+✔ a push over the connection that gets no answer: Studio Pro's failed-push box is looked for and closed, and only then is the push known to have failed (commit.mjs, played) (2.3053ms)
+✔ the review's green result saves the app first, so closing Studio Pro later changes nothing and the commit goes through (SPB-301) (34517.7136ms)
+✔ what the save before the review's green writes besides the .mpr was never reviewed: red, the files named; green the second time (29288.7487ms)
+✔ an app with everything in its .mpr: any change that save makes is red (12856.4321ms)
+✔ a save before the review's green that can't be made or settled is a note, not a red; a held input lock is tried again; a window left open is red (61542.5655ms)
+✔ the save before the review's green isn't stopped before it ends by itself, with its Commit window open (1.2155ms)
+✔ a park keeps copies of the changed files it takes away, and says where and what closing Studio Pro saved (22559.2862ms)
+✔ a park keeps a commit that wasn't pushed, and says where; without one it says nothing of it (37221.3739ms)
+✔ a ticket's edit a start erased: set-aside.mjs and commit.mjs say so, in the stale refusal, with nothing else to commit, and as it commits (26451.8812ms)
+✔ a commit that isn't pushed and whose note is damaged or gone: said to be there, not pushed, and not just 'nothing to commit' (124338.4516ms)
+✔ starting a ticket over forgets what its earlier try's starts did and the commit it made (4687.026ms)
+✔ start-record.mjs, as the two starting scripts call it: a hands-off run's only, silent; what goes wrong is one warning (4945.0074ms)
+✔ set-aside.mjs lists them for a run's reviewers and changes nothing; outside a run it lists none (4515.899ms)
+fatal: not a git repository (or any of the parent directories): .git
+✔ app-run.mjs notes its start in a hands-off run, however it ends, and not in Josh's session; the URL stays its last line (21442.4579ms)
+✔ run-app.ps1 notes its start right before it presses Run Locally and however it ends; a hands-off run can't start the app past those two (12681.344ms)
+✖ only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told (149.8072ms)
+✔ Studio Pro saves an edit and then stays open: park says so in one line and resets nothing; run again once it is closed, it keeps the edit (9247.315ms)
+✔ a Studio Pro that stays open: commit.mjs refuses with what holds it, and nothing is committed; run.mjs's outcome says it is still open (23304.2112ms)
+✔ start.mjs isn't stopped by files a start in Josh's session rewrote: put back, copies kept, named; with and without a branch, MPR v1 too (23483.1415ms)
+✖ a person's own change still stops start.mjs, and nothing is put back: to such a file, beside them, or made where no start is on record (22285.006ms)
+✔ with Studio Pro open they stay as they are, on the ticket's record: its commit leaves them out and takes the ticket's change to one (10557.9218ms)
+✖ merge.mjs isn't stopped by them either, and says to open Studio Pro anew; a person's change stops it (10829.0928ms)
+✖ start.mjs --branch puts nothing back when something else refuses: main ahead of the remote, the ticket's branch there already, no remote to reach (5822.5791ms)
+✖ a run commits what a model change committed alone asks for, and names it; the rest is left out as before (2389.0675ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 50
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 878920.0788
+
+✖ failing tests:
+
+test at test\approval-wording.test.mjs:30:1
+✖ the run's log, its record, the next session's prompt and the server's log name nobody (4.6748ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Josh's approval(, recorded| is pinned)|what Josh approved, so/. Input:
+  
+  `// Josh's approval, recorded in the ticket's plan file (<workspace>/work/plans/<ticket>.md) under "## Approvals".\n` +
+    "// Only serve.mjs writes it, when the Approve button on the plan's review page is pressed. The gates read it. The page has no\n" +
+    "// sign-in, so the line holds the time and the browser and nobody's name: who pressed it isn't known (SPB-307).\n" +
+    "//   plan    approves the plan file's text, pinned by its hash: editing the plan afterwards voids the approval\n" +
+    '// The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is\n' +
+    "// there now, so Josh can't approve a version he didn't see.\n" +
+    '// The Developer (the build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the\n' +
+    `// plan and the build; the mirror was retired then. Only "**plan**" lines are left out of the plan's hash: any\n` +
+    '// other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan\n' +
+    '// approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).\n' +
+    "// The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.\n" +
+    "// Model writes (writeGate, at the bottom) also pass in a session Josh drives on his approval of the summary and the design, and in a new app's\n" +
+    "// setup, before any ticket work, on setup's own approval (setupGate, setup-approval.mjs; SPB-097).\n" +
+    'import crypto from "node:crypto";\n' +
+    'import fs from "node:fs";\n' +
+    'import path from "node:path";\n' +
+    'import { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, begunFileAt, joshBeginLine, setupUnderWayAt, workspaceFresh as workspaceFreshAt } from "./setup-begin.mjs";\n' +
+    '\n' +
+    "// the workspace's settings (config.mjs)\n" +
+    'import { cfg, cfgPath } from "./config.mjs";\n' +
+    'import { approvedWork, recordsStarted, ticketRecords } from "../../../lib/role-records.mjs";\n' +
+    'export { cfg, cfgPath };\n' +
+    'export const validTicket = (t) => typeof t === "string" && /^[A-Za-z0-9._-]+$/.test(t);\n' +
+    'export const planPath = (ticket) => path.join(cfg.workspace, "work", "plans", `${ticket}.md`);\n' +
+    '// Exactly the line record() writes, and nothing more: the whole line is matched, so text added after the hash or the\n' +
+    '// browser name is not an approval line and counts in the plan\'s hash. (`from` is "browser: <user agent>", which\n' +
+    '// serve.mjs strips of backticks, line breaks and "·" and cuts to 120 characters.)\n' +
+    'export const APPROVAL_LINE = /^- \\*\\*plan\\*\\* approved (\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z) on the review page · sha256 `([0-9a-f]{16})` · browser: [^`\\n·]{0,120}$/;\n' +
+    'export const APPROVALS_HEADING = "## Approvals";\n' +
+    'const sha = (data) => crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);\n' +
+    '\n' +
+    `// The final "## Approvals" section: [heading index, end index) in the lines, or null. Only that section's approval\n` +
+    '// lines are left out of the hash: an approval-shaped line, an extra heading or a blank line anywhere else counts.\n' +
+    'function approvalsSection(lines) {\n' +
+    '  const at = lines.lastIndexOf(APPROVALS_HEADING);\n' +
+    '  if (at < 0) return null;\n' +
+    '  let end = at + 1;\n' +
+    '  while (end < lines.length && !/^## /.test(lines[end])) end++;\n' +
+    '  return [at, end];\n' +
+    '}\n' +
+    '\n' +
+    "// The plan without its final Approvals section's heading, approval lines and blank lines, so recording an approval\n" +
+    "// doesn't change what was approved. Anything else in that section, and everything outside it, is part of the hash.\n" +
+    'export function planBody(text) {\n' +
+    '  const lines = text.replace(/\\r\\n/g, "\\n").split("\\n");\n' +
+    '  const sec = approvalsSection(lines);\n' +
+    '  const kept = sec ? lines.filter((l, i) => i < sec[0] || i >= sec[1] || (i !== sec[0] && l !== "" && !APPROVAL_LINE.test(l))) : lines;\n' +
+    '  return kept.join("\\n").trimEnd() + "\\n";\n' +
+    '}\n' +
+    'function approvals(text) {\n' +
+    '  const lines = text.replace(/\\r\\n/g, "\\n").split("\\n");\n' +
+    '  const sec = approvalsSection(lines);\n' +
+    '  if (!sec) return [];\n' +
+    '  return lines.slice(sec[0] + 1, sec[1]).map((l) => APPROVAL_LINE.exec(l)).filter(Boolean)\n' +
+    '    .map(([, at, hash]) => ({ gate: "plan", at, hash }));\n' +
+    '}\n' +
+    'export const planTextHash = (text) => sha(planBody(text));\n' +
+    'export const planHash = (ticket) => planTextHash(fs.readFileSync(planPath(ticket), "utf8"));\n' +
+    '\n' +
+    'export function record(ticket, gate, seen, from) {\n' +
+    '  if (!validTicket(ticket) || gate !== "plan") throw new Error("bad ticket or gate");\n' +
+    '  const file = planPath(ticket);\n' +
+    '  if (!fs.existsSync(file)) throw new Error(`no plan file for ${ticket}`);\n' +
+    '  const now = planHash(ticket);\n' +
+    '  if (seen !== now) { const e = new Error(`the ${gate} has changed since this page was made; reload it and look again`); e.code = 409; throw e; }\n' +
+    '  const at = new Date().toISOString();\n' +
+    '  const browser = String(from ?? "").replace(/^browser:\\s*/, "").replace(/[`\\n\\r·]/g, "").slice(0, 120);\n' +
+    '  const line = `- **${gate}** approved ${at} on the review page · sha256 \\`${now}\\` · browser: ${browser}`;\n' +
+    `  if (!APPROVAL_LINE.test(line)) throw new Error("the approval line didn't come out in its own shape");\n` +
+    '  const lines = fs.readFileSync(file, "utf8").replace(/\\r\\n/g, "\\n").split("\\n");\n' +
+    '  const sec = approvalsSection(lines);\n' +
+    '  let text;\n' +
+    '  if (sec) {\n' +
+    '    // into the final Approvals section, after its last non-blank line\n' +
+    '    let end = sec[1];\n' +
+    '    while (end > sec[0] + 1 && lines[end - 1] === "") end--;\n' +
+    '    lines.splice(end, 0, line);\n' +
+    '    text = lines.join("\\n").trimEnd() + "\\n";\n' +
+    '  } else text = lines.join("\\n").trimEnd() + "\\n\\n" + APPROVALS_HEADING + "\\n\\n" + line + "\\n";\n' +
+    '  fs.writeFileSync(file, text);\n' +
+    '  return { gate, at };\n' +
+    '}\n' +
+    '\n' +
+    "// the latest approval for a gate, and whether it still matches what's there now\n" +
+    'export function status(ticket, gate) {\n' +
+    '  const file = planPath(ticket);\n' +
+    '  if (!fs.existsSync(file)) return { ok: false, reason: `no plan file at ${file}` };\n' +
+    '  const latest = approvals(fs.readFileSync(file, "utf8")).filter((a) => a.gate === gate).pop();\n' +
+    "  if (!latest) return { ok: false, reason: `the ${gate} hasn't been approved` };\n" +
+    '  let now;\n' +
+    '  try { now = planHash(ticket); } catch { return { ok: false, reason: `the ${gate} page is missing` }; }\n' +
+    '  if (now !== latest.hash) return { ok: false, reason: `the ${gate} changed after it was approved at ${latest.at}`, at: latest.at };\n' +
+    '  return { ok: true, at: latest.at };\n' +
+    '}\n' +
+    '\n' +
+    '// The Developer may start once the plan is approved and still the approved text. It is the only role held this way.\n' +
+    'export function checkGate(ticket, gate) {\n' +
+    '  if (!validTicket(ticket)) return { ok: false, reason: "no current ticket" };\n' +
+    '  if (gate !== "developer") return { ok: false, reason: `unknown gate ${gate} (the only one is "developer")` };\n' +
+    '  const plan = status(ticket, "plan");\n' +
+    '  return plan.ok ? plan : { ok: false, reason: `the build needs the plan approved: ${plan.reason}` };\n' +
+    '}\n' +
+    '\n' +
+    'export function currentTicket() {\n' +
+    '  try { return fs.readFileSync(cfg.currentTicketFile, "utf8").trim(); } catch { return ""; }\n' +
+    '}\n' +
+    '\n' +
+    '// ---- a session Josh drives by hand (no MENDIX_AUTONOMOUS_RUN) ----\n' +
+    "// It runs on the project's own roles (require-approval.mjs binds only a run), so its go-ahead for a model write is\n" +
+    "// Josh's approval of the Project Manager's summary, and of the design when a screen changes (lib/role-records.mjs reads\n" +
+    '// both, and an old Gate 1 record), with the plan written (work/plans/<ticket>.md, or <ticket>-<date>.md for work with\n' +
+    '// no ticket).\n' +
+    '// The ticket: MENDIX_TICKET when set, else the work in progress: of every record, approved or not, the one whose\n' +
+    "// record or plan changed last. So an older ticket's approval left behind never opens the gate for newer work that is\n" +
+    '// still waiting for its own (SPB-057 review).\n' +
+    "// A run's review-page approval passes a hand session only for that same ticket: the work in progress is the run's\n" +
+    "// current ticket (no record, or its record is the newest), never an older run's ticket left behind.\n" +
+    'const plansDir = () => path.join(cfg.workspace, "work", "plans");\n' +
+    '\n' +
+    "// the plan file for a hand session's ticket, or null: <ticket>.md first, else the latest <ticket>-YYYY-MM-DD.md\n" +
+    'function handPlan(ticket) {\n' +
+    '  const exact = planPath(ticket);\n' +
+    '  if (fs.existsSync(exact)) return exact;\n' +
+    '  let names = [];\n' +
+    '  try { names = fs.readdirSync(plansDir()); } catch { return null; }\n' +
+    '  const dated = names.filter((n) => n.startsWith(`${ticket}-`) && /^\\d{4}-\\d\\d-\\d\\d\\.md$/.test(n.slice(ticket.length + 1))).sort();\n' +
+    '  return dated.length ? path.join(plansDir(), dated.at(-1)) : null;\n' +
+    '}\n' +
+    '\n' +
+    "// Josh's approval of the summary, and the design when a screen changes: { ok, at } or { ok: false, reason }\n" +
+    'export function workStatus(ticket) {\n' +
+    '  if (!validTicket(ticket)) return { ok: false, reason: `"${ticket}" isn\'t a ticket name` };\n' +
+    '  return approvedWork(cfg.workspace, ticket);\n' +
+    '}\n' +
+    '\n' +
+    "// a hand session's go-ahead for one ticket\n" +
+    'export function handGate(ticket) {\n' +
+    '  const work = workStatus(ticket);\n' +
+    '  if (!work.ok) return work;\n' +
+    '  const plan = handPlan(ticket);\n' +
+    "  if (!plan) return { ok: false, reason: `Josh has approved the work on ${ticket}, but there's no plan for it in work/plans yet` };\n" +
+    '  return { ok: true, at: work.at, ticket, plan };\n' +
+    '}\n' +
+    '\n' +
+    "// the hand session's ticket: MENDIX_TICKET, else the ticket whose record or plan changed last, approved or not\n" +
+    'export function handTicket() {\n' +
+    '  if (process.env.MENDIX_TICKET) return process.env.MENDIX_TICKET.trim();\n' +
+    '  let best = "", bestTime = -1;\n' +
+    '  for (const { ticket, mtimeMs } of ticketRecords(cfg.workspace)) {\n' +
+    '    if (!validTicket(ticket)) continue;\n' +
+    '    const plan = handPlan(ticket);\n' +
+    '    const time = Math.max(mtimeMs, plan ? fs.statSync(plan).mtimeMs : -1);\n' +
+    '    if (time > bestTime) { best = ticket; bestTime = time; }\n' +
+    '  }\n' +
+    '  return best;\n' +
+    '}\n' +
+    '\n' +
+    'export const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;\n' +
+    '\n' +
+    "// ---- a new app's setup (mendix-starter's new-mendix-project; SPB-097) ----\n" +
+    '// Setup skips the gates: Josh starting /new-mendix-project approves its steps. Its model writes (the scheduled events\n' +
+    '// through jobs.mjs, the moves through restructure.mjs) go through the model service like any other, so setup records\n' +
+    '// that approval with setup-approval.mjs start, and ends it with setup-approv'... 12610 more characters
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/approval-wording.test.mjs:33:109)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '// Josh\'s approval, recorded in the ticket\'s plan file (<workspace>/work/plans/<ticket>.md) under "## Approvals".\n// Only serve.mjs writes it, when the Approve button on the plan\'s review page is pressed. The gates read it. The page has no\n// sign-in, so the line holds the time and the browser and nobody\'s name: who pressed it isn\'t known (SPB-307).\n//   plan    approves the plan file\'s text, pinned by its hash: editing the plan afterwards voids the approval\n// The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is\n// there now, so Josh can\'t approve a version he didn\'t see.\n// The Developer (the build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the\n// plan and the build; the mirror was retired then. Only "**plan**" lines are left out of the plan\'s hash: any\n// other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan\n// approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).\n// The approval hook (the plugin\'s hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.\n// Model writes (writeGate, at the bottom) also pass in a session Josh drives on his approval of the summary and the design, and in a new app\'s\n// setup, before any ticket work, on setup\'s own approval (setupGate, setup-approval.mjs; SPB-097).\nimport crypto from "node:crypto";\nimport fs from "node:fs";\nimport path from "node:path";\nimport { BEGIN_FRESH_HOURS, BEGUN_MAX_DAYS, LEGACY_GRACE_DAYS, begunFileAt, joshBeginLine, setupUnderWayAt, workspaceFresh as workspaceFreshAt } from "./setup-begin.mjs";\n\n// the workspace\'s settings (config.mjs)\nimport { cfg, cfgPath } from "./config.mjs";\nimport { approvedWork, recordsStarted, ticketRecords } from "../../../lib/role-records.mjs";\nexport { cfg, cfgPath };\nexport const validTicket = (t) => typeof t === "string" && /^[A-Za-z0-9._-]+$/.test(t);\nexport const planPath = (ticket) => path.join(cfg.workspace, "work", "plans", `${ticket}.md`);\n// Exactly the line record() writes, and nothing more: the whole line is matched, so text added after the hash or the\n// browser name is not an approval line and counts in the plan\'s hash. (`from` is "browser: <user agent>", which\n// serve.mjs strips of backticks, line breaks and "·" and cuts to 120 characters.)\nexport const APPROVAL_LINE = /^- \\*\\*plan\\*\\* approved (\\d{4}-\\d\\d-\\d\\dT[\\d:.]+Z) on the review page · sha256 `([0-9a-f]{16})` · browser: [^`\\n·]{0,120}$/;\nexport const APPROVALS_HEADING = "## Approvals";\nconst sha = (data) => crypto.createHash("sha256").update(data).digest("hex").slice(0, 16);\n\n// The final "## Approvals" section: [heading index, end index) in the lines, or null. Only that section\'s approval\n// lines are left out of the hash: an approval-shaped line, an extra heading or a blank line anywhere else counts.\nfunction approvalsSection(lines) {\n  const at = lines.lastIndexOf(APPROVALS_HEADING);\n  if (at < 0) return null;\n  let end = at + 1;\n  while (end < lines.length && !/^## /.test(lines[end])) end++;\n  return [at, end];\n}\n\n// The plan without its final Approvals section\'s heading, approval lines and blank lines, so recording an approval\n// doesn\'t change what was approved. Anything else in that section, and everything outside it, is part of the hash.\nexport function planBody(text) {\n  const lines = text.replace(/\\r\\n/g, "\\n").split("\\n");\n  const sec = approvalsSection(lines);\n  const kept = sec ? lines.filter((l, i) => i < sec[0] || i >= sec[1] || (i !== sec[0] && l !== "" && !APPROVAL_LINE.test(l))) : lines;\n  return kept.join("\\n").trimEnd() + "\\n";\n}\nfunction approvals(text) {\n  const lines = text.replace(/\\r\\n/g, "\\n").split("\\n");\n  const sec = approvalsSection(lines);\n  if (!sec) return [];\n  return lines.slice(sec[0] + 1, sec[1]).map((l) => APPROVAL_LINE.exec(l)).filter(Boolean)\n    .map(([, at, hash]) => ({ gate: "plan", at, hash }));\n}\nexport const planTextHash = (text) => sha(planBody(text));\nexport const planHash = (ticket) => planTextHash(fs.readFileSync(planPath(ticket), "utf8"));\n\nexport function record(ticket, gate, seen, from) {\n  if (!validTicket(ticket) || gate !== "plan") throw new Error("bad ticket or gate");\n  const file = planPath(ticket);\n  if (!fs.existsSync(file)) throw new Error(`no plan file for ${ticket}`);\n  const now = planHash(ticket);\n  if (seen !== now) { const e = new Error(`the ${gate} has changed since this page was made; reload it and look again`); e.code = 409; throw e; }\n  const at = new Date().toISOString();\n  const browser = String(from ?? "").replace(/^browser:\\s*/, "").replace(/[`\\n\\r·]/g, "").slice(0, 120);\n  const line = `- **${gate}** approved ${at} on the review page · sha256 \\`${now}\\` · browser: ${browser}`;\n  if (!APPROVAL_LINE.test(line)) throw new Error("the approval line didn\'t come out in its own shape");\n  const lines = fs.readFileSync(file, "utf8").replace(/\\r\\n/g, "\\n").split("\\n");\n  const sec = approvalsSection(lines);\n  let text;\n  if (sec) {\n    // into the final Approvals section, after its last non-blank line\n    let end = sec[1];\n    while (end > sec[0] + 1 && lines[end - 1] === "") end--;\n    lines.splice(end, 0, line);\n    text = lines.join("\\n").trimEnd() + "\\n";\n  } else text = lines.join("\\n").trimEnd() + "\\n\\n" + APPROVALS_HEADING + "\\n\\n" + line + "\\n";\n  fs.writeFileSync(file, text);\n  return { gate, at };\n}\n\n// the latest approval for a gate, and whether it still matches what\'s there now\nexport function status(ticket, gate) {\n  const file = planPath(ticket);\n  if (!fs.existsSync(file)) return { ok: false, reason: `no plan file at ${file}` };\n  const latest = approvals(fs.readFileSync(file, "utf8")).filter((a) => a.gate === gate).pop();\n  if (!latest) return { ok: false, reason: `the ${gate} hasn\'t been approved` };\n  let now;\n  try { now = planHash(ticket); } catch { return { ok: false, reason: `the ${gate} page is missing` }; }\n  if (now !== latest.hash) return { ok: false, reason: `the ${gate} changed after it was approved at ${latest.at}`, at: latest.at };\n  return { ok: true, at: latest.at };\n}\n\n// The Developer may start once the plan is approved and still the approved text. It is the only role held this way.\nexport function checkGate(ticket, gate) {\n  if (!validTicket(ticket)) return { ok: false, reason: "no current ticket" };\n  if (gate !== "developer") return { ok: false, reason: `unknown gate ${gate} (the only one is "developer")` };\n  const plan = status(ticket, "plan");\n  return plan.ok ? plan : { ok: false, reason: `the build needs the plan approved: ${plan.reason}` };\n}\n\nexport function currentTicket() {\n  try { return fs.readFileSync(cfg.currentTicketFile, "utf8").trim(); } catch { return ""; }\n}\n\n// ---- a session Josh drives by hand (no MENDIX_AUTONOMOUS_RUN) ----\n// It runs on the project\'s own roles (require-approval.mjs binds only a run), so its go-ahead for a model write is\n// Josh\'s approval of the Project Manager\'s summary, and of the design when a screen changes (lib/role-records.mjs reads\n// both, and an old Gate 1 record), with the plan written (work/plans/<ticket>.md, or <ticket>-<date>.md for work with\n// no ticket).\n// The ticket: MENDIX_TICKET when set, else the work in progress: of every record, approved or not, the one whose\n// record or plan changed last. So an older ticket\'s approval left behind never opens the gate for newer work that is\n// still waiting for its own (SPB-057 review).\n// A run\'s review-page approval passes a hand session only for that same ticket: the work in progress is the run\'s\n// current ticket (no record, or its record is the newest), never an older run\'s ticket left behind.\nconst plansDir = () => path.join(cfg.workspace, "work", "plans");\n\n// the plan file for a hand session\'s ticket, or null: <ticket>.md first, else the latest <ticket>-YYYY-MM-DD.md\nfunction handPlan(ticket) {\n  const exact = planPath(ticket);\n  if (fs.existsSync(exact)) return exact;\n  let names = [];\n  try { names = fs.readdirSync(plansDir()); } catch { return null; }\n  const dated = names.filter((n) => n.startsWith(`${ticket}-`) && /^\\d{4}-\\d\\d-\\d\\d\\.md$/.test(n.slice(ticket.length + 1))).sort();\n  return dated.length ? path.join(plansDir(), dated.at(-1)) : null;\n}\n\n// Josh\'s approval of the summary, and the design when a screen changes: { ok, at } or { ok: false, reason }\nexport function workStatus(ticket) {\n  if (!validTicket(ticket)) return { ok: false, reason: `"${ticket}" isn\'t a ticket name` };\n  return approvedWork(cfg.workspace, ticket);\n}\n\n// a hand session\'s go-ahead for one ticket\nexport function handGate(ticket) {\n  const work = workStatus(ticket);\n  if (!work.ok) return work;\n  const plan = handPlan(ticket);\n  if (!plan) return { ok: false, reason: `Josh has approved the work on ${ticket}, but there\'s no plan for it in work/plans yet` };\n  return { ok: true, at: work.at, ticket, plan };\n}\n\n// the hand session\'s ticket: MENDIX_TICKET, else the ticket whose record or plan changed last, approved or not\nexport function handTicket() {\n  if (process.env.MENDIX_TICKET) return process.env.MENDIX_TICKET.trim();\n  let best = "", bestTime = -1;\n  for (const { ticket, mtimeMs } of ticketRecords(cfg.workspace)) {\n    if (!validTicket(ticket)) continue;\n    const plan = handPlan(ticket);\n    const time = Math.max(mtimeMs, plan ? fs.statSync(plan).mtimeMs : -1);\n    if (time > bestTime) { best = ticket; bestTime = time; }\n  }\n  return best;\n}\n\nexport const handsOffRun = () => !!process.env.MENDIX_AUTONOMOUS_RUN;\n\n// ---- a new app\'s setup (mendix-starter\'s new-mendix-project; SPB-097) ----\n// Setup skips the gates: Josh starting /new-mendix-project approves its steps. Its model writes (the scheduled events\n// through jobs.mjs, the moves through restructure.mjs) go through the model service like any other, so setup records\n// that approval with setup-approval.mjs start, and ends it with setup-approv'... 12610 more characters,
+    expected: /Josh's approval(, recorded| is pinned)|what Josh approved, so/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\generated-text.test.mjs:1:1
+✖ test\generated-text.test.mjs (99.8145ms)
+  'test failed'
+
+test at test\set-aside.test.mjs:519:1
+✖ only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told (149.8072ms)
+  Error: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s314\old\plugins\mendix-agentic grep -l --untracked set-aside\.mjs -- skills hooks lib
+  fatal: not a git repository (or any of the parent directories): .git
+  
+      at genericNodeError (node:internal/errors:999:15)
+      at wrappedFn (node:internal/errors:544:14)
+      at checkExecSyncError (node:child_process:999:11)
+      at execFileSync (node:child_process:1035:15)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/set-aside.test.mjs:520:17)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    status: 128,
+    signal: null,
+    output: [ null, '', 'fatal: not a git repository (or any of the parent directories): .git\n' ],
+    pid: 17260,
+    stdout: '',
+    stderr: 'fatal: not a git repository (or any of the parent directories): .git\n'
+  }
+
+test at test\set-aside.test.mjs:563:1
+✖ a person's own change still stops start.mjs, and nothing is put back: to such a file, beside them, or made where no start is on record (22285.006ms)
+  AssertionError [ERR_ASSERTION]: staged, more than in the file: put back 6 generated file(s) an earlier start of the app rewrote, not the ticket's; the rewritten ones are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-MxdHf1\.claude\state\autonomous\session-set-aside
+    javascriptsource/other/actions: Defined.js
+    javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+    javasource/tools/actions: Check.java
+  the checkout: on main at 2bfbb7d068
+  started T-2: restore point 2bfbb7d068 on ticket/T-2
+  Switched to a new branch 'ticket/T-2'
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/set-aside.test.mjs:581:64)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:595:1
+✖ merge.mjs isn't stopped by them either, and says to open Studio Pro anew; a person's change stops it (10829.0928ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /put back 6 generated file\(s\) .*Far\.js.* kept in .*session-set-aside$/m. Input:
+  
+  "2026-12-27T22:37:57.774Z put back 6 generated file(s) an earlier start of the app rewrote (javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Mine.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java); the rewritten ones are kept in C:\\Users\\josh52\\AppData\\Local\\Temp\\mx-aside-wMCahj\\.claude\\state\\autonomous\\session-set-aside. This Studio Pro won't write them again: close it and open it again before the app is started, or that start fails (Compilation of Java actions failed)\n" +
+    '2026-12-27T22:37:58.488Z T-2: FAILED: Studio Pro pull: \n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/set-aside.test.mjs:598:90)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "2026-12-27T22:37:57.774Z put back 6 generated file(s) an earlier start of the app rewrote (javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Mine.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java); the rewritten ones are kept in C:\\Users\\josh52\\AppData\\Local\\Temp\\mx-aside-wMCahj\\.claude\\state\\autonomous\\session-set-aside. This Studio Pro won't write them again: close it and open it again before the app is started, or that start fails (Compilation of Java actions failed)\n2026-12-27T22:37:58.488Z T-2: FAILED: Studio Pro pull: \n",
+    expected: /put back 6 generated file\(s\) .*Far\.js.* kept in .*session-set-aside$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:602:1
+✖ start.mjs --branch puts nothing back when something else refuses: main ahead of the remote, the ticket's branch there already, no remote to reach (5822.5791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'javascriptsource/other/actions/Defined.js',
+  -   'javascriptsource/tools/actions/Defined.js',
+  -   'javascriptsource/tools/actions/Far.js',
+  -   'javascriptsource/tools/actions/Mine.js',
+  -   'javascriptsource/tools/actions/Near.js',
+  -   'javasource/tools/actions/Check.java'
+  - ]
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/set-aside.test.mjs:607:127)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'javascriptsource/other/actions/Defined.js', 'javascriptsource/tools/actions/Defined.js', 'javascriptsource/tools/actions/Far.js', 'javascriptsource/tools/actions/Mine.js', 'javascriptsource/tools/actions/Near.js', 'javasource/tools/actions/Check.java' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:611:1
+✖ a run commits what a model change committed alone asks for, and names it; the rest is left out as before (2389.0675ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  6 !== 5
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old/plugins/mendix-agentic/test/set-aside.test.mjs:614:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 6,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

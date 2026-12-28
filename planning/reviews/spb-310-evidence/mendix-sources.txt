@@ -1,0 +1,15 @@
+Read on 2026-12-27 from Mendix's public docs (github.com/mendix/docs, the source of docs.mendix.com). Nothing was sent to Mendix.
+
+Client certificate
+  https://github.com/mendix/docs/commit/04f2deaa43f0a9092716c53dced3658ce3396d08 (2026-12-23)
+    "Remove incorrect client certificate known issue from 11.17 and 11.18 (#12557)"
+    "The client certificate known issue (REST-751) was reported for 11.17.0, 11.17.1, and 11.18.0, but the faulty change was already
+     reverted in 11.16.0, so these versions are not affected (REST-844)."
+  https://docs.mendix.com/releasenotes/studio-pro/11.16/
+    "We fixed a known issue where REST, ODATA, Web Services, and all other features that use client certificate authentication did not send."
+  Still listed as known: 11.12.5 (fixed in 11.12.6) and 11.15.0 (fixed in 11.16.0).
+
+Path length
+  https://docs.mendix.com/releasenotes/studio-pro/11.18/
+    "The folder path limit is now 177 characters instead of 259, because Git cannot work with a longer folder path..."
+    "Studio Pro now limits the `.mpr` file path of a new app to 210 characters on Windows and 463 bytes on macOS."

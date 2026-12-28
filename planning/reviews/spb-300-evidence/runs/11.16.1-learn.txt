@@ -1,0 +1,11 @@
+faulty held not run the commit wasn't held here, it went through: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 5125eba6ad on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended."}} 
+
+faulty bare pass first held after 30.0 s over unsaved changes, answered Cancel, no commit; saved (exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.16.1\Throwaway.mpr (studiopro pid 19936) by File > Save All; a commit asks about no document); then it committed 60ad358ada; Studio Pro said after 10.8 s: Committed successfully. (2 Sign In box(es) declined). Its list of errors: Listing problems 1-1 (out of 1). Check ID: 2 'MyFirstModule.SUB_Number_Double' (Microflows$Microflow): - [error] Undefined variable 'NoSuchVariable'. (at locations: End event) 
+
+faulty suite pass REFUSED: the app has 1 error: Undefined variable 'NoSuchVariable'. (at locations: End event). Nothing was committed: put them right (check-all.mjs, mx-check.mjs), then run it again (14 s) 
+
+faulty claude pass {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: the app has 1 error: Undefined variable 'NoSuchVariable'. (at locations: End event). A commit over Studio Pro's connection goes through over errors, so the suite stops it here. Put them right (check-all.mjs, mx-check.mjs), then commit again. Nothing was sent to Studio Pro."}} (6 s) 
+
+faulty constant pass first held after 30.0 s over unsaved changes, answered Cancel, no commit; saved (exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.16.1\Throwaway.mpr (studiopro pid 19936) by File > Save All; a commit asks about no document); then it committed 8cceae9db8; Studio Pro said after 10.2 s: Committed successfully. (2 Sign In box(es) declined). mx check: no error. Its list of errors: Listing problems 1-1 (out of 1). Check ID: 4 Project-level 'Settings$ProjectSettings': - [error] The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword' (at locations: Configuration 'Default') 
+
+undefined checkout, branches, remote and the app's own database are as found (3e2b6052); Studio Pro's built files are its own to rewrite undefined

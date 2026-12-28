@@ -318,7 +318,7 @@ test("Claude's own commit and push: the guard is asked before each, the hook aft
 });
 test("the words the route check looks for are the suite's own hooks'", () => {
   const src = (f) => fs.readFileSync(path.join(SUITE, f), "utf8");
-  assert.match(src("hooks/guard-handlers.mjs"), /passed the suite's checks/); assert.match(src("hooks/after-vc.mjs"), /additionalContext: `after-vc: \$\{r\.text\}`/);
+  assert.match(src("hooks/guard-handlers.mjs"), /passed the suite's checks/); assert.match(src("hooks/after-vc.mjs"), /additionalContext: `after-vc: \$\{r\.text\}/);
   assert.match(src("lib/direct-vc.mjs"), /text: `committed \$/); assert.match(src("lib/direct-vc.mjs"), /text: `pushed: the server's/);
 });
 test("the bare calls landing, as runs before SPB-261 recorded, teaches nothing about the suite's own route", () => {

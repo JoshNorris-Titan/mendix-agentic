@@ -1,0 +1,41 @@
+PASSES  control: plain rewrite GetStraightLineDistance.js,ValidateEmail.java
+refuses during: java user code wrapped in /* */ GetStraightLineDistance.js
+refuses during: js user code wrapped in /* */ ValidateEmail.java
+refuses during: js extra code wrapped ValidateEmail.java
+refuses during: js extra block moved into the function ValidateEmail.java
+refuses during: js user block moved out of function ValidateEmail.java
+PASSES  during: js doc above function edited (documented) GetStraightLineDistance.js,ValidateEmail.java
+        put back: true copy has edit: true
+refuses during: js import ValidateEmail.java
+refuses during: js big.js -> single quote ValidateEmail.java
+refuses during: js import commented out ValidateEmail.java
+refuses during: js default changed ValidateEmail.java
+PASSES  during: js param reorder GetStraightLineDistance.js,ValidateEmail.java
+        put back: true copy has edit: true
+refuses during: js export removed ValidateEmail.java
+refuses during: js export default ValidateEmail.java
+refuses during: java import GetStraightLineDistance.js
+refuses during: java string changed GetStraightLineDistance.js
+refuses during: java comment moved/duplicated GetStraightLineDistance.js
+refuses during: java comment removed GetStraightLineDistance.js
+refuses during: java code hidden in comment GetStraightLineDistance.js
+PASSES  during: java line end after GetStraightLineDistance.js,ValidateEmail.java
+        put back: true copy has edit: true
+refuses during: java user code trailing blank GetStraightLineDistance.js
+refuses during: java unchanged start, only comment wrap (file Studio Pro leaves) GetStraightLineDistance.js,ValidateEmail.java
+refuses staged/other: mm GetStraightLineDistance.js
+refuses staged/other: intent GetStraightLineDistance.js
+refuses staged/other: rename GetStraightLineDistance.js,ValidateEmail.java
+refuses staged/other: untracked GetStraightLineDistance.js,ValidateEmail.java
+PASSES  staged/other: skip GetStraightLineDistance.js,ValidateEmail.java
+PASSES  staged/other: assume GetStraightLineDistance.js,ValidateEmail.java
+refuses record "" 
+refuses record "{" 
+refuses record "{\n \"version\": 1" 
+refuses record "{\n \"version\": 2" 
+index.lock: 2 of 2 generated file(s) Studio Pro rewrote couldn't be put back: javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js, javasource/feedbackmodule/actions/ValidateEmail.java (fatal: Unab putBack []
+PASSES  rerun after index.lock GetStraightLineDistance.js,ValidateEmail.java
+onlyRewritten false
+onlyRewritten false
+onlyRewritten false
+onlyRewritten false

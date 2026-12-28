@@ -52,6 +52,20 @@ export function toMain(dir, label, { offline = false } = {}) {
   return `${label}: on main at ${git("rev-parse", "--short=10", "HEAD")}${back}`;
 }
 
+/**
+ * Why toMain or the push of ticket/<ticket> after it would refuse, uncommitted changes apart: the reason, or null. Changes no
+ * file and no branch. For start.mjs, which puts files back only once nothing is left that stops it (SPB-307).
+ */
+export function branchRefusal(dir, label, ticket) {
+  const git = gitIn(dir), first = (e) => `${e.stderr || e.message}`.trim().split("\n")[0];
+  const was = git("rev-parse", "--abbrev-ref", "HEAD");
+  if (was !== "main" && !was.startsWith("ticket/")) return `${label} is on ${was}, not main or a ticket's branch`;
+  try { git("fetch", "-q", "origin", "main"); } catch (e) { return `${label}: couldn't fetch origin/main: ${first(e)}`; }
+  if (tryGit(dir, "merge-base", "--is-ancestor", "main", "origin/main") === null) return `${label}'s main has commits origin/main doesn't, so it can't be brought up to date by itself`;
+  try { git("push", "-q", "--dry-run", "origin", `refs/remotes/origin/main:refs/heads/ticket/${ticket}`); } catch (e) { return `ticket/${ticket} couldn't be pushed: ${first(e)}`; }
+  return null;
+}
+
 /** Puts the side repo on ticket/<ticket>; returns its records for the ticket's state. Throws, undoing its own steps. */
 export function startSide(ticket, restart) {
   const branch = `ticket/${ticket}`, done = [];

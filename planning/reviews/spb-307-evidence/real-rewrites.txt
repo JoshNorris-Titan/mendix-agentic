@@ -1,0 +1,54 @@
+The 50 rewritten files each version's hands-off run left out, against what its test app has committed.
+Program outside comments, + added - removed (first number: files over all 16 versions):
+11.12.2 50
+11.12.3 50
+11.12.4 50
+11.12.5 50
+11.12.6 50
+11.12.7 50
+11.12.8 50
+11.12.9 50
+11.13.0 50
+11.14.0 50
+11.15.0 50
+11.16.0 50
+11.16.1 50
+11.17.0 50
+11.17.1 50
+11.18.0 50
+368 CallPhoneNumber,ClearCachedSessionData,ClearLocalStorage,DraftEmail,FindObjectWithGUID,GetGuid 
+    | +import +{ +Big +} +from +"big.js" +; +export | -export -{ -NAME -} -;
+176 Geocode,GetStorageItemObject,GetStorageItemObjectList,GetStorageItemString,RemoveStorageItem,RequestLocationPermission 
+    | +{ +Big +} +from +"big.js" +; +import | +export | -export -{ -NAME -} -;
+80 GetCurrentLocation,GetCurrentLocationMinimumAccuracy,ShowProgress,SignIn,TimeBetween 
+    | +export | -export -{ -NAME -} -;
+64 Reset_All_Filters,Reset_Filter,Set_Filter,TakePicture 
+    (none)
+32 Base64Decode,Base64Encode 
+    | +Big +} +from +"big.js" +; +import +{ | +export | -export -{ -NAME -} -;
+32 ValidateEmail,XSS_Sanitizer 
+    | -webui -. -CustomJavaAction -; -import -com -. -mendix -.
+16 Base64DecodeToImage 
+    | +Big +} +from +"big.js" +; +import +{ | +export +async | -export -{ -NAME -} -;
+16 GenerateUniqueID 
+    | +import +{ +Big +} +from +"big.js" +; | +export | -export -{ -NAME -} -;
+16 GetStraightLineDistance 
+    | +export | -= -"KILOMETER" | -export -{ -NAME -} -;
+
+Checked with generated-text.mjs:
+11.12.2 50 of 50 known as only rewritten
+11.12.3 50 of 50 known as only rewritten
+11.12.4 50 of 50 known as only rewritten
+11.12.5 50 of 50 known as only rewritten
+11.12.6 50 of 50 known as only rewritten
+11.12.7 50 of 50 known as only rewritten
+11.12.8 50 of 50 known as only rewritten
+11.12.9 50 of 50 known as only rewritten
+11.13.0 50 of 50 known as only rewritten
+11.14.0 50 of 50 known as only rewritten
+11.15.0 50 of 50 known as only rewritten
+11.16.0 50 of 50 known as only rewritten
+11.16.1 50 of 50 known as only rewritten
+11.17.0 50 of 50 known as only rewritten
+11.17.1 50 of 50 known as only rewritten
+11.18.0 50 of 50 known as only rewritten

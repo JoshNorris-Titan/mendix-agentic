@@ -1,0 +1,28 @@
+✔ which Studio Pro: the lock's process and time; unknown with no lock or a dead process; another port than the project's is its own (122.9813ms)
+✔ what is known is kept by Studio Pro, the last five; unknown ones for ten minutes; a time in the future is none; a damaged file is nothing (494.0307ms)
+✔ the checker's number comes only from a list of problems: an error, a refusal or a clean answer gives none (1.3214ms)
+✔ mx check's errors by document: exact name and type, a module's own, everything in it, the whole app; one without a known place can't be told (4.6821ms)
+✔ check-all 11.15.0: while Studio Pro has only just opened, mx check decides; once its number has moved on by two, Studio Pro does (43144.4197ms)
+✔ check-all 11.15.0: an app with no problem at all, and a number that can't be read, still come to an end; no mx is said (15636.4244ms)
+✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (13202.3605ms)
+✔ after-tool 11.15.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (32939.8825ms)
+✔ check-all 11.17.0: while Studio Pro has only just opened, mx check decides; once its number has moved on by two, Studio Pro does (42039.7491ms)
+✔ check-all 11.17.0: an app with no problem at all, and a number that can't be read, still come to an end; no mx is said (15284.6432ms)
+✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (15038.3552ms)
+✔ after-tool 11.17.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (31838.6343ms)
+✔ 11.12.6, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (44897.7465ms)
+✔ 11.15.0, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (48359.1383ms)
+✔ a document with an error in the last mx check is compared again, though another one's agreed (13366.0442ms)
+✔ what an mx check is worth: not after a unit file was deleted or the .mpr moved, not with a failing exit and no errors, not when an error has no place; more than five errors are counted (58918.7363ms)
+✔ 11.12.2: a write can wait for a save, so it says to save first; never cleared by asking again (13087.5156ms)
+✔ a version with no row of its own: a greyed-out Save All after the last write will do there too (6495.0079ms)
+✔ the ledger written by many hooks at once: none fails (2838.5048ms)
+✔ a connection on another port than the project's, or no lock: nothing is cleared, and why is said (978.7415ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399350.028

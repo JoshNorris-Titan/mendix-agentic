@@ -317,7 +317,7 @@ process.stdin.on("end", () => {
   try { call = asked = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
   const tool = call.tool_name ?? "", args = call.tool_input ?? {}, said = strings(args);
   const quoting = FILE_EDITS.has(tool) && !isPlanFile(args.file_path ?? args.notebook_path);
-  if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Josh presses Approve");
+  if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Approve is pressed");
   if (touchesApprovals(tool, args, call.cwd)) {
     block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)");
   }
@@ -327,7 +327,7 @@ process.stdin.on("end", () => {
   const ticket = currentTicket();
   const r = checkGate(ticket, gate);
   if (r.ok) process.exit(0);
-  block(`${r.reason}${ticket ? ` (ticket ${ticket})` : ""}. Josh approves on the review page; wait for that, don't work around it.`);
+  block(`${r.reason}${ticket ? ` (ticket ${ticket})` : ""}. The plan is approved on the review page; wait for that, don't work around it.`);
 });
 
 function gateFor(tool, input) {

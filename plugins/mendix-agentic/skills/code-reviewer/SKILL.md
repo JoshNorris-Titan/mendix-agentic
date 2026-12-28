@@ -32,8 +32,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   `work/tickets/<TICKET>.md` (a hands-off run already has it; otherwise copy the ticket there
   word for word first, from the ticket system or from Josh's message): the reviewer reads it
   itself and forms its own view of the intent;
-- the plan file's path: the reviewer reads the **What Josh approved (the summary and the
-  acceptance criteria), Requirements, Out of scope and Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
+- the plan file's path: the reviewer reads the **Summary and acceptance criteria (in an older plan
+  "What Josh approved"), Requirements, Out of scope and Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
   line lists every screen that can start a flow ending on a page);
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;

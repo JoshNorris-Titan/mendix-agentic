@@ -16,7 +16,10 @@
 //   SAVED     when the model on disk was last written (Studio Pro's save)
 //   BASE      the commit compared with
 //   ADDED / MODIFIED / DELETED  <kind>  <Module> / <folder> / <name>   one line per model document; a domain
-//             model also lists the entities and associations added, changed or removed in it
+//             model also lists the entities and associations added, changed or removed in it. A document whose own
+//             file didn't change, but whose place in the .mpr did (moved to another folder or module), is there too
+//   MPR       the .mpr itself changed, and what in it did, where that isn't a document's (the Studio Pro version that
+//             saved it), or that nothing in it did (Studio Pro's own transaction number)
 //   FILE      each changed file outside the model (Java, JavaScript, theme, widgets ...)
 //   TOUCHED   the qualified names this change touched (Module.Name, Module.Entity), for matching findings
 //   RESULT    a count
@@ -27,7 +30,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, readdirSync, w
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { decode, containers } from "../../studio-pro-authoring/scripts/lib/bson.mjs";
+import { decode, containers, guid } from "../../studio-pro-authoring/scripts/lib/bson.mjs";
 import { findWorkspace, projectSettings } from "../../../lib/settings.mjs";
 
 const KINDS = {
@@ -53,6 +56,39 @@ const items = (v) => (Array.isArray(v) ? (typeof v[0] === "number" ? v.slice(1) 
 
 function git(dir, args, opts = {}) {
   return execFileSync("git", ["-C", dir, ...args], { maxBuffer: 1 << 30, stdio: ["ignore", "pipe", "pipe"], ...opts });
+}
+
+// What an .mpr of an app stored as many files says, beside those files: every unit's row (its container, the name it has
+// there, its content's hash, conflict marks) and which Studio Pro saved it. null when it can't be read.
+async function mprRows(file) {
+  process.removeAllListeners("warning"); // node:sqlite's experimental warning (Node 22)
+  try {
+    const { DatabaseSync } = await import("node:sqlite"), db = new DatabaseSync(file, { readOnly: true });
+    try {
+      const rows = new Map();
+      for (const { UnitID, ContainerID, ContainmentName, ContentsHash, ...rest } of db.prepare("SELECT * FROM Unit").all()) {
+        rows.set(guid(Buffer.from(UnitID)), { container: ContainerID ? guid(Buffer.from(ContainerID)) : null, as: ContainmentName ?? "", hash: ContentsHash ?? "", rest: JSON.stringify(rest) });
+      }
+      let saved = ""; try { saved = String(db.prepare("SELECT _ProductVersion AS v FROM _MetaData").get()?.v ?? ""); } catch {}
+      return { rows, saved };
+    } finally { db.close(); }
+  } catch { return null; }
+}
+// What differs between two .mpr files: { units: [{ id, what: "added" | "removed" | "moved" | "contents" | "marks", from }],
+// saved: [before, after] or null }; null when either can't be read. Not the transaction number, which every save changes.
+export async function mprChanges(before, after) {
+  const a = await mprRows(before), b = await mprRows(after);
+  if (!a || !b) return null;
+  const units = [];
+  for (const [id, r] of b.rows) {
+    const was = a.rows.get(id);
+    if (!was) units.push({ id, what: "added" });
+    else if (was.container !== r.container || was.as !== r.as) units.push({ id, what: "moved", from: was.container });
+    else if (was.hash !== r.hash) units.push({ id, what: "contents" });
+    else if (was.rest !== r.rest) units.push({ id, what: "marks" });
+  }
+  for (const id of a.rows.keys()) if (!b.rows.has(id)) units.push({ id, what: "removed" });
+  return { units, saved: a.saved !== b.saved ? [a.saved || "?", b.saved || "?"] : null };
 }
 
 export async function changeSet({ checkoutDir, base = "HEAD" }) {
@@ -84,14 +120,15 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
     return baseCache.get(id);
   };
 
-  // containers now, and at the base (for documents and folders that are gone)
-  const nowParents = await containers(dir);
-  let baseParents = null;
-  if (unitEntries.some((e) => e.status === "D") && mprName) {
+  // containers now, and at the base (for documents and folders that are gone), and what the .mpr itself says otherwise
+  const nowParents = await containers(dir), mprChanged = !!mprName && entries.some((e) => e.path === mprName && e.status !== "A");
+  let baseParents = null, inMpr = null;
+  if (mprName && (mprChanged || unitEntries.some((e) => e.status === "D"))) {
     const tmp = mkdtempSync(join(tmpdir(), "change-set-"));
     try {
       writeFileSync(join(tmp, mprName), git(dir, ["show", `${sha}:./${mprName}`]));
       baseParents = await containers(tmp);
+      if (mprChanged) inMpr = await mprChanges(join(tmp, mprName), join(dir, mprName));
     } catch {} finally { rmSync(tmp, { recursive: true, force: true }); }
   }
   function place(id, atBase) {
@@ -113,7 +150,12 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
 
   const units = [];
   const touched = new Set();
-  for (const e of unitEntries) {
+  // a unit the .mpr has otherwise than at the base while its own file is as it was: a document moved, above all
+  const own = new Set(unitEntries.map((e) => e.path.split("/").pop().replace(/\.mxunit$/i, "").toLowerCase()));
+  const only = (inMpr?.units ?? []).filter((u) => !own.has(u.id.toLowerCase()));
+  const movedFrom = new Map((inMpr?.units ?? []).filter((u) => u.what === "moved").map((u) => [u.id.toLowerCase(), u.from]));
+  const IN_MPR = { contents: "its contents are recorded otherwise in the .mpr, while its own file didn't change", marks: "its conflict marks in the .mpr changed", added: "in the .mpr now, while its own file didn't change", removed: "no longer in the .mpr, while its own file is still there" };
+  for (const e of [...unitEntries, ...only.map((u) => ({ status: u.what === "removed" ? "D" : "M", path: unitPath(u.id), only: IN_MPR[u.what] }))]) {
     const id = e.path.split("/").pop().replace(/\.mxunit$/i, "");
     const status = e.status === "A" ? "ADDED" : e.status === "D" ? "DELETED" : "MODIFIED";
     const now = status === "DELETED" ? null : readNow(id);
@@ -125,6 +167,8 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
     const qname = module && name ? `${module}.${name}` : null;
     const details = [];
     if (now && was && was.Name && now.Name && was.Name !== now.Name) details.push(`renamed from ${was.Name}`);
+    if (movedFrom.has(id.toLowerCase())) { const p = place(id, true); details.push(`moved from ${[p.module || "?", p.folder].filter(Boolean).join(" / ")}`); if (p.module && name) touched.add(`${p.module}.${name}`); }
+    if (e.only) details.push(e.only);
     if (qname && u.$Type !== "Projects$Folder") touched.add(qname);
     if (u.$Type === "Security$ProjectSecurity") touched.add("ProjectSecurity");
     if (u.$Type === "DomainModels$DomainModel" && module) {
@@ -155,9 +199,26 @@ export async function changeSet({ checkoutDir, base = "HEAD" }) {
   }
   return {
     checkout: dir, base, sha, saved: saved ? new Date(saved).toISOString() : null,
-    units, files: files.map((f) => ({ status: f.status === "A" ? "ADDED" : f.status === "D" ? "DELETED" : "MODIFIED", path: f.path })),
+    units, mpr: !mprChanged ? null : { name: mprName, saved: inMpr?.saved ?? null, unread: !inMpr, only: only.length }, files: files.map((f) => ({ status: f.status === "A" ? "ADDED" : f.status === "D" ? "DELETED" : "MODIFIED", path: f.path })),
     touched: [...touched].sort(),
   };
+}
+
+// What two git trees of a checkout (gate-result.mjs's fingerprints) have otherwise in the .mpr alone, in words: a document
+// moved, say. `changed`: the files that differ between them, whose units are named by those. [] when only the transaction
+// number did; an .mpr that can't be read is one line saying so.
+export async function mprOnlyChanges({ checkoutDir, mpr, before, after, changed = [] }) {
+  const tmp = mkdtempSync(join(tmpdir(), "mpr-only-"));
+  try {
+    for (const [n, tree] of [["before.mpr", before], ["after.mpr", after]]) writeFileSync(join(tmp, n), git(checkoutDir, ["show", `${tree}:./${mpr}`]));
+    const d = await mprChanges(join(tmp, "before.mpr"), join(tmp, "after.mpr"));
+    if (!d) return [`${mpr} (what changed in it couldn't be read)`];
+    const own = new Set(changed.map((f) => f.split("/").pop().replace(/\.mxunit$/i, "").toLowerCase()));
+    const name = (id) => { try { const u = decode(readFileSync(join(checkoutDir, unitPath(id)))); return `${kindOf(u.$Type)} ${u.Name || "(no name)"}`; } catch { return `a document (${id})`; } };
+    const SAID = { moved: "moved to another folder or module", contents: "recorded otherwise in the .mpr", marks: "its conflict marks changed", added: "added to the .mpr", removed: "gone from the .mpr" };
+    return [...d.units.filter((u) => !own.has(u.id.toLowerCase())).map((u) => `${name(u.id)} (${SAID[u.what]})`), ...(d.saved ? [`${mpr} (saved by Studio Pro ${d.saved[1]}, before by ${d.saved[0]})`] : [])];
+  } catch (e) { return [`${mpr} (what changed in it couldn't be read: ${String(e.message || e).split("\n")[0]})`]; }
+  finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 // Does a lint finding's element ("Main.SUB_X", "Core.Core.Account", "Main.Order.Status", "ProjectSecurity")
@@ -189,6 +250,9 @@ export function report(cs) {
     line(u.status, `${u.kind.padEnd(16)} ${where}`);
     for (const d of u.details) line("", `  ${d}`);
   }
+  if (cs.mpr?.unread) line("MPR", `${cs.mpr.name} changed, and what in it changed couldn't be read: a document moved to another folder wouldn't be listed here`);
+  if (cs.mpr?.saved) line("MPR", `${cs.mpr.name} was last saved by Studio Pro ${cs.mpr.saved[1]}, before by ${cs.mpr.saved[0]}`);
+  if (cs.mpr && !cs.mpr.unread && !cs.mpr.saved && !cs.units.length) line("MPR", `${cs.mpr.name} changed, but no document, folder or version in it did (Studio Pro's own transaction number)`);
   for (const f of cs.files) line("FILE", `${f.status.toLowerCase().padEnd(9)}${f.path}`);
   if (cs.touched.length) line("TOUCHED", cs.touched.join(", "));
   line("RESULT", `${cs.units.length} model document(s) and ${cs.files.length} other file(s) changed since ${cs.base}`);

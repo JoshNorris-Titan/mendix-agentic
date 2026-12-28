@@ -1,0 +1,33 @@
+✔ which app answers a read: its own says nothing, another is refused with where this app answers, and what can't be told is a note (476.4606ms)
+✔ which app answers a read: asked once a minute for one Studio Pro and port, less often where the table is slow, and at once when either changes; another app is asked every time (621.5901ms)
+✔ which app answers a read: what isn't known is never kept as proven: another app that takes the port next is refused, and each session and subagent gets the note itself (1224.8214ms)
+✔ which app answers a read: an answer is for the port the session's own account uses, not for every account in the workspace (112.5413ms)
+✔ which app answers a read: a refusal on a port drops what was proven for it, for every account; and a proof is for the Studio Pro the lock names and the settings as they were (417.9953ms)
+✔ which app answers a read: a session in a second checkout inside the workspace is compared with that one's own Studio Pro (324.6131ms)
+✔ which app answers a read: a lock file being written is read again, one that can't be read is a note, and none at all is a refusal that says so (1128.4893ms)
+✔ the hook as Claude Code runs it: another app is refused and logged, in a folder inside the workspace too; the session is told once; its own failure is a note (5164.5041ms)
+✔ refused calls: the log stays bounded, and the newest are kept (50.6638ms)
+✔ which app answers a read: every step comes off one limit, under the hook's 30 s, and what there was no time for is a note (121.1961ms)
+✔ which app answers a read: a session in a folder inside the workspace is checked too; one through a junction, or with its checkout in a git worktree, isn't refused (1419.7215ms)
+✔ the hook runs on every connection call, reads included, and is quiet outside a suite workspace (1789.1487ms)
+✔ the launcher's port check sees a listener that is on IPv6 only (288.2785ms)
+✔ session start: a Studio Pro connection under another name is named, from each place one can be set; others aren't (835.2238ms)
+note: stopped waiting for Demo.mpr after 2 s: a write sent over the Studio Pro connection may not be on disk yet. What reads the app's files now can miss it.
+✔ settling: a write sent a moment ago that isn't on disk yet is waited for; with none under way, or on a version that doesn't save by itself, it takes no longer (22809.4344ms)
+✔ settling: with several writes under way each is waited for, whichever lands first, counted from when its call went out (20463.8048ms)
+✔ settling: a call that hasn't returned is still out, for up to the connection's limit; the wait has a cap, and says when it stops there (8253.2892ms)
+✔ a write's call is noted as gone out once the checks before it let it go, and as back when it returned; a refused one isn't (1740.5535ms)
+▶ after a write: nothing holds the hook past its time, and what it had no time to ask clears nothing
+  ✔ Studio Pro takes the call and never answers (8746.7789ms)
+  ✔ it answers, and never says what it finds (6355.9327ms)
+  ✔ no time to ask again (295.3099ms)
+  ✔ another check of this Studio Pro is still running (7913.3015ms)
+✔ after a write: nothing holds the hook past its time, and what it had no time to ask clears nothing (23313.7015ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91106.5529

@@ -1,0 +1,11 @@
+dead-pid: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: The input did not match the regular expression /is stale: its pid \d+ is no longer running/. Input:
+wait-listing-not-bounded: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+wait-pause-not-bounded: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: ended by its limit, and not before it
+wait-never-gives-up: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: two pauses, not the whole wait
+listing-holds-the-loop: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: 0 ticks in 5844 ms
+git-wait-does-not-wait: NOT CAUGHT (1 passed, 0 failed) 
+old-library-suffix: NOT CAUGHT (2 passed, 0 failed) 
+ok-waits-for-a-box: CAUGHT (0 passed, 1 failed) Error: STEP FAILED: 8022 ms
+step-limit-ignored: NOT CAUGHT (1 passed, 0 failed) 
+title-card-delay-adds-up: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: all three recordings failed: 600 ms: the card's caption is up 3.17 s / 600 ms: the card's caption is up 3.19 s / 600 ms: the card's caption is up 4.54 s
+stop-is-slow: CAUGHT (0 passed, 1 failed) AssertionError [ERR_ASSERTION]: all three recordings failed: the sign-out reached the app 30091 ms after the 2 s limit ran out / 49189 ms after the sign-in, with a 2 s limit (52552 ms in all) / the sign-out reached the app 30043 ms after the 2 s limit ran out

@@ -121,10 +121,6 @@ export const VERSIONS = {
   },
 };
 
-// Versions whose rule for the connection's extra jobs (execute_handler) stays as it was proven: only a Marketplace install
-// counts as a change to the app. Everywhere else lib/handlers.mjs's list decides (SPB-258).
-export const LOOSE_HANDLERS = new Set(["11.15.0", "11.17.0"]);
-
 // What an app should know before it moves to a version (upgrade.mjs ready says it). Kept apart from the rows, since a
 // version can have a warning before it is proven. The certificate one is from SPB-258's ticket; Mendix's public release
 // notes for 11.17 and 11.18 didn't list it on 2026-12-23, so it says to ask Mendix.
@@ -155,5 +151,5 @@ export const listed = (versions) => versions.length < 2 ? versions.join("") : `$
 // Session start's line for a project on a version with no row; null when it has one, or no version is set.
 export function unprovenNote(version) {
   if (!version || factsFor(version)) return null;
-  return `Studio Pro ${version} isn't one the suite has been proven on (${listed(Object.keys(VERSIONS))} are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, no hands-off run. Tell Josh once, in one line.`;
+  return `Studio Pro ${version} isn't one the suite has been proven on (${listed(Object.keys(VERSIONS))} are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, and a hands-off run is refused unless it is an onboarding's proof run (--unproven). Tell Josh once, in one line.`;
 }

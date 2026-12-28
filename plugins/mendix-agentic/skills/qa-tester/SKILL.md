@@ -155,7 +155,7 @@ For every page in the plan's documents list, and every page that shows data the 
    running the app (`allowRunApp`), look at each changed screen in the running app with the
    browser tools as below; where it doesn't, list the screens for Josh to look at.
 2. **Beside the design Josh approved.** When the change alters what a user sees, the
-   plan names the design page (`Design page:` under **What Josh approved**; in an older plan, `Gate 1
+   plan names the design page (`Design page:` under **Summary and acceptance criteria**; in an older plan, `Gate 1
    page:`). Put the
    screenshot of **the changed part** in the running app beside that part of the approved design:
    a small local page in `work/prove/<TICKET>.html` (two columns, the design on the left and the
@@ -221,7 +221,8 @@ who could see each widget in the build before each page's first write with the b
 BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
 means a page had no build at all before its first write, so who could see what before is
 unknown: report it as NOT RUN for that page, never as passed. A page new in this change shows
-its gates as `ADDED`; check each is meant.
+its gates as `ADDED`; check each is meant. A page changed with `ped_update_document` isn't in this check, and "No page written"
+doesn't count it: for one, run `compare` on the snapshot taken before the write, or report it as NOT RUN if there is none.
 
 ## 4. The pre-commit sweep
 
@@ -268,7 +269,7 @@ never counts as passed.
 
 ## 6. Report
 
-**Start with the acceptance criteria.** One line for each in the plan's **What Josh approved**, in the same
+**Start with the acceptance criteria.** One line for each in the plan's **Summary and acceptance criteria** (in an older plan **What Josh approved**), in the same
 order and the same words, with a result and the evidence for it: `met`, `NOT MET`, or `NOT CHECKED` with
 what it needs. The evidence is something that ran or was seen here (a test, a screen in the video, a
 build line), never "the code does this". A criterion that is NOT MET is a finding: fix it (a logic fix

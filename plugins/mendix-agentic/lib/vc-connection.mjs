@@ -15,12 +15,14 @@
 //   { ok: false, timedOut: true }: the step may still have landed, so callers check git before saying anything.
 //   Before each, Studio Pro's version-control sign-in box is looked for (lib/sign-in-box.mjs, read-only, by `mpr`):
 //   showing, the step isn't sent and is { ok: false, signIn: true, text: "answer Studio Pro's sign-in box first: …" };
-//   a look that fails is a warning and the step goes ahead (SPB-074). A step that times out is looked again, and
+//   a look that fails is a warning and the step goes ahead (SPB-074). One that comes up during the step is cancelled
+//   (lib/decline-sign-in.mjs, SPB-306), and a step that then failed carries signIn: true and says so. A step that times out is looked again, and
 //   carries signIn: true and the box named in its text when the box is what held it. When Studio Pro's question about
 //   unsaved documents held it, one that wasn't there before the step, it is answered Cancel and the step is
 //   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301).
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { declined, startDecline } from "./decline-sign-in.mjs";
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
@@ -33,7 +35,7 @@ const RUN_QUESTION = fileURLToPath(new URL("../skills/autonomous/scripts/run-que
 // also lib/direct-vc.mjs's, after Claude's own call (SPB-305)
 export const cancelQuestion = (mpr, step) => (spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: 180000, windowsHide: true }).stdout ?? "").trim();
 
-export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, unsaved = cancelQuestion, warn = (m) => console.error(m) } = {}) {
+export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, unsaved = cancelQuestion, decline = startDecline, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
@@ -50,10 +52,14 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
 
   const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
-    const box = signIn(mpr);
-    if (box.state === "present") return { ok: false, signIn: true, text: signInMessage(STEP[name]) };
+    // a box the step itself brings up is cancelled while it runs (SPB-306)
+    const boxes = decline(mpr), box = signIn(mpr);
+    if (box.state === "present") { await boxes.end(); return { ok: false, signIn: true, text: signInMessage(STEP[name]) }; }
     if (box.state !== "absent") warn(`note: couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${STEP[name]}`);
-    const r = await send(name, payload);
+    else boxes.go();   // a look that failed can't tell a box of the step's from one a person has open, so then none is cancelled
+    let r = await send(name, payload); const n = await boxes.end();
+    if (n && r.ok) warn(`note: ${declined(n)}`);
+    else if (n) r = { ...r, text: `${r.text}; ${declined(n)}` };   // not signIn: the step was sent, and may have failed over something else
     // what held a step that timed out: a box showing now is named, so nobody waits on it blind
     const now = r.timedOut ? signIn(mpr) : null;
     if (now?.state === "absent" && now.windows?.includes("Question") && box.windows && !box.windows.includes("Question")) {

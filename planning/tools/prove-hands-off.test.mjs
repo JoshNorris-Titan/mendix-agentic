@@ -143,7 +143,7 @@ test("Approve is pressed on the suite's own page, and the approval names the com
   execFileSync(process.execPath, [path.join(AUTO, "page.mjs"), "plan", at], { cwd: ws, env, stdio: "pipe" });
   const c = spawn(process.execPath, [path.join(AUTO, "serve.mjs"), id], { cwd: ws, env, stdio: ["ignore", "pipe", "inherit"] }); 
   // ended here, not in an after(): its folder is the one the first after() removes
-  try { await new Promise((r) => c.stdout.once("data", r)); assert.match(await pressApprove(ws, id, port, { home }), /^You approved the plan/); } finally { c.kill(); await new Promise((r) => (c.exitCode ?? c.signalCode) === null ? c.once("exit", r) : r()); }
+  try { await new Promise((r) => c.stdout.once("data", r)); assert.match(await pressApprove(ws, id, port, { home }), /^Approved at .* Who pressed Approve isn’t known\.$/); } finally { c.kill(); await new Promise((r) => (c.exitCode ?? c.signalCode) === null ? c.once("exit", r) : r()); }
   const gate = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `const m = await import(process.argv[1]); console.log(JSON.stringify(m.checkGate("${id}", "developer")))`, new URL(`file:///${path.join(AUTO, "approvals.mjs").replaceAll("\\", "/")}`).href], { cwd: ws, env, encoding: "utf8" })); assert.equal(gate.ok, true, gate.reason);
   assert.ok(fs.readFileSync(plan, "utf8").includes(PRESSED_BY));
 });

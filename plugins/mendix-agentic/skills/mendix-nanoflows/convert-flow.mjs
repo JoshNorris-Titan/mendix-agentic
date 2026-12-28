@@ -9,8 +9,8 @@
 //   5. saves again and reads back: a new flow of the new kind with the new name, the old one gone, and no other flow
 //      appeared or gone (otherFlowChanges)
 // A flow in a Marketplace module converts too where Studio Pro offers it (SPB-034; convert-ui.ps1 searches the App Explorer,
-// which opens the collapsed "Marketplace modules" group); 11.18.0 didn't for the three tried, all in FeedbackModule, and
-// then this fails, saying what the menu offered (SPB-258). A WARNING line says the change is lost when the module is updated.
+// which opens the collapsed "Marketplace modules" group). 11.18.0 doesn't while the module's Imported module setting is on: the module is
+// read-only then, and this fails, saying what the menu offered (SPB-258, SPB-308). A WARNING line says the change is lost when the module is updated.
 // When pressing Convert fails or times out it may still have happened: the read-back is made all the same and settles it.
 // Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
 // · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.

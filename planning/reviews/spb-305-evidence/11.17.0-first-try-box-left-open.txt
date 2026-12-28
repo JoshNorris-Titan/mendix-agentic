@@ -1,0 +1,19 @@
+faulty held pass {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: no commit was made (main is still at cb75a6480d), and none is coming: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Save the app first (skills/autonomous/scripts/save-app.ps1 -Mpr \"C:\\Users\\josh52\\Mendix\\throwaway-11.17.0\\Throwaway.mpr\" -ForCommit), then commit again."}} (10 s; no window left open). Saved as it says, then: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed ff5477bfca on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended."}} 
+
+faulty ignore not possible the suite commits over the connection on 11.17.0, which opens no window 
+
+faulty unsent fail Expected "actual" to be strictly unequal to:
+
+'ec1bccacb938f94dd8f5cc349d4ef5f874e22135' 
+
+faulty bare pass first held after 30.0 s over unsaved changes, answered Cancel, no commit; saved (exit 1: ~~~~~~~~~~~ + CategoryInfo : OperationStopped: (Studio Pro has ...then save again:String) [], RuntimeException + FullyQualifiedErrorId : Studio Pro has a dialog open (Error); close it, then save again); then no commit was made; Studio Pro said after 30.0 s: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts faulty) What held it: Error: 'The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'' [Save and continue / Cancel / / / Copy details / Details >> / Close] answered Cancel Error: 'Your changes could not be sent to the remote repository. On your next commit, Studio Pro will attempt to send these changes again.' [ / / Copy detail 
+
+faulty suite pass REFUSED: the app has 1 error: Undefined variable 'NoSuchVariable'.. Nothing was committed: put them right (check-all.mjs, mx-check.mjs), then run it again (17 s) 
+
+faulty claude pass {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: the app has 1 error: Undefined variable 'NoSuchVariable'.. A commit over Studio Pro's connection goes through over errors, so the suite stops it here. Put them right (check-all.mjs, mx-check.mjs), then commit again. Nothing was sent to Studio Pro."}} (8 s) 
+
+faulty constant pass first held after 30.0 s over unsaved changes, answered Cancel, no commit; saved (exit 1: ~~~~~~~~~~~ + CategoryInfo : OperationStopped: (Studio Pro has ...then save again:String) [], RuntimeException + FullyQualifiedErrorId : Studio Pro has a dialog open (Error); close it, then save again); then no commit was made; Studio Pro said after 30.0 s: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts faulty) What held it: Error: 'The following documents contain unsaved changes. Do you want to save these changes and continue? Microflow 'MyFirstModule.SUB_Number_Double'' [Save and continue / Cancel / / / Copy details / Details >> / Close] answered Cancel Error: 'Your changes could not be sent to the remote repository. On your next commit, Studio Pro will attempt to send these changes again.' [ / / Copy detail 
+
+close-app: closing: throwaway-11.17.0, Studio Pro pid 14680 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 14680 already shows another window (Error); answer it in Studio Pro first NOT PUT BACK: close-app: closing: throwaway-11.17.0, Studio Pro pid 14680 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 14680 already shows another window (Error); answer it in Studio Pro first undefined

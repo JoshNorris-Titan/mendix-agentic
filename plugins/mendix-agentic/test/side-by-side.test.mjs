@@ -165,7 +165,7 @@ test("both launchers hold the launch lock from before the port write until after
     const s = read(f);
     const at = (re) => { const m = re.exec(s); assert.ok(m, `${path.basename(f)}: ${re}`); return m.index; };
     const enter = at(/\$launch = Enter-VersionLaunch /), port = at(/\n\s*Set-VersionPort /), start = at(/Start-AppInStudioPro /);
-    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
+    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch(?:; if \(\$owner\) \{ Close-OpenCrashReport \$owner\.Id \})? \}/);
     assert.ok(enter < port && port < start && start < mcp && mcp < mine && mine < moved && moved < exit, path.basename(f));
     // the checks run again inside the lock, before the port write: the open apps and launch.mjs's (the port, memory)
     const again = at(/\$again = @\(Get-OpenProblems /), recheck = at(/\$recheck = try \{ "\$\((& )?node /);
@@ -176,7 +176,7 @@ test("both launchers hold the launch lock from before the port write until after
     // side by side, a listener table that can't be read stops the launch too, not only a wrong owner
     assert.match(s, /if \(\$null -eq \$mine\)/, `${path.basename(f)}: unknown owner refused`);
     // the guard is stopped in the finally, however the launch ends
-    assert.match(s, /\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/, `${path.basename(f)}: guard stopped in finally`);
+    assert.match(s, /\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch(?:; if \(\$owner\) \{ Close-OpenCrashReport \$owner\.Id \})? \}/, `${path.basename(f)}: guard stopped in finally`);
     assert.equal((s.match(/Get-OpenProblems [^\n]*\[bool\]\$p\.sideBySide/g) || []).length, 2, `${path.basename(f)}: both checks pass sideBySide`);
     // side by side, the port guard runs from just after the port write until after the MCP wait
     const guard = at(/\$guard = if \(\$p\.sideBySide\) \{ Start-PortGuard /), stopGuard = at(/Stop-PortGuard \$guard\)/);

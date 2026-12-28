@@ -31,7 +31,8 @@ current record is `reference/tested-limits.md`.
    reports why; to get the words, send again only the very write it was refused, nothing else. A check that fails or runs out of time refuses the write as
    well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
-   A Studio Pro left open on another app answers on the same port just as confidently.
+   A Studio Pro left open on another app answers on the same port just as confidently, so reads are checked for that too: one
+   refused with "this connection is another app" means what was read in the last few minutes can be that app's; read it again.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
    the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
    one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.
@@ -63,7 +64,9 @@ current record is `reference/tested-limits.md`.
   kicked off and left) the budget is two retries, then the document is parked and the run goes
   on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
-  and classify what happened; never re-send blindly.
+  and classify what happened; never re-send blindly. When one after another times out, look for `WebView2 process failed`
+  in `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`: only closing Studio Pro and opening it again helps
+  (what was seen: `reference/tested-limits.md`).
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill where the
   connection has the `ped_*` tools. Where it has `lisp_run_script` (11.17.0 on), Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
@@ -89,7 +92,8 @@ current record is `reference/tested-limits.md`.
   unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
-  Save All greyed out means it has nothing it can save. A document a model-service script changed while it was open in a tab
+  Save All greyed out means it has nothing it can save; the answer then gives the `-ForCommit` command, since which document
+  Studio Pro still counts as unsaved can't be told without it (SPB-315). A document a model-service script changed while it was open in a tab
   is on disk, but Studio Pro still counts it as unsaved and asks before a commit, a run or closing. `save-app.ps1 ... -ForCommit`
   clears that just before a commit (it opens Studio Pro's Commit, answers Save and continue, and cancels the commit; SPB-301).
   `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and
@@ -112,18 +116,18 @@ current record is `reference/tested-limits.md`.
   answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).
 - **Never edit model files directly** with `write_file` or anything else; model changes go
   through `ped_*` and `pg_*` only.
-- **Never create snippets, layouts or nanoflows over the connection before 11.17** (snippets and layouts work there,
-  nanoflows from 11.18: `studio-pro-11.17.md`, `studio-pro-11.18.md`). On 11.15.0 snippets and
-  layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
-  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from),
-  on 11.16 too: it does create layouts, but only an empty one is proven (`tested-limits.md`).
+- **Layouts work over the connection from 11.16, snippets from 11.17, nanoflows from 11.18**; never try them before that.
+  11.16: `ped_create_document` and `ped_update_document` (`tested-limits.md`, *A full layout on 11.16.0 and 11.16.1*); later:
+  `studio-pro-11.17.md`, `studio-pro-11.18.md`. On 11.15.0 snippets and layouts are refused on create and nanoflows are not
+  addressable. Before then: snippets, the starter uses none; nanoflows, the `mendix-nanoflows` skill; layouts, the
+  `mendix-layouts` skill (a scaffold page Josh pastes from).
 
 ## Traps
 
 | Trap | What to do |
 |---|---|
 | Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
-| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
+| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. A small change made with `ped_update_document` instead strips nothing (run on 11.12.2, 11.12.6, 11.15.0 and 11.16.1; `reference/pages.md`). Re-test per version: `scripts/probe-grid-styling.mjs`. |
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
 | Removing access | As `access-rules.mjs plan` says for the version: in place on most, by retiring the rule on 11.12.2, 11.12.3 and 11.13.0 (`reference/security.md`). |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |

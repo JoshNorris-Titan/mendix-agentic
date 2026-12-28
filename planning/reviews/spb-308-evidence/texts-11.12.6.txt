@@ -1,0 +1,18 @@
+00:00:59 Studio Pro 11.12.6: opened in 165 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+00:01:03 -- a copy of Account_Overview: ok made
+00:01:07 -- read /title: ok {"folderPath":"","results":[{"path":"/title","result":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation"},{"$Type":"Texts$Translation"}]}}]}
+00:01:11 -- the title's text at its own path: ok SUCCESS: All operations have been performed successfully.
+00:01:14    1 value(s) differ: /title/translations/0/text: "Accounts" -> "Changed at its path"
+00:01:14 first text: /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0
+00:01:14 -- read /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content: ok {"folderPath":"","results":[{"path":"/layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content","result":{"$Type":"Pages$ClientTemplate","template":{"$Type":"Texts$Text"},"parameters":[],"fallback":{"$Type":"Texts$Text"}}}]}
+00:01:16 -- a text's words at their own path: ok SUCCESS: All operations have been performed successfully.
+00:01:19    1 value(s) differ: /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content/template/translations/0/text: "Account Overview" -> "Words at their path"
+00:01:22 -- a text added, its content a string: ok SUCCESS: All operations have been performed successfully.
+00:01:24    20 value(s) differ: /layoutCall/arguments/0/widgets/2/$Type: undefined -> "Pages$DynamicText" ; /layoutCall/arguments/0/widgets/2/appearance/$Type: undefined -> "Pages$Appearance" ; /layoutCall/arguments/0/widgets/2/appearance/class: undefined -> "" ; /layoutCall/arguments/0/widgets/2/appearance/style: undefined -> "" ; /layoutCall/arguments/0/widgets/2/appearance/dynamicClasses: undefined -> ""
+00:01:24 it is at 2
+00:01:27 -- and removed: ok SUCCESS: All operations have been performed successfully.
+00:01:29    20 value(s) differ: /layoutCall/arguments/0/widgets/2/$Type: "Pages$DynamicText" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/$Type: "Pages$Appearance" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/class: "" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/style: "" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/dynamicClasses: "" -> undefined
+00:01:58 -- checks: ok The app contains: 0 errors. 
+00:02:06 closed: closing: throwaway-11.12.6, Studio Pro pid 19532 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.12.6 (Studio Pro pid 19532); lock present: False
+00:02:11 checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

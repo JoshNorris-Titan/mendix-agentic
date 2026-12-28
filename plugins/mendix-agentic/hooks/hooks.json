@@ -42,6 +42,12 @@
         ]
       },
       {
+        "matcher": "^mcp__mendix__.*$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/connection-app.mjs\"", "onFailure": "block", "timeout": 30 }
+        ]
+      },
+      {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 90 }
@@ -117,6 +123,22 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/error-gate.mjs\"", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/auto-push.mjs\"", "async": true, "timeout": 120 }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
         ]
       }
     ],

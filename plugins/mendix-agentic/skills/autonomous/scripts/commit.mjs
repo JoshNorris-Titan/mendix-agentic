@@ -134,7 +134,7 @@ const unpushed = () => {
 async function pushOver(conn) {
   const p = await conn.push(); if (p.ok || p.signIn || !p.timedOut) return p;
   let said = ""; try { said = ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Unsent"); } catch {}
-  return said ? { ok: false, text: said.replace(/\s+/g, " ") } : p;
+  return said ? { ok: false, text: `${said.replace(/\s+/g, " ")}${p.text.match(/; Studio Pro's Sign In box came up.*/)?.[0] ?? ""}` } : p;
 }
 async function pushMade({ sha, lines }) {
   for (const line of lines) console.log(line);

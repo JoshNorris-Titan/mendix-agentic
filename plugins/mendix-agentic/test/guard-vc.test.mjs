@@ -483,7 +483,8 @@ test("a pull commits local changes locally first, with the same checks as a comm
   assert.ok(!pull.includes("concludeCommit("), "a pull never pushes");
   has("checkPulled(", "a pull checks it pulled, not pushed");
   const ps = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "sp-merge.ps1"), "utf8");
-  assert.ok(ps.includes("Finish-Combine $Combine -local; return"), "sp-merge's pull combines without pushing");
+  assert.ok(ps.includes("Finish-Combine $how -local:(-not $push); return") && ps.includes("'pull' { Pull-Here $Combine }"), "sp-merge's pull combines without pushing");
+  assert.equal(ps.match(/Pull-Here [^\n]*-push/g)?.length, 1, "only the rest of a commit's own combine is pushed (Pull-Instead, SPB-312)");
   assert.ok(ps.includes("'Commit locally'"), "sp-merge presses Commit locally");
   assert.ok(ps.includes("if ($Local -and -not $Mpr) { Fail"), "-Local only on vc.mjs's route");
   // the guard's own words for a pull don't say it pushes (review finding)

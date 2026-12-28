@@ -1,0 +1,108 @@
+02:47:03 Studio Pro 11.18.0: opened in 94 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+02:47:06 ## commit over the connection (vc.mjs), the suite's own decliner
+02:48:00    exit 0: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.18.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.18.0
+Branch now: main
+Commit message: Sign In box
+Here: HEAD went from 34447e3075 to a50f7add66; this run's commit: a50f7add66; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed a50f7add66 on main; pushed; main at a50f7add66; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+02:48:01    server has it: true
+02:48:01    54 s; windows:
+20:47:05.6 []
+20:47:36.5 [Prepare commit]
+20:47:39.6 [Sign In + Prepare commit]
+20:47:40.6 [Prepare commit]
+20:47:41.8 []
+20:47:41.9 [Commit]
+20:47:43.8 [Sign In + Commit]
+20:47:43.9 [Commit]
+20:47:48.3 []
+20:47:50.8 [Push changes]
+20:47:51.6 [Sign In + Push changes]
+20:47:52.7 [Push changes]
+20:47:53.9 [Sign In + Push changes]
+20:47:54.1 [Push changes]
+20:47:55.6 []
+
+02:48:04 ## Claude's own vc_commit and vc_push through the hooks
+02:48:49 -- sharing/route: ok the guard let both through; Committed successfully.; Push succeeded.; ef21f9f77a is on the server with Studio Pro's note
+02:48:49    45 s; windows:
+20:48:03.0 []
+20:48:20.9 [Prepare commit]
+20:48:23.1 [Sign In + Prepare commit]
+20:48:24.3 [Prepare commit]
+20:48:25.3 []
+20:48:25.4 [Commit]
+20:48:27.3 [Sign In + Commit]
+20:48:27.5 [Commit]
+20:48:34.2 []
+20:48:42.3 [Push changes]
+20:48:43.6 [Sign In + Push changes]
+20:48:44.6 [Push changes]
+20:48:45.5 [Sign In + Push changes]
+20:48:45.6 [Push changes]
+20:48:47.2 []
+
+02:48:52 ## the rebase never begins, combine
+02:52:49 -- clash/combine: ok (no sign-in is saved for this Windows user: 3 Sign In box(es) declined) | (the first try did nothing: REFUSED: FAILED: UNSAVED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Order_Target' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Nothing was committed: put right what stopped it, then run the commit again. Save the app first: powershell -NoProfile -File "C:\Users\josh52\AppData\Local\prove-version\11.18.0\suite\skills\autonomous\scripts\save-app.ps1" -Mpr "C:\Users\josh52\Mendix\throwaway-11.18.0\Throwaway.mpr" -ForCommit)
+02:52:49    237 s; windows:
+20:48:51.0 []
+20:50:12.9 [Question]
+20:50:13.2 []
+20:51:04.4 [Prepare commit]
+20:51:06.6 [Sign In + Prepare commit]
+20:51:19.2 [Prepare commit]
+20:51:20.7 []
+20:51:21.7 [Commit]
+20:51:27.7 []
+20:51:27.9 [Commit]
+20:51:29.3 [Sign In + Commit]
+20:51:29.8 [Commit]
+20:51:34.8 []
+20:52:18.0 [Pull]
+20:52:20.5 [Rebase]
+20:52:21.7 [Sign In + Rebase]
+20:52:22.4 [Rebase]
+20:52:27.5 []
+20:52:27.7 [Rebase complete]
+20:52:42.5 [Push changes + Rebase complete]
+20:52:43.5 [Sign In + Push changes + Rebase complete]
+20:52:44.0 [Push changes + Rebase complete]
+20:52:44.7 [Sign In + Push changes + Rebase complete]
+20:52:45.2 [Push changes + Rebase complete]
+20:52:45.8 [Information + Rebase complete]
+20:52:46.7 []
+
+02:52:52 ## the rebase never begins, clash
+02:56:00 -- clash/clash: ok REFUSED: CLASH: you and the server both changed mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit, so Studio Pro couldn't combine them by rebase. Backed out: the files are as they were before the rebase. Your changes ARE committed locally (ad22615cf4) but not pushed: never commit them again. Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick Rebase, resolve the clash, then push. | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined)
+02:56:00    188 s; windows:
+20:52:50.8 []
+20:53:13.7 [Progress]
+20:53:13.8 []
+20:54:30.3 [Prepare commit]
+20:54:32.4 [Sign In + Prepare commit]
+20:54:33.1 [Prepare commit]
+20:54:34.6 []
+20:54:35.3 [Commit]
+20:54:42.7 [Sign In + Commit]
+20:54:43.5 [Commit]
+20:54:49.8 []
+20:55:39.1 [Pull]
+20:55:42.4 [Rebase]
+20:55:44.4 [Sign In + Rebase]
+20:55:45.1 [Rebase]
+20:55:50.8 []
+20:55:51.0 [Detected conflicts while rebase]
+20:55:52.3 [Abort rebase]
+20:55:52.7 [Rebase]
+20:55:56.0 []
+
+02:56:09 closed: closing: throwaway-11.18.0, Studio Pro pid 8972 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 8972); lock present: False
+02:56:14 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

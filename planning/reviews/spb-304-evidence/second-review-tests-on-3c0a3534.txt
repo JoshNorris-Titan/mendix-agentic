@@ -1,0 +1,34 @@
+✔ which app answers a read: its own says nothing, another is refused with where this app answers, and what can't be told is a note (168.6356ms)
+✔ which app answers a read: asked once a minute for one Studio Pro and port, less often where the table is slow, and at once when either changes; another app is asked e
+✖ which app answers a read: what isn't known is never kept as proven: another app that takes the port next is refused, and each session and subagent gets the note itsel
+✔ which app answers a read: an answer is for the port the session's own account uses, not for every account in the workspace (25.3527ms)
+✖ which app answers a read: a refusal on a port drops what was proven for it, for every account; and a proof is for the Studio Pro the lock names and the settings as th
+✖ which app answers a read: a session in a second checkout inside the workspace is compared with that one's own Studio Pro (22.7248ms)
+✖ which app answers a read: a lock file being written is read again, one that can't be read is a note, and none at all is a refusal that says so (9.7447ms)
+✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside the workspace too; the session is told once; its own failure is a note (295.968
+✖ refused calls: the log stays bounded, and the newest are kept (19.3868ms)
+✔ which app answers a read: every step comes off one limit, under the hook's 30 s, and what there was no time for is a note (35.4245ms)
+✔ which app answers a read: a session in a folder inside the workspace is checked too; one through a junction, or with its checkout in a git worktree, isn't refused (57
+✔ the hook runs on every connection call, reads included, and is quiet outside a suite workspace (646.3996ms)
+✔ the launcher's port check sees a listener that is on IPv6 only (43.2225ms)
+✖ session start: a Studio Pro connection under another name is named, from each place one can be set; others aren't (30.5989ms)
+✔ settling: a write sent a moment ago that isn't on disk yet is waited for; with none under way, or on a version that doesn't save by itself, it takes no longer (22320.
+✔ settling: with several writes under way each is waited for, whichever lands first, counted from when its call went out (20671.609ms)
+✖ settling: a call that hasn't returned is still out, for up to the connection's limit; the wait has a cap, and says when it stops there (1063.2638ms)
+✔ a write's call is noted as gone out once the checks before it let it go, and as back when it returned; a refused one isn't (3394.3893ms)
+  ✔ Studio Pro takes the call and never answers (6363.311ms)
+  ✔ it answers, and never says what it finds (6340.328ms)
+  ✔ no time to ask again (508.937ms)
+  ✔ another check of this Studio Pro is still running (7944.7435ms)
+✔ after a write: nothing holds the hook past its time, and what it had no time to ask clears nothing (21158.7882ms)
+ℹ pass 15
+ℹ fail 8
+✖ failing tests:
+✖ which app answers a read: what isn't known is never kept as proven: another app that takes the port next is refused, and each session and subagent gets the note itsel
+✖ which app answers a read: a refusal on a port drops what was proven for it, for every account; and a proof is for the Studio Pro the lock names and the settings as th
+✖ which app answers a read: a session in a second checkout inside the workspace is compared with that one's own Studio Pro (22.7248ms)
+✖ which app answers a read: a lock file being written is read again, one that can't be read is a note, and none at all is a refusal that says so (9.7447ms)
+✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside the workspace too; the session is told once; its own failure is a note (295.968
+✖ refused calls: the log stays bounded, and the newest are kept (19.3868ms)
+✖ session start: a Studio Pro connection under another name is named, from each place one can be set; others aren't (30.5989ms)
+✖ settling: a call that hasn't returned is still out, for up to the connection's limit; the wait has a cap, and says when it stops there (1063.2638ms)

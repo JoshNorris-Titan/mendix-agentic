@@ -104,8 +104,7 @@ git diff --no-index planning/reviews/spb-255-evidence/11.18.0.tools.json plannin
   `hooks/lib.mjs`, and to the tool names in `hooks/hooks.json`. The hooks know tools by name, so one they don't know gets no restore point and no error check.
 - **A new script command or handler** is sorted into read or write in `lib/lisp.mjs` (`READ_COMMANDS`, `WRITE_COMMANDS`) or
   `lib/handlers.mjs` (`KIND`). Until then it counts as a change, so nothing is missed: the cost is a restore point and a whole-app error
-  check after what may only be a read, and a read-only agent is refused a script with that command. (Only 11.15.0 and 11.17.0, in `LOOSE_HANDLERS`, let an unknown handler
-  through as no change.) A name that starts with `vc_` or `browser_` is sorted by that alone: look at a new one yourself.
+  check after what may only be a read, and a read-only agent is refused a script with that command. A name that starts with `vc_` or `browser_` is sorted by that alone: look at a new one yourself.
 - The tool list names neither handlers nor commands. **Handlers:** step 4's `reads/jobs` fails on one nobody has sorted, and names every
   one in the run's `.json` when it passes (the `.md` cuts the list short). Asked by hand just after Studio Pro opened, the list was one short.
   **Commands:** Studio Pro gives no list. Look in the release notes, and in the hints of its answers.

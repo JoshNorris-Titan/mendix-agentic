@@ -28,7 +28,7 @@ in its checkout (`keepInCheckout`); skip the note then.
 2. **Read the ticket yourself**, from the file the parent named (its text as the ticket system
    holds it), and form your own view of what the change is for before reading anything the
    builder wrote. If there is no ticket file, say so in the report and review against the plan.
-3. Read the plan file the parent named: **only** What Josh approved (the summary and the acceptance criteria; "at Gate 1" in an
+3. Read the plan file the parent named: **only** Summary and acceptance criteria ("What Josh approved", or that "at Gate 1" in an
    older plan), Requirements, Out of scope and Documents sections, and the **Demo** line under *How we'll know it worked*. Do not read
    the approach or decision log; they are the builder's reasoning. An acceptance criterion the build doesn't meet is a finding, whatever the
    requirements say. Where the ticket asks for something the requirements leave out, or the other way
@@ -106,7 +106,7 @@ this ticket's but missing from the plan's documents list is `NOT IN PLAN`.
 
 At 4–5 anything outside your angle goes under NOTED.
 
-**At every tier and level**, also check each acceptance criterion under *What Josh approved* that the model can show:
+**At every tier and level**, also check each acceptance criterion under *Summary and acceptance criteria* that the model can show:
 one the build doesn't meet is a finding.
 
 Walk only the blocks the change can reach; write `n/a` once per skipped block. Read the narrowest

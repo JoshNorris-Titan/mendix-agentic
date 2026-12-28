@@ -2,7 +2,8 @@
 //   1. waits its turn (one merge at a time: <workspace>/.claude/state/autonomous/merge.lock; a lock whose process has died is taken over)
 //   2. checks: the ticket's review and QA are green, ticket/<id> is on the remote, the remote has the notes ref,
 //      Studio Pro is open on main, and the tree is clean (Studio Pro's line-ending rewrite of the generated
-//      exclusion .scss is put back first, since it alone blocks a merge)
+//      exclusion .scss is put back first, since it alone blocks a merge; so are generated action files that a start in a
+//      session Josh drove rewrote and nobody changed since, copies kept: set-aside.mjs sessionWrote, SPB-307)
 //   3. catches main up through Studio Pro's Pull, never `git pull` under an open Studio Pro
 //   4. merges ticket/<id> through Studio Pro; a conflict is aborted and the ticket parked (exit 2)
 //   5. proves again: `mx check` once the .mpr has been still for 8 s; a failure is aborted and parked (exit 2)
@@ -16,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, validTicket } from "./approvals.mjs";
 import { notGreen } from "./gates-file.mjs";
+import { putBack, sessionWrote } from "./set-aside.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { runMx } from "../../../lib/mx-path.mjs";
 
@@ -37,7 +39,7 @@ function sp(step, ...args) {
   return r.stdout.trim().split("\n").pop();
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const settle = () => settleMpr(path.join(cfg.checkout, mpr));
+const settle = () => settleMpr(path.join(cfg.checkout, mpr), { say: log });
 function mxCheck() {
   if (cfg.mxMissing) return { ok: false, text: `mx check can't run: ${cfg.mxMissing}` };
   const r = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
@@ -79,14 +81,21 @@ async function takeLock(label) {
 // only ever this merge's own lock
 const releaseLock = () => { if (readLock(lockFile)?.pid === process.pid) fs.rmSync(lockFile, { force: true }); };
 
+// said with every outcome once files were put back: the next start in this Studio Pro would fail, whatever became of the merge
+let reopen = "";
 function onMainAndClean() {
   const lock = path.join(cfg.checkout, mpr + ".lock");
   if (!fs.existsSync(lock)) throw new Error("Studio Pro isn't open on the app; box-merge works through it (open-app.ps1)");
   if (git("rev-parse", "--abbrev-ref", "HEAD") !== "main") throw new Error(`the checkout is on ${git("rev-parse", "--abbrev-ref", "HEAD")}, not main`);
   let dirty = git("status", "--porcelain");
   if (dirty.split("\n").some((l) => l.endsWith(SCSS))) { git("checkout", "--", SCSS); dirty = git("status", "--porcelain"); }
-  if (dirty) throw new Error(`the checkout has uncommitted changes, which block Studio Pro's merge:\n${dirty}`);
+  const wrote = dirty ? sessionWrote(cfg) : null;
+  if (wrote && !wrote.only) throw new Error(`the checkout has uncommitted changes, which block Studio Pro's merge:\n${dirty}${wrote.why}`);
   if (!git("ls-remote", "origin", "refs/notes/mx_metadata")) throw new Error("the remote has no refs/notes/mx_metadata; Studio Pro can't fetch");
+  if (!wrote) return;
+  reopen = ". Generated files were put back while Studio Pro was open, and it won't write them again: close it and open it again before the app is started, or that start fails (Compilation of Java actions failed)";
+  putBack(wrote.at, wrote.files);
+  log(`put back ${wrote.files.length} generated file(s) an earlier start of the app rewrote (${wrote.files.join(", ")}); the rewritten ones are kept in ${wrote.at.copies}`);
 }
 
 async function mergeTicket(ticket) {
@@ -112,7 +121,7 @@ async function mergeTicket(ticket) {
     sp("abort");
     const back = git("rev-parse", "HEAD") === base && !git("status", "--porcelain") && !fs.existsSync(path.join(cfg.checkout, ".git", "MERGE_HEAD"));
     record(`parked: ${why}`);
-    log(`${ticket}: PARKED: ${why}; merge aborted, main ${back ? "back at" : "NOT back at"} ${base.slice(0, 7)}, nothing pushed`);
+    log(`${ticket}: PARKED: ${why}; merge aborted, main ${back ? "back at" : "NOT back at"} ${base.slice(0, 7)}, nothing pushed${reopen}`);
     process.exitCode = 2;
   };
   if (outcome === "conflict") return park(`merge conflict with main (${git("diff", "--name-only", "--diff-filter=U").replace(/\n/g, ", ")})`);
@@ -129,7 +138,7 @@ async function mergeTicket(ticket) {
   const parents = git("log", "-1", "--format=%P", head).split(" ");
   if (remote !== head || parents.length !== 2) throw new Error(`after Commit and Push: HEAD ${head.slice(0, 7)} (${parents.length} parents), remote main ${remote.slice(0, 7)}`);
   record(`merged ${head.slice(0, 10)}`);
-  log(`${ticket}: MERGED into main as ${head.slice(0, 7)} (parents ${parents.map((x) => x.slice(0, 7)).join(" ")}), pushed`);
+  log(`${ticket}: MERGED into main as ${head.slice(0, 7)} (parents ${parents.map((x) => x.slice(0, 7)).join(" ")}), pushed${reopen}`);
 }
 
 async function revert(sha) {
@@ -143,7 +152,7 @@ async function revert(sha) {
   sp("commit", "-Message", `Revert ${full.slice(0, 10)} (box-merge --revert): ${git("log", "-1", "--format=%s", full)}`);
   const head = git("rev-parse", "HEAD"), remote = git("ls-remote", "origin", "refs/heads/main").split(/\s/)[0];
   if (remote !== head) throw new Error(`after Commit and Push: HEAD ${head.slice(0, 7)}, remote main ${remote.slice(0, 7)}`);
-  log(`revert ${full.slice(0, 7)}: REVERTED as ${head.slice(0, 7)}, mx check: ${check.text.split(" | ").pop()}, pushed`);
+  log(`revert ${full.slice(0, 7)}: REVERTED as ${head.slice(0, 7)}, mx check: ${check.text.split(" | ").pop()}, pushed${reopen}`);
 }
 
 const [a, b] = process.argv.slice(2);
@@ -155,7 +164,7 @@ await takeLock(label);
 try {
   await (a === "--revert" ? revert(b) : mergeTicket(a));
 } catch (e) {
-  log(`${label}: FAILED: ${e.message}`);
+  log(`${label}: FAILED: ${e.message}${reopen}`);
   process.exitCode = 1;
 } finally {
   releaseLock();

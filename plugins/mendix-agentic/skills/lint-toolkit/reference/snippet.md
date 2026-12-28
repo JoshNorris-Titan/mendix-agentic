@@ -4,11 +4,12 @@
 > themselves, unsaved changes are not in it: save first yourself (never ask Josh) with
 > `powershell -NoProfile -File "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/save-app.ps1" -Mpr <checkout .mpr>`.
 >
-> **This is the only read path there is.** The connection can't read a snippet:
+> **Up to 11.16 this is the only read path there is.** The connection can't read a snippet:
 > `ped_find_document` and `ped_read_document` reject `Pages$Snippet`, `ped_check_errors` answers
 > `No API registered for unit type 'Pages$Snippet'` (`studio-pro-authoring/reference/tested-limits.md`),
-> and `pg_read_page` / `pg_patch_page` take a **page** name only. `Pages$Layout` is rejected the
-> same way. There is no live read to fall back to: mxcli is it.
+> and `pg_read_page` / `pg_patch_page` take a **page** name only. Up to 11.15 `Pages$Layout` is rejected the
+> same way (11.16.0 and 11.16.1 read a layout). There is no live read to fall back to there: mxcli is it.
+> From 11.17 a script reads snippets and layouts live (`studio-pro-authoring/reference/studio-pro-11.17.md`).
 
 **Argument:** a qualified snippet name, `<Module>.<Snippet>`. With none, list them.
 

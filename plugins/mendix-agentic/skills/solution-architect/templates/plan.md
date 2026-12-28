@@ -2,11 +2,11 @@
 
 **Status:** plan, awaiting approval · **Updated:** {{DATE}}
 
-## What Josh approved
+## Summary and acceptance criteria
 
 {{APPROVED_SUMMARY}}
 
-**Acceptance criteria** (unchanged from the approved page):
+**Acceptance criteria** (unchanged from the Project Manager's page):
 
 - AC1:
 

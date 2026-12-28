@@ -61,6 +61,7 @@ function Get-SignInRefusal($r, [switch]$Started) { 'SIGN-IN' }
 function Close-AfterSignIn { }
 function Fail($m) { throw "FAILED: $m" }
 function Finish-Combine($how, [switch]$local) { "combined by $how" }
+function G { }
 function Start-Sleep { }
 $p = $null
 $out = @()

@@ -1,0 +1,46 @@
+0 caught   proven kept under one key for every settings file ✖ which app answers a read: a refusal on a port drops what was proven for it, for every ac
+1 caught   settings stat not in key ✖ which app answers a read: a refusal on a port drops what was proven for it, for every ac
+2 caught   proven: running pid not checked ✖ which app answers a read: asked once a minute for one Studio Pro and port, less often wh
+3 caught   proven: lock not compared ✖ which app answers a read: a refusal on a port drops what was proven for it, for every ac
+4 caught   own alive not checked ✖ which app answers a read: its own says nothing, another is refused with where this app a
+5 SURVIVED own on port with other unnamed => proven 
+6 caught   serving.length===1 dropped ✖ which app answers a read: its own says nothing, another is refused with where this app a
+7 SURVIVED mine name check dropped 
+8 SURVIVED spare key check dropped 
+9 SURVIVED spare not deleted when proven 
+10 SURVIVED catch: hook's own failure says nothing 
+11 SURVIVED main: no limit from process start 
+12 SURVIVED main: who not passed 
+13 SURVIVED main: refusal not logged (readEvent) 
+14 NOT APPLIED realpath of project folder dropped
+15 caught   port: no walk up ✖ which app answers a read: a session in a second checkout inside the workspace is compare
+16 caught   settle: held writes not waited ✖ settling: a call that hasn't returned is still out, for up to the connection's limit; th
+17 NOT APPLIED settle: returned ignored
+18 caught   settle: savesWrites ignored ✖ settling: a write sent a moment ago that isn't on disk yet is waited for; with none unde
+19 caught   settle: next window ignored ✖ settling: with several writes under way each is waited for, whichever lands first, count
+20 caught   settle: failed ignored ✖ settling: a write sent a moment ago that isn't on disk yet is waited for; with none unde
+21 caught   pre-write: sent noted for refused too ✖ a write's call is noted as gone out once the checks before it let it go, and as back whe
+22 NOT APPLIED sent.log never trimmed
+23 caught   after-tool: timeLeft unlimited ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+24 SURVIVED after-tool: inTime guard gone 
+25 caught   after-tool: connect not cut ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+26 caught   after-tool: rpc not cut ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+27 caught   after-tool: heldNote not cut ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+28 caught   after-tool: unasked not judged ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+29 caught   refusal keeps proofs ✖ which app answers a read: a refusal on a port drops what was proven for it, for every ac
+30 caught   session's checkout ignored ✖ which app answers a read: a session in a second checkout inside the workspace is compare
+31 caught   lock not read again ✖ which app answers a read: a lock file being written is read again, one that can't be rea
+32 caught   settle: no-return gets no call limit ✖ settling: a call that hasn't returned is still out, for up to the connection's limit; th
+33 caught   settle: cap silent ✖ settling: a call that hasn't returned is still out, for up to the connection's limit; th
+34 SURVIVED refused.log takes reads 
+35 caught   unwatched junction ✖ session start: a Studio Pro connection under another name is named, from each place one 
+36 caught   unwatched: disabledMcpjsonServers ignored ✖ session start: a Studio Pro connection under another name is named, from each place one 
+-- rerun after the test changes (final tests)
+10 caught   catch: hook's own failure says nothing ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+11 caught   main: no limit from process start ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+12 caught   main: who not passed ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+13 caught   main: refusal not logged (readEvent) ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+17 caught   settle: returned ignored ✖ settling: with several writes under way each is waited for, whichever lands first, count
+24 caught   after-tool: inTime guard gone ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+31 caught   lock not read again ✖ which app answers a read: a lock file being written is read again, one that can't be rea
+34 caught   refused.log takes reads ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t

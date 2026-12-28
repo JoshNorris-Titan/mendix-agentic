@@ -1,0 +1,37 @@
+2026-12-27T19:23:14.882Z screen SPB-310 waiting for 7676 SPB-300
+2026-12-27T20:50:31.045Z screen SPB-310 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/gen-live.mjs 11.17.0
+  91s opened in 90 s
+ 107s a port of its own: 2 changed: M Throwaway.mpr, M mprcontents/4e/70/4e70063d-53e1-477a-ab92-6b763330c293.mxunit
+ 107s generated-files look -> exit 2
+STOPPED  the checkout has 2 uncommitted change(s) (Throwaway.mpr, mprcontents/4e/70/4e70063d-53e1-477a-ab92-6b763330c293.mxunit); commit them first, so that what the start writes is told from them
+ 108s committed: 0 changed: 
+ 109s generated-files look -> exit 0
+LOOKED   88 action file(s) noted. Now start the app in a Studio Pro that hasn't started it since it was opened (only its first start writes them), change nothing meanwhile, and run commit once the app answers.
+ 155s run-app start: started: http://localhost:8233/ answered 200 after 39 s
+ 155s after the first start: 50 changed: M javascriptsource/datawidgets/actions/Reset_All_Filters.js, M javascriptsource/datawidgets/actions/Reset_Filter.js, M javascriptsource/datawidgets/actions/Set_Filter.js, M javascriptsource/nanoflowcommons/actions/Base64Decode.js, M javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js, M javascriptsource/nanoflowcommons/actions/Base64Encode.js
+ 160s generated-files commit -> exit 1
+COMMITTED 47 generated file(s) as 7f4475d0, on this machine, not pushed. Nothing else is in it.
+  javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+  javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+  javascriptsource/webactions/actions: TakePicture.js
+LEFT     3 file(s), changed and not committed; what a start dropped goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: the start dropped this from outside the marks: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+  javasource/feedbackmodule/actions/ValidateEmail.java: the start dropped this from outside the marks: import com.mendix.webui.CustomJavaAction;
+  javasource/feedbackmodule/actions/XSS_Sanitizer.java: the start dropped this from outside the marks: import com.mendix.webui.CustomJavaAction;
+ 160s after the commit: 3 changed: M javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js, M javasource/feedbackmodule/actions/ValidateEmail.java, M javasource/feedbackmodule/actions/XSS_Sanitizer.java
+ 160s the commit: Generated action files, as Studio Pro 11.17.0 writes them /  /  javascriptsource/datawidgets/actions/Reset_All_Filters.js                    |  2 +- /  javascriptsource/webactions/actions/TakePicture.js                           |  2 +- /  47 files changed, 552 insertions(+), 347 deletions(-)
+ 169s run-app stop: stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8233/ after 5 s
+ 283s opened again in 107 s
+ 285s generated-files look -> exit 0
+LOOKED   88 action file(s) noted. Now start the app in a Studio Pro that hasn't started it since it was opened (only its first start writes them), change nothing meanwhile, and run commit once the app answers.
+ 377s run-app start: started: http://localhost:8233/ answered 200 after 76 s
+ 377s after a start of a newly opened Studio Pro: 3 changed: M javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js, M javasource/feedbackmodule/actions/ValidateEmail.java, M javasource/feedbackmodule/actions/XSS_Sanitizer.java
+ 379s generated-files commit -> exit 1
+LEFT     3 file(s), changed and not committed; what a start dropped goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: the start dropped this from outside the marks: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+  javasource/feedbackmodule/actions/ValidateEmail.java: the start dropped this from outside the marks: import com.mendix.webui.CustomJavaAction;
+  javasource/feedbackmodule/actions/XSS_Sanitizer.java: the start dropped this from outside the marks: import com.mendix.webui.CustomJavaAction;
+ 389s run-app stop: stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8233/ after 5 s
+ 395s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8233/
+ 406s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+2026-12-27T20:57:17.697Z screen SPB-310 end, exit 0

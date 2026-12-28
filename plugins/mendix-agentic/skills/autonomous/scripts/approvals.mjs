@@ -1,11 +1,12 @@
-// Josh's approval, recorded in the ticket's plan file (<workspace>/work/plans/<ticket>.md) under "## Approvals".
-// Only serve.mjs writes it, when the Approve button on the plan's review page is pressed. The gates read it.
+// The plan's approval, recorded in the ticket's plan file (<workspace>/work/plans/<ticket>.md) under "## Approvals".
+// Only serve.mjs writes it, when the Approve button on the plan's review page is pressed. The gates read it. The page has no
+// sign-in, so the line holds the time and the browser and nobody's name: who pressed it isn't known (SPB-307).
 //   plan    approves the plan file's text, pinned by its hash: editing the plan afterwards voids the approval
 // The plan page carries the hash of what it shows (data-hash); an approval is recorded only when that matches what is
-// there now, so Josh can't approve a version he didn't see.
+// there now, so nobody can approve a version they didn't see.
 // The Developer (the build in the app) needs a valid plan approval. Until 2026-11-13 a run also had a mirror approval between the
 // plan and the build; the mirror was retired then. Only "**plan**" lines are left out of the plan's hash: any
-// other line, an old "**mirror**" one included, is part of what Josh approved, so adding one voids the approval (a plan
+// other line, an old "**mirror**" one included, is part of what was approved, so adding one voids the approval (a plan
 // approved with a mirror line before the change is asked for again; the approval hook only refuses plan lines).
 // The approval hook (the plugin's hooks/require-approval.mjs) refuses any tool call that writes an approval line itself.
 // Model writes (writeGate, at the bottom) also pass in a session Josh drives on his approval of the summary and the design, and in a new app's
