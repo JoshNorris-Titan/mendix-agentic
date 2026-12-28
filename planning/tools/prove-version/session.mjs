@@ -255,9 +255,12 @@ function Get-DialogsShipped($p) {`));
     const answered = [];
     // a version that doesn't save by itself asks about the changes, and a commit that stopped short leaves its question or
     // warning up; they are test changes, put back from git next
-    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning)\)|(is asking: |another window \()[^)\r\n]*Crash Report/.test(r.out); i++) {
+    for (let i = 0; i < 3 && r.status !== 0 && /is asking: Question|another window \((Question|Warning|Error)\)|(is asking: |another window \()[^)\r\n]*Crash Report/.test(r.out); i++) {
       const d = this.ps(path.join(TOOLS, "prove-version", "discard-changes.ps1"), ["-Mpr", mpr], 300);
       if (d.status === 0) return `${r.out}\n${d.out}`;
+      // more than one is up: a commit over an app with errors asks behind a second question, which discard-changes.ps1 leaves
+      // alone. Both are answered No or Cancel (test apps only), or the run would end with its Studio Pro open (SPB-300)
+      if (d.status !== 3 && /windows are open|another window \(Error\)/.test(`${d.out}\n${r.out}`)) { const b = this.ps(path.join(TOOLS, "prove-version", "commit-box.ps1"), ["-Mpr", mpr], 300); this.log(`  closing: ${b.out}`); if (/^\s*answered /m.test(b.out)) { answered.push(b.out.replace(/\s+/g, " ")); r = go(); continue; } }
       if (d.status !== 3) { r.out += `\n${d.out}`; break; }
       const did = d.out.split("\n")[0]; answered.push(did); this.log(`  closing: ${did}`);
       // Studio Pro crashed at some point before this, whoever asked for the close: that is in the result, not only on the screen

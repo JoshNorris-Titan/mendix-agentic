@@ -34,9 +34,9 @@ test("the versions proven first answer as in 3.1.0, the others as their own runs
     // SPB-260: both behind 11.12.6 in saving, 11.13.0 in access rules too
     "11.13.0": ["documents", "documents", false, true, true, "retire", false, true, false],
     "11.14.0": ["documents", "documents", false, true, true, "full", false, true, false],
-    "11.15.0": ["documents", "filters", true, false, true, "full", false, true, false],
-    "11.16.0": ["documents", "filters", true, false, true, "full", false, true, false],
-    "11.16.1": ["documents", "filters", true, false, true, "full", false, true, false],
+    "11.15.0": ["documents", "filters", true, false, true, "full", true, true, false],
+    "11.16.0": ["documents", "filters", true, false, true, "full", true, true, false],
+    "11.16.1": ["documents", "filters", true, false, true, "full", true, true, false],
     "11.17.0": ["script", "script", true, false, true, "script", true, true, true],
     "11.17.1": ["script", "script", true, false, true, "script", true, true, false],
     "11.18.0": ["script", "script", true, false, true, "script", true, true, false],

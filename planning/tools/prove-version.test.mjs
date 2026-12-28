@@ -314,7 +314,7 @@ test("Claude's own commit and push: the guard is asked before each, the hook aft
   const unsent = await route(t, { idle: "vc_push" }); assert.equal(unsent.c.result, "fail"); assert.match(unsent.c.said, /the server doesn't have it/);
   assert.equal((await route(t, { after: { vc_push: "after-vc: NOT pushed: the server's main is x" } })).c.result, "fail");
   // where the table doesn't say yes, nothing is asked or sent, and it is no fail
-  const no = await route(t, { version: "11.16.0" }); assert.equal(fact("11.16.0", "directCommit"), false); assert.equal(no.c.result, "not possible"); assert.deepEqual(no.asked, []);
+  const no = await route(t, { version: "11.14.0" }); assert.equal(fact("11.14.0", "directCommit"), false); assert.equal(no.c.result, "not possible"); assert.deepEqual(no.asked, []);
 });
 test("the words the route check looks for are the suite's own hooks'", () => {
   const src = (f) => fs.readFileSync(path.join(SUITE, f), "utf8");
@@ -399,6 +399,12 @@ test("Studio Pro's Crash Report box is closed unsent before closing, and that is
   assert.equal(s.close(s.second.app), "closed: b (first closed the Crash Report box, unsent)"); assert.deepEqual(asked, ["close-app.ps1", "discard-changes.ps1", "close-app.ps1"]);
   assert.equal(s.warnings.length, 1); assert.match(s.warnings[0], /Crash Report box when throwaway-11\.16\.0-b was closed; closed the Crash Report box, unsent/);
   assert.throws(() => ofB(t, { ps: () => ({ status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Something else); answer it in Studio Pro first" }) }).close(), /Something else/);
+});
+test("two windows left by a commit over an error are answered No, so the run's Studio Pro is closed (SPB-300)", (t) => {
+  const asked = [], two = { status: 1, out: "NOT closed: Studio Pro pid 5 already shows another window (Question); answer it in Studio Pro first" };
+  const with_ = (box) => ofB(t, { log() {}, ps(file) { const f = path.basename(file); asked.push(f); return f === "discard-changes.ps1" ? { status: 1, out: "NOT answered: 2 windows are open" } : f === "commit-box.ps1" ? { status: 0, out: box } : asked.includes("commit-box.ps1") ? { status: 0, out: "closed: b" } : two; } });
+  const s = with_("Question: 'contains errors' [Yes / No]\n  answered No"); assert.match(s.close(s.second.app), /^closed: b \(first Question: .* answered No\)$/); assert.deepEqual(asked, ["close-app.ps1", "discard-changes.ps1", "commit-box.ps1", "close-app.ps1"]);
+  asked.length = 0; const n = with_("Something: 'else' [OK]"); assert.throws(() => n.close(n.second.app), /2 windows are open/);
 });
 test("every write of the result carries the warnings so far, an earlier run's kept", () => {
   const run = {}; assert.deepEqual(withWarnings(run, [], []), {}); assert.deepEqual(withWarnings(run, ["old"], ["a"]).warnings, ["old", "a"]); assert.deepEqual(withWarnings(run, ["old"], ["a", "b"]).warnings, ["old", "a", "b"]);

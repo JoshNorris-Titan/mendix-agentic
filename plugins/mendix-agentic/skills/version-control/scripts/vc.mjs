@@ -12,10 +12,11 @@
 //                           no uncommitted changes). Studio Pro can't show a branch with nothing on the server.
 //
 // Commit and push go through Studio Pro so the commit carries Studio Pro's own metadata note; a commit made from the
-// command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push) and is proven on them (11.17.0,
-// lib/vc-connection.mjs) they go through that, with no window, refusing first while Studio Pro shows its version-control
-// sign-in box (SPB-074); on any other version, and for a commit that must combine
-// with newer work on the server, through Studio Pro's Version Control window (sp-merge.ps1) as before. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
+// command line leaves it out. Where Studio Pro's connection has its own commit and push (vc_commit, vc_push) and is proven on them
+// (studio-pro-versions.mjs directCommit, lib/vc-connection.mjs) they go through that, with no window, refusing first while Studio
+// Pro shows its version-control sign-in box (SPB-074), and over any error in the app, which Studio Pro's window asks about and its
+// connection doesn't (SPB-300, lib/commit-check.mjs); on any other version, for a commit that must combine
+// with newer work on the server, and when it can't be told whether the app has errors, through Studio Pro's Version Control window (sp-merge.ps1) as before. Branch changes are git's own with Studio Pro closed: no commit is made, so nothing
 // lacks a note, and Studio Pro's branch manager is unreliable to drive (found when this was built).
 // When the server has moved on: a commit while the server has newer work, or a pull with new commits on both
 // sides, has Studio Pro combine them, by the rebase or merge the guard's pass carries (rebase unless Josh's message
@@ -40,10 +41,12 @@ import { findSignInBox } from "../../../lib/sign-in-box.mjs";
 import { askServer, fetchProblem, NET, netGit } from "../../../lib/net-git.mjs";
 import { allProven, committedHere, localText, notes, outcomeText, ownCommit } from "../../../lib/commit-outcome.mjs";
 import { checkPrivateConstants } from "../../../lib/private-constants.mjs";
+import { appErrors, named } from "../../../lib/commit-check.mjs";
+import { closeNotSent } from "../../../lib/direct-vc.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
-const SAVE_APP = path.join(path.dirname(SP_MERGE), "save-app.ps1");
+const SAVE_APP = path.join(path.dirname(SP_MERGE), "save-app.ps1"), IGNORE_LINES = path.join(path.dirname(SP_MERGE), "ignore-lines.ps1");
 // Josh's message is spent for this step as soon as the pass is taken, so a second run started while this one
 // is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
 // git call that throws) gives it back; after announce() it stays, unless Studio Pro's step failed having changed
@@ -100,6 +103,17 @@ function studioProOpen() {
     return /studiopro/i.test(out);
   } catch { return false; }
 }
+// SPB-305: Studio Pro's box for a commit whose push didn't go ("... could not be sent to the remote repository") is closed, and
+// named in the step's words; left open it would hold the next step
+const NOT_SENT = /could not be sent to the remote repository/i;
+const notSent = (r) => { if (!r.failed || !(NOT_SENT.test(r.failed) || /didn't finish/.test(r.failed))) return r; const said = closeNotSent(mpr); return said ? { failed: `FAILED: ${said}` } : r; };
+// ... and the ignore lines Studio Pro adds as its Commit window opens go again when no commit was made (ignore-lines.ps1)
+function windowCommit(...args) {
+  const file = path.join(checkout, ".gitignore"), at = tryGit("rev-parse", "HEAD"), read = () => { try { return fs.readFileSync(file); } catch { return null; } }, was = read();
+  const r = notSent(sp("-Step", "commit", ...args)), now = read();
+  if (was && now && now.length > was.length && at && tryGit("rev-parse", "HEAD") === at) try { execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", IGNORE_LINES, "-IgnoreMpr", mpr, "-IgnoreWas", was.toString("base64")], { stdio: "ignore", timeout: 60_000 }); } catch {}
+  return r;
+}
 // one Studio Pro step; { failed } with Studio Pro's message when it doesn't end the expected way. MENDIX_VC_RUN tells
 // sp-merge.ps1 it is being driven by this script (its -Mpr route refuses otherwise).
 const sp = (...args) => {
@@ -129,12 +143,17 @@ async function connCommit(msg, { local = false } = {}) {
   const c = await conn.commit(msg);
   if (!c.ok) return boxFirst(c) ?? { failed: c.timedOut ? `FAILED: Studio Pro's commit over its connection didn't finish (${c.text})` : `FAILED: Studio Pro's commit over its connection: ${c.text}` };
   if (local) return `committed locally through Studio Pro's connection (${c.text})`;
-  const p = await conn.push();
+  const p = await pushOver();
   if (!p.ok) return { failed: boxFirst(p) ? `FAILED: committed, but Studio Pro's push wasn't sent: ${p.text}` : p.timedOut ? `FAILED: committed, but Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: committed, but Studio Pro's push over its connection failed: ${p.text}` };
   return `committed and pushed through Studio Pro's connection (${c.text} ${p.text})`;
 }
+// a push that ran out of time behind Studio Pro's "could not be sent" box did fail: the box is closed and its words are the answer
+async function pushOver() {
+  const p = await conn.push(); if (p.ok || p.signIn || !p.timedOut) return p;
+  const said = closeNotSent(mpr); return said ? { ok: false, text: said } : p;
+}
 async function connPush() {
-  const p = await conn.push();
+  const p = await pushOver();
   return p.ok ? `pushed through Studio Pro's connection (${p.text})` : boxFirst(p) ?? { failed: p.timedOut ? `FAILED: Studio Pro's push over its connection didn't finish (${p.text})` : `FAILED: Studio Pro's push over its connection: ${p.text}` };
 }
 const branchNow = () => git("rev-parse", "--abbrev-ref", "HEAD");
@@ -295,13 +314,21 @@ const forbidden = (msg) => findForbidden(msg, outwardRules(project));
 // SPB-125: a private constant with no value in the active run configuration is an error to Studio Pro (CE7159) that mx
 // check and check-all.mjs don't see, so its commit refuses with "the app has errors". Named here, before anything is
 // done (his ask is given back). A check that can't run is a note, never a refusal.
-// noteOnly: the commit goes over Studio Pro's connection (vc_commit, 11.17), where a refusal over errors is unproven:
-// the gaps are notes and the step goes ahead.
+// noteOnly: the commit goes over Studio Pro's connection (vc_commit), which doesn't refuse over them (SPB-300): the gaps are
+// notes and the step goes ahead.
 function privateConstantsFirst(what, noteOnly) {
   const r = checkPrivateConstants({ mpr, version: project.studioProVersion, noteOnly });
   if (!r.checked) { console.log(`note: couldn't check the private constants (${r.reason}); going on`); return; }
   if (r.refuse) refuse(`${r.lines.join("\n")}\nNothing was ${what}.`);
   for (const l of r.lines.filter((x) => /^\s*note:/.test(x))) console.log(l.trim());
+}
+// SPB-300: before a commit over the connection, which asks nothing about errors. true: none, go ahead that way. An error
+// refuses. Not known: false, and the commit goes through Studio Pro's window, which asks for itself (answered No).
+async function noErrors(what) {
+  const r = await appErrors({ root: workspace, project });
+  if (r.state === "errors") refuse(`the app has ${named(r)}. Nothing was ${what}: put them right (check-all.mjs, mx-check.mjs), then run it again`);
+  if (r.state !== "clean") console.log(`note: whether the app has errors couldn't be told (${r.why}), so the commit goes through Studio Pro's Commit window, which asks for itself`);
+  return r.state === "clean";
 }
 // the server's branch: its id, "" for no such branch, null when it didn't answer (never compare a null)
 const serverNow = () => { const s = askServer(checkout, branchNow()); return s.known ? s.tip : null; };
@@ -337,7 +364,7 @@ if (step === "commit") {
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
   // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
   if (conn && behind === 0 && !files && nothingToCommit(await conn.changes())) refuse("nothing to commit: Studio Pro lists no changed documents or files, and git sees none");
-  const viaConn = !!conn && behind === 0;
+  const viaConn = !!conn && behind === 0 && await noErrors("committed");
   if (!viaConn) needDesktop();
   announce(behind > 0
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
@@ -345,7 +372,7 @@ if (step === "commit") {
   const serverBefore = serverNow();
   const start = commitStart(message, serverBefore), { before, branch: branch0 } = start;
   const changedBefore = trackedChanges(checkout);
-  const r = behind > 0 ? sp("-Step", "commit", "-Message", message, "-Combine", pass.combine) : viaConn ? await connCommit(message) : sp("-Step", "commit", "-Message", message);
+  const r = behind > 0 ? windowCommit("-Message", message, "-Combine", pass.combine) : viaConn ? await connCommit(message) : windowCommit("-Message", message);
   if (r.failed && metSignIn(r.failed)) {
     // SPB-243: what git shows after the box was cancelled, never a bare failure
     const a = await afterSignIn("commit", { head: before, server: serverBefore, changed: changedBefore }, branch0, r.failed, { how: behind > 0 ? pass.combine : "" });
@@ -374,7 +401,7 @@ if (step === "commit") {
   const windowsBefore = windowsOpen();
   if (!viaConn) needDesktop();
   announce(`PUSH ${n} commit(s) on ${branchNow()} to the server through Studio Pro${viaConn ? "'s connection" : ""}`);
-  const r = viaConn ? await connPush() : sp("-Step", "push");
+  const r = viaConn ? await connPush() : notSent(sp("-Step", "push"));
   // nothing reached the server: his ask still stands
   const giveBack = (open = false, failed = "") => { if (untouched({ before: remoteBefore, after: serverAt(), open, failed })) acting = false; };
   if (r.failed && metSignIn(r.failed)) {
@@ -429,6 +456,7 @@ if (step === "commit") {
     await settleMpr(mpr, { maxMs: 60_000 });
     privateConstantsFirst("committed and the pull didn't run", !!conn);
   }
+  const viaConn = changed.length > 0 && !!conn && await noErrors("committed and the pull didn't run");
   const both = mine0 > 0 || changed.length > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
   needDesktop(); // the pull itself always goes through the window, so check before the local commit too
@@ -442,7 +470,7 @@ if (step === "commit") {
   if (changed.length) {
     const start = commitStart(saveMsg, serverBefore), before = start.before;
     const changedBefore = trackedChanges(checkout);
-    const c = conn ? await connCommit(saveMsg, { local: true }) : sp("-Step", "commit", "-Message", saveMsg, "-Local");
+    const c = viaConn ? await connCommit(saveMsg, { local: true }) : windowCommit("-Message", saveMsg, "-Local");
     if (c.failed && metSignIn(c.failed)) {
       // SPB-243: what git shows after the box was cancelled. The pull itself doesn't run either way
       const a = await afterSignIn("commit", { head: before, server: serverBefore, changed: changedBefore }, branch0, c.failed, { local: true });

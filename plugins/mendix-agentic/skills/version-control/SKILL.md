@@ -16,13 +16,14 @@ cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> 
 Run it in the session's own workspace (the folder with `.claude/mendix-project.json`): the hook's pass belongs to
 the workspace the command runs in, and a session in a workspace may run version control only there.
 
-**On Studio Pro 11.17.0, 11.17.1 and 11.18.0, the versions it is proven on (`lib/studio-pro-versions.mjs`), commit and push by calling Studio Pro directly (SPB-153).** Call the
+**On Studio Pro 11.15.0 to 11.18.0, the versions it is proven on (`lib/studio-pro-versions.mjs`), commit and push by calling Studio Pro directly (SPB-153).** Call the
 connection's `execute_handler` with `{ "name": "vc_commit", "payload": { "message": "<KEY>: <what changed>" } }`,
 then `{ "name": "vc_push", "payload": {} }`. A commit doesn't push. Before each call the guard runs `vc.mjs`'s
-checks: the message (no dash first, nothing `outward.forbid` bans), the branch Josh's message names, no agent files
-among the changes, the branch on the server and the server reachable, the server not ahead, something to push, and
-Studio Pro's sign-in box. A failed check is a deny with the reason, and nothing is sent. After each call the suite
-reads git and says whether the commit was made and whether the push reached the server; tell Josh that. When the
+checks (a commit's can take a minute, since the whole app is checked for errors): the message (no dash first, nothing `outward.forbid` bans), the branch Josh's message names, no agent files
+among the changes, the branch on the server and the server reachable, the server not ahead, something to push,
+Studio Pro's sign-in box, and, before a commit, that the app has no errors. A failed check is a deny with the reason, and nothing is sent. After each call the suite
+reads git and says whether the commit was made and whether the push reached the server, also when the call ran out of time, and what
+held it; tell Josh that. When the
 server has newer work, the deny says to use `vc.mjs commit` / `vc.mjs pull`, which combine through Studio Pro.
 Pull, switch and new branch have no direct call: they always go through `vc.mjs`, as does every other version. A hands-off
 run keeps its `commit.mjs`, and a subagent doesn't commit.
@@ -110,7 +111,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   Studio Pro to make a step possible.
 - **`DISCONNECTED`** means the Windows session Studio Pro runs in has no desktop (Remote Desktop was closed or
   dropped), so its menus can't open. Nothing was done. Tell Josh to connect to that machine and stay connected, then
-  run the step again. Never get round it yourself (`tscon`, a saved password, a restart). On 11.17.0, 11.17.1 and 11.18.0 a commit or push
+  run the step again. Never get round it yourself (`tscon`, a saved password, a restart). On 11.15.0 to 11.18.0 a commit or push
   over the connection isn't checked for this; a pull, or either of them when the server is ahead, is.
 - **`BLOCKED-BY-PROMPT`** means a Windows question is open on that machine's screen, so Studio Pro can't be
   driven. The blocked step did nothing; an earlier one (a pull's local commit) may have, and the message says so. If the line gives a command (the question is about Java or Node), run it, then the step
@@ -128,7 +129,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   **"nothing has been ... yet"** means the step had started and Studio Pro may still finish it: never run it again,
   tell Josh; anything it isn't sure of says to read `git log` again: do that and tell Josh before any retry. The sign-in is kept per Studio Pro
   version, so Josh signs in once in each version he uses. If a window couldn't be closed, it says it may be
-  still open: Josh presses Cancel there. On 11.17.0, 11.17.1 and 11.18.0, where the commit and push go through
+  still open: Josh presses Cancel there. On 11.15.0 to 11.18.0, where the commit and push go through
   Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already
   showing is refused with "answer Studio Pro's sign-in box first", sending nothing; tell Josh. A box the
   commit itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: the commit times out,
@@ -137,30 +138,32 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own
-  `vc_commit` the same question shows only as a call that timed out: `node "${CLAUDE_PLUGIN_ROOT}/lib/sign-in-box.mjs" <the .mpr>`
-  then lists a `Question` window. Close it with `skills/autonomous/scripts/run-question.ps1 -Mpr <the .mpr> -Refuse commit`, save the
-  same way, and commit again once `git log` shows no new commit.
+  `vc_commit` the call times out behind the same question; the suite then answers it Cancel itself, says no commit is coming, and
+  gives the save command: run that, then commit again (SPB-305). A question that was open before your call is only named: Josh answers it.
+- **"could not be sent to the remote repository"**: Studio Pro made the commit and its push failed. The suite closes that box and says
+  so. Never commit again: put right what it says, then push.
 - **An app with errors isn't committed through Studio Pro's Commit window** (SPB-050). When the app has errors,
   Studio Pro's Commit (seen on 11.15) asks "The project contains errors. Do you still want to commit?". Where
-  `vc.mjs` uses that window (every version but 11.17.0, 11.17.1 and 11.18.0), it answers **No** (before the window or after its button), nothing
+  `vc.mjs` uses that window (every version before 11.15.0, and on the others a commit that must combine or an app whose errors couldn't be told), it answers **No** (before the window or after its button), nothing
   is committed, and the refusal starts "ERRORS: the app has errors". That holds for a commit and for the
   local commit a pull makes first (the pull then doesn't run). Fix the errors (`check-all.mjs`, `mx check`),
   then run the step again; his ask is given back. If the refusal says the Warning is still open, wasn't
   answered, or the step didn't finish, his ask stays spent: Josh answers it No in Studio Pro and checks
-  `git log`. **On 11.17.0, 11.17.1 and 11.18.0** the commit goes through Studio Pro's connection (`vc_commit`) and no
-  window, and nothing stops it over errors: on 11.18.0 one went through with an error in the app (SPB-300; not tried on
-  the other two). Check the app for errors first. Errors Studio Pro counts that `mx check`
+  `git log`. **On 11.15.0 to 11.18.0** the commit goes through Studio Pro's connection (`vc_commit`) and no
+  window, and Studio Pro commits over errors there without a word (seen on each of them, SPB-300). So the suite checks the whole app
+  itself first, for `vc.mjs` and for your own `vc_commit`: errors refuse, nothing is sent, and the first few are named. When it says the
+  app is still being checked (a minute or two after opening), call again in a minute. When it can't tell, `vc.mjs` uses the Commit
+  window, which asks; your own call is denied and names `vc.mjs`. Errors Studio Pro counts that `mx check`
   doesn't include private constant values with nothing entered (a copy, a new machine): the next point.
 - **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the
   active run configuration whose value this machine doesn't have (none stored, or stored by another machine or
   Windows user, so it can't be read) is error CE7159 to Studio Pro, though `mx check` and `check-all.mjs` show 0.
-  Where Studio Pro's own commit is known to refuse over errors (its Commit window, everywhere but on 11.17.0, 11.17.1 and 11.18.0: `vc.mjs commit`,
+  Where Studio Pro's own commit refuses over errors (its Commit window, on every version before 11.15.0: `vc.mjs commit`,
   the local commit `vc.mjs pull` makes first, a hands-off `commit.mjs --via studio-pro`), the step refuses with
   "PRIVATE CONSTANTS WITHOUT A VALUE", each constant, the configuration and how to fix it, before anything is done,
-  so his ask is given back. **On 11.17.0, 11.17.1 and 11.18.0 the commit goes over Studio Pro's connection (`vc_commit`), and whether that
-  refuses an app with errors is unproven, so there the same lines come as notes and the commit goes ahead** (the
-  guard before `vc_commit`, and the same scripts when they commit over the connection); if Studio Pro then refuses
-  it, the notes say why. Tell Josh: he enters the values in Studio Pro
+  so his ask is given back. **On 11.15.0 to 11.18.0 the commit goes over Studio Pro's connection (`vc_commit`), which goes
+  through over them, and the commit doesn't carry the gap, so there the same lines come as notes and the commit goes ahead** (the
+  guard before `vc_commit`, and the same scripts when they commit over the connection). Tell Josh: he enters the values in Studio Pro
   (App > Settings > Configurations > the configuration > Edit > Constants > the constant > Private); on a proof copy
   `private-value.ps1` sets one (`-Config` for a configuration other than Default). **Studio Pro stores an entered
   value on this machine only when it closes** (seen on 11.17.0), so he then closes Studio Pro normally and it is

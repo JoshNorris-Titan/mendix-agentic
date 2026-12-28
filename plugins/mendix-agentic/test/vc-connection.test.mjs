@@ -40,7 +40,7 @@ function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", 
 
 test("provenVersion: only the versions it was proven on, a build number allowed", () => {
   assert.deepEqual(["11.17.0", "11.17.0.98765", "11.18.0", "11.17.1", "11.17.99", "11.16.1", "11.15.0", "11.12.6", "", null, "x"].map(provenVersion),
-    [true, true, true, true, false, false, false, false, false, false, false]);
+    [true, true, true, true, false, true, true, false, false, false, false]);
 });
 
 test("nothingToCommit: both of Studio Pro's lists empty", () => {
@@ -62,8 +62,8 @@ test("open on 11.17 commits and pushes through the handlers", async () => {
   } finally { sp.close(); }
 });
 
-test("open is null on 11.15 (unproven: its sign-in box holds the commit) and on 11.12", async () => {
-  for (const version of ["11.15.0", "11.12.6"]) {
+test("open is null on a version it isn't proven on, whatever its connection offers", async () => {
+  for (const version of ["11.14.0", "11.12.6"]) {
     const sp = await fakeStudioPro({ version });
     try {
       assert.equal(await open(sp.port), null, version);
@@ -90,9 +90,9 @@ test("a refusal from Studio Pro is not ok, with its own words", async () => {
 test("vc.mjs and commit.mjs use the connection, and keep Studio Pro's window when it is null", () => {
   const vc = fs.readFileSync(path.join(PLUGIN, "skills", "version-control", "scripts", "vc.mjs"), "utf8");
   assert.match(vc, /conn = await openVc\(project\.mcpPort, \{ mpr \}\)/);
-  assert.match(vc, /viaConn \? await connCommit\(message\) : sp\("-Step", "commit"/, "commit falls back to the window");
-  assert.match(vc, /behind > 0 \? sp\("-Step", "commit", "-Message", message, "-Combine"/, "a combine stays in the window");
-  assert.match(vc, /viaConn \? await connPush\(\) : sp\("-Step", "push"\)/);
+  assert.match(vc, /viaConn \? await connCommit\(message\) : windowCommit\("-Message", message\)/, "commit falls back to the window");
+  assert.match(vc, /behind > 0 \? windowCommit\("-Message", message, "-Combine"/, "a combine stays in the window");
+  assert.match(vc, /viaConn \? await connPush\(\) : notSent\(sp\("-Step", "push"\)\)/);
   const cm = fs.readFileSync(path.join(PLUGIN, "skills", "autonomous", "scripts", "commit.mjs"), "utf8");
   assert.match(cm, /const conn = await openVc\(project\.mcpPort, \{ mpr: path\.join\(cfg\.checkout, mpr\) \}\)/);
   assert.match(cm, /sp-commit\.ps1/, "11.12 keeps sp-commit.ps1");

@@ -1,9 +1,10 @@
 // Commit and push through Studio Pro's connection (its vc_commit and vc_push handlers), for vc.mjs and the hands-off
-// commit.mjs. On Studio Pro 11.17 these commit and push with no window: the commit carries Studio Pro's own
-// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09; 11.17.1: SPB-261; 11.18.0: SPB-258). Everywhere else
+// commit.mjs. These commit and push with no window: the commit carries Studio Pro's own
+// mx_metadata note, like its Commit window's (SPB-069, proven on the 11.17 throwaway copy 2026-12-09; 11.17.1: SPB-261; 11.18.0: SPB-258; 11.15.0 to
+// 11.16.1: SPB-300). They go through over errors in the app without asking, so the callers look first (commit-check.mjs; commit.mjs by
+// its own mx check). Everywhere else
 // this is null and the callers keep Studio Pro's window (sp-merge.ps1 / sp-commit.ps1): up to 11.14 the connection has no
-// handlers, and on 11.15.0 both tries, on one day, waited behind a Sign In box past the connection's 30 s limit; the commit landed
-// once the box was cancelled (SPB-069; prove-version.mjs's sharing/direct tries it again on each run). Which versions: studio-pro-versions.mjs.
+// handlers. Which versions: studio-pro-versions.mjs.
 //
 // Only these calls go through here: vc_commit, vc_push, and reading /version-control/*.json. Claude's own direct
 // vc_commit / vc_push (SPB-153) are checked by hooks/guard-handlers.mjs with lib/direct-vc.mjs instead.
@@ -29,7 +30,8 @@ const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
 export const provenVersion = (version) => fact(version, "directCommit") === true;
 
 const RUN_QUESTION = fileURLToPath(new URL("../skills/autonomous/scripts/run-question.ps1", import.meta.url));
-const cancelQuestion = (mpr, step) => (spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: 180000, windowsHide: true }).stdout ?? "").trim();
+// also lib/direct-vc.mjs's, after Claude's own call (SPB-305)
+export const cancelQuestion = (mpr, step) => (spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: 180000, windowsHide: true }).stdout ?? "").trim();
 
 export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, unsaved = cancelQuestion, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;

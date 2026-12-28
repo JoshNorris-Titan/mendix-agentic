@@ -312,6 +312,32 @@ test("git's words for a missing or refused sign-in, and for no connection, are t
   why(["remote: Repository not found.", "fatal: 'x' does not appear to be a git repository", "", undefined], null);
 });
 
+// SPB-305
+test("vc.mjs: the ignore lines Studio Pro adds as its Commit window opens go when no commit was made; the not-sent box is closed and named", { skip }, async (t) => {
+  const OLD = "/deployment/\n*.mpr.lock\n*.mpr.bak\n", ig = (r) => fs.readFileSync(path.join(r.co, ".gitignore"), "utf8"), had = (g, co) => { w(co, ".gitignore", OLD); g("add", ".gitignore"); g("commit", "-qm", "ig"); g("push", "-q"); };
+  const add = (lines) => `[IO.File]::AppendAllText((Join-Path (Get-Location) '.gitignore'), "${lines}"); `, no = FAILS("ERRORS: the app has errors, so nothing was committed");
+  const r = await vcRun(t, add("/.svn/`r`n/App.mpr.lock`r`n") + no, { level: true, setup: had }); assert.equal(r.status, 1); assert.equal(r.head, r.before); assert.equal(ig(r), OLD, r.out);
+  const mine = await vcRun(t, add("/mine/`n") + no, { level: true, setup: had }); assert.equal(ig(mine), `${OLD}/mine/\n`, "a line that isn't Studio Pro's stays");
+  const box = "Studio Pro asked before committing: 'Your local changes have been committed successfully, but they could not be sent to the remote repository.'; it was NOT answered and is still open in Studio Pro";
+  const n = await vcRun(t, "git commit -qam $Message; " + FAILS(box.replace(/'/g, "''")), { level: true, setup: (g, co, root) => w(path.join(root, "plugin/skills/autonomous/scripts"), "sp-commit.ps1", "param($Mpr, [switch]$Unsent)\nif ($Unsent -and $Mpr -like '*App.mpr') { 'Studio Pro made the commit, but its push didn''t go (it said: could not be sent)' }\n") });
+  assert.equal(n.status, 1); assert.match(n.stderr, /made the commit, but its push didn't go/); assert.doesNotMatch(n.stderr, /still open/i); assert.ok(n.stderr.includes(`Your changes ARE committed locally (${n.head}) but not pushed`), n.stderr);
+});
+
+// SPB-300
+test("vc.mjs over the connection: an app with errors is refused before anything is sent; not known goes through the window, which asks", { skip }, async (t) => {
+  const go = async (answer, body) => {
+    const sent = [], srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end(); const n = m.params?.name; if (n === "execute_handler") sent.push(m.params.arguments.name);
+      const text = n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer;
+      r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
+    await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
+    const r = await vcRun(t, body, { level: true, setup: (g, co) => { const f = path.join(co, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
+    return { ...r, sent };
+  };
+  const bad = await go('(problems (M.A Microflows$Microflow (error "Undefined variable" (End))) :check 4 :page (1 1 1))', "throw 'the window was used'");
+  assert.equal(bad.status, 1); assert.match(bad.stderr, /REFUSED: the app has 1 error: Undefined variable\. Nothing was committed/); assert.equal(bad.head, bad.before); assert.deepEqual(bad.sent, []);
+  const odd = await go("(what?)", "git commit -qam $Message; git push -q; 'committed and pushed'"); assert.equal(odd.status, 0, odd.out); assert.match(odd.stdout, /couldn't be told .*Commit window, which asks for itself/); assert.deepEqual(odd.sent, []);
+});
+
 test("our fetch starts no clean-up; one stopped after its work was done counts as done", { skip }, async (t) => {
   const { fetchProblem } = await import("../lib/net-git.mjs"), r = await vcRun(t, OKC, { step: "branch T-9", closed: true, level: true, clean: true }), other = path.join(r.co, "..", "other");
   r.git("clone", "-q", r.git("config", "remote.origin.url"), other); r.git("-C", other, "commit", "-q", "--allow-empty", "-m", "x"); r.git("-C", other, "push", "-q", "origin", "main");

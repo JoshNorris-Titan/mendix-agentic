@@ -3,18 +3,19 @@
 // a Mendix checkout and a bare "server" under the OS temp folder.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { checkBefore, checkAfter, directRoute } from "../lib/direct-vc.mjs";
+import { checkBefore, checkAfter, directRoute, errorsBefore } from "../lib/direct-vc.mjs";
 import { readSettings } from "../lib/settings.mjs";
+import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const git = (cwd, ...a) => execFileSync("git", ["-C", cwd, ...a], { encoding: "utf8" }).trim();
-const absent = () => ({ state: "absent", detail: "no box" });
+const absent = () => ({ state: "absent", detail: "no box", windows: [] });
 const present = () => ({ state: "present", detail: "box" });
 
 function setup(settings = {}) {
@@ -41,16 +42,25 @@ function setup(settings = {}) {
     fs.writeFileSync(path.join(o, `f${crypto.randomUUID()}.txt`), "x");
     git(o, "add", "-A"); git(o, "commit", "-q", "-m", "theirs"); git(o, "push", "-q");
   };
-  return { ws, app, server, project, other, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  // a Studio Pro that answers the whole-app error list with `text`, its clean answers already known to count
+  const studio = async (text) => {
+    const answer = path.join(ws, "answer.txt"), state = path.join(ws, ".claude", "state"), file = path.join(ws, ".claude", "mendix-project.json"); fs.writeFileSync(answer, text);
+    const c = spawn(process.execPath, [path.join(HOOKS, "..", "test", "fixtures", "fake-errors-server.mjs"), answer], { stdio: ["ignore", "pipe", "inherit"] }); kids.push(c);
+    const port = await new Promise((ok) => c.stdout.once("data", (d) => ok(Number(String(d)))));
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), mcpPort: port }));
+    fs.mkdirSync(state, { recursive: true }); fs.writeFileSync(path.join(state, "last-check.json"), JSON.stringify({ unknown: { steady: true, seenAt: Date.now() } }));
+    return (t) => fs.writeFileSync(answer, t);
+  }, kids = [];
+  return { ws, app, server, project, other, studio, env: { CLAUDE_PROJECT_DIR: ws }, done: () => { for (const k of kids) k.kill(); fs.rmSync(ws, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } };
 }
 
-test("directRoute: only a version it is proven on (11.17.0, 11.17.1, 11.18.0)", () => {
+test("directRoute: only a version it is proven on (11.15.0 to 11.18.0)", () => {
   assert.equal(directRoute({ studioProVersion: "11.17.0" }), true);
   assert.equal(directRoute({ studioProVersion: "11.18.0" }), true);
   assert.equal(directRoute({ studioProVersion: "11.17.1" }), true);   // SPB-261
   assert.equal(directRoute({ studioProVersion: "11.17.99" }), false);
-  assert.equal(directRoute({ studioProVersion: "11.16.1" }), false);
-  assert.equal(directRoute({ studioProVersion: "11.15.0" }), false);
+  for (const v of ["11.15.0", "11.16.0", "11.16.1"]) assert.equal(directRoute({ studioProVersion: v }), true, v);   // SPB-300
+  assert.equal(directRoute({ studioProVersion: "11.14.0" }), false);
   assert.equal(directRoute({ studioProVersion: "11.12.6" }), false);
   assert.equal(directRoute({}), false);
   assert.equal(directRoute(null), false);
@@ -173,9 +183,11 @@ function run(hook, event, env = {}) {
 }
 const call = (name, payload = {}, extra = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_use_id: "tu1", tool_input: { name, payload }, ...extra });
 
-test("guard-handlers: 11.17 allows a commit that passes, with what to do next; refusals are denies", () => {
+const CLEAN = "No problems found";
+test("guard-handlers: 11.17 allows a commit that passes, with what to do next; refusals are denies", async () => {
   const w = setup();
   try {
+    await w.studio(CLEAN);
     fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed");
     const ok = run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env);
     assert.equal(ok.permissionDecision, undefined);
@@ -193,13 +205,13 @@ test("guard-handlers: 11.17 allows a commit that passes, with what to do next; r
   } finally { w.done(); }
 });
 
-test("guard-handlers: 11.15, 11.12 and no version stay on vc.mjs", () => {
-  for (const v of ["11.15.0", "11.12.6", undefined]) {
+test("guard-handlers: 11.14, 11.12 and no version stay on vc.mjs", () => {
+  for (const v of ["11.14.0", "11.12.6", undefined]) {
     const w = setup({ studioProVersion: v });
     try {
       const r = run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env);
       assert.equal(r.permissionDecision, "deny", String(v));
-      assert.match(r.permissionDecisionReason, /only on a Studio Pro it is proven on \(11\.17\.0, 11\.17\.1 and 11\.18\.0\).*vc\.mjs/);
+      assert.match(r.permissionDecisionReason, /only on a Studio Pro it is proven on \(11\.15\.0, 11\.16\.0, 11\.16\.1, 11\.17\.0, 11\.17\.1 and 11\.18\.0\).*vc\.mjs/);
     } finally { w.done(); }
   }
 });
@@ -216,9 +228,10 @@ test("guard-handlers reads Josh's latest message for a branch he names", () => {
   } finally { w.done(); }
 });
 
-test("after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone", () => {
+test("after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone", async () => {
   const w = setup();
   try {
+    await w.studio(CLEAN);
     fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed");
     run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env);
     git(w.app, "commit", "-q", "-am", "TT-1: x");
@@ -229,7 +242,7 @@ test("after-vc: reports from git, matched to the guard's note; other handlers an
     assert.match(run("after-vc.mjs", fail, w.env).additionalContext, /push didn't answer in time.*may still land/);
     assert.equal(run("after-vc.mjs", { ...call("mendix_app", { action: "status" }), hook_event_name: "PostToolUse" }, w.env), null);
   } finally { w.done(); }
-  const old = setup({ studioProVersion: "11.15.0" });
+  const old = setup({ studioProVersion: "11.14.0" });
   try {
     assert.equal(run("after-vc.mjs", { ...call("vc_commit"), hook_event_name: "PostToolUse", tool_response: "x" }, old.env), null);
   } finally { old.done(); }
@@ -252,6 +265,7 @@ test("review fixes: a branch tracking a differently named server branch; own han
     assert.match(checkAfter({ handler: "vc_push", project: w.project(), answer: "Push succeeded." }).text, /pushed: the server's ticket\/ABC-1 is at/);
     // a commit and a push noted in one turn keep their own notes
     assert.equal(run("guard-handlers.mjs", call("constructor"), w.env), null);
+    await w.studio(CLEAN);
     // an unpushed commit (so the push has something to push) and an uncommitted change
     fs.writeFileSync(path.join(w.app, "waiting.txt"), "w"); git(w.app, "add", "-A"); git(w.app, "commit", "-q", "-m", "waiting");
     fs.writeFileSync(path.join(w.app, "more.txt"), "y");
@@ -263,5 +277,63 @@ test("review fixes: a branch tracking a differently named server branch; own han
     const post = { ...call("vc_commit", { message: "TT-1: y" }), hook_event_name: "PostToolUse", tool_response: [{ type: "text", text: "Committed successfully." }] };
     assert.match(run("after-vc.mjs", post, w.env).additionalContext, /committed [0-9a-f]{10} on fix/);
     assert.ok(fs.existsSync(path.join(st, "direct-vc-vc_push.json")));
+  } finally { w.done(); }
+});
+
+// SPB-300: Studio Pro's commit over the connection doesn't ask about errors, so the guard does
+test("guard-handlers: an app with errors isn't committed; a private constant without a value isn't one; not known is no", async () => {
+  const w = setup();
+  try {
+    fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed");
+    const ask = () => run("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" }), w.env), note = path.join(w.ws, ".claude", "state", "direct-vc-vc_commit.json");
+    const say = await w.studio('(problems (Core.ACT_Save Microflows$Microflow (error "Undefined variable \'$X\'." (End event))) :check 7 :page (1 1 1))');
+    const no = ask(); assert.equal(no.permissionDecision, "deny"); assert.match(no.permissionDecisionReason, /the app has 1 error: Undefined variable '\$X'\..*Nothing was sent to Studio Pro/); assert.equal(fs.existsSync(note), false);
+    say('(problems (nil Settings$ProjectSettings (error "The active configuration contains private constant values that require a value to be entered" (Settings))) :check 8 :page (1 1 1))');
+    assert.equal(ask().permissionDecision, undefined);
+    say("(something else)"); const odd = ask(); assert.equal(odd.permissionDecision, "deny"); assert.match(odd.permissionDecisionReason, /couldn't be told.*vc\.mjs commit.*Commit window, which asks for itself/);
+  } finally { w.done(); }
+});
+
+test("errorsBefore: a check still running after the hook's time is no yet, and goes on", async () => {
+  const w = setup();
+  try {
+    await w.studio("HANG"); const t0 = Date.now();
+    assert.match(await errorsBefore({ root: w.ws, project: w.project(), ms: 1500 }), /still being checked for errors.*call vc_commit again in a minute/); assert.ok(Date.now() - t0 < 10000);
+    assert.equal(await errorsBefore({ root: w.ws, project: w.project(), ask: async () => ({ state: "clean" }) }), null);
+  } finally { w.done(); }
+});
+
+// SPB-305: after a step that ran out of time
+test("after a commit that ran out of time: whether it exists and is on the server, a late one too", () => {
+  const w = setup();
+  try {
+    const project = w.project(), before = git(w.app, "rev-parse", "HEAD"), p = { handler: "vc_commit", project, answer: "Request did not receive a response within the configured timeout", before, was: [], signIn: absent, lateMs: 1000 };
+    assert.match(checkAfter(p).text, /Right now there is NO new commit: main is still at [0-9a-f]{10}.*may still land\. Never commit again/);
+    // it lands while git is watched
+    const late = spawn("git", ["-C", w.app, "-c", "alias.late=!sleep 2 && git commit -q --allow-empty -m late", "late"], { stdio: "ignore" });
+    const l = checkAfter({ ...p, lateMs: 20000 }); assert.match(l.text, /it landed: [0-9a-f]{10} on main; .*NOT on the server yet: push it now \(vc_push\)\. Never commit it again/); assert.equal(l.ok, false); late.kill();
+    git(w.app, "push", "-q"); const there = checkAfter(p); assert.equal(there.ok, true); assert.match(there.text, /it landed.*The server has it too: nothing is left to do/);
+    git(w.app, "remote", "set-url", "origin", path.join(w.ws, "gone.git")); assert.match(checkAfter(p).text, /it landed.*Whether the server has it couldn't be told/);
+  } finally { w.done(); }
+});
+
+test("what holds a step that ran out of time is named: the unsaved question and the not-sent box are closed, a sign-in and an older question are Josh's", () => {
+  const w = setup();
+  try {
+    const project = w.project(), before = git(w.app, "rev-parse", "HEAD"), looks = (...windows) => () => ({ state: "absent", detail: "", windows }), asked = [];
+    const c = { handler: "vc_commit", project, answer: "Request timed out", failed: true, before, was: [], lateMs: 500, question: (m, step) => { asked.push(step); return "UNSAVED: Studio Pro has unsaved changes in Microflow 'M.A' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead"; }, notSent: () => "" };
+    const q = checkAfter({ ...c, signIn: looks("Question") }).text; assert.match(q, /no commit was made .* none is coming: Studio Pro has unsaved changes in Microflow 'M\.A'.*answered Cancel.*save-app\.ps1 .*-ForCommit/); assert.doesNotMatch(q, /Never commit again/); assert.deepEqual(asked, ["commit"]);
+    // one still open, one that was there before the step (never answered), the sign-in box, any other box
+    assert.match(checkAfter({ ...c, signIn: looks("Question"), question: () => "UNSAVED: Studio Pro has unsaved changes. Its Question window is still open in Studio Pro: press Cancel there" }).text, /press Cancel there.*may still land once that is answered.*Never commit again/);
+    assert.match(checkAfter({ ...c, was: ["Question"], signIn: looks("Question") }).text, /has a question open.*Josh answers it.*Never commit again/); assert.deepEqual(asked, ["commit"]);
+    assert.match(checkAfter({ ...c, signIn: present }).text, /Sign In box, which holds it until Josh answers it/);
+    assert.match(checkAfter({ ...c, signIn: looks("Error") }).text, /a box open \(Error\)/);
+    fs.writeFileSync(path.join(w.app, "mine.txt"), "x"); git(w.app, "add", "-A"); git(w.app, "commit", "-q", "-m", "TT-1: x");
+    const push = checkAfter({ ...c, handler: "vc_push", signIn: looks("Error"), notSent: () => "Studio Pro made the commit, but its push didn't go (it said: The changes could not be sent to the remote repository.)" });
+    assert.equal(push.ok, false); assert.match(push.text, /^NOT pushed: .*could not be sent.*never commit it again\. Push again \(vc_push\)/);
+    // there all the same, with the box up (seen on 11.17.0): pushed, and the box closed and named
+    git(w.app, "push", "-q", "origin", "HEAD"); let closed = 0;
+    const there = checkAfter({ ...c, handler: "vc_push", signIn: looks("Error"), notSent: () => { closed++; return "Studio Pro made the commit, but its push didn't go (it said: x)"; } });
+    assert.equal(there.ok, true); assert.equal(closed, 1); assert.match(there.text, /^pushed: .*took it for not sent and showed a box, which is closed now/);
   } finally { w.done(); }
 });

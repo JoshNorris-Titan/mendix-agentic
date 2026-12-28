@@ -91,7 +91,7 @@ and notes for the ticket.
   reviewed"): have a fresh reviewer check the files it names, then record the result again. (Studio Pro adds
   ignore lines to `.gitignore` as its Commit window opens. They are cut off again when the file ignored `*.mpr.lock` and
   `*.mpr.bak` before and nothing else was added; when it is named all the same, they can be Studio Pro's own. A commit through
-  Studio Pro's window adds them again and takes them along: name them in the summary.) It is also red when a window it opened is
+  Studio Pro's window adds them again and takes them along: name them in the summary. When that commit is refused, they go again.) It is also red when a window it opened is
   still open: close it with Cancel, never Commit, and run the same command again. When the save couldn't be made, the result is
   green with a note: carry on, and if `commit.mjs` then says the review passed on other files, record the review and QA again.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,
@@ -190,12 +190,12 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 - **Committing through Studio Pro.** When `autonomous.commitVia` is `studio-pro` (a project whose
   command-line commits break its deploys), `commit.mjs` presses Studio Pro's own Commit and Push,
   so Studio Pro must be open: after `gate-result.mjs qa-tester`, open it again
-  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. Where it goes through Studio Pro's Commit window (every version but 11.17.0, 11.17.1 and 11.18.0), if Studio Pro
+  (`powershell -File <scripts>/open-app.ps1`), then `commit.mjs`. Where it goes through Studio Pro's Commit window (every version before 11.15.0), if Studio Pro
   asks "The project contains errors. Do you still want to commit?", the commit answers No and refuses
-  ("ERRORS: the app has errors"; SPB-050): fix them and commit again. (The commit over the connection, 11.17.0, 11.17.1 and 11.18.0, is
-  unchecked for this.) If Studio Pro asks to sign in
+  ("ERRORS: the app has errors"; SPB-050): fix them and commit again. (The commit over the connection, 11.15.0 to 11.18.0, asks
+  nothing: there `commit.mjs`'s own `mx check` just before it is what stops an app with errors.) If Studio Pro asks to sign in
   to the version control server, the commit refuses and says so: park, since only Josh can sign
-  in. On 11.17.0, 11.17.1 and 11.18.0 a box that is already showing is caught before anything is sent ("answer Studio
+  in. On 11.15.0 to 11.18.0 a box that is already showing is caught before anything is sent ("answer Studio
   Pro's sign-in box first"); a box the commit itself raises (the first commit or fetch for this
   Windows user) can't be seen beforehand, so the commit times out and the refusal then names the
   box: it may still land once answered, so never commit again. There any push that fails after
