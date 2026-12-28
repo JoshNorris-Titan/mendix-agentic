@@ -95,19 +95,19 @@ const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 const loaded = new WeakMap(); // a ledger as it was read, and the late files that went into it
 export function loadLedger(dir) {
   const late = lateWrites(dir), ledger = readLedger(path.join(dir, ".claude", "state", "ledger.json"));
-  if (!ledger.unread) for (const { write } of late) if (write) addWrites(ledger, write, true); else ledger.pending[docKey(WHOLE_APP)] ??= wholeApp(Date.now());
+  if (!ledger.unread) for (const { write, file } of late) if (write) addWrites(ledger, write, true); else ledger.pending[docKey(WHOLE_APP)] ??= wholeApp(timeOf(file));
   loaded.set(ledger, { was: structuredClone(ledger), late: late.filter((l) => !l.held).map((l) => l.file) });
   return ledger;
 }
 const wholeApp = (at) => ({ name: WHOLE_APP, type: "", firstAt: at, lastAt: at, agentId: null, toolUseIds: [] });
+// since when a damaged file counts: its own time, the same at each read, so one clean check can clear it
+const timeOf = (file) => { try { return Math.round(fs.statSync(file).mtimeMs); } catch { return Date.now(); } };
 function readLedger(file) {
   const empty = structuredClone(EMPTY_LEDGER); let text;
   try { text = readShared(file); } catch (e) { return e.code === "ENOENT" ? empty : { ...empty, unread: true }; }
   const plain = (o) => o && typeof o === "object" && !Array.isArray(o);
   try { const read = JSON.parse(text), l = { ...empty, ...read }; if (plain(read) && plain(l.pending) && plain(l.parked) && Array.isArray(l.writes)) return l; } catch {}
-  // since when: the file's own time, the same at each read, so a clean check can clear it
-  let at = Date.now(); try { at = Math.round(fs.statSync(file).mtimeMs); } catch {}
-  return { ...empty, damaged: true, pending: { [docKey(WHOLE_APP)]: wholeApp(at) } };
+  return { ...empty, damaged: true, pending: { [docKey(WHOLE_APP)]: wholeApp(timeOf(file)) } };
 }
 
 // ---- writes the ledger couldn't take ----
@@ -274,6 +274,9 @@ export function saveLedger(dir, ledger) {
     return true;
   } catch (e) { process.stderr.write(`ledger not saved (${e.message})\n`); ledger.unread = true; return false; }
 }
+// Which set of documents each one that stopped was last held up for: { "main" or the subagent's id: its names }. One for all of them
+// (a text, up to 3.4.x) made two subagents that owe the same document forget each other's, and neither could stop. null: none.
+export const blocksOf = (ledger) => (ledger.lastBlock && typeof ledger.lastBlock === "object" ? { ...ledger.lastBlock } : {});
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function mergeLedger(on, was, mine) {
   for (const b of ["pending", "parked"]) {
@@ -286,7 +289,12 @@ function mergeLedger(on, was, mine) {
       else if (to[k]) there[k] = to[k];
     }
   }
-  for (const k of ["lastBlock", "lastParkedNotice"]) if (!same(was[k], mine[k])) on[k] = mine[k];
+  if (!same(was.lastParkedNotice, mine.lastParkedNotice)) on.lastParkedNotice = mine.lastParkedNotice;
+  if (!same(was.lastBlock, mine.lastBlock)) {
+    // two that stop at once each keep their own
+    const [a, b, c] = [was, mine, on].map((l) => blocksOf(l)); for (const k of Object.keys(b)) if (a[k] !== b[k]) c[k] = b[k];
+    on.lastBlock = mine.lastBlock ? c : null;
+  }
   // the write log: a hook takes its own call's writes out, or marks them failed
   const id = (w) => `${w.at}|${w.name}|${w.toolUseId}`, had = new Set(was.writes.map(id)), kept = new Map(mine.writes.map((w) => [id(w), w]));
   on.writes = on.writes.filter((w) => !had.has(id(w)) || kept.has(id(w)));
@@ -435,6 +443,13 @@ export const writesSaveThemselves = (version) => fact(version, "savesWrites");
 // [{documentType, documentName}]` required; no whole-module or whole-app check). null on a version it wasn't proven on,
 // or none set: read the tool's own input schema then.
 export const errorCheckShape = (version) => fact(version, "errorCheck");
+
+// What to do where a check of the whole app is owed and the error check takes only documents by name (11.12.x), or null where it
+// can check the whole app. mx check does cover the app, from disk; no clean answer over the connection clears this entry.
+export function wholeAppHow(version) {
+  if (errorCheckShape(version) !== "documents") return null;
+  return `the error check on ${version} takes documents by name and has no check of the whole app. Check each document you changed by name, save, then run node "${path.join(SCRIPTS, "mx-check.mjs")}", which checks the whole saved app`;
+}
 
 // The ped_check_errors call(s) that check these written documents, in each shape. A module (ped_create_module) is
 // checked through its domain model, whose name is the module's: the check clears both.

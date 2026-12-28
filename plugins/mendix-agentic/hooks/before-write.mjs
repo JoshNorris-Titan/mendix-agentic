@@ -13,7 +13,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, projectLevelWrites, recordLogOnly, isMain, isModelWrite, handlerWrites, MCP_PREFIX } from "./lib.mjs";
+import { readEvent, projectDir, loadProject, stateDir, documentsWritten, recordWrites, projectLevelWrites, recordLogOnly, isMain, isModelWrite, handlerWrites, wholeAppHow, MCP_PREFIX } from "./lib.mjs";
 
 export function recordWrite(event) {
   const toolName = String(event.tool_name || "");
@@ -30,7 +30,8 @@ export function recordWrite(event) {
     recordLogOnly(dir, event, projectLevelWrites(toolName, event.tool_input), now);
   } catch (e) {
     process.stderr.write(`before-write: ledger not updated (${e.message})\n`);
-    note = `This write couldn't be put in the list of what still owes an error check (.claude/state/ledger.json: ${e.message}), so nothing will ask for its check. The whole app owes one: run the error check over all of it before you finish, and fix what it reports.`;
+    const how = wholeAppHow(project?.studioProVersion);
+    note = `This write couldn't be put in the list of what still owes an error check (.claude/state/ledger.json: ${e.message}), so nothing will ask for its check. The whole app owes one: ${how ? `${how}. Do that` : "run the error check over all of it"} before you finish, and fix what it reports.`;
   }
 
   if (!project) return note;
