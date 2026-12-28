@@ -68,7 +68,9 @@ and notes for the ticket.
   Files that a start in a session Josh drove had rewritten don't stop a new ticket or a merge: `start.mjs` and `merge.mjs` put them back
   (or, with Studio Pro open, `start.mjs` leaves them and the ticket's commit leaves them out; on MPR v1, where no commit can, it asks you to close
   Studio Pro first) and name them. That is only for files with nothing staged, in which nothing changed but what Studio Pro is known to
-  change by itself. Any other change still stops both.
+  change by itself. Any other change still stops both. The copies such sessions leave (`session-starts/` and
+  `session-set-aside/` in `.claude/state/autonomous/`) are removed 90 days after they were last kept, never one a ticket in
+  progress may need or one of a file with an uncommitted change.
 - **The plan file is frozen once Phase A ends.** The approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
