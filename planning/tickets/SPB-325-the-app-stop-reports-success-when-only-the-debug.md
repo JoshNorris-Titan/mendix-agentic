@@ -16,7 +16,7 @@ requested_by:
 
 ## Context
 
-Seen once on 11.12.9 during SPB-307: a debugger error box made run-app's stop report a failure though the app had stopped, and `close-app.ps1` couldn't close Studio Pro until the box was gone.
+Seen once on 11.12.9 during SPB-307: a debugger error box made run-app's stop report a failure though the app had stopped, and `close-app.ps1` couldn't close Studio Pro until the box was gone. Seen again on 11.17.0 on 2026-12-28 (SPB-310's live run, "An error occurred while communicating with the debugger"): the app had already stopped, and the box blocked the close.
 
 ## Acceptance criteria
 

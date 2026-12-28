@@ -119,3 +119,9 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 ## Follow-up tickets filed (2026-12-27, late)
 
 SPB-316 to SPB-328, from the "Tickets to file" lines above (316 starter Java actions, 317 page guard and `ped_update_document`: these two close 308 #2). Still to file at the end, if not fixed by then: the test ones (screen-demo-live lock and "TOO LONG", combine-short "a server that isn't reached", the line-up test, shared-file lost entries). `commit.mjs` comments are in the SPB-300 fix round.
+
+## SPB-310 / 311: fix round 1 done (3687f45d merge of main, 96ffb9dd, c970cc43, 345c69e2); second fresh review running
+
+- All 13 handled; the line-up test has its old limit back and is said to be unreliable on a busy machine. Live 11.17.0: 50 rewritten, 49 committed, 1 left (lost its default unit); then Studio Pro's debugger error box ended the run (SPB-325, second time).
+- Final fragment: *Must do:* nothing. *Added:* the check before a Studio Pro upgrade warns when the path of the app's folder or its `.mpr` is too long for the new version. After an upgrade, Claude offers to commit the action files Studio Pro wrote anew, in a commit of their own: only files in which nothing changed but what Studio Pro is known to change; any that lost code or a comment, have something staged, or may hold somebody's edit are left and named. Session start says when only the starter is behind. *Fixed:* the client-certificate warning is gone from 11.17 and 11.18, where Mendix withdrew it, and shows for 11.12.5 and 11.15.0. A small state file several hooks write at once is waited for up to 2 s, not half a second, within the hooks' time limit; files left by a stopped write are cleaned up. screen-demo's OLD LIBRARY note sees version folders with a suffix.
+- Tickets to file: ledger entries lost with several writers (43 of 160 kept); the line-up test's own measure.

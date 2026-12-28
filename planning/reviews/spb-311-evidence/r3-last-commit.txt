@@ -1,0 +1,53 @@
+✔ which Studio Pro: the lock's process and time; unknown with no lock or a dead process; another port than the project's is its own (15.4823ms)
+✔ what is known is kept by Studio Pro, the last five; unknown ones for ten minutes; a time in the future is none; a damaged file is nothing (80.8256ms)
+✔ the checker's number comes only from a list of problems: an error, a refusal or a clean answer gives none (0.815ms)
+✔ mx check's errors by document: exact name and type, a module's own, everything in it, the whole app; one without a known place can't be told (1.6839ms)
+✔ check-all 11.15.0: while Studio Pro has only just opened, mx check decides; once its number has moved on by two, Studio Pro does (32407.0406ms)
+✔ check-all 11.15.0: an app with no problem at all, and a number that can't be read, still come to an end; no mx is said (11282.5028ms)
+✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (4880.2597ms)
+✔ after-tool 11.15.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (28462.107ms)
+✔ check-all 11.17.0: while Studio Pro has only just opened, mx check decides; once its number has moved on by two, Studio Pro does (37257.365ms)
+✔ check-all 11.17.0: an app with no problem at all, and a number that can't be read, still come to an end; no mx is said (12327.6061ms)
+✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (4324.8815ms)
+✔ after-tool 11.17.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (26850.9003ms)
+✔ 11.12.6, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (37848.9789ms)
+✔ 11.15.0, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (37910.7844ms)
+✔ a document with an error in the last mx check is compared again, though another one's agreed (11416.4213ms)
+✔ what an mx check is worth: not after a unit file was deleted or the .mpr moved, not with a failing exit and no errors, not when an error has no place; more than five errors are counted (53675.1996ms)
+✔ 11.12.2: a write can wait for a save, so it says to save first; never cleared by asking again (11550.0219ms)
+✔ a version with no row of its own: a greyed-out Save All after the last write will do there too (5731.5804ms)
+✔ the ledger written by many hooks at once: none fails (1289.199ms)
+✔ a connection on another port than the project's, or no lock: nothing is cleared, and why is said (343.852ms)
+waitForOtherRuns: {"slow":2000,"neverAnswers":1000,"threeFailures":20} ms; lines: ["screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 2 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: no other test run's files are running now; recording\n","screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (hooks.test.mjs) (SPB-236)\n","screen-demo-live: other test runs were still running 1 file(s) when last listed, after 1 s; recording anyway, UNDER LOAD: a line-up miss here may be the machine (SPB-236)\n","screen-demo-live: the machine's processes could not be listed; not waiting for other test runs\n"]
+✔ kinds: proof by default; demo and tutorial; anything else refused (SPB-160) (2.4958ms)
+✔ folders: proof is private under recordings and needs a ticket; demo and tutorial are shareable and don't (SPB-160) (0.945ms)
+✔ sizes: each kind's preset, zoom draws the app larger in a larger video; devices are real narrow pages (SPB-163) (0.5224ms)
+✔ captions: plain quotes and dashes, held long enough to read, and out of the way (SPB-159) (1.4469ms)
+✔ subtitles: timed to the cut video, cleared captions end, and chapters run to the next (SPB-159) (0.8112ms)
+✔ masks and the test-data scan (SPB-161) (1.3266ms)
+✔ checks: blank opening, frozen stretches (typing counts as a change), length, sign-in, title (SPB-162) (10.2651ms)
+✔ the cut keeps the recording's quality and can trim the end (SPB-162, SPB-163) (0.6447ms)
+✔ the full ffmpeg: the suite's own folder, H.264 MP4 and a palette GIF (SPB-163) (0.5038ms)
+✔ reels: their own spec or a deployment-summary spec; one size for every part (SPB-164) (1.6846ms)
+✔ helpers: exact text matching and paths with or without a slash (SPB-156) (0.4178ms)
+✔ an old copy of the library is named, a source checkout or the newest is not (SPB-160) (0.8402ms)
+✔ the teaching checks: an uncaptioned stretch with actions fails, a long caption is flagged, nothing is held (SPB-174) (0.5921ms)
+✔ the screencast's frames are cut on their own clock (SPB-177) (0.4724ms)
+✔ the title card is the same length in the cut however late the browser's answer reaches Node (SPB-211) (0.1694ms)
+✔ Playwright's recorder: the lag is measured at the title card, where the card has settled (SPB-211) (4.3668ms)
+✔ other runs' test files: a runner, this run's own files and another screen-demo-live are not counted (SPB-236) (1.0899ms)
+✔ waitForOtherRuns ends by its limit, retries a failed listing, and the last good listing decides (SPB-236) (0.992ms)
+nodeProcesses: 7 node processes in 559 ms; the 100 ms timer fired 5 times meanwhile, at most 110 ms apart
+✔ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (558.9929ms)
+✔ Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240) (0.6866ms)
+✔ Playwright's recorder: the drift check runs only against a start lag that was measured, never the RECORDER_LAG guess (SPB-240) (5.1085ms)
+✔ Playwright's recorder: the end card (no fade) is found up to 2 s late with the end card's window (SPB-240) (1.2623ms)
+✔ Playwright's recorder: the end card's lag read from its window alone matches the whole video's read (SPB-240) (1568.345ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317805.4954

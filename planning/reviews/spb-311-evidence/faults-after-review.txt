@@ -1,0 +1,26 @@
+fast-gen-model CAUGHT pass 6 fail 1 
+fast-gen-head CAUGHT pass 6 fail 1 
+fast-gen-from CAUGHT pass 5 fail 2 
+fast-gen-missed CAUGHT pass 5 fail 2 
+fast-gen-rule CAUGHT pass 0 fail 7 
+fast-gen-staged CAUGHT pass 6 fail 1 
+fast-gen-branch CAUGHT pass 6 fail 1 
+fast-gen-midway CAUGHT pass 6 fail 1 
+fast-gen-custom CAUGHT pass 6 fail 1 
+fast-gen-only CAUGHT pass 5 fail 2 
+fast-gen-look-dirty CAUGHT pass 6 fail 1 
+fast-gen-exported CAUGHT pass 3 fail 4 
+fast-path-ge CAUGHT pass 1 fail 1 
+fast-path-18 CAUGHT pass 0 fail 2 
+fast-path-copy CAUGHT pass 1 fail 1 
+fast-cert CAUGHT pass 0 fail 1 
+fast-starter-behind CAUGHT pass 0 fail 1 
+fast-starter-stale CAUGHT pass 0 fail 1 
+fast-starter-kept CAUGHT pass 0 fail 1 
+shared-long CAUGHT pass 1 fail 1 
+shared-nosweep CAUGHT pass 1 fail 1 
+shared-sweepall NOT CAUGHT pass 2 fail 0 
+ledger-half-second CAUGHT pass 0 fail 1 
+ticks NOT CAUGHT pass 1 fail 0 
+no-quiet-restart br CAUGHT pass 22 fail 1  ✖ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (1.6853ms) ; ✖ failing tests: ; ✖ the wait is bounded: git still changing (or a rebase open) at the bound is 'unsure', never 'nothing' (1.6853ms)
+save-answered-24s-late br CAUGHT pass 0 fail 3  ✖ revive: each save question is answered Save, and a save longer than the wait is waited for (62992.7942ms) ; ✖ revive: a save that fails with a box of its window's: the box is named with its text, not closed (27676.5455ms) ; ✖ revive: a second question about a document already answered Save is left (27585.8572ms) ; ✖ failing tests:

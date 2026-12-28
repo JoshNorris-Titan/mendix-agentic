@@ -1,0 +1,43 @@
+2026-12-28T05:26:09.376Z screen SPB-310 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/gen-live.mjs 11.17.0
+ 125s opened in 105 s
+ 141s a port of its own: 2 changed: M Throwaway.mpr, M mprcontents/4e/70/4e70063d-53e1-477a-ab92-6b763330c293.mxunit
+ 142s generated-files look -> exit 2
+STOPPED  the checkout has 2 uncommitted change(s) (Throwaway.mpr, mprcontents/4e/70/4e70063d-53e1-477a-ab92-6b763330c293.mxunit); commit them first, so that what the start writes is told from them
+ 143s committed: 0 changed: 
+ 145s generated-files look -> exit 0
+LOOKED   88 action file(s) noted. Now start the app in a Studio Pro that hasn't started it since it was opened (only its first start writes them), change nothing meanwhile, and run commit once the app answers.
+ 201s run-app start: started: http://localhost:8233/ answered 200 after 38 s
+ 201s after the first start: 50 changed: M javascriptsource/datawidgets/actions/Reset_All_Filters.js, M javascriptsource/datawidgets/actions/Reset_Filter.js, M javascriptsource/datawidgets/actions/Set_Filter.js, M javascriptsource/nanoflowcommons/actions/Base64Decode.js, M javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js, M javascriptsource/nanoflowcommons/actions/Base64Encode.js
+ 207s generated-files commit -> exit 1
+COMMITTED 49 generated file(s) as b2b3d0eb, on this machine, not pushed. Nothing else is in it.
+  javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+  javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+  javascriptsource/webactions/actions: TakePicture.js
+  javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+LEFT     1 file(s), changed and not committed
+  javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: the start dropped this from outside the marks: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {. Between the USER CODE or EXTRA CODE marks Studio Pro keeps it
+ 207s after the commit: 1 changed: M javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js
+ 207s the commit: Generated action files, as Studio Pro 11.17.0 writes them /  /  javascriptsource/datawidgets/actions/Reset_All_Filters.js                    |  2 +- /  javasource/feedbackmodule/actions/XSS_Sanitizer.java                         |  1 - /  49 files changed, 552 insertions(+), 349 deletions(-)
+ 227s run-app stop: Error message: An error occurred while processing the response from the Debugger. | Copy details | Details >> | Close. Screenshot: C:\Users\josh52\AppData\Local\Temp\run-app-throwaway-11.17.0-232956.png
+ 227s STOPPED Error: FAILED: Studio Pro opened 'Error' instead. It says: An error occurred while communicating with the debugger.
+
+Error message: An error occurred while processing the response from the Debugger. | Copy details | Details >> | Close. Screenshot: C:\Users\josh52\AppData\Local\Temp\run-app-throwaway-11.17.0-232956.png
+    at run (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/gen-live.mjs:11:207)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/gen-live.mjs:19:148
+ 234s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8233/
+file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/planning/tools/prove-version/session.mjs:267
+    if (r.status !== 0) throw new Error(`close-app: ${r.out.slice(-600)}`);
+                              ^
+
+Error: close-app: closing: throwaway-11.17.0, Studio Pro pid 21260 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 21260 already shows another window (Error); answer it in Studio Pro first
+    at Session.close (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/planning/tools/prove-version/session.mjs:267:31)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/gen-live.mjs:24:5
+
+Node.js v26.15.0
+2026-12-28T05:30:06.592Z screen SPB-310 end, exit 1
+2026-12-28T05:30:32.247Z screen SPB-310 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/close-restore.mjs
+closed; boxes left: 
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+done
+2026-12-28T05:30:56.346Z screen SPB-310 end, exit 0
