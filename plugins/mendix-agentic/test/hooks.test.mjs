@@ -897,8 +897,8 @@ const onVersion = (w, v) => {
 };
 const on1117 = (w) => onVersion(w, "11.17.0");
 
-test("a handler that changes the app gets a restore point and owes the whole app a check; 11.17.0 stays as it was (SPB-258)", () => {
-  for (const [v, name, owes] of [["11.18.0", "batch_translate", true], ["11.18.0", "a_job_nobody_sorted", true], ["11.18.0", "check_translation_status", false], ["11.18.0", "mendix_app", false], ["11.17.0", "batch_translate", false]]) {
+test("a handler that changes the app gets a restore point and owes the whole app a check, on 11.15.0 and 11.17.0 too (SPB-258, SPB-308)", () => {
+  for (const [v, name, owes] of [["11.18.0", "batch_translate", true], ["11.18.0", "a_job_nobody_sorted", true], ["11.18.0", "check_translation_status", false], ["11.18.0", "mendix_app", false], ["11.17.0", "reset_translations", true], ["11.15.0", "reset_translations", true], ["11.15.0", "a_job_nobody_sorted", true], ["11.15.0", "mendix_app", false]]) {
     const w = workspace(), log = path.join(w.ws, ".claude", "state", "checkpoints.log");
     try {
       onVersion(w, v);
@@ -906,15 +906,16 @@ test("a handler that changes the app gets a restore point and owes the whole app
       assert.equal(fs.existsSync(log), owes, `${v} ${name}`);
       assert.deepEqual(Object.keys(fs.existsSync(path.join(w.ws, ".claude", "state", "ledger.json")) ? ledger(w.ws).pending : {}), owes ? ["(whole app)"] : [], `${v} ${name}`);
       if (!owes) continue;
-      assert.match(run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason, /\(check-errors\)/);
-      run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env);
+      const { reason } = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env);
+      if (v === "11.15.0") { assert.match(reason, /ped_check_errors/); run("after-tool.mjs", { ...check([]), tool_input: {} }, w.env); }
+      else { assert.match(reason, /\(check-errors\)/); run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env); }
       assert.deepEqual(ledger(w.ws).pending, {});
     } finally { w.done(); }
   }
 });
 
-test("a handler job in a builder: refused outside its brief where it counts as a change, let through on 11.15.0 and 11.17.0 as before (SPB-258)", () => {
-  for (const [v, name, refused] of [["11.18.0", "batch_translate", true], ["11.18.0", "find_text_usages", false], ["11.17.0", "batch_translate", false], ["11.15.0", "a_job_nobody_sorted", false]]) {
+test("a handler job in a builder: refused outside its brief where it counts as a change, on every version (SPB-258, SPB-308)", () => {
+  for (const [v, name, refused] of [["11.18.0", "batch_translate", true], ["11.18.0", "find_text_usages", false], ["11.17.0", "batch_translate", true], ["11.15.0", "a_job_nobody_sorted", true], ["11.15.0", "find_text_usages", false]]) {
     const w = workspace();
     try {
       onVersion(w, v);

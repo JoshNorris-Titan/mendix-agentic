@@ -72,8 +72,8 @@ What the mode does not change, because it is not about which widget:
 - Anything shown as `"..."` is unread, not empty.
 - There is no search across pages. To find a widget name in other pages, list pages per writable
   module (`ped_find_document`, `Pages$Page`) and read each one.
-- Layouts cannot be read: `ped_*` answers "No API registered for unit type 'Pages$Layout'"
-  (11.15.0). Take the layout name and its slot names from an existing page that uses it.
+- Layouts cannot be read up to 11.15: `ped_*` answers "No API registered for unit type 'Pages$Layout'"
+  (11.15.0). `ped_read_document` reads one on 11.16.0 and 11.16.1, a script from 11.17. Up to 11.15, take the layout name and its slot names from an existing page that uses it.
 
 ## Creating a page
 
@@ -133,6 +133,17 @@ undo: a targeted one as much as a root replace. `page-guard.mjs revert` lists th
 (11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.
+
+**`ped_update_document` keeps them (11.12.2, 11.12.6, 11.15.0, 11.16.1; SPB-308).** For a small change to such a page (pop-up size,
+address, roles, documentation, a class, words at `…/translations/0/text`), use it instead of `pg_patch_page`: it changes only the value named, and the
+grid's design properties stay. Never set `/title` whole: that drops the other languages. **Which language index `0` is isn't shown** by
+`ped_read_document`, and it isn't always the same: on the test apps it was `en_US` in a page title and `nl_NL` in a text of another page. Look first with
+`pg_read_page`, whose `translations` name each `languageCode` in order, and again after the write.
+
+**The page guard doesn't watch these writes**, so note the before-value yourself, and `role-visibility.mjs check` doesn't know the page was
+written: it says "No page written since", or reports the other pages and leaves this one out. So make a change to who sees something (roles, what a
+button runs, a visibility rule) with `pg_patch_page` where you can. On a page where that would strip a grid, run `role-visibility.mjs snapshot <file>` first,
+with no page named (a page's roles decide who sees the buttons that open it, on other pages), and `compare <file>` once the app has run on the change. What each version takes: `tested-limits.md`, *Changing a page with `ped_update_document`*.
 
 **Who can see a button** is checked once Josh has saved and run the app (QA):
 `scripts/role-visibility.mjs check` compares each written page's gates in the build before the

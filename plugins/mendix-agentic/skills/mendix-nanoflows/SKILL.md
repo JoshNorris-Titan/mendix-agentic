@@ -71,8 +71,8 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 
 It finds the document with the App Explorer's own search box, which opens every closed group
 and folder on the way, so a flow in a **Marketplace module** (under the App's closed
-*Marketplace modules* group) or a closed folder converts like any other (SPB-034). On 11.18.0 Studio Pro offered no Convert in
-the one imported module tried (`FeedbackModule`); turning *Imported module* off in its settings may change that (not tried). The box gets
+*Marketplace modules* group) or a closed folder converts like any other (SPB-034). On 11.18.0 an imported module
+is read-only and its menu holds no Convert until Josh turns off *Imported module* in the module's settings; then it converts both ways (SPB-308). The box gets
 its text back afterwards; the groups and folders the search opened stay open (on 11.17 they
 close again, all but the ones around the selected flow). If the search
 doesn't bring the flow up under its module, it opens the module's row instead, as before. Only

@@ -47,8 +47,8 @@ was tried. Where it names no run on your version, check the result before relyin
   and `allow-windows-prompt.ps1`. `check` says whether one is open; the second presses Allow, only for Java or Node under
   Program Files; `rules` lists what
   Windows would still ask about; `set-up` stops those questions, once per machine, after Josh approves that exact list.
-- **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. The connection can't
-  read or write layouts at all.
+- **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. Up to 11.15 the connection can't
+  read or write layouts at all; from 11.16 it can (the `mendix-layouts` skill).
 - **Security:** `node <scripts>/security.mjs level|module-role|user-role|user-role-modules|page-access|show …`
   (`user-role-modules <UserRole> --add/--remove Mod.Role,...` changes an existing user role; proven on 11.12.2, 11.12.6, 11.15.0).
 - **Java actions, theme order, constants, after-startup flow:**

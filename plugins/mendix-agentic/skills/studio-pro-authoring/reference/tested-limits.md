@@ -98,7 +98,7 @@ the full run is `planning/reviews/version-runs/11.18.0.md`. Live answers are kep
 | Two Studio Pros of 11.18.0 at once | Work side by side, each on its own port; closing one leaves the other answering (the proof run's two test apps). |
 | Convert to nanoflow, and back | Works both ways with `convert-flow.mjs`, about 80 s each. The menu offers **Convert to microflow** on a nanoflow Studio Pro's own convert made (straight after it too) and on one made over the connection, within a second of the right-click. |
 | A convert that found no Convert command (once, in the first full proof run) | Didn't happen again in the same steps. The **likely** reason, not a known one: the menu had closed. Another program's window coming to the front closes it at once (done on purpose on 11.18.0), and the script then read an empty menu as "No 'Convert to microflow' in the context menu". Now the menu is opened again, three times at most, before Convert is pressed. Seen live: a menu closed once, opened again and the convert done, there and back (11.18.0). Shown by tests only: giving up after the third. Evidence: `planning/reviews/spb-258-evidence/convert-back-*`. |
-| Convert in an imported (Marketplace) module | **Not offered** on 11.18.0 for the three flows tried, all in `FeedbackModule`: the nanoflows `ACT_SubmitFeedback` and `ACT_Open_Feedback_Modal` and the microflow `SUB_Feedback_Sanitize`. The menu held only Ask agent in terminal, Open, Find usages, Show call hierarchy, Show history, Maia Explain and Add file to Maia Chat. For `ACT_Open_Feedback_Modal` and `SUB_Feedback_Sanitize`, `convert-flow.mjs` converted nothing, exited 1 and printed it (`the context menu of … offered: …`; `convert-back-imported-11.18.0.txt`); `ACT_SubmitFeedback` it refused earlier, for its nanoflow-only step, so its menu was only looked at. With the module's `fromAppStore` set to false through the model service the menu was the same seconds later. Not tried: turning *Imported module* off in the module's own settings window, a reopen after it, other modules. On 11.17.0 a flow in `FeedbackModule` was converted. |
+| Convert in an imported (Marketplace) module | **Not offered** on 11.18.0 for the three flows tried, all in `FeedbackModule`: the nanoflows `ACT_SubmitFeedback` and `ACT_Open_Feedback_Modal` and the microflow `SUB_Feedback_Sanitize`. The menu held only Ask agent in terminal, Open, Find usages, Show call hierarchy, Show history, Maia Explain and Add file to Maia Chat. For `ACT_Open_Feedback_Modal` and `SUB_Feedback_Sanitize`, `convert-flow.mjs` converted nothing, exited 1 and printed it (`the context menu of … offered: …`; `convert-back-imported-11.18.0.txt`); `ACT_SubmitFeedback` it refused earlier, for its nanoflow-only step, so its menu was only looked at. With the module's `fromAppStore` set to false through the model service the menu was the same seconds later. What does it is *Imported module* in the module's settings (*Questions left from the version work*, below). On 11.17.0 a flow in `FeedbackModule` was converted. |
 | Versions the menu code was run on (SPB-258) | A convert there and back on 11.12.6, 11.15.0, 11.17.0 and 11.18.0. |
 | `mx check` | Same options and JSON as the suite uses. |
 | Studio Pro's terminal pane | Starting Claude there writes `.mcp.json`, `CLAUDE.md` and `.claude` into the app's folder, naming the connection `mendix-studio-pro` (read from its program files, not run). The suite's hooks watch `mendix`. |
@@ -686,6 +686,84 @@ reads that as ERRORS (before 2.15.0 it said UNKNOWN).
 | **Which writes strip grid column styling** (2026-11-05, `ZZ_SPB105.Item_Overview`, `Weight: Bold` on a text in a column's content) | Every `pg_patch_page` strips it: a no-op replace of a design property outside the grid, a narrow text replace outside the grid and its narrow undo, and a whole-page replace as read. Each write regenerates the ids of the grid's whole property tree, so Studio Pro rewrites the grid on any write. Through the model service, the page unit before and after a whole-page replace differs only in that design property; page settings a read doesn't show (documentation, URL, pop-up width, mark as used, canvas width) are kept. So a targeted undo and a root replace keep the same things on 11.12.6. |
 | Targeted undo (`page-guard.mjs revert`) | A write changing a text's `{1}`, a field's on-change action and its editability was undone with two narrow replaces (`.../ct:content/parameters/0`, the field); the page unit read back identical through the model service. A narrow replace at `.../ct:content/t:template/translations/0/text` is accepted. |
 
+## Questions left from the version work (SPB-308, 2026-12-27)
+
+Each answered on that version's test app on studio-box-2, read back through the model service, and the app put back. Evidence: `planning/reviews/spb-308-evidence/`.
+
+### Changing a page with `ped_update_document`, 11.12 to 11.16
+
+It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the value named (every other value of the page compared;
+`pageset-*.txt`, `texts-*.txt`; 11.16.1's in `look2-11.16.1.txt`). `mx check` stayed at 0 errors on all four.
+
+| Change | 11.12.2 | 11.12.6 | 11.15.0, 11.16.1 |
+|---|---|---|---|
+| `/popupWidth`, `/popupResizable`, `/documentation`, `/url`, a role added to `/allowedRoles`, `/appearance/class` | yes | yes | yes |
+| A widget's class, inside a Data grid 2's column too | yes | yes | yes |
+| Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` (which language `0` is, `ped_read_document` doesn't show: `pages.md`) | yes, the other languages kept | the same | the same |
+| `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone** (`nl_NL` was). Use the path above. |
+| Add a text to a content slot | yes, `content` a plain string | the same | yes, `content` a `Pages$ClientTemplate` with `text` |
+| Remove a widget | **refused** (`cannot be removed`, a text and a container) | yes | yes |
+| Two operations in one call, the second one wrong | not tried | not tried | neither is saved |
+| A design property on a text in a Data grid 2's column | refused, in both forms tried | the same | 11.15.0 the same; 11.16.1 not tried |
+
+- **It keeps the design properties inside a Data grid 2; `pg_patch_page` strips them.** On a copy of `Administration.Account_Overview`,
+  `ped_update_document` changed the page's documentation and class, and on 11.12.6 to 11.16.1 removed a widget or changed the title, with every design property
+  in the grid still there. One `pg_patch_page` of the title on the same page then took `Size` and `Spacing` off the buttons in the column (`actionButton3`, `actionButton4`), on all four.
+- **The page guard doesn't watch it:** no before-record is kept and nothing is compared afterwards for a page changed this way, and `role-visibility.mjs check` doesn't see it (`pages.md` says what to do). The restore point and the error check are the same as for any write.
+
+### Convert in an imported (Marketplace) module on 11.18.0
+
+**The module's *Imported module* switch decides it.** (`convert-11.18.0.txt`, `convert-11.18.0-settings.txt`, `module-settings-11.18.0.png`)
+
+| What | Result |
+|---|---|
+| A new microflow of our own in `FeedbackModule` and in `Administration`, the switch on | No Convert in the menu: Studio Pro treats everything in an imported module as read-only. It isn't about the flow. |
+| `fromAppStore` set to false through the model service, then Studio Pro reopened | No change: still no Convert. |
+| `importState` of the module's settings set to `Source` through the model service | Refused: `IMPORTED_MODULE_DOCUMENT_MODIFICATION_FORBIDDEN`. |
+| ***Imported module* turned off** in `FeedbackModule`'s settings window (its *Settings* row in the App Explorer), OK | `importState` goes from `Imported` to `Source` at once, no reopen. The new flow converted to a nanoflow and back with `convert-flow.mjs`, exit 0 both ways. For the module's own `SUB_Feedback_Sanitize` Convert was offered too; Studio Pro warned of one usage it can't re-point, and nothing was converted (exit 3), as anywhere. |
+
+The switch only makes the module editable: it still counts as a Marketplace module (`fromAppStore` stays true). Updating the module after that wasn't run.
+
+### The connection's extra jobs on 11.15.0 and 11.17.0
+
+Both can follow the rule of every other version, so their looser one is gone from the suite. `reset_translations` cleared 435 Dutch texts on each and saved by itself: it is a change to the app.
+(`git status` listed 44 files after it, the test's own changes among them: Dutch added to the languages and a Dutch title.) Through the suite's hooks, a job that only reads (`check_translation_status`) owed nothing; `reset_translations` got its restore point and held the session until a check
+of the whole app (`ped_check_errors` with `{}`; `(check-errors)`) came back clean, which it did the second time it was asked (`loose-11.15.0.txt`, `loose-11.17.0.txt`). `batch_translate` wasn't run, so that no text left the machine; the suite counts it the same way.
+
+### A full layout on 11.16.0 and 11.16.1
+
+**Claude can make one, change it and build pages on it; the scaffold protocol isn't needed there.** (`layout-11.16.0.txt`, `layout-11.16.1.txt`, `layout-11.16.0.png`, `layout-11.16.1.png`; the calls, whole: `skills/mendix-layouts/reference/full-layout-11.16.md`.)
+
+| What | Result |
+|---|---|
+| Create, one `ped_create_document` with `folderPath` | A scroll container with a sidebar (232 px, `toggleMode: "ShrinkContentInitiallyOpen"`), a top bar and a middle; containers with classes, a text, three buttons that call `NAV_` microflows, a navigation tree of the Responsive profile, a sidebar toggle, and two placeholders (`TopbarEnd`, `Main`). Saved as sent, 0 errors from the connection and from `mx check`. |
+| Read it back | `ped_read_document` with `Pages$Layout` works (11.15.0 answers `No API registered`). |
+| Change it, `ped_update_document` | A region's class, a button added between two others, a caption, a button removed, a third placeholder: each done, still 0 errors, and the page on it unharmed. Design properties aren't settled: `Spacing` was accepted, but sent with no values in it, so it set nothing; an option one (`Size`) as a plain string is refused. |
+| A page on it | `ped_create_document` with `layoutCall`, an argument for each placeholder (`Module.Layout.TopbarEnd`, `Module.Layout.Main`): 0 errors; `pg_read_page` shows each placeholder as a slot, `pg_patch_page` writes the page. |
+| In the browser, both | The running app shows the sidebar, its buttons, the menu, the top bar and both placeholders' content, with the changed class and caption. |
+| Delete it | `ped_delete_document` answers `Error executing tool handler: Session 'mcp-server' not found` on both, with a page. Use `restructure.mjs`. |
+
+Not tried: snippets inside a layout, a phone or tablet layout, and the starter's own layouts.
+
+### The starter's Java steps (Sitting A4 to A6) with 11.16's and later Java actions
+
+**Yes: Claude did all three without Josh on 11.16.1, 11.17.0 and 11.18.0** (11.16.0 and 11.17.1 weren't run). Run with the starter's own definitions and code (`JA_GetApplicationRootUrl`, `JA_GetObjectKey`, `JA_TestProof_Register` in `Core`),
+in this order (`java-11.16.1.txt`, `java-11.17.0.txt`, `java-11.18.0.txt`; the script: `java.mjs`):
+
+| Step | 11.16.1 | 11.17.0 and 11.18.0 |
+|---|---|---|
+| The definition: folder, return type, documentation | `ped_create_document` with `folderPath`; `returnType: {"type": "String"}`, `returnName` | `(create JavaActions$JavaAction Core "Folder" (JavaAction …))` |
+| Type parameter `RecordType` | `typeParameters: ["RecordType"]` in the create | `:typeParameters ("RecordType")` in the create |
+| Parameter `Record` of that type parameter | then `ped_update_document`, `add` on `/actionParameters`, `type: {"type": "Object", "typeParameterId": "$id(/actionTypeParameters/0)"}` | then an insert into `actionParameters`, `(:type "Object" :typeParameterId "<full id>")`. The read's short id is refused (as text on 11.17.0, as `(id "…")` on both): the full one is in the model service's read of the action. |
+| The `.java` file | Isn't there after the create, nor after a `compile_java`: **start the app once**, stop it, then write between the `USER CODE` markers | the same |
+| `compile_java` | Before that first start it fails over other modules' files. After it: `Compilation succeeded.` in 4 to 15 s, and a deliberate mistake is named by file and line | the same; one call on 11.18.0 ran past the connection's 30 s |
+| Calls from a microflow | `Microflows$JavaActionCallAction`, set on the activity, then a mapping per parameter. **A type parameter takes no mapping of its own** (`Reference … not found`); it follows the object given | `(set (id …) :action (JavaActionCallAction …))` |
+| Run | A start-up flow calling all three: 0 errors, and the app started, which it does only if the root URL, the object's key and the registering all came back | the same on 11.17.0 and 11.18.0; the log also shows `Test-proof endpoint registered` |
+
+- **A `typeParameterId` left out isn't refused cleanly** (11.16.1): the call answers a 500 (`contains invalid by-id reference`, in Studio Pro's log: `java-500-log-line.txt`), yet the parameter is there, pointing at no type parameter. So after a 500, read the action back before trying again.
+- **`/app-logs/app.log` couldn't be read on 11.16.1** (`Cannot read properties of undefined (reading 'trim')`), so what the flow logged wasn't seen; its end returned true only if all three gave their value (Mendix stops a start whose start-up flow returns false).
+- The starter still asks Josh for A4 to A6 on every version; nothing in it was changed.
+
 ## Studio Pro 11.16.0 and 11.16.1 — their test apps (SPB-259, 2026-12-24)
 
 Both answer like 11.15.0: document tools, the `filters` error check, `mf-build`'s 11.15.0 form, every access rule change
@@ -694,8 +772,8 @@ New beside 11.15.0's tools: `compile_java` and `ped_delete_document`.
 
 | What | Result |
 |---|---|
-| **Create a layout** | Works (11.15.0 refuses it). Left without a placeholder it is made all the same, with an error the module's check reports: `No placeholder with the name 'Main' found. There should be exactly one.` (CE0848; the check names the layout, `mx check` too). Send the placeholder with it: `documentContent: {"$Type": "Pages$Layout", "name": "<Name>", "content": {"$Type": "Pages$WebLayoutContent", "layoutType": "Responsive", "widgets": [{"$Type": "Pages$Placeholder", "name": "Main"}]}}`. One already made is put right with an `add` of the same placeholder on `/content/widgets`. Both read back, and `mx check` finds 0 errors. Only this much is proven: a full layout and a page using it are not, so the `mendix-layouts` route stays the one for a project's layout. |
-| Create a Java action | Works (11.15.0 refuses it); with a name only, no errors. |
+| **Create a layout** | Works (11.15.0 refuses it). Left without a placeholder it is made all the same, with an error the module's check reports: `No placeholder with the name 'Main' found. There should be exactly one.` (CE0848; the check names the layout, `mx check` too). Send the placeholder with it: `documentContent: {"$Type": "Pages$Layout", "name": "<Name>", "content": {"$Type": "Pages$WebLayoutContent", "layoutType": "Responsive", "widgets": [{"$Type": "Pages$Placeholder", "name": "Main"}]}}`. One already made is put right with an `add` of the same placeholder on `/content/widgets`. Both read back, and `mx check` finds 0 errors. A full layout and a page using it: *A full layout on 11.16.0 and 11.16.1*, above (SPB-308). |
+| Create a Java action | Works (11.15.0 refuses it); with a name only, no errors. With a return type, a type parameter and a parameter, its code, a compile and calls to it: *The starter's Java steps*, above (SPB-308). |
 | Create a snippet | Refused: `Document type 'Pages$Snippet' cannot be created`. |
 | **"Request timed out" on a change** (11.16.0) | Seen twice in one run while the box was busy, on a small microflow update and on a microflow create. **Probably slow, not held by a window; that is inferred, nobody looked at the windows at the time.** It rests on Studio Pro's log, where an answer too late to be used came in at about the time each call ran out (`received mcpResponse with unknown messageId`; the ids weren't matched to the calls) with nobody there to press anything, and on trying again: it didn't come back in some 90 further changes in five openings, most under 3 s and the slowest 17 s, with Studio Pro held to a sixth of the processor for part of them. The windows were watched in two of the five: only Studio Pro's own `Progress` came up, and went by itself. As on every version: read it back, never send it again. |
 | **Every change times out until Studio Pro is reopened** (11.16.0, seen once) | A web page inside Studio Pro had crashed, almost certainly the one that answers the connection (the log doesn't name it). Studio Pro stays open and its log says so: `WebView2 process failed: RenderProcessExited (Reason: Crashed, exit code: -1)` (`%LOCALAPPDATA%\Mendix\log\<version>\log.txt`). It came 4 s after a small microflow update was sent; that call and the other two over the next 90 s each ran out of time, while the model service still answered. Closing Studio Pro and opening it again put it right. Why it crashed isn't known; memory wasn't short (9 of 16 GB used). 11.15.0's log on the same box has the same line once, so it isn't 11.16's alone. When calls keep timing out, look for that line before trying again. Evidence: `planning/reviews/spb-259-evidence/review-fixes/`. |

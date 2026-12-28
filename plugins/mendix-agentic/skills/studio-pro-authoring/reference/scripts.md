@@ -582,7 +582,8 @@ The records come from `hooks/model-preflight.mjs` (before) and `hooks/after-page
 (`deployment/web/pages/*.js`), so it needs Josh's save and a run; it refuses a build older than the
 model unless `--allow-stale`. `check` exits 0 no change, 1 a change or a stale build, 2 when a
 written page could not be compared (no build before its first write, or no compiled page now):
-NOT COMPARED is never a pass. Ported from Titan Time's `check_role_visibility.py`.
+NOT COMPARED is never a pass. A page changed with `ped_update_document` has no record, so `check`
+doesn't see it: `snapshot` before the write, `compare` after the run. Ported from Titan Time's `check_role_visibility.py`.
 
 ## failures.mjs: what keeps failing in this project
 
