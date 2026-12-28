@@ -258,6 +258,7 @@ function Push-Here([int]$every = 10, [switch]$asked) {
     if ($s -eq 'gone') { Fail "the server has no branch $branch0 any more, so nothing more was sent" }
     if ($s -eq 'newer') { Fail "the server's $branch0 has newer work now, so nothing more was sent" }
     if ($checkout -and ($b = G rev-parse --abbrev-ref HEAD) -ne $branch0) { Fail "the checkout is on $b now, not $branch0, so nothing more was sent" }
+    if ($asked -and ($why = Get-MovedOn -combined)) { Fail "$why, so nothing more was sent" }
     if ($s -ne 'lacks') { if ((Get-Date) -gt $until) { Fail "the server couldn't be asked, so nothing more was sent" }; Start-Sleep -Seconds $every; continue }
     try { Invoke-Menu $p 'Version Control' 'Push (*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "Studio Pro shows nothing to push: $_" }; Start-Sleep -Seconds $every }
   }
@@ -345,15 +346,33 @@ function Combine-Begun {
 # SPB-312: Commit and combine made the commit, and nothing followed. On 11.18.0 Studio Pro's own pull after the commit can find
 # itself switched off for a moment ("Unable to perform either hidden or inactive command" in its log); it never tries again.
 # The rest of that combine, by Studio Pro's own Pull with the same choice (Rebase or Merge), then its own push: what Commit and
-# combine was asked for. Nothing is pulled over a changed file, on another branch, or while Studio Pro has Pull greyed out.
-function Pull-Instead([string]$how) {
-  $none = "NOT-COMBINED: Studio Pro made the commit but never began the $($how.ToLower()) with the server's newer work"
-  if ((G rev-parse --abbrev-ref HEAD) -ne $branch0) { Fail "$none, and the checkout isn't on $branch0 any more" }
+# combine was asked for. Nothing is pulled over a changed file, on another branch, or while Studio Pro has Pull greyed out: Pull can
+# stay greyed out for a minute, so that is looked at again right before each press of Pull and of Push (Get-MovedOn).
+$script:Left = $null   # what the commit left here (Head), and the commits that may be pushed (Commits); $null for any other step
+function Get-OwnCommits { @(G log --format=%at/%s '@{u}..HEAD') }   # a rebase keeps both
+# Why the checkout isn't as the commit left it; nothing when it is, or for any other step. -Combined: the combine is done, so HEAD is a
+# new commit, and only what was here to push may be. -Merging: its files are waiting to be committed.
+function Get-MovedOn([switch]$combined, [switch]$merging) {
+  if (-not $script:Left) { return }
+  $b = G rev-parse --abbrev-ref HEAD
+  if ($b -ne $branch0) { return "the checkout isn't on $branch0 any more" }
+  if ($combined) { if (-not (Combine-Begun) -or @(Get-OwnCommits | Where-Object { $_ -notin $script:Left.Commits }).Count) { return 'there are other commits here since' } }
+  elseif ((G rev-parse HEAD) -ne $script:Left.Head) { return 'there are other commits here since' }
+  if ($merging) { return }
   $global:LASTEXITCODE = 128; $dirty = G status --porcelain --untracked-files=no
-  if ($LASTEXITCODE -or $dirty) { Fail "$none, and it wasn't pulled here because $(if ($dirty) { 'files have changed since the commit' } else { "git couldn't say whether files have changed since" })" }
+  if ($LASTEXITCODE) { return "git couldn't say whether files have changed since" }
+  if ($dirty) { return 'files have changed since the commit' }
+}
+function Pull-Instead([string]$how, [string]$from) {
+  $none = "NOT-COMBINED: Studio Pro made the commit but never began the $($how.ToLower()) with the server's newer work"
+  $script:Left = @{ Head = G rev-parse HEAD; Commits = @(Get-OwnCommits) }
+  # Studio Pro's commit is right on top of what was here before
+  if ((G rev-parse 'HEAD^') -ne $from -and (G rev-parse --abbrev-ref HEAD) -eq $branch0) { Fail "$none, and it wasn't pulled here because there are other commits here since" }
+  if ($why = Get-MovedOn) { Fail "$none, and it wasn't pulled here because $why" }
   $held = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name })
   if (-not (Main-Free)) { Fail "$none, and a window holds Studio Pro ($(if ($held) { $held -join ', ' } else { 'one without a name' })): close it there first" }
   $r = Pull-Here $how -push -none $none
+  if ($r -like 'combined by *' -and $script:Left.Late) { return "$r (the $($how.ToLower()) began late, by itself)" }
   if ($r -like 'combined by *') { return "$r (the $($how.ToLower()) hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)" }
   Fail "$none. Its Pull then said: $r"
 }
@@ -396,7 +415,7 @@ function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [strin
       $own = @($all | Where-Object { (Read-Uia $_ Name) -notin (@($were) + 'Crash Report', 'Oops!') }).Count
       if ($own -or (-not $all.Count -and -not (Main-Free)) -or (G rev-parse HEAD) -in $null, $from -or (Combine-Begun) -ne $false) { $still = $null }
       elseif (-not $still) { $still = Get-Date }
-      elseif (((Get-Date) - $still).TotalSeconds -ge 20) { return (Pull-Instead $how) }
+      elseif (((Get-Date) - $still).TotalSeconds -ge 20) { return (Pull-Instead $how $from) }
     }
     if ($how -eq 'Rebase') {
       $c = $all | Where-Object { (Read-Uia $_ Name) -eq 'Detected conflicts while rebase' } | Select-Object -First 1
@@ -439,6 +458,7 @@ function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [strin
           $b = Find-Button $done 'Push without testing'
           if (-not $b) { Fail 'the rebase finished but Rebase complete has no Push without testing button; the combined commits are here, not pushed' }
           $before = @($all | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -notin 'Rebase complete', 'Information', 'Rebase' })
+          if ($why = Get-MovedOn -combined) { try { Press (Find-Button $done 'Finish') } catch {}; return (End-Combined 'rebase' "Nothing was pushed, because $why") }
           Press $b; $pushed = $true
         }
       }
@@ -465,6 +485,7 @@ function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [strin
         $info = $all | Where-Object { (Read-Uia $_ Name) -eq 'Information' -and (Get-Message $_) -like '*was updated*' } | Select-Object -First 1
         if ($info -and -not $infoClosed) { $infoClosed = $true; try { Close-Message $info } catch {}; continue }
         if (-not $bar.Commit) { Fail 'the merge bar has no Commit button' }
+        if ($why = Get-MovedOn -merging) { Fail "$why, so the merge wasn't committed or pushed: it is still open in Studio Pro for Josh to settle or abort" }
         Press $bar.Commit
         if ($local) {
           $null = Commit-Window '' '' -local
@@ -492,9 +513,10 @@ function Pull-Here([string]$how, [switch]$push, [string]$none = '') {
   # Pull is disabled for a moment while Studio Pro finishes a commit or push: try for a minute
   $until = (Get-Date).AddSeconds(60)
   $head0 = if ($checkout) { G rev-parse HEAD 2>$null }
-  while ($true) { try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "$(if ($none) { "$none, and " })Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5
+  while ($true) { if ($why = Get-MovedOn) { Fail "$none, and it wasn't pulled here because $why" }
+    try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "$(if ($none) { "$none, and " })Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5
     # it began after all while Pull was greyed out: followed like any other
-    if ($push -and (Combine-Begun)) { return (Finish-Combine $how) } } }
+    if ($push -and (Combine-Begun)) { $script:Left.Late = $true; return (Finish-Combine $how) } } }
   # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull. That's Josh's
   # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
   # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
@@ -507,9 +529,15 @@ function Pull-Here([string]$how, [switch]$push, [string]$none = '') {
     if ($err) { $m = Get-Message $err; try { Close-Message $err } catch {}; Fail "Studio Pro: $m" }
     $uq = $all | Where-Object { (Read-Uia $_ Name) -eq 'Question' } | Select-Object -First 1
     if ($uq) { Fail (Get-QuestionRefusal $p $uq 'pull') }   # SPB-294: unsaved changes
+    # a commit's own combine that began as Pull was pressed (SPB-312): followed like any other
+    if ($push -and (@($all | Where-Object { (Read-Uia $_ Name) -match '^(Rebase|Rebase complete|Detected conflicts while (rebase|merging))$' }).Count -or (Combine-Begun))) { return (Finish-Combine $how) }
     $q = $all | Where-Object { (Read-Uia $_ Name) -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
     # a pull never pushes (SPB-047): the combined result stays here; -push is a commit's own combine (SPB-312)
-    if ($q -and $how) { Select-Radio $q $how; Press (Find-Button $q 'Pull'); Finish-Combine $how -local:(-not $push); return }
+    if ($q -and $how) {
+      Select-Radio $q $how
+      if ($why = Get-MovedOn) { try { Press (Find-In $q 'Cancel' $CT::Button) } catch {}; Fail "$none, and it wasn't pulled here because $why" }
+      Press (Find-Button $q 'Pull'); Finish-Combine $how -local:(-not $push); return
+    }
     if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
     $d = $all | Where-Object { (Read-Uia $_ Name) -eq 'Information' } | Select-Object -First 1
     if ($d) { break }

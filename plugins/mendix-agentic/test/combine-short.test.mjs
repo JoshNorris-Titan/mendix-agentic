@@ -115,7 +115,21 @@ test("a commit whose combine never begins is pulled and pushed within half a min
 
 test("a combine that is only slow is followed, never pulled a second time (SPB-312)", { skip }, () => {
   for (const n of ["begins-in-15s", "begins-while-pull-greyed", "going-with-its-window", "going-held-no-name"]) { const c = cases()[n]; assert.equal(c.failed, null, n); assert.match(c.result, /^combined by rebase and pushed/, n); assert.equal(c.pulls, 0, n); }
+  assert.match(cases()["begins-while-pull-greyed"].result, /\(the rebase began late, by itself\)$/, "Pull was never pressed");
   const none = cases()["no-commit-made"]; assert.equal(none.pulls, 0, "no commit, so nothing to combine"); assert.doesNotMatch(none.failed, /made the commit/);
+});
+
+test("the checkout switched, edited or committed to after the look: neither pulled nor pushed, and said (SPB-312)", { skip }, () => {
+  const why = { branch: /the checkout isn't on main any more/, files: /files have changed since the commit/, commit: /there are other commits here since/ };
+  for (const k in why) {
+    const g = cases()[`moves-greyed-${k}`]; assert.match(g.failed, /^FAILED: NOT-COMBINED: /, k); assert.match(g.failed, why[k], k); assert.equal(g.pulls + g.pushes, 0, k); assert.deepEqual(g.pressed, ["Commit:Commit and combine"], k);
+    const c = cases()[`moves-combined-${k}`]; assert.match(c.failed, /^FAILED: Nothing was pushed, because .*The work is combined here by rebase, not pushed$/, k); assert.match(c.failed, why[k], k); assert.equal(c.pushes, 0, k); assert.equal(c.pressed.at(-1), "Rebase complete:Finish", k);
+  }
+  const w = cases()["moves-at-window"]; assert.match(w.failed, /^FAILED: NOT-COMBINED: .*isn't on main any more$/); assert.equal(w.pressed.at(-1), "Pull:Cancel");
+});
+
+test("a rebase that begins by itself as Pull is pressed is followed to its push (SPB-312)", { skip }, () => {
+  const c = cases()["begins-as-pull-is-pressed"]; assert.equal(c.failed, null); assert.match(c.result, /^combined by rebase and pushed/); assert.ok(c.seconds < 40, `${c.seconds} s`); assert.deepEqual(c.pressed.slice(1), ["Rebase complete:Push without testing", "Rebase complete:OK"]);
 });
 
 test("a Sign In box over the Commit window after the press is cancelled at once (SPB-306)", { skip }, () => {

@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
 foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Get-QuestionRefusal', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
-foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Combine-Begun', 'Pull-Instead', 'Pull-Here', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Combine-Begun', 'Get-OwnCommits', 'Get-MovedOn', 'Pull-Instead', 'Pull-Here', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button' }
 $script:start = [datetime]'2026-12-23T12:00:00'; $script:now = $script:start
@@ -37,10 +37,10 @@ function After([double]$s, [scriptblock]$do) { $script:later += [pscustomobject]
 function Shut($n) { $script:open = @($script:open | Where-Object { $_ -ne $n }) }
 function Press($b, [string]$what = '') { $k = "$($b.Win):$($b.Btn)"; $script:pressed += $k; if (-not $script:stuck) { Shut $b.Win }; if ($script:on[$k]) { & $script:on[$k] } }
 function Test-NoDesktop($e) { $false }
-function Select-Radio($d, [string]$name) { $script:pressed += "$($d.Name):$name" }
+function Select-Radio($d, [string]$name) { $k = "$($d.Name):$name"; $script:pressed += $k; if ($script:on[$k]) { & $script:on[$k] } }
 # Studio Pro's Pull is counted apart; $pullFrom: greyed out until then
 function Invoke-Menu($p, [string]$menu, [string]$item) {
-  if ($item -eq 'Pull*') { Later; if ($script:now -lt $script:pullFrom) { throw "$menu > $item is disabled" }; $script:pulls++; $script:open += 'Pull'; return }
+  if ($item -eq 'Pull*') { Later; if ($script:now -lt $script:pullFrom) { throw "$menu > $item is disabled" }; $script:pulls++; if ($script:noAsk) { & $pulled } else { $script:open += 'Pull' }; return }
   if ($script:now -lt $script:pushFrom) { throw "$menu > $item is disabled" }
   $script:pushes++; & $script:push
 }
@@ -49,6 +49,8 @@ function G {
   Later; $global:LASTEXITCODE = 0
   switch -Wildcard ("$args") {
     'rev-parse HEAD' { $script:git.head; break }
+    'rev-parse HEAD^' { 'before'; break }
+    'log --format=%at/%s @{u}..HEAD' { $script:git.own; break }
     'rev-parse refs/heads/main' { $script:git.head; break }
     'fetch -q --no-tags --refmap= origin refs/heads/main' { $script:git.fetched = $true; break }
     'rev-parse --abbrev-ref HEAD' { $script:git.branch; break }
@@ -61,7 +63,7 @@ function G {
     # never-known can't be fetched
     'merge-base --is-ancestor *' {
       $global:LASTEXITCODE = if ("$args" -match 'never-known' -or ("$args" -match 'on-top-of-mine|someone-elses' -and -not $script:git.fetched)) { 128 }
-        elseif ("$($args[2])<$($args[3])" -in 'theirs<mine', 'mine<on-top-of-mine') { 0 } else { 1 }; break }
+        elseif ("$($args[2])<$($args[3])" -in 'theirs<mine', 'theirs<another', 'mine<on-top-of-mine') { 0 } else { 1 }; break }
     'diff --name-only *' { 'mprcontents/1a/84/x.mxunit'; break }
     default { throw "the stand-in git wasn't told about: git $args" }
   }
@@ -81,7 +83,7 @@ $landsWithBox = { $script:git.server = 'mine'; $script:open += 'Information' }
 # server: what it has when asked. push: what Studio Pro's own Push does. busy: its main window can't be used
 function Case([string]$name, [string[]]$open, [scriptblock]$run, [hashtable]$on = @{}, [hashtable]$git = @{}, [double]$pushAfter = 0, [hashtable]$text = @{}, [scriptblock]$push = $landsWithBox, [switch]$stuck, [switch]$busy, [double]$pullAfter = 0) {
   $script:open = $open; $script:pressed = @(); $script:later = @(); $script:on = $on; $script:text = $text; $script:stuck = [bool]$stuck; $script:pushes = 0; $script:pulls = 0; $script:push = $push; [StandInAE]::Main = [pscustomobject]@{ IsEnabled = -not $busy }
-  $script:git = @{ head = 'mine'; fetched = $false; server = 'theirs'; branch = 'main'; open = $false }; foreach ($k in $git.Keys) { $script:git[$k] = $git[$k] }
+  $script:git = @{ head = 'mine'; fetched = $false; server = 'theirs'; branch = 'main'; open = $false; own = '1/mine' }; $script:Left = $null; foreach ($k in $git.Keys) { $script:git[$k] = $git[$k] }
   $script:now = $script:start; $script:pushFrom = $script:start.AddSeconds($pushAfter); $script:pullFrom = $script:start.AddSeconds($pullAfter)
   $said = New-Object IO.StringWriter; $was = [Console]::Error; [Console]::SetError($said)
   $result = $null; $failed = try { $result = "$(& $run)"; $null } catch { if ("$_" -eq 'EXIT 1') { $said.ToString().TrimEnd() } else { "THREW: $_" } } finally { [Console]::SetError($was) }
@@ -166,6 +168,15 @@ Case 'begins-while-pull-greyed' @('Commit') $commit @{ $cc = { & $made; After 30
 Case 'going-with-its-window' @('Commit') $commit @{ $cc = { & $made; $script:open += 'Progress'; After 60 { Shut 'Progress'; & $pulled } }; $press = $sent } $was
 Case 'going-held-no-name' @('Commit') $commit @{ $cc = { & $made; [StandInAE]::Main.IsEnabled = $false; After 60 { [StandInAE]::Main.IsEnabled = $true; & $pulled } }; $press = $sent } $was
 Case 'no-commit-made' @('Commit') $commit @{} $was
+# looked at once, then changed while Pull is greyed out; at the Pull window; and after the rebase, before Push without testing
+$switch = { $script:git.branch = 'other' }; $edit = { $script:git.dirty = ' M App.mpr' }; $more = { $script:git.head = 'another'; $script:git.own = '1/mine', '2/another' }
+Case 'moves-greyed-branch' @('Commit') $commit @{ $cc = { & $made; After 28 $switch }; 'Pull:Pull' = $pulled; $press = $sent } $was -pullAfter 40
+Case 'moves-greyed-files' @('Commit') $commit @{ $cc = { & $made; After 28 $edit }; 'Pull:Pull' = $pulled; $press = $sent } $was -pullAfter 40
+Case 'moves-greyed-commit' @('Commit') $commit @{ $cc = { & $made; After 28 $more }; 'Pull:Pull' = $pulled; $press = $sent } $was -pullAfter 40
+Case 'moves-at-window' @('Commit') $commit @{ $cc = $made; 'Pull:Rebase' = $switch; 'Pull:Pull' = $pulled; $press = $sent } $was
+foreach ($c in @{ n = 'branch'; do = $switch }, @{ n = 'files'; do = $edit }, @{ n = 'commit'; do = $more }) { $late = $c.do; Case "moves-combined-$($c.n)" @('Commit') $commit @{ $cc = $made; 'Pull:Pull' = { After 3 { $script:open += 'Rebase complete'; $script:git.combined = $true; & $late } }; $press = $sent } $was }
+# the commit's own rebase begins just as Pull is pressed: no Pull window ever comes
+$script:noAsk = $true; Case 'begins-as-pull-is-pressed' @('Commit') $commit @{ $cc = $made; $press = $sent } $was; $script:noAsk = $false
 # SPB-306: a box over the Commit window after the press is met at once, not after 90 s
 function Close-AfterSignIn($p, $also, [string[]]$only) { $script:pressed += 'Sign In:Cancel'; Shut 'Sign In'; [pscustomobject]@{ Why = '' } }
 function Get-SignInRefusal($r, [switch]$Started) { 'the sign-in box' }
