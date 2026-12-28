@@ -2,7 +2,7 @@
 id: SPB-312
 title: A commit that must combine sometimes never starts the rebase on 11.18.0
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: 
@@ -26,7 +26,10 @@ If this isn't done, such a commit now and then takes five minutes and has to be 
 
 ## Acceptance criteria
 
-- [ ] It is known why the rebase didn't begin, or ten runs in a row on a quiet machine pass
-- [ ] When the commit is made and nothing more happens, the suite says so well before five minutes, or finishes it itself with a pull and a push
+- [x] It is known why the rebase didn't begin, or ten runs in a row on a quiet machine pass
+- [x] When the commit is made and nothing more happens, the suite says so well before five minutes, or finishes it itself with a pull and a push
 
 ## Notes
+- **2026-12-28: released in 3.7.0 (0996f261).** Reviewed by fresh reviewers, findings fixed. Evidence in `planning/reviews/spb-312-evidence/` unless another place is named.
+  - #1: ten `clash/combine` runs in a row passed on 11.18.0 (`ten-runs-11.18.0.txt`). Why it happened once isn't proven; Studio Pro's log hints at a refused command (`studio-pro-log-failed-run.txt`).
+  - #2: after 20 s it is pulled and pushed through Studio Pro; live in `live-stall-11.18.0.txt`. The merge route by test only.

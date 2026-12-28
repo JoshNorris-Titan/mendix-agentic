@@ -2,7 +2,7 @@
 id: SPB-308
 title: Version questions nobody has tried yet
 type: spike
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: M
@@ -20,7 +20,10 @@ Left open by SPB-257 to SPB-260. Not known: making a full layout over the connec
 
 ## Acceptance criteria
 
-- [ ] Each question has an answer from a run on a test app, in tested-limits.md
-- [ ] What can be simplified by the answers is, or has a ticket
+- [x] Each question has an answer from a run on a test app, in tested-limits.md
+- [x] What can be simplified by the answers is, or has a ticket
 
 ## Notes
+- **2026-12-28: released in 3.7.0 (0996f261).** Reviewed by fresh reviewers, findings fixed. Evidence in `planning/reviews/spb-308-evidence/` unless another place is named.
+  - #1: all five questions answered from runs on test apps, in `tested-limits.md`.
+  - #2: the special case for translation jobs is gone, and layouts from 11.16 are made directly. What is left has tickets: SPB-316 (the starter's Java actions), SPB-317 (page guard and role check), SPB-318 (title languages), SPB-319.

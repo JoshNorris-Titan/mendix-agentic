@@ -2,7 +2,7 @@
 id: SPB-315
 title: save-app.ps1 names the document Studio Pro still counts as unsaved
 type: task
-status: in-progress
+status: done
 priority: P2
 epic: 
 estimate: 
@@ -20,6 +20,8 @@ Split from SPB-301. When Studio Pro still counts an open document as unsaved wit
 
 ## Acceptance criteria
 
-- [ ] Plain `save-app.ps1` names the document, or says that it can't tell which, and gives the `-ForCommit` command
+- [x] Plain `save-app.ps1` names the document, or says that it can't tell which, and gives the `-ForCommit` command
 
 ## Notes
+- **2026-12-28: released in 3.7.0 (0996f261).** Reviewed by fresh reviewers, findings fixed. Evidence in `planning/reviews/spb-315-evidence/` unless another place is named.
+  - #1: live on 11.17.0: it names the document, or says it can't tell, and gives the `-ForCommit` command (`live-save-11.17.0.txt`).
