@@ -33,9 +33,10 @@ says "done" once, or Claude notices on its next check.
 
 Order inside the sitting does not matter, except A7 before A8 and A8 before A9.
 
-Java actions are refused by the connection (create and update). Once A4–A6 exist and the app
-has been built once, Claude writes the user code between `BEGIN USER CODE` / `END USER CODE`
-from the templates.
+**A4 to A6 are Josh's only where the connection can't make a Java action.** Where it has the tool `compile_java`, Claude has made all
+three before this sitting, and the checklist leaves those rows out (`scaffold-core-module/reference/java-helpers.md`; the other
+items keep their numbers). Elsewhere, or for one whose create was refused, the row stays as it is above. Once the actions exist
+and the app has been built once, Claude writes the user code between `BEGIN USER CODE` / `END USER CODE` from the templates.
 
 ## Sitting B: one handoff at the end
 

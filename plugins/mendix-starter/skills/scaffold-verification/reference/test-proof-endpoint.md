@@ -20,13 +20,13 @@ discovered**.
 
 A Java request handler, not a published REST service: published REST services cannot be created
 over the 11.15 connection (`Rest$PublishedRestService` is an unknown document type there), the
-handler itself is a file Claude writes (only its one-line register action is Josh's, Sitting A6),
+handler itself is a file Claude writes (only its one-line register action needs a definition in the model),
 and Java can check the caller's real network address, which a microflow cannot.
 
 | Piece | Where | Notes |
 |---|---|---|
 | `TestProofHandler.java` | `<checkout>\javasource\core\impl\` (our own file) | Template `../templates/java/TestProofHandler.java`. Ran on Ameristar Orion X (11.15.0): 17 of 17 tests proven, 200 with the password, 404 without. |
-| `Core.JA_TestProof_Register` | Java action, Core → `995. Unit Tests`; no parameters; returns Boolean | Definition by Josh (Sitting A6); user code from `../templates/java/JA_TestProof_Register.java`. |
+| `Core.JA_TestProof_Register` | Java action, Core → `995. Unit Tests`; no parameters; returns Boolean | Made by Claude where the connection has `compile_java`, otherwise definition by Josh (Sitting A6); user code from `../templates/java/JA_TestProof_Register.java`. |
 | The call | `Core.ASU_Core_OnStartup`, after the Unit Testing start-up | Inside a decision on `@Core.CONST_IsTestEnv`; Custom error handler → Critical on `Core.Startup` → continue. |
 
 **`GET <app>/test-proof/unit-tests`**, header `X-Test-Proof-Password: <the remote API password>`.
@@ -64,11 +64,14 @@ messages, nothing from the app's own data.
 
 ## Setting it up
 
+Where the connection has `compile_java`, steps 1 and 2 and the code in step 4 were done with the other two Java actions
+(`../../scaffold-core-module/reference/java-helpers.md`); check they are there, then steps 3 to 5.
+
 1. Write `TestProofHandler.java` to `javasource\core\impl\` with Claude Code's file tools.
    This needs nothing from Josh.
-2. The Java action definition is Josh's **Sitting A6**: Core → `995. Unit Tests`, name
-   `JA_TestProof_Register`, no parameters, returns Boolean. The connection refuses Java action
-   create and update (11.15.0). Claude detects it with `ped_read_document`; until then steps 3
+2. The Java action definition: Core → `995. Unit Tests`, name
+   `JA_TestProof_Register`, no parameters, returns Boolean. Without `compile_java` it is Josh's **Sitting A6**, since that
+   connection refuses to create or change a Java action. Claude detects it with `ped_read_document`; until then steps 3
    and 4 are "parked: Sitting A6".
 3. Add the call to `Core.ASU_Core_OnStartup`, after the Unit Testing start-up (decision on the
    switch, Custom handler, Critical, continue).

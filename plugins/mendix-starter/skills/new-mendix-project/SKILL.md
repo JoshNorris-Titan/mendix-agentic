@@ -55,12 +55,13 @@ subagents, so the main session launches every helper.
 | 1 | main | Workspace, connection, project file, the two generated private values, `work/setup.md` with the resolved table; setup marked as under way (`setup-approval.mjs begin`, as soon as the workspace repo and settings exist); the model service (Studio Pro reopened once through the suite) and setup's write approval (`setup-approval.mjs start`) | `scaffold-workspace` |
 | 2 | main | Connection re-test (only if `tested-limits.md` has no section for this Studio Pro version) | `studio-pro-authoring` → re-test |
 | 3 | main | Modules, folders, constants switch | `scaffold-model-structure` |
+| 3b | main | The three Java actions, where the connection has `compile_java`: made, the app started once, coded and compiled, so A4 to A6 stay out of Sitting A. Before security, while the app has no errors and can start. Elsewhere: nothing yet | `scaffold-core-module/reference/java-helpers.md` |
 | 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
-| → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md`, open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
+| → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md` (without A4 to A6 when Claude made them), open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
 | 5 | main | Core module: settings, change log, migrations, start-up, test-data guard and seed, error handling | `scaffold-core-module` |
 | 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers | `scaffold-theme` (files part) |
 | 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |
-| 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code, `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
+| 7 | main | **Once Sitting A is detected** (each item checked as manual-steps.md says): Java user code (what 3b didn't do), `JS_FocusMain` body, entry and error pages, navigation, account and password pages (6b), test-utilities page, start-up wiring. Items still missing are parked; everything else goes on | `scaffold-theme` (model part), `scaffold-security` (pages), `scaffold-core-module` (test utilities) |
 | 8 | main | Run the app (`app-run.mjs --restart`), unit tests, a browser look as the admin and one test account | `scaffold-verification` step 6, `qa-tester` habits |
 | 9 | none | Environments: skipped unless the kickoff said `with environments` | `reference/environments.md` |
 | 10 | main | The workspace's `CLAUDE.md` holds only project sections, and `.claude/mendix-project.json` has `conventions: "starter"`: the suite's core and house style carry the rest | step 1's template |
