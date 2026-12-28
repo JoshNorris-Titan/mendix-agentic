@@ -41,3 +41,4 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
   Projects: nothing; if session start names another connection, remove it, or name it `mendix` if it is the only one.
   Tickets to file: 11.13.0 and 11.17.0 don't move to another port when theirs is taken (SPB-260's notes and busy-port.test.mjs say they do); two Studio Pros sharing one port through localhost and 127.0.0.1, untried;
   prove-version's putBackLeft closes an app another run left open without asking whose it is.
+- **314/307 review, round 2:** 3 medium, 1 low, no loss without a copy. Back with the same agent for the last round; then I rerun `review-314/` and `review-314b/` myself and merge.
