@@ -5,10 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Each wait ends after 2 s, and all of a process's waits together after 4 s (then each after 0.5 s): the hooks have a time limit of
-// their own, and after-tool.mjs keeps 5 s of it free. Uneven moments, since at even ones four writers kept meeting (SPB-311).
-let waited = 0;
+// their own, and after-tool.mjs keeps 8 s of it free. Uneven moments, since at even ones four writers kept meeting (SPB-311).
+// waitsEndBy: no wait goes on past then, for a hook that has used most of its time already.
+let waited = 0, endBy = Infinity;
+export const waitsEndBy = (at) => { endBy = at; };
 function again(fn) {
-  const from = Date.now(), limit = Math.max(500, Math.min(2000, 4000 - waited));
+  const from = Date.now(), limit = Math.min(Math.max(500, Math.min(2000, 4000 - waited)), endBy - from);
   try {
     for (;;) try { return fn(); } catch (e) { if (Date.now() - from >= limit || !/^(EPERM|EBUSY|EACCES)$/.test(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10 + Math.random() * 30); }
   } finally { waited += Date.now() - from; }

@@ -90,10 +90,11 @@ const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 // others owe (SPB-311). Held by another program: { unread: true }, which livePending says and saveLedger never writes. Not
 // JSON: { damaged: true }, with the whole app owing a check, and saving puts a copy of the old one aside first.
 // Writes that couldn't be put in it are in files of their own beside it (recordLate) and count as in it; the next hook that
-// changes it puts them in (SPB-329). Those are read first: one that goes meanwhile is in the ledger by then.
+// changes it puts them in (SPB-329). So whatever reads the list reads it here, never the file itself.
+// Those are read first: one that goes meanwhile is in the ledger by then.
 const loaded = new WeakMap(); // a ledger as it was read, and the late files that went into it
 export function loadLedger(dir) {
-  const late = lateWrites(dir), ledger = readLedger(path.join(stateDir(dir), "ledger.json"));
+  const late = lateWrites(dir), ledger = readLedger(path.join(dir, ".claude", "state", "ledger.json"));
   if (!ledger.unread) for (const { write } of late) if (write) addWrites(ledger, write, true); else ledger.pending[docKey(WHOLE_APP)] ??= wholeApp(Date.now());
   loaded.set(ledger, { was: structuredClone(ledger), late: late.filter((l) => !l.held).map((l) => l.file) });
   return ledger;
@@ -116,15 +117,15 @@ let lateCount = 0;
 function recordLate(dir, write) { writeShared(path.join(stateDir(dir), `ledger-late-${write.at}-${process.pid}-${lateCount++}.json`), JSON.stringify(write)); }
 // → [{ file, write }]; write null: there is one, and it can't be read (held: for now, by another program)
 function lateWrites(dir) {
-  const out = []; let names; try { names = fs.readdirSync(stateDir(dir)).filter((n) => LATE.test(n)).sort(); } catch { return out; }
+  const out = []; let names; try { names = fs.readdirSync(path.join(dir, ".claude", "state")).filter((n) => LATE.test(n)).sort(); } catch { return out; }
   for (const n of names) {
-    const file = path.join(stateDir(dir), n);
+    const file = path.join(dir, ".claude", "state", n);
     try { const write = JSON.parse(readShared(file)); if (!Array.isArray(write?.docs)) throw new Error("no write"); out.push({ file, write }); }
     catch (e) { if (e.code === "ENOENT") continue; out.push({ file, write: null, held: !!e.code }); if (e.code) break; } // don't wait for each
   }
   return out;
 }
-export const UNREAD = "(can't be told: .claude/state/ledger.json, the list of them, is held by another program)";
+export const UNREAD = "(can't be told: .claude/state/ledger.json, the list of them, can't be read or changed just now)";
 
 // The pending entries that really owe an error check. A write another hook refused
 // never reached Studio Pro; before-write.mjs runs beside those hooks
@@ -148,13 +149,13 @@ export function liveWrites(dir, ledger) {
 // Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by
 // tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A "-<id>" line, written up to
 // 3.4.0 for a call Josh was asked about and allowed, takes one back.
-const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
+const refusedFile = (dir) => path.join(dir, ".claude", "state", "refused.log");
 
 // Only calls the ledger holds are asked about, so answer() leaves the others out (a read refused in a loop would push a
 // refused write out of the last 2,000). Kept bounded: two hooks cutting it at the same moment can lose a line, and a
 // refused write then owes a check it doesn't need.
 export function recordRefused(dir, toolUseId) {
-  if (toolUseId) try { appendLine(refusedFile(dir), toolUseId, 200000, 2000); } catch {}
+  if (toolUseId) try { stateDir(dir); appendLine(refusedFile(dir), toolUseId, 200000, 2000); } catch {}
 }
 function appendLine(file, line, maxBytes, keep) {
   let size = 0; try { size = fs.statSync(file).size; } catch {}
@@ -239,7 +240,7 @@ export function changeLedger(dir, change) {
   for (let tries = 3; ;) try {
     return withLock(file, (still) => {
       const ledger = loadLedger(dir), { late } = loaded.get(ledger);
-      if (ledger.unread) throw new Error("ledger.json is held by another program");
+      if (ledger.unread) throw new Error("ledger.json can't be read just now");
       change(ledger);
       still();
       if (ledger.damaged) { try { fs.copyFileSync(file, `${file}.damaged-${Date.now()}`); } catch (e) { if (e.code !== "ENOENT") throw e; } delete ledger.damaged; }
@@ -272,7 +273,7 @@ function mergeLedger(on, was, mine) {
       if (same(from[k], to[k])) continue;
       if (same(there[k], from[k])) { if (to[k]) there[k] = to[k]; else delete there[k]; }
       // another hook wrote it meanwhile: it still owes its check, for both
-      else if (to[k] && there[k]) there[k] = { ...there[k], firstAt: Math.min(there[k].firstAt, to[k].firstAt), toolUseIds: [...new Set([...(to[k].toolUseIds ?? []), ...(there[k].toolUseIds ?? [])])].slice(-50) };
+      else if (to[k] && there[k]) there[k] = { ...there[k], ...(agentsOf(to[k]).length ? { agents: [...new Set([...agentsOf(to[k]), ...agentsOf(there[k])])] } : {}), firstAt: Math.min(there[k].firstAt, to[k].firstAt), toolUseIds: [...new Set([...(to[k].toolUseIds ?? []), ...(there[k].toolUseIds ?? [])])].slice(-50) };
       else if (to[k]) there[k] = to[k];
     }
   }
@@ -294,6 +295,8 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
 function record(dir, write) {
   try { changeLedger(dir, (ledger) => addWrites(ledger, write)); } catch { recordLate(dir, write); }
 }
+// Every subagent that wrote a document since its last clean check: each still owes it, whoever wrote last.
+export const agentsOf = (p) => [...new Set([...(p?.agents ?? []), p?.agentId].filter(Boolean))];
 // write: { at, id, agentId, docs, logOnly }. once: one that is in the write log already is left out
 function addWrites(ledger, { at: now, id, agentId, docs, logOnly }, once = false) {
   if (once && docs.every((d) => ledger.writes.some((w) => w.at === now && w.toolUseId === id && w.name === d.name))) return;
@@ -302,15 +305,17 @@ function addWrites(ledger, { at: now, id, agentId, docs, logOnly }, once = false
     // a create named by a binding stands in as "Module.(new Type)" until its answer names it: one entry per create,
     // keyed by this call, so two such creates don't share an entry and another call can't take this one's name
     const k = d.unnamed ? `${docKey(d.name)}#${id || now}#${i}` : docKey(d.name);
-    const prev = ledger.pending[k];
+    // one kept beside the list can be older than what is in it: the newest write says who and when
+    const prev = ledger.pending[k], older = prev?.lastAt > now, agents = [...new Set([...agentsOf(prev), agentId].filter(Boolean))].slice(-20);
     ledger.pending[k] = {
       name: d.name,
       // two documents under one name (a module's domain model and its module security, on 11.17 where a check takes
       // a type) keep no type: their check then covers every type under that name
       type: prev && prev.type !== d.type ? "" : d.type,
-      firstAt: prev ? prev.firstAt : now,
-      lastAt: now,
-      agentId,
+      firstAt: prev ? Math.min(prev.firstAt, now) : now,
+      lastAt: older ? prev.lastAt : now,
+      agentId: older ? prev.agentId : agentId,
+      ...(agents.length > 1 || (agents.length && (older ? prev.agentId : agentId) !== agents[0]) ? { agents } : {}),
       toolUseIds: [...(prev && Array.isArray(prev.toolUseIds) ? prev.toolUseIds : []), id].filter(Boolean).slice(-50),
     };
     ledger.writes.push({ at: now, name: d.name, toolUseId: id });

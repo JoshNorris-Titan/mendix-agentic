@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DEAD_PID, removeTemp } from "./temp-helpers.mjs";
-import { STALE_LOCK_MS, withLock, writeShared } from "../lib/shared-file.mjs";
+import { STALE_LOCK_MS, waitsEndBy, withLock, writeShared } from "../lib/shared-file.mjs";
 
 const LIB = pathToFileURL(path.join(import.meta.dirname, "..", "lib", "shared-file.mjs")).href, dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-shared-")); after(() => removeTemp(dir));
 
@@ -39,5 +39,7 @@ test("a lock lets one at a time change a file; one a stopped process left doesn'
   // taken over all the same: the one that lost it doesn't write, and leaves the other's lock
   assert.throws(() => withLock(f, (still) => { still(); fs.writeFileSync(lock, "another's"); still(); }), /was taken over/); assert.equal(fs.readFileSync(lock, "utf8"), "another's");
   left(`${process.ppid} 1 x`); r = get(); assert.equal(r[0], "EBUSY"); assert.ok(r[1] < 4000, `${r}`); assert.equal(fs.readFileSync(lock, "utf8"), `${process.ppid} 1 x`);
+  // a hook near its limit waits no further than its end
+  for (const [at, most] of [[Date.now() + 200, 450], [Date.now() - 1000, 200]]) { waitsEndBy(at); r = get(); assert.equal(r[0], "EBUSY"); assert.ok(r[1] < most, `${r}`); } waitsEndBy(Infinity);
   fs.rmSync(lock); assert.deepEqual(fs.readdirSync(dir).filter((n) => /\.old$|^k\.json\./.test(n)), []);
 });

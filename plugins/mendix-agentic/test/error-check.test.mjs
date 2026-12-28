@@ -277,6 +277,28 @@ test("a write made while another program holds the ledger, or its lock, is recor
     fs.writeFileSync(path.join(w.state, late), "{ half"); changeLedger(w.ws, () => {}); assert.deepEqual(w.pending(), ["(whole app)"]); assert.deepEqual(lateFiles(w), []);
   } finally { w.done(); }
 });
+const late = (w, at, id, agentId, name = N) => fs.writeFileSync(path.join(w.state, `ledger-late-${at}-1-0.json`), JSON.stringify({ at, id, agentId, docs: [{ name, type: MF }] }));
+test("a write kept beside the list is seen by all that reads it, and never goes over a newer one; each subagent that wrote a document owes its check (SPB-329)", async () => {
+  const w = workspace("11.12.4"), now = Date.now(), stop = async (agent_id) => (await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "SubagentStop", agent_id }))).out;
+  const { savedState, unsavedWrites } = await import("../skills/studio-pro-authoring/scripts/mx-check.mjs");
+  try {
+    late(w, now - 9000, "old", "b1"); assert.deepEqual(unsavedWrites(w.ws), [N]); assert.equal(savedState("11.12.4", unsavedWrites(w.ws)).ok, false);
+    const r = await run([CHECK_ALL, "--docs", N, "--wait", "0"], w); assert.doesNotMatch(r.out, /NO TYPE/, "check-all finds its type there");
+    recordWrites(w.ws, { tool_use_id: "new", agent_id: "b2" }, [{ name: N, type: MF }], now); late(w, now - 8000, "old2", "b3");
+    const p = loadLedger(w.ws).pending["main.act_save"]; assert.deepEqual([p.agentId, p.lastAt, p.firstAt, [...p.agents].sort()], ["b2", now, now - 9000, ["b1", "b2", "b3"]]);
+    for (const a of ["b1", "b2", "b3"]) assert.match(await stop(a), /"decision":"block"/, a); assert.equal(await stop("b4"), "");
+  } finally { w.done(); }
+});
+test("a list that can't be saved after a check is said, not after a script that only writes; a damaged one is cleared by one clean check of the whole app (SPB-329)", async () => {
+  const w = workspace(SCRIPT), f = path.join(w.state, "ledger.json"), lock = `${f}.lock`, script = (s) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_use_id: "s", tool_input: { script: s }, tool_response: [{ type: "text", text: s.startsWith("(check") ? CLEAN(SCRIPT) : "success" }] }, w);
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); recordWrites(w.ws, {}, [{ name: N, type: MF }], Date.now() - 60000);
+    fs.writeFileSync(lock, `${process.pid} 1 x`); assert.match(await script("(check-errors)"), /Nothing was cleared: .*couldn't be read or changed just now/); assert.deepEqual(Object.keys(loadLedger(w.ws).pending), ["main.act_save"]);
+    fs.writeFileSync(lock, `${process.pid} 1 x`); assert.doesNotMatch(await script(`(update ${MF} ${N} (set (id "a") :documentation "x"))`), /Nothing was cleared|error check again/);
+    fs.rmSync(lock); fs.writeFileSync(f, "{ half"); const old = new Date(Date.now() - 60000); fs.utimesSync(f, old, old);
+    assert.equal(loadLedger(w.ws).pending["(whole app)"].lastAt, Math.round(fs.statSync(f).mtimeMs)); await script("(check-errors)"); assert.deepEqual(w.pending(), []);
+  } finally { w.done(); }
+});
 // SPB-323
 test("a write held by the checks before it: a clean answer from before it went out doesn't clear it; one that wasn't held is judged as before", async () => {
   for (const v of ["11.15.0", SCRIPT]) {

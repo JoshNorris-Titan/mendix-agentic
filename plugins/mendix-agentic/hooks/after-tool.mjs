@@ -20,11 +20,12 @@ const say = (text) =>
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
 const { studioProNow, believed, known, sawNumber, tooSoon, sentSince, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
-const { connectionPort } = await import("./lib.mjs");
-// Every wait below comes off one time limit, counted from this process's start and 5 s under the hook's 30 s in hooks.json:
+const { connectionPort } = await import("./lib.mjs"), { waitsEndBy } = await import("../lib/shared-file.mjs");
+// Every wait below comes off one time limit, counted from this process's start and 8 s under the hook's 30 s in hooks.json:
 // a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
 // MENDIX_AFTER_TOOL_TEST_MS: a shorter one, only under node's test runner.
-const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 25000 : 25000);
+const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 22000 : 22000);
+waitsEndBy(END + 4000); // and the waits for the list and the like, which can come after all of them
 const timeLeft = () => END - Date.now();
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("no time left")), Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
@@ -163,7 +164,7 @@ if (tool === "lisp_run_script") {
         }
       }
     });
-    if (!saveLedger(dir, ledger)) scriptNotes.push("Nothing was cleared: .claude/state/ledger.json, the list of what owes a check, is held by another program. Run the same error check again.");
+    if (!saveLedger(dir, ledger) && script.forms.some((f) => f.check)) scriptNotes.push("Nothing was cleared: .claude/state/ledger.json, the list of what owes a check, couldn't be read or changed just now. Run the same error check again.");
     const note = await heldNote("script");
     for (const n of [note, unsentNote()]) if (n) scriptNotes.push(n);
   }
