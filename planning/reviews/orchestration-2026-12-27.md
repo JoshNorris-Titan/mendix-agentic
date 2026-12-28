@@ -104,3 +104,10 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 - Final fragment: *Gets:* on 11.15.0, 11.16.0 and 11.16.1 commits and pushes go through Studio Pro with no window, as on 11.17 and 11.18. On all six versions the app is checked for errors before such a commit, and errors refuse it. After a commit or push that ran out of time, the answer says whether it exists and is on the server; the unsaved-changes question and the "could not be sent" box are named and closed. Ignore lines Studio Pro adds for a refused commit are removed again. *Must do:* nothing. The first commit from a new clone can still outlast 30 s: check git, then push; never commit again.
 - Tickets to file: `commit.mjs` comments (12, 23, 109) still say 11.17 and "unproven" (fix at merge); clear the unsaved question beforehand (`save-app.ps1 -ForCommit` in the guard); a server hook that refuses a push on 11.17.0, yet the commit reached the bare remote (cause unknown).
 - Left on disk by design: `C:/Users/josh52/Mendix/ameristar-1115-proof` and `ameristar-1115-proof-remote.git`.
+
+## SPB-308: merged to main (2026-12-27, late)
+
+- Review fixes 245e48fd; orchestrator checked each point in the diff, the layout file's three JSON blocks parse, preflight 36 of 36.
+- Fragment changes: Java actions "11.16.1, 11.17.0 and 11.18.0", app started once before the `.java` exists. Convert on 11.18.0: the message says what was seen and leaves the setting to Josh. Add: the calls for a full layout on 11.16 are in `mendix-layouts` (`reference/full-layout-11.16.md`). Add: `role-visibility.mjs check` doesn't see pages changed with `ped_update_document`; snapshot before, compare after.
+- Page guard ticket needs: the after-write hook's matcher, `page-guard revert`, and an extra full page read before each such write.
+- Ten combine runs: 5 of 5 so far passed.
