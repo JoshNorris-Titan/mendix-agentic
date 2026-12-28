@@ -3,11 +3,15 @@
 # Studio Pro must be open on the branch to commit to. Fails on any error box, or when the window doesn't close.
 # -Unsent commits nothing: after a push over the connection that got no answer, it closes the box Studio Pro shows for a push
 # that didn't go and prints what it said; without such a box it prints nothing and leaves everything as it is.
-# Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>" | -Unsent
-param([string]$App, [Parameter(Mandatory, ParameterSetName = 'Commit')][string]$Message, [Parameter(Mandatory, ParameterSetName = 'Unsent')][switch]$Unsent)
+# With -Mpr it is vc.mjs's and hooks/after-vc.mjs's (SPB-305), for a workspace with no autonomous block.
+# When no commit was made, the ignore lines Studio Pro added to .gitignore for its Commit window go again (ignore-lines.ps1).
+# Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>" | [-App <app> | -Mpr <the .mpr>] -Unsent
+param([string]$App, [Parameter(Mandatory, ParameterSetName = 'Commit')][string]$Message, [Parameter(Mandatory, ParameterSetName = 'Unsent')][switch]$Unsent, [Parameter(ParameterSetName = 'Unsent')][string]$Mpr)
 . (Join-Path $PSScriptRoot 'ui.ps1')
+. (Join-Path $PSScriptRoot 'ignore-lines.ps1')
+$ignoreBefore = $null
 try {   # the whole script holds the input lock; the finally at the end releases it
-$p = Get-AppStudioPro $App
+$p = if ($Mpr) { Get-MprStudioPro $Mpr } else { Get-AppStudioPro $App }
 # written straight to the error stream: PowerShell wraps a thrown message across lines and the caller reads the first
 try { Assert-DesktopConnected $p; Assert-NoWindowsPrompt } catch { [Console]::Error.WriteLine("FAILED: $($_.Exception.Message)"); exit 1 }
 # The commit is made, its push didn't go (SPB-299): 11.12.6 says so in a Warning after Commit and Push, 11.17.0 in an Error box
@@ -27,6 +31,8 @@ if ($Unsent) {
   foreach ($d in @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -in 'Warning', 'Error' })) { if ($said = Get-NotSentRefusal $d) { $said } }
   exit 0
 }
+$ignoreBefore = try { Get-IgnoreBefore (& { . (Join-Path $PSScriptRoot 'config.ps1'); $c = Get-AutoConfig; $c.apps.$(if ($App) { $App } else { $c.app }).mpr }) } catch { $null }
+try {
 Invoke-Menu $p 'Version Control' 'Commit*'
 # Commit first shows "Prepare commit" while it fetches, which can end in an error box instead
 # or in Studio Pro asking for the version control server's username and password (11.12.2 with no saved sign-in for
@@ -91,4 +97,5 @@ do {
 } until (-not $open -or (Get-Date) -gt $until)
 if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($(@($open | ForEach-Object { Read-Uia $_ Name }) -join ', ') still open)" }
 'committed and pushed through Studio Pro'
+} finally { Restore-IgnoreBefore $ignoreBefore }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
