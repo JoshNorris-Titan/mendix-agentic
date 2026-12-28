@@ -12,6 +12,7 @@ import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
 import { readShared, writeShared } from "../lib/shared-file.mjs";
 import { handlerKind } from "../lib/handlers.mjs";
+import { connectionPort } from "../lib/connection-port.mjs";
 export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
@@ -132,32 +133,27 @@ function loadRefused(dir) {
   return set;
 }
 
-// The port this workspace's Studio Pro connection really uses: the "mendix" server's URL, by
-// Claude Code's precedence: local scope (~/.claude.json, this project's entry), then the
-// project's .mcp.json, then user scope (~/.claude.json). null when none defines it.
-// ~/.claude.json lives in CLAUDE_CONFIG_DIR when that is set (one folder per account).
-export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "") {
-  const portOf = (servers) => {
-    const url = servers && servers.mendix && servers.mendix.url;
-    try { return url ? Number(new URL(url).port) || null : null; } catch { return null; }
-  };
-  let user = null;
-  try { user = JSON.parse(fs.readFileSync(path.join(home, ".claude.json"), "utf8")); } catch {}
-  if (user && user.projects) {
-    const want = path.resolve(dir).replace(/\\/g, "/").toLowerCase();
-    for (const [k, v] of Object.entries(user.projects)) {
-      if (path.resolve(k).replace(/\\/g, "/").toLowerCase() === want) {
-        const p = portOf(v && v.mcpServers);
-        if (p) return p;
-      }
-    }
-  }
-  try {
-    const p = portOf(JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8")).mcpServers);
-    if (p) return p;
-  } catch {}
-  return user ? portOf(user.mcpServers) : null;
+// When a write call really went out: pre-write.mjs notes it once its checks let the call go (the ledger's `at` is from before
+// them, and they can take a minute), and after-tool.mjs when it returned. By tool_use_id, one line each, appended so parallel
+// hooks can't lose each other's lines. lib/mpr-settle.mjs reads it.
+const sentFile = (dir) => path.join(dir, ".claude", "state", "sent.log");
+const sentLines = (dir) => { try { return fs.readFileSync(sentFile(dir), "utf8").split("\n").filter(Boolean); } catch { return []; } };
+export function recordSent(dir, id, now = Date.now()) {
+  if (!id) return;
+  try { const l = sentLines(dir); if (l.length > 1000) fs.writeFileSync(sentFile(dir), l.slice(-200).join("\n") + "\n"); fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
 }
+export function recordReturned(dir, id, now = Date.now()) {
+  if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
+}
+// Map of id → { sent, returned }; returned is null while it is out
+export function loadSent(dir) {
+  const m = new Map();
+  for (const l of sentLines(dir)) { const [id, t] = l.split("\t"), had = m.get(id); m.set(id, had ? { ...had, returned: Number(t) } : { sent: Number(t), returned: null }); }
+  return m;
+}
+
+// The port this workspace's Studio Pro connection really uses, or null when nothing sets it
+export { connectionPort };
 
 // Connections of this session to a Studio Pro under another name than "mendix" (SPB-309): the suite's hooks watch the tools
 // of the server of that name only (MCP_PREFIX, hooks.json), so a write through "mendix-studio-pro" gets no restore point, no

@@ -12,8 +12,8 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { connectionApp, KEEP_MS, KEEP_MAX_MS } from "../hooks/connection-app.mjs";
-import { unwatchedConnections } from "../hooks/lib.mjs";
+import { connectionApp, KEEP_MS, KEEP_MAX_MS, SPARE_MS } from "../hooks/connection-app.mjs";
+import { loadSent, recordSent, unwatchedConnections } from "../hooks/lib.mjs";
 import { unwatchedNote } from "../hooks/session-start.mjs";
 import { settleMpr } from "../lib/mpr-settle.mjs";
 import { portListener } from "../skills/open-studio-pro/scripts/launch.mjs";
@@ -54,12 +54,60 @@ test("which app answers a read: asked once a minute for one Studio Pro and port,
     for (let i = 0; i < 5; i++) assert.equal(await read(), null); assert.equal(o.asked, 1);
     t += KEEP_MS + 1; await read(); assert.equal(o.asked, 2); t -= 5000; await read(); assert.equal(o.asked, 3, "the clock was put back");
     fs.writeFileSync(path.join(w.ws, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7809/mcp" } } }));
-    assert.match((await read()).context, /port 7809/); assert.equal(o.asked, 4, "the port the session really uses"); assert.equal(await read(), null, "a note is said once"); fs.rmSync(path.join(w.ws, ".mcp.json"));
+    assert.match((await read()).context, /port 7809/); assert.equal(o.asked, 4, "the port the session really uses"); assert.match((await read()).context, /port 7809/); assert.equal(o.asked, 5, "a note is no answer to keep"); fs.rmSync(path.join(w.ws, ".mcp.json"));
     // 25 s to read, as on studio-box-1 once: kept for 20 times that; never over 10 minutes
     const slow = asks(() => { t += 25000; return { [OURS]: [PORT] }; }, { now: () => t }); await connectionApp(w.ws, slow); t += 8 * 60000; await connectionApp(w.ws, slow); assert.equal(slow.asked, 1); t += KEEP_MAX_MS; await connectionApp(w.ws, slow); assert.equal(slow.asked, 2);
     t += KEEP_MAX_MS; const bad = asks({ [OTHER]: [PORT] }, { now: () => t }); for (let i = 0; i < 3; i++) assert.equal((await connectionApp(w.ws, bad)).decision, "deny"); assert.equal(bad.asked, 3);
     await connectionApp(w.ws, o); assert.equal(await connectionApp(w.ws, asks(null, { now: () => t })), null, "kept"); assert.equal((await connectionApp(w.ws, asks({ [OTHER]: [PORT] }, { now: () => t, alive: () => false }))).decision, "deny", "its Studio Pro ended: what was kept is worth nothing");
   } finally { w.done(); }
+});
+
+test("which app answers a read: what isn't known is never kept as proven: another app that takes the port next is refused, and each session and subagent gets the note itself", async () => {
+  const w = workspace(); let t = 1e12; const now = () => t, bad = { [OTHER]: [PORT] };
+  try {
+    for (const [table, extra] of [[{}, {}], [null, {}], [bad, { name: () => null }]]) { // nobody on it; the table, then tasklist, not answering
+      const r = await connectionApp(w.ws, asks(table, { now, ...extra })); assert.equal(r.decision, undefined); assert.equal((await connectionApp(w.ws, asks(bad, { now }))).decision, "deny");
+      if (extra.name) { assert.match(r.context, new RegExp(`didn't say in time what program serves port ${PORT} \\(pid ${OTHER}\\)`)); assert.doesNotMatch(r.context, /no Studio Pro serves/); }
+    }
+    const from = async (who, table = {}) => (await connectionApp(w.ws, asks(table, { now, who })))?.context ?? null;
+    assert.ok(await from("s1")); assert.equal(await from("s1"), null, "said to this one"); assert.ok(await from("s2")); assert.ok(await from("s1/agent")); assert.match(await from("s1", null), /in time/, "another reason"); t += KEEP_MS; assert.ok(await from("s2"), "a minute on");
+    // slow to ask: Windows is left alone for a few seconds, and each session still gets the note; then it is asked again
+    const slow = asks(() => { t += 15000; return null; }, { now }); for (const who of ["s3", "s4"]) assert.ok((await connectionApp(w.ws, { ...slow, who, table: slow.table })).context); assert.equal(slow.asked, 1);
+    t += SPARE_MS; let ms = 0; assert.equal((await connectionApp(w.ws, asks(null, { now, table: (m) => { ms = m; return bad; } }))).decision, "deny"); assert.equal(ms, 5000, "a slow table isn't waited for as long again");
+  } finally { w.done(); }
+});
+
+test("which app answers a read: an answer is for the port the session's own account uses, not for every account in the workspace", async () => {
+  const w = workspace(), was = process.env.CLAUDE_CONFIG_DIR, table = { [OURS]: [PORT], [OTHER]: [7999] };
+  const as = async (home, port) => { const h = path.join(w.ws, home); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, ".claude.json"), JSON.stringify(port ? { projects: { [w.ws]: { mcpServers: { mendix: { url: `http://localhost:${port}/mcp` } } } } } : {})); process.env.CLAUDE_CONFIG_DIR = h; return connectionApp(w.ws, asks(table)); };
+  try { assert.equal(await as("one"), null); assert.match((await as("two", 7999)).reason, /Port 7999 is served by/); assert.equal(await as("one"), null); }
+  finally { if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = was; w.done(); }
+});
+
+test("which app answers a read: every step comes off one limit, under the hook's 30 s, and what there was no time for is a note", async () => {
+  const w = workspace(); let t = 1e12; const now = () => t;
+  try {
+    const run = async (table, name, by) => { fs.rmSync(path.join(w.ws, ".claude", "state", "connection-app.json"), { force: true }); const t0 = t, r = await connectionApp(w.ws, asks(() => { t += table; return { [OTHER]: [PORT] }; }, { now, name: () => { t += name; return "studiopro.exe"; }, ...(by ? { by: t + by } : {}) })); return [r, t - t0]; };
+    const [refused, took] = await run(14900, 7900); assert.equal(refused.decision, "deny"); assert.ok(took < 25000, `${took}`);
+    const [note, short] = await run(14900, 7900, 16000); assert.equal(note.decision, undefined); assert.match(note.context, /in time/); assert.ok(short < 16000, `${short}`);
+    const [none, zero] = await run(14900, 7900, 2000); assert.match(none.context, /in time/); assert.equal(zero, 0, "nothing is asked that there is no time for");
+  } finally { w.done(); }
+});
+
+test("which app answers a read: a session in a folder inside the workspace is checked too; one through a junction, or with its checkout in a git worktree, isn't refused", async () => {
+  const w = workspace(), sub = path.join(w.app, "theme"), link = `${w.ws}-link`, git = (...a) => { const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.autocrlf=false", ...a], { cwd: w.app, encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
+  const good = { [OURS]: [PORT], [OTHER]: [7999] }, bad = { [OTHER]: [PORT] }, was = process.env.CLAUDE_CONFIG_DIR, f = path.join(w.ws, ".claude", "mendix-project.json"), set = (o) => fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), ...o }));
+  try {
+    fs.mkdirSync(sub); assert.equal((await connectionApp(sub, asks(bad)))?.decision, "deny"); assert.equal(await connectionApp(sub, asks(good)), null); assert.equal(fs.existsSync(path.join(sub, ".claude")), false);
+    // the account's entry names the folder itself, the session came through the junction: its port is that entry's
+    fs.symlinkSync(w.ws, link, "junction"); set({ mcpPort: 7999 }); process.env.CLAUDE_CONFIG_DIR = w.ws; fs.writeFileSync(path.join(w.ws, ".claude.json"), JSON.stringify({ projects: { [fs.realpathSync.native(w.ws)]: { mcpServers: { mendix: { url: `http://localhost:${PORT}/mcp` } } } } }));
+    assert.equal(await connectionApp(link, asks(good)), null); assert.equal((await connectionApp(link, asks(bad, { alive: () => false }))).decision, "deny");
+    // the checkout is a git worktree, or a junction to it
+    git("init", "-q"); git("add", "Demo.mpr"); git("commit", "-qm", "a"); git("worktree", "add", "-q", path.join(w.ws, "ticket"), "-b", "ticket"); fs.writeFileSync(path.join(w.ws, "ticket", "Demo.mpr.lock"), JSON.stringify({ ProcessId: OURS })); fs.rmSync(w.lock);
+    set({ checkout: "ticket" }); assert.equal(await connectionApp(w.ws, asks(good)), null); fs.symlinkSync(path.join(w.ws, "ticket"), path.join(w.ws, "by-link"), "junction"); set({ checkout: "by-link" }); assert.equal(await connectionApp(w.ws, asks(good)), null);
+    // a worktree of the workspace has the settings but not the app: there is nothing to compare with
+    set({ checkout: "not-here" }); const r = await connectionApp(w.ws, asks(good)); assert.equal(r.decision, undefined); assert.match(r.context, /own checkout isn't at .*not-here/);
+  } finally { if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = was; fs.rmSync(link, { force: true, recursive: false }); w.done(); }
 });
 
 test("the hook runs on every connection call, reads included, and is quiet outside a suite workspace", () => {
@@ -70,7 +118,7 @@ test("the hook runs on every connection call, reads included, and is quiet outsi
   const none = fs.mkdtempSync(path.join(os.tmpdir(), "mx-conn-none-")), w = workspace({ port: 1023 });
   try {
     assert.equal(run(none), null); assert.equal(fs.existsSync(path.join(none, ".claude")), false); assert.equal(run(w.ws, "Read"), null);
-    if (win) { const h = run(w.ws); assert.equal(h.permissionDecision, undefined); assert.match(h.additionalContext, /isn't proven/); assert.equal(run(w.ws), null); }
+    if (win) { const h = run(w.ws); assert.equal(h.permissionDecision, undefined); assert.match(h.additionalContext, /isn't proven/); assert.match(run(w.ws).additionalContext, /isn't proven/, "no session named: said every time"); }
   } finally { fs.rmSync(none, { recursive: true, force: true }); w.done(); }
 });
 
@@ -113,6 +161,34 @@ test("settling: a write sent a moment ago that isn't on disk yet is waited for; 
     wrote(0); assert.ok(await took({ maxMs: 2000 }) < 3500, "maxMs still ends it");
     const f = path.join(w.ws, ".claude", "mendix-project.json"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("11.16.0", "11.12.2")); wrote(0); assert.ok(await took() < 3500, "it waits for a save, not for time");
     await assert.rejects(settleMpr(path.join(w.app, "None.mpr")), /ENOENT/);
+  } finally { w.done(); }
+});
+
+test("settling: with several writes under way each is waited for, whichever lands first, counted from when its call went out", { timeout: 90000 }, async () => {
+  const w = workspace({ version: "11.16.0" }), units = path.join(w.app, "mprcontents"), state = path.join(w.ws, ".claude", "state"), old = new Date(Date.now() - 60000), unit = (n) => path.join(units, `${n}.mxunit`);
+  const land = (n, ago = 0) => { fs.writeFileSync(unit(n), "1"); fs.utimesSync(unit(n), new Date(Date.now() - ago), new Date(Date.now() - ago)); };
+  const clear = () => { for (const f of fs.readdirSync(units)) fs.utimesSync(path.join(units, f), old, old); fs.rmSync(path.join(state, "sent.log"), { force: true }); };
+  // [ago logged, ago sent, ago returned]
+  const writes = (...l) => { fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ writes: l.map(([at], i) => ({ at: Date.now() - at, name: `M.${i}`, toolUseId: `t${i}` })) })); fs.writeFileSync(path.join(state, "sent.log"), l.flatMap(([, ...s], i) => s.map((a) => `t${i}\t${Date.now() - a}\n`)).join("")); };
+  const took = async (lateMs) => { const t0 = Date.now(); await settleMpr(w.mpr, { stillMs: 1000, lateMs }); return Date.now() - t0; };
+  try {
+    fs.mkdirSync(units); fs.utimesSync(w.mpr, old, old);
+    // the first lands at once, after the second went out; the second 5 s later
+    writes([3000, 3000], [500, 500]); land("a"); setTimeout(() => land("b"), 5000); const both = await took(8000); assert.ok(fs.existsSync(unit("b")), "the second one is on disk"); assert.ok(both < 11000, `${both}`);
+    clear(); writes([9000, 9000, 8900], [4000, 4000, 3900]); land("a", 7000); land("b", 2000); assert.ok(await took(20000) < 3500, "each landed before the next went out");
+    // logged 30 s ago and held by the checks before it went out
+    clear(); writes([30000, 500]); setTimeout(() => land("c"), 4000); await took(8000); assert.ok(fs.existsSync(unit("c")), "held");
+    clear(); writes([9000, 8500, 500]); setTimeout(() => land("d"), 4000); await took(8000); assert.ok(fs.existsSync(unit("d")), "slow to return");
+    clear(); writes([30000, 29000, 28000]); assert.ok(await took(8000) < 3500, "long ago");
+  } finally { w.done(); }
+});
+
+test("a write's call is noted as gone out once the checks before it let it go, and as back when it returned; a refused one isn't", () => {
+  const w = workspace({ port: 1023 }), log = path.join(w.ws, ".claude", "state", "sent.log");
+  const run = (hook, id, name) => spawnSync(process.execPath, [path.join(ROOT, "hooks", hook)], { cwd: w.ws, env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, CLAUDE_CONFIG_DIR: w.ws }, encoding: "utf8", input: JSON.stringify({ hook_event_name: name, tool_name: "mcp__mendix__ped_update_document", tool_use_id: id, tool_input: { documentName: "Main.A", documentType: "Microflows$Microflow" }, tool_response: "ok" }) });
+  try {
+    recordSent(w.ws, "t1", 1000); run("after-tool.mjs", "t1", "PostToolUse"); run("after-tool.mjs", "t0", "PostToolUse"); const s = loadSent(w.ws); assert.equal(s.get("t1").sent, 1000); assert.ok(s.get("t1").returned > 1000); assert.equal(s.has("t0"), false);
+    const r = run("pre-write.mjs", "t2", "PreToolUse"), denied = /"permissionDecision":"deny"/.test(r.stdout); assert.equal(loadSent(w.ws).has("t2"), !denied, r.stdout); assert.ok(fs.existsSync(log));
   } finally { w.done(); }
 });
 

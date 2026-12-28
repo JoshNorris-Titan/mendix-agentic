@@ -71,15 +71,15 @@ export function sawNumber(stateDir, studioPro, id) {
 
 // ---- the saved app ----
 // The .mpr and its unit files: newest, the latest time among them (one ahead of the clock left out), and a mark that
-// changes when one is changed, added, deleted or put back.
+// changes when one is changed, added, deleted or put back. times: those of the last two minutes.
 const looked = {};
 export function onDisk(project, keepMs = 500) {
   const c = looked[project.mprPath], now = Date.now(); if (c && Math.abs(now - c.at) < keepMs) return c;
-  let newest = 0, sum = 0, files = 0;
-  const see = (f) => { try { const t = fs.statSync(f).mtimeMs; files++; sum += t; if (t <= now) newest = Math.max(newest, t); } catch {} };
+  let newest = 0, sum = 0, files = 0; const times = [];
+  const see = (f) => { try { const t = fs.statSync(f).mtimeMs; files++; sum += t; if (t <= now) { newest = Math.max(newest, t); if (now - t < 120000) times.push(t); } } catch {} };
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
-  return (looked[project.mprPath] = { at: now, newest, mark: `${files}:${sum}` });
+  return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
 }
 // the last write a session sent, one Studio Pro or a hook refused left out
 export const lastWrite = (stateDir) => { if (!stateDir) return 0; const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir); return Math.max(0, ...liveWrites(dir, { writes: Array.isArray(w.writes) ? w.writes : [] }).filter((x) => x && !x.failed && x.at <= Date.now()).map((x) => x.at)); };

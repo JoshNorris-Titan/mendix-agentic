@@ -5,56 +5,87 @@
 // The port the session really uses has to be served by the Studio Pro that has this checkout open (its .mpr.lock), by
 // Windows' listener table:
 //   another Studio Pro serves it   the call is refused, with where this app's own Studio Pro answers, if it does
-//   not known (the table can't be read or was slow, or no Studio Pro is on the port)   the call goes on, with a note
+//   not known                      the call goes on, with a note: Windows didn't say in time who serves the port or what that
+//                                  program is, no Studio Pro is on the port, or the checkout isn't there
 //   its own                        nothing is said
-// The answer is kept in .claude/state/connection-app.json for that port and that Studio Pro while it runs, so most calls
-// read a few small files, and load nothing else of the suite (the imports below are made only to ask). It is asked again after KEEP_MS, or later where the table is slow to read (SHARE of that time at
-// most is spent on it). "Another app" is never kept. A port that changes hands is so seen within that time, not at once.
+// Only "its own" is kept (.claude/state/connection-app.json), for that port, the settings file it came from and that Studio
+// Pro while it runs, so most calls read a few small files and load little of the suite. It is asked again after KEEP_MS, or later
+// where the table is slow to read (SHARE of that time at most is spent on it): a port that changes hands is seen within
+// that time, not at once. "Not known" is asked again at the next call; only where asking was slow is it left alone, for
+// SPARE_MS. Each session and subagent gets the note itself, and again after KEEP_MS.
+// All of it ends within LIMIT_MS, under the hook's 30 s (hooks.json). Where netsh needs longer than TABLE_MS, its own app is
+// never proven: the first call waits that long and gets the note, and the calls in the next SLOW_MS wait TABLE_AGAIN_MS at most.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { connectionFrom } from "../lib/connection-port.mjs";
 
-export const KEEP_MS = 60000, KEEP_MAX_MS = 10 * 60000, SHARE = 20;
-// under the hook's 30 s limit (hooks.json), with room for node's start and two tasklists
-const TABLE_MS = 15000;
+export const KEEP_MS = 60000, KEEP_MAX_MS = 10 * 60000, SHARE = 20, SPARE_MS = 5000, LIMIT_MS = 25000;
+const TABLE_MS = 15000, TABLE_AGAIN_MS = 5000, SLOW_MS = 10 * 60000, NAME_MS = 8000, NAME_LEAST_MS = 3000;
 const running = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
-const load = () => Promise.all([import("./lib.mjs"), import("../skills/studio-pro-authoring/scripts/lib/app-identity.mjs")]);
-const stateFile = (dir) => path.join(dir, ".claude", "state", "connection-app.json");
-// the settings the port and the checkout come from, as they are now
-const stamps = (dir) => [".claude/mendix-project.json", ".mcp.json"].map((f) => { try { const t = fs.statSync(path.join(dir, f)); return `${t.mtimeMs}:${t.size}`; } catch { return ""; } }).join("|");
-const lockedBy = (lock) => { try { return Number(JSON.parse(fs.readFileSync(lock, "utf8").replace(/^\uFEFF/, "")).ProcessId) || null; } catch { return null; } };
-// Does what was found last still stand: in its time, the same settings, and the same Studio Pro on the app, still running?
-function stillStands(dir, alive, now) {
-  let k; try { k = JSON.parse(fs.readFileSync(stateFile(dir), "utf8")); } catch { return false; }
-  if (!k || !(now >= k.at && now < k.until) || k.stamps !== stamps(dir)) return false;
-  const locked = lockedBy(k.lock);
-  return (locked && alive(locked) ? locked : null) === k.own;
+const load = () => Promise.all([import("./lib.mjs"), import("../skills/studio-pro-authoring/scripts/lib/app-identity.mjs"), import("node:child_process")]);
+const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8").replace(/^\uFEFF/, "")); } catch { return null; } };
+const SETTINGS = path.join(".claude", "mendix-project.json"), stateFile = (ws) => path.join(ws, ".claude", "state", "connection-app.json");
+// lib/settings.mjs findWorkspace, without loading it: a session can be started in a folder inside the workspace
+function workspaceOf(dir) {
+  for (let d = path.resolve(dir); ; d = path.dirname(d)) { if (fs.existsSync(path.join(d, SETTINGS))) return d; if (path.dirname(d) === d) return null; }
+}
+// what an answer is for: the port, which file sets it (another account's can differ), and the project's settings as they are now
+function keyOf(ws, from) {
+  let t = null; try { t = fs.statSync(path.join(ws, SETTINGS)); } catch {}
+  return [from?.port ?? "", from?.from.toLowerCase() ?? "", t ? `${t.mtimeMs}:${t.size}` : ""].join("|");
+}
+// Does what was proven last still stand: in its time, and the same Studio Pro on the app, still running?
+function stillStands(k, alive, now) {
+  if (!k?.own || !(now >= k.at && now < k.until)) return false;
+  return Number(read(k.lock)?.ProcessId) === k.own && alive(k.own);
 }
 const isStudioPro = (name) => /^studiopro(\.exe)?$/i.test(name || "");
 
-// { decision, reason } refused; { context } a note; null: its own app, or nothing to compare with. The options are for the tests.
-export async function connectionApp(dir, { table = null, name = null, alive = running, now = Date.now } = {}) {
-  if (stillStands(dir, alive, now())) return null;
-  const [{ connectionPort, loadProject, stateDir }, { lockOwner, mcpPorts, processName }] = await load();
-  table ??= () => mcpPorts(undefined, TABLE_MS); name ??= processName;
-  const project = loadProject(dir);
-  if (!project) return null;
-  const port = connectionPort(dir) || project.mcpPort;
-  if (!port) return null;
-  const locked = lockOwner(project.checkoutDir, project.mpr), own = locked && alive(locked) ? locked : null;
-  const t0 = now(), was = stamps(dir);
-  const keep = () => { const t = now(); try { stateDir(dir); fs.writeFileSync(stateFile(dir), JSON.stringify({ port, own, lock: `${project.mprPath}.lock`, stamps: was, at: t, until: t + Math.min(KEEP_MAX_MS, Math.max(KEEP_MS, SHARE * (t - t0))) })); } catch {} };
+// { decision, reason } refused; { context } a note; null: its own app, or nothing to compare with. `who`: the session or
+// subagent asking; `by`: when it has to have answered. The other options are for the tests.
+export async function connectionApp(dir, { table = null, name = null, alive = running, now = Date.now, who = null, by = now() + LIMIT_MS } = {}) {
+  const ws = workspaceOf(dir);
+  if (!ws) return null;
+  const from = connectionFrom(dir, undefined, ws), key = keyOf(ws, from), old = read(stateFile(ws)) ?? {}, t0 = now();
+  if (stillStands(old.proven?.[key], alive, t0)) return null;
 
-  const app = project.name || "this project's app", ports = table();
-  const note = (why) => { keep(); return { context: `Which app this Studio Pro connection answers for isn't proven: ${why}. If what it returns doesn't look like ${app}, stop and run scripts/which-app.mjs (studio-pro-authoring).` }; };
-  if (!ports) return note("Windows' listener table couldn't be read in time");
+  const [{ loadProject, stateDir }, { lockOwner, mcpPorts, processName }, { execFileSync }] = await load();
+  table ??= (ms) => mcpPorts(undefined, ms); name ??= (pid, ms) => processName(pid, (c, a, o) => execFileSync(c, a, { ...o, timeout: ms }));
+  const project = loadProject(ws), port = from?.port || project?.mcpPort;
+  if (!project || !port) return null;
+  const locked = lockOwner(project.checkoutDir, project.mpr), own = locked && alive(locked) ? locked : null, app = project.name || "this project's app";
+  // read again just before: another call can have written it meanwhile
+  const save = (change) => { try { const s = read(stateFile(ws)) ?? {}; change(s); stateDir(ws); fs.writeFileSync(stateFile(ws), JSON.stringify(s)); } catch {} };
+  const newest = (o, n) => Object.fromEntries(Object.entries(o).sort((a, b) => b[1].at - a[1].at).slice(0, n));
+  const proven = () => { const t = now(); save((s) => { s.proven = newest({ ...s.proven, [key]: { own, lock: `${project.mprPath}.lock`, at: t, until: t + Math.min(KEEP_MAX_MS, Math.max(KEEP_MS, SHARE * (t - t0))) } }, 8); delete s.spare; }); return null; };
+  const note = (why, asked = true) => {
+    const t = now(), told = who && old.told?.[who];
+    save((s) => { if (asked && t - t0 >= 1000) s.spare = { key, why, at: t }; if (who) s.told = newest({ ...s.told, [who]: told?.why === why && t - told.at < KEEP_MS && t >= told.at ? told : { why, at: t } }, 50); });
+    if (told?.why === why && t >= told.at && t - told.at < KEEP_MS) return null;
+    return { context: `Which app this Studio Pro connection answers for isn't proven: ${why}. If what it returns doesn't look like ${app}, stop and run scripts/which-app.mjs (studio-pro-authoring).` };
+  };
+  const within = (r, ms) => r && t0 >= r.at && t0 - r.at < ms;
+  if (within(old.spare, SPARE_MS) && old.spare.key === key) return note(old.spare.why, false);
+  // a settings file that names a checkout this folder doesn't have, as in a git worktree of the workspace: nothing to compare with
+  if (!project.mprPath || !fs.existsSync(project.mprPath)) return note(`${app}'s own checkout isn't at ${project.checkoutDir}`);
+
+  const left = () => by - now(), ms = Math.min(within(old.slow, SLOW_MS) ? TABLE_AGAIN_MS : TABLE_MS, left() - NAME_LEAST_MS);
+  const asked = now(), ports = ms > 0 ? table(ms) : null;
+  if (!ports) { if (ms > TABLE_AGAIN_MS && now() - asked >= TABLE_AGAIN_MS) save((s) => { s.slow = { at: now() }; }); return note("Windows didn't say in time who serves its port"); }
   const serving = Object.keys(ports).filter((pid) => ports[pid].includes(port)).map(Number);
-  if (own && serving.length === 1 && serving[0] === own) { keep(); return null; }
-  const others = serving.filter((pid) => pid !== own && isStudioPro(name(pid)));
-  if (!others.length) return own && serving.includes(own) ? (keep(), null) : note(`no Studio Pro serves port ${port}`);
+  if (own && serving.length === 1 && serving[0] === own) return proven();
+  // null: not known. tasklist didn't answer in time, or the program ended just now
+  const nameOf = (pid) => (left() >= NAME_LEAST_MS ? name(pid, Math.min(NAME_MS, left() - 1000)) : null);
+  const named = serving.filter((pid) => pid !== own).map((pid) => ({ pid, name: nameOf(pid) })), others = named.filter((o) => isStudioPro(o.name)).map((o) => o.pid);
+  if (!others.length) {
+    const unnamed = named.filter((o) => !o.name).map((o) => o.pid);
+    if (unnamed.length) return note(`Windows didn't say in time what program serves port ${port} (pid ${unnamed.join(", ")})`);
+    return own && serving.includes(own) ? proven() : note(`no Studio Pro serves port ${port}`);
+  }
 
-  // the lock's process may have ended and its number be another program's now
-  const mine = own && isStudioPro(name(own)) ? own : null, elsewhere = mine ? (ports[mine] ?? []).filter((p) => p !== port) : [];
+  // the lock's process may have ended and its number be another program's now; not known is taken for the Studio Pro it was
+  const mine = own && isStudioPro(nameOf(own) ?? "studiopro.exe") ? own : null, elsewhere = mine ? (ports[mine] ?? []).filter((p) => p !== port) : [];
   const where = !mine ? `${app} isn't open in Studio Pro`
     : serving.includes(mine) ? `${app}'s own Studio Pro (pid ${mine}) is on that port too, so either can answer`
     : elsewhere.length ? `${app} is open in pid ${mine}, which answers on port ${elsewhere.join(", ")} instead` : `${app} is open in pid ${mine}, which serves no connection`;
@@ -65,10 +96,10 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
   let text = "", event = null; try { event = JSON.parse(text = fs.readFileSync(0, "utf8")); } catch {}
   if (String(event?.tool_name || "").startsWith("mcp__mendix__")) {
     const dir = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd(); // lib.mjs projectDir
-    let r; try { r = await connectionApp(dir); }
+    let r; try { r = await connectionApp(dir, { who: [event.session_id, event.agent_id].filter(Boolean).join("/") || null, by: Date.now() - Math.round(process.uptime() * 1000) + LIMIT_MS }); }
     catch (e) { r = { context: `The suite's check of which app this connection answers for failed (${String(e?.message || e).split("\n")[0]}), so it isn't proven. Run scripts/which-app.mjs (studio-pro-authoring) before relying on what it returns.` }; }
     // readEvent: so that a refusal goes in the failure log
-    if (r) { const { answer, readEvent } = await import("./lib.mjs"); readEvent(text); answer(dir, event, r); }
+    if (r) { const { answer, readEvent } = await import("./lib.mjs"); readEvent(text); answer(workspaceOf(dir) ?? dir, event, r); }
   }
   process.exit(0);
 }

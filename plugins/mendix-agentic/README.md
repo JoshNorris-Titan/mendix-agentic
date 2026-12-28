@@ -38,8 +38,11 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
   - on every call to the connection, reads included, a check that the app that answers is this project's
-    (`hooks/connection-app.mjs`, SPB-304): another app's is refused, one that can't be told gets a note. The answer is kept for a minute,
-    longer where Windows is slow to say who serves the port. Only a connection named `mendix` is watched; session start names any
+    (`hooks/connection-app.mjs`, SPB-304): another app's is refused, one that can't be told gets a note, once a
+    minute in each session. Only "it is this project's" is kept, for the port that session's account uses: a minute, longer (10 minutes
+    at most) where Windows is slow to say who serves the port, so a port that changes hands is seen within that time. Where Windows needs
+    over 15 seconds to say it, the app is never proven: the first call waits that long, later ones 5 seconds at most, and the note is all
+    that comes of it. Only a connection named `mendix` is watched; session start names any
     other that leads to a Studio Pro (SPB-309);
   - before every page write, by patch or by script, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
