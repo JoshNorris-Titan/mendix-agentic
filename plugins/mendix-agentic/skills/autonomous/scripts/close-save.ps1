@@ -4,8 +4,9 @@
 # The question is "Do you want to save the changes to <document>?", asked once a document that has unsaved changes, or was
 # changed through the model service while open in a tab: answered Save, never Discard. No other window is ever answered: not one
 # that was open before this asked it to close (a person's), nor a second question about a document already answered Save (that
-# save failed). One box is closed, open before or not: Studio Pro's Crash Report, by its window's own close, so nothing is typed in it
-# or sent (SPB-306: it comes on a Studio Pro opened beside another, or after one that was stopped, and keeps it from closing). The request to close goes to the main window found at the start only: a box without an owner is .NET's "main
+# save failed). Two boxes are closed, open before or not. Studio Pro's Crash Report, by its window's own close, so nothing is typed in it
+# or sent (SPB-306: it comes on a Studio Pro opened beside another, or after one that was stopped, and keeps it from closing). And its
+# error box about the debugger, by its Close, once its text shows it is that one (debugger-box.ps1, SPB-325). The request to close goes to the main window found at the start only: a box without an owner is .NET's "main
 # window" while it shows, and a request sent to it closes it unread.
 # Time: everything the loop itself does asks Windows only, each at most 5 s. A look at a window's text goes through UI Automation,
 # which can block for minutes on a busy Studio Pro and can't be cut short, so it runs beside the loop (Start-CloseLook) and is
@@ -49,6 +50,7 @@ public static class CloseWindows {
   public static void End(int code) { TerminateProcess(GetCurrentProcess(), (uint)code); }
 }
 '@ }
+. (Join-Path $PSScriptRoot 'debugger-box.ps1')
 # what is printed is read as UTF-8 by the scripts that start this (names of documents and windows)
 if ([Console]::IsOutputRedirected) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }
 $CrashReportStays = "Studio Pro's Crash Report box is still open: close it there with the X in its corner (Send Report isn't needed)"
@@ -83,13 +85,18 @@ function Get-NotThisProcess($p, [string]$started = '') {
   if ($started -and ($p.ProcessName -ne 'studiopro' -or [Math]::Abs($p.StartTime.ToFileTimeUtc() - [long]$started) -gt 1e7)) { "pid $($p.Id) is another process now ($($p.ProcessName), started $($p.StartTime.ToString('HH:mm:ss')))" }
 }
 # One look, in the worker: reads each window's text into $s.Texts and presses Save on a save question. $s: Texts (handle: text),
-# Docs (document: the handle of its question), Pressing (a press under way), Answered (documents, in order). $ticket.Stop: left behind.
+# Boxes (handles of the debugger's error box, Close pressed), Docs (document: the handle of its question), Pressing (a press under way), Answered (documents, in order). $ticket.Stop: left behind.
 function Invoke-CloseLook($wins, $s, $ticket) {
   foreach ($w in @($wins | Sort-Object { [bool]$_.Before }, { $_.Title -ne 'Question' })) {
     if ($ticket.Stop) { return }
-    if ($w.Before -and $s.Texts[$w.Handle]) { continue }   # only to name it: read once
+    if ($s.Boxes[$w.Handle] -or ($w.Before -and $s.Texts[$w.Handle] -and -not (Test-DebuggerText $w.Title $s.Texts[$w.Handle]))) { continue }   # only to name it: read once
     try { $el = $AE::FromHandle([IntPtr]$w.Handle); $t = ("$(Get-Message $el)" -replace '\s+', ' ').Trim() } catch { continue }
-    $s.Texts[$w.Handle] = $t
+    $s.Texts[$w.Handle] = $t; if ($s.NamesOnly) { continue }
+    if (Test-DebuggerText $w.Title $t) {
+      # a press that isn't answered can still have been taken; any other failure is tried again on the next look
+      try { $b = Find-Button $el 'Close'; if ($ticket.Stop) { return }; $s.Boxes[$w.Handle] = $true; Press $b 'Close on the debugger''s error box' } catch { if (-not (Test-UiaTimeout $_)) { $s.Boxes.Remove($w.Handle) } }
+      continue
+    }
     if ($w.Before -or $t -notlike $SaveAsk) { continue }
     $doc = $t -replace '^Do you want to save the changes to (.+?)\?.*$', '$1'
     if ($s.Docs[$doc] -and $s.Docs[$doc] -ne $w.Handle) { continue }
@@ -101,6 +108,8 @@ function Invoke-CloseLook($wins, $s, $ticket) {
     } catch { if (-not (Test-UiaTimeout $_)) { $s.Pressing = $null } }   # still open: seen again on the next look
   }
 }
+# The boxes the worker has pressed Close on, as they are now: it can add one meanwhile, and a table that changes can't be gone through
+function Get-PressedBoxes($s) { @($s.Boxes.Clone().Keys) }
 # Starts a look beside the caller, in a runspace with the caller's own functions. $null: it is over already (the tests' stand-ins)
 function Start-CloseLook($wins, $s, $ticket) {
   if (-not $script:CloseWorker) {
@@ -124,14 +133,17 @@ function Start-CloseLook($wins, $s, $ticket) {
 #   Seen     for one still open: what was seen, in words
 #   Code     its exit code, when it closed and that could be read
 #   Reports  how many Crash Report boxes it closed on the way, unsent
+#   Debugger how many of the debugger's error boxes it closed on the way
+#   DebuggerOpen  that box is open and was left (-AskOnly, or its Close did nothing)
 # $Seconds is how long a Studio Pro that answers has to close, and how long one must be silent. Once a question was answered Save,
-# the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, answers nothing, and waits $Seconds.
+# the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, presses nothing in any window, waits $Seconds,
+# and then reads an open Error box, for up to 10 s, only to name the debugger's.
 function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Since = $null, [switch]$AskOnly) {
   $p.Refresh(); $main = Get-CloseMain $p; $before = @{}; foreach ($w in @(Get-CloseWindows $p.Id)) { $before[$w.Handle] = $true }
-  $s = [hashtable]::Synchronized(@{ Texts = [hashtable]::Synchronized(@{}); Docs = [hashtable]::Synchronized(@{}); Pressing = $null; Answered = New-Object 'Collections.Concurrent.ConcurrentQueue[string]' })
+  $s = [hashtable]::Synchronized(@{ Texts = [hashtable]::Synchronized(@{}); Docs = [hashtable]::Synchronized(@{}); Boxes = [hashtable]::Synchronized(@{}); Pressing = $null; Answered = New-Object 'Collections.Concurrent.ConcurrentQueue[string]' })
   $start = Get-Date; if (-not $Since) { $Since = $start }; $end = ([datetime]$Since).AddSeconds($MaxSeconds)
   $script:CloseWorker = $null; $script:CloseStuck = $false
-  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $ever = $false; $next = $false; $said = @(); $others = @(); $h = 0; $reports = @{}
+  $asked = $null; $quiet = $null; $bare = $null; $answersSince = $null; $look = $null; $seen = $null; $ever = $false; $next = $false; $said = @(); $others = @(); $h = 0; $reports = @{}; $debugger = @{}
   while (-not $p.HasExited) {
     $wins = @(Get-CloseWindows $p.Id); $shown = @($wins | ForEach-Object { $_.Handle }); if ($shown.Count) { $ever = $true }
     if (-not $next -and -not $AskOnly -and -not $said.Count -and $main -notin $shown -and $shown.Count -and ($m = Get-NextMain $p $wins)) { $main = $m; $next = $true; $asked = $null }   # asked once more, that one
@@ -140,6 +152,7 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
       foreach ($w in @($others | Where-Object { $_.Title -eq 'Crash Report' -and -not $reports.ContainsKey($_.Handle) })) { Send-CloseRequest $w.Handle; $reports[$w.Handle] = $false }
       # it held the main window, which is asked again once it has gone
       foreach ($k in @($reports.Keys | Where-Object { -not $reports[$_] -and $_ -notin $shown })) { $reports[$k] = $true; if (-not $said.Count) { $asked = $null } }
+      foreach ($k in @(Get-PressedBoxes $s | Where-Object { -not $debugger[$_] -and $_ -notin $shown })) { $debugger[$k] = $true; if (-not $said.Count) { $asked = $null } }
     }
     $h = if ($main -in $shown) { $main } elseif ($shown.Count) { $shown[0] } else { 0 }
     $at = Get-Date; $answers = $h -and (Test-CloseAnswers $h); $now = Get-Date
@@ -174,6 +187,11 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
   }
   if ($look) { $look.Ticket.Stop = $true; if (-not $look.Run.IsCompleted) { $script:CloseStuck = $true } }
   $doc = $null; while ($s.Answered.TryDequeue([ref]$doc)) { if ($doc -notin $said) { $said += $doc; $doc } }
+  if ($AskOnly -and $answers -and -not $p.HasExited -and ($errors = @($others | Where-Object { $_.Title -eq 'Error' })).Count) {
+    $s.NamesOnly = $true; $ticket = [hashtable]::Synchronized(@{ Stop = $false })
+    $run = Start-CloseLook @($errors | ForEach-Object { [pscustomobject]@{ Handle = $_.Handle; Title = $_.Title; Before = $true } }) $s $ticket
+    if ($run -and -not $run.Run.AsyncWaitHandle.WaitOne(10000)) { $ticket.Stop = $true; $script:CloseStuck = $true }
+  }
   $now = Get-Date; $outcome = 'Open'
   if ($p.HasExited) { $outcome = 'Closed' }
   elseif (-not $ever) { $outcome = 'Unseen' }
@@ -188,7 +206,8 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
     elseif ($holds) { "it answers, but a window holds it open ($list)" }
     else { "it answers, and no window holds it (it may still be saving)$(if ($list) { "; also open: $list" })" }
   $code = if ($outcome -eq 'Closed') { try { $p.ExitCode } catch { $null } }
-  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code; Reports = $(if ($outcome -eq 'Closed') { $reports.Count } else { @($reports.Values | Where-Object { $_ }).Count }) }
+  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code; Reports = $(if ($outcome -eq 'Closed') { $reports.Count } else { @($reports.Values | Where-Object { $_ }).Count }); Debugger = $(if ($outcome -eq 'Closed') { $s.Boxes.Count } else { $debugger.Count })
+    DebuggerOpen = $outcome -ne 'Closed' -and [bool]@($others | Where-Object { Test-DebuggerText $_.Title "$($s.Texts[$_.Handle])" }).Count }
 }
 # Before a script ends with Studio Pro left open: PowerShell waits at its end for a look that is still blocked, so then the lock is
 # released and this process ended here, with that exit code. Otherwise nothing, and the script ends as usual.

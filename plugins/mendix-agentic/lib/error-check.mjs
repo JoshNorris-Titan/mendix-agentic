@@ -19,7 +19,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { liveWrites, loadLedger } from "../hooks/lib.mjs";
+import { liveWrites, loadLedger, loadSent } from "../hooks/lib.mjs";
 import { readShared, writeShared } from "./shared-file.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 
@@ -72,17 +72,48 @@ export function sawNumber(stateDir, studioPro, id) {
 // ---- the saved app ----
 // The .mpr and its unit files: newest, the latest time among them (one ahead of the clock left out), and a mark that
 // changes when one is changed, added, deleted or put back. times: those of the last two minutes.
+// looksEndBy: a look that is still going then stops, for a hook that has a time limit (after-tool.mjs). The app then counts as
+// changed just now, with a mark that fits no mx check, so nothing is believed by it.
 const looked = {};
+let lookEnd = Infinity;
+export const looksEndBy = (at) => { lookEnd = at; };
 export function onDisk(project, keepMs = 500) {
   const c = looked[project.mprPath], now = Date.now(); if (c && Math.abs(now - c.at) < keepMs) return c;
-  let newest = 0, sum = 0, files = 0; const times = [];
+  let newest = 0, sum = 0, files = 0, cut = false; const times = [];
   const see = (f) => { try { const t = fs.statSync(f).mtimeMs; files++; sum += t; if (t <= now) { newest = Math.max(newest, t); if (now - t < 120000) times.push(t); } } catch {} };
-  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if ((cut ||= Date.now() > lookEnd)) return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
-  return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
+  // from the end of the look, which takes seconds on a large app: from its start it was never kept there
+  if (cut) newest = Date.now();
+  return (looked[project.mprPath] = { at: Date.now(), newest, times, mark: cut ? null : `${files}:${sum}` });
 }
-// the last write a session sent, one Studio Pro or a hook refused left out; now, when the record of them can't be read
-export const lastWrite = (stateDir) => { if (!stateDir) return 0; const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir); if (w.unread) return Date.now(); return Math.max(0, ...liveWrites(dir, { writes: Array.isArray(w.writes) ? w.writes : [] }).filter((x) => x && !x.failed && x.at <= Date.now()).map((x) => x.at)); };
+// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent, returned, late }]. at: before the checks a write goes
+// through first, which can hold it for a minute. sent: when they let it go; null when that isn't known. returned: null while it
+// is out (SPB-323).
+function writesMade(stateDir) {
+  const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir), sent = loadSent(dir), now = Date.now(); if (w.unread) return null;
+  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId), known = s?.sent >= x.at && s.sent <= now; return { id: x.toolUseId, at: x.at, sent: known ? s.sent : null, returned: known ? s.returned : null, late: !!(known && s.late) }; });
+}
+// when the last write went out; now, when the record of them can't be read
+export const lastWrite = (stateDir) => { const all = stateDir ? writesMade(stateDir) : []; return all ? Math.max(0, ...all.map((x) => x.sent ?? x.at)) : Date.now(); };
+// The write calls that an answer about the model, asked for at `asked`, can be from before: those still held by the checks before
+// them, those that went out after it, and those that were still on their way (not returned) when it was asked for. null when it
+// can't be told. All of it is bounded: without a time of its own a call counts as held for as long as those checks can take (after
+// that it never went out, or its time is no longer kept), and one whose return was never noted as on its way for CALL_MS and LATE_MS.
+// One that timed out can land for LATE_MS after that. One whose end no hook heard is looked up with `ended` (lib/call-end.mjs): one that
+// never went out holds nothing up, one that was declined or stopped is as if it timed out then.
+// own: the call that asked, whose writes and checks Studio Pro ran in their order.
+// Known limit: no hook says when Josh answers a permission prompt, so a write counts as on its way from before the prompt. One that
+// waits there longer than CALL_MS and LATE_MS doesn't hold a clean check up any more.
+export const HELD_MS = 90000; // pre-write.mjs's limit (hooks/hooks.json)
+export const CALL_MS = 30000; // the connection's own limit on a call, after which it can still land
+export const LATE_MS = 20000; // for how long after that (lib/mpr-settle.mjs)
+export function sentSince(stateDir, asked, own = null, ended = () => new Map()) {
+  const all = writesMade(stateDir), now = Date.now(); if (!all) return null;
+  const open = (x) => (!x.sent ? now - x.at < HELD_MS : x.sent > asked || (x.returned ? x.returned + (x.late ? LATE_MS : 0) > asked : now - x.sent < CALL_MS + LATE_MS));
+  const out = all.filter((x) => x.id && x.id !== own && open(x)), ends = ended([...new Set(out.filter((x) => !x.returned).map((x) => x.id))]);
+  return new Set(out.filter((x) => { const e = ends.get(x.id); return x.returned || !e || (e.ran && e.at + LATE_MS > asked); }).map((x) => x.id));
+}
 // ms until a clean answer can be from after the last change (as sent, or on disk: some scripts write through the model
 // service, which isn't in the hooks' record). Only for a Studio Pro that is known, and keeps up.
 export function tooSoon(stateDir, studioPro, project) {
@@ -156,17 +187,23 @@ export async function runNumber(kind, ask) {
   } catch { return null; }
 }
 const covers = (stateDir, project, mx) => !!mx && mx.from > lastWrite(stateDir) && mx.files === onDisk(project).mark;
+// What believed() goes by, read once for many documents judged at the same moment: read again for each, 150 of them took a
+// hook on a busy machine 6 s (SPB-329). What it learns counts for the ones after it.
+export function oneLook(stateDir, studioPro, project) {
+  const k = known(stateDir, studioPro); let covered;
+  return { k, covers: () => (covered ??= covers(stateDir, project, k.mx)), learn(what) { if (Object.keys(what).some((n) => (k[n] ?? null) !== what[n])) learn(stateDir, studioPro, what); Object.assign(k, what); } };
+}
 // Studio Pro answered clean for `docs`. { ok: true } believed; { errors } mx check finds these in them; { why } mx check
 // can't tell; {} not known yet. elsewhere: mx check's errors in other documents.
-export function believed(stateDir, studioPro, project, docs, everything) {
-  const k = known(stateDir, studioPro), found = errorsIn(k.mx?.errors ?? [], docs, everything);
+export function believed(stateDir, studioPro, project, docs, everything, look = oneLook(stateDir, studioPro, project)) {
+  const { k } = look, found = errorsIn(k.mx?.errors ?? [], docs, everything);
   if (k.steady && !found.here.length) return { ok: true };
-  if (!covers(stateDir, project, k.mx)) return {};
+  if (!look.covers()) return {};
   if (!k.mx.errors) return { why: k.mx.why ?? "mx check gave no result" };
   const elsewhere = found.elsewhere.map((e) => e.text);
-  if (found.here.length) { learn(stateDir, studioPro, { steady: false, number: null }); return { errors: found.here.map((e) => e.text), elsewhere }; }
+  if (found.here.length) { look.learn({ steady: false, number: null }); return { errors: found.here.map((e) => e.text), elsewhere }; }
   if (found.unplaced.length) return { why: `mx check lists ${found.unplaced.length} error(s) without a place it can be told by, so they can be in this document: ${some(found.unplaced.map((e) => e.text))}`, elsewhere };
-  if (k.mx.from - Number(studioPro.split("@")[1]) >= EARLY_MS) learn(stateDir, studioPro, { steady: true });
+  if (k.mx.from - Number(studioPro.split("@")[1]) >= EARLY_MS) look.learn({ steady: true });
   return { ok: true, elsewhere };
 }
 export const some = (list, n = 5) => list.slice(0, n).join("; ") + (list.length > n ? `; and ${list.length - n} more` : "");

@@ -10,7 +10,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { errorsIn, known, learn, mxErrors, runNumber, studioProNow } from "../lib/error-check.mjs";
+import { agentsOf, wholeAppHow, askedFor, changeLedger, loadLedger, loadSent, recordAsked, recordReturned, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
+import { errorsIn, known, lastWrite, learn, mxErrors, onDisk, runNumber, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -221,6 +222,246 @@ test("the ledger written by many hooks at once: none fails", async () => {
   try {
     const all = await Promise.all([1, 2, 3, 4].map(() => run(["--input-type=module", "-e", `const { loadLedger, saveLedger } = await import(${JSON.stringify(lib)}); for (let i = 0; i < 100; i++) { const l = loadLedger(${JSON.stringify(w.ws)}); if (i && !l.pending.kept) throw new Error("read as empty"); l.pending.kept = 1; saveLedger(${JSON.stringify(w.ws)}, l); }`], w)));
     for (const r of all) assert.equal(r.code, 0, r.err); assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp/.test(f)), []);
+  } finally { w.done(); }
+});
+// SPB-329
+const LIB = JSON.stringify(new URL("../hooks/lib.mjs", import.meta.url).href), onDiskNow = (w) => JSON.parse(fs.readFileSync(path.join(w.state, "ledger.json"), "utf8"));
+const lateFiles = (w) => fs.readdirSync(w.state).filter((f) => /^ledger-late-/.test(f));
+test("the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329)", { timeout: 120000 }, async () => {
+  const w = workspace("11.15.0"), WRITERS = 8, EACH = 20, go = path.join(w.ws, "go");
+  try {
+    recordWrites(w.ws, { tool_use_id: "old" }, Array.from({ length: 20 }, (_, i) => ({ name: `Old.D${i}`, type: MF })));
+    const start = `const fs = await import("node:fs"); while (!fs.existsSync(${JSON.stringify(go)})) await new Promise((r) => setTimeout(r, 5)); const L = await import(${LIB}), ws = ${JSON.stringify(w.ws)};`;
+    const all = Array.from({ length: WRITERS }, (_, n) => run(["--input-type=module", "-e", `${start} for (let i = 0; i < ${EACH}; i++) L.recordWrites(ws, { tool_use_id: "w${n}-" + i }, [{ name: "New.D${n}_" + i, type: "" }]);`], w));
+    // as the after-tool hook does: reads it, takes its time, clears what it judged, saves
+    all.push(run(["--input-type=module", "-e", `${start} for (let i = 0; i < 20; i++) { let l; do { l = L.loadLedger(ws); await new Promise((r) => setTimeout(r, 20)); delete l.pending["old.d" + i]; } while (!L.saveLedger(ws, l)); }`], w));
+    // and whole hooks
+    fs.writeFileSync(go, ""); all.push(...["A", "B", "C", "D"].map((d) => run([path.join(HOOKS, "before-write.mjs")], w, JSON.stringify({ tool_name: "mcp__mendix__ped_update_document", tool_use_id: d, tool_input: { documentName: `Hook.${d}`, documentType: MF } }))));
+    for (const r of await Promise.all(all)) assert.equal(r.code, 0, r.err);
+    const want = [...Array.from({ length: WRITERS * EACH }, (_, i) => `new.d${Math.floor(i / EACH)}_${i % EACH}`), "hook.a", "hook.b", "hook.c", "hook.d"].sort();
+    assert.deepEqual(Object.keys(loadLedger(w.ws).pending).sort(), want);
+    changeLedger(w.ws, () => {}); assert.deepEqual(Object.keys(onDiskNow(w).pending).sort(), want); assert.equal(onDiskNow(w).writes.length, want.length + 20);
+    assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp|lock|late|old/.test(f)), []);
+  } finally { w.done(); }
+});
+test("a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329)", () => {
+  const w = workspace("11.15.0"), wrote = (id, name, at) => recordWrites(w.ws, { tool_use_id: id }, [{ name, type: MF }], at);
+  try {
+    wrote("1", "Main.A", 1000); wrote("2", "Main.B", 1000); const mine = loadLedger(w.ws);
+    wrote("3", "Main.B", 2000); wrote("4", "Main.C", 2000); mine.pending = {}; mine.lastBlock = { main: "x" }; mine.writes.find((x) => x.toolUseId === "1").failed = true;
+    assert.equal(saveLedger(w.ws, mine), true); const l = onDiskNow(w);
+    assert.deepEqual(Object.keys(l.pending).sort(), ["main.b", "main.c"]); assert.deepEqual(l.pending["main.b"].toolUseIds, ["2", "3"]); assert.deepEqual(l.lastBlock, { main: "x" });
+    assert.deepEqual(l.writes.map((x) => [x.toolUseId, !!x.failed]), [["1", true], ["2", false], ["3", false], ["4", false]]); assert.deepEqual(mine.pending, l.pending, "the hook says what is really left");
+    // a call's own writes taken out of the log, as after a refused create
+    const again = loadLedger(w.ws); wrote("5", "Main.D", 3000); again.writes = again.writes.filter((x) => x.toolUseId !== "4"); saveLedger(w.ws, again); assert.deepEqual(onDiskNow(w).writes.map((x) => x.toolUseId), ["1", "2", "3", "5"]);
+  } finally { w.done(); }
+});
+test("a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329)", { skip: process.platform !== "win32", timeout: 120000 }, async (t) => {
+  const w = workspace("11.15.0"), f = path.join(w.state, "ledger.json"), write = (id, name, hook = "before-write.mjs") => run([path.join(HOOKS, hook)], w, JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_update_document", tool_use_id: id, tool_input: { documentName: name, documentType: MF } }));
+  try {
+    await write("1", "Main.A"); const was = fs.readFileSync(f, "utf8");
+    const h = spawn("powershell.exe", ["-NoProfile", "-Command", `$f = [IO.File]::Open('${f}', 'Open', 'ReadWrite', 'None'); 'held'; Start-Sleep 300`], { stdio: ["ignore", "pipe", "inherit"], windowsHide: true }), over = new Promise((r) => h.on("exit", r)); t.after(() => h.kill());
+    await new Promise((r) => h.stdout.once("data", r));
+    let t0 = Date.now(); assert.doesNotMatch((await write("2", "Main.B")).err, /ledger not updated/); assert.ok(Date.now() - t0 < 15000, `${Date.now() - t0}`); assert.equal(lateFiles(w).length, 1);
+    h.kill(); await over; assert.equal(fs.readFileSync(f, "utf8"), was);
+    assert.match(JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop" }))).out).reason, /Main\.A, Main\.B/); assert.deepEqual(w.pending(), ["Main.A", "Main.B"]); assert.deepEqual(lateFiles(w), []);
+    // a lock held by a running process that never lets go: no hook waits past its limit (30 s; the pre-write one's is 90)
+    const lock = `${f}.lock`, hold = () => fs.writeFileSync(lock, `${process.pid} 1 x`);
+    hold(); t0 = Date.now(); await write("3", "Main.C"); assert.ok(Date.now() - t0 < 15000); assert.equal(lateFiles(w).length, 1);
+    hold(); t0 = Date.now(); const again = JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop", stop_hook_active: true }))).out); assert.ok(Date.now() - t0 < 15000); assert.match(again.systemMessage, /Main\.C/, "said, and not held up without end"); assert.equal(again.decision, undefined);
+    hold(); t0 = Date.now(); learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); assert.match(await answered("11.15.0", "No errors found.", w, "Main.C"), /can't be told/); assert.ok(Date.now() - t0 < 25000);
+    fs.rmSync(lock); assert.deepEqual(Object.keys(loadLedger(w.ws).pending).sort(), ["main.a", "main.b", "main.c"]);
+    // cut off between saving it and removing the file: nothing comes back that was cleared
+    const late = lateFiles(w)[0], kept = fs.readFileSync(path.join(w.state, late), "utf8"); changeLedger(w.ws, (l) => { l.pending = {}; }); fs.writeFileSync(path.join(w.state, late), kept); assert.deepEqual(loadLedger(w.ws).pending, {});
+    // one that is damaged: the whole app owes a check, once
+    fs.writeFileSync(path.join(w.state, late), "{ half"); changeLedger(w.ws, () => {}); assert.deepEqual(w.pending(), ["(whole app)"]); assert.deepEqual(lateFiles(w), []);
+  } finally { w.done(); }
+});
+const late = (w, at, id, agentId, name = N) => fs.writeFileSync(path.join(w.state, `ledger-late-${at}-1-0.json`), JSON.stringify({ at, id, agentId, docs: [{ name, type: MF }] }));
+test("a write kept beside the list is seen by all that reads it, and never goes over a newer one; each subagent that wrote a document owes its check (SPB-329)", async () => {
+  const w = workspace("11.12.4"), now = Date.now(), stop = async (agent_id) => (await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "SubagentStop", agent_id }))).out;
+  const { savedState, unsavedWrites } = await import("../skills/studio-pro-authoring/scripts/mx-check.mjs");
+  try {
+    late(w, now - 9000, "old", "b1"); assert.deepEqual(unsavedWrites(w.ws), [N]); assert.equal(savedState("11.12.4", unsavedWrites(w.ws)).ok, false);
+    const r = await run([CHECK_ALL, "--docs", N, "--wait", "0"], w); assert.doesNotMatch(r.out, /NO TYPE/, "check-all finds its type there");
+    recordWrites(w.ws, { tool_use_id: "new", agent_id: "b2" }, [{ name: N, type: MF }], now); late(w, now - 8000, "old2", "b3");
+    const p = loadLedger(w.ws).pending["main.act_save"]; assert.deepEqual([p.agentId, p.lastAt, p.firstAt, [...p.agents].sort()], ["b2", now, now - 9000, ["b1", "b2", "b3"]]);
+    for (const a of ["b1", "b2", "b3"]) assert.match(await stop(a), /"decision":"block"/, a); assert.equal(await stop("b4"), "");
+  } finally { w.done(); }
+});
+test("a list that can't be saved after a check is said, not after a script that only writes; a damaged one is cleared by one clean check of the whole app (SPB-329)", async () => {
+  const w = workspace(SCRIPT), f = path.join(w.state, "ledger.json"), lock = `${f}.lock`, script = (s) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_use_id: "s", tool_input: { script: s }, tool_response: [{ type: "text", text: s.startsWith("(check") ? CLEAN(SCRIPT) : "success" }] }, w);
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); recordWrites(w.ws, {}, [{ name: N, type: MF }], Date.now() - 60000);
+    fs.writeFileSync(lock, `${process.pid} 1 x`); assert.match(await script("(check-errors)"), /Nothing was cleared: .*couldn't be read or changed just now/); assert.deepEqual(Object.keys(loadLedger(w.ws).pending), ["main.act_save"]);
+    fs.writeFileSync(lock, `${process.pid} 1 x`); assert.doesNotMatch(await script(`(update ${MF} ${N} (set (id "a") :documentation "x"))`), /Nothing was cleared|error check again/);
+    fs.rmSync(lock); fs.writeFileSync(f, "{ half"); const old = new Date(Date.now() - 60000); fs.utimesSync(f, old, old);
+    assert.equal(loadLedger(w.ws).pending["(whole app)"].lastAt, Math.round(fs.statSync(f).mtimeMs)); await script("(check-errors)"); assert.deepEqual(w.pending(), []);
+  } finally { w.done(); }
+});
+test("two subagents that owe the same document are each held up once for it, then warned (SPB-329)", async () => {
+  const w = workspace("11.15.0"), stop = async (agent_id, again) => { const o = JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: agent_id ? "SubagentStop" : "Stop", agent_id, stop_hook_active: again }))).out); return o.decision ?? (/^Warning/.test(o.systemMessage) ? "warned" : "?"); };
+  try {
+    for (const a of ["A", "B"]) recordWrites(w.ws, { tool_use_id: a, agent_id: a }, [{ name: N, type: MF }]);
+    const said = []; for (const again of [false, true]) for (const a of ["A", "B", undefined]) said.push(await stop(a, again)); assert.deepEqual(said, ["block", "block", "block", "warned", "warned", "warned"]);
+    recordWrites(w.ws, { tool_use_id: "c", agent_id: "A" }, [{ name: "Main.New", type: MF }]); assert.equal(await stop("A", true), "block", "a new set"); assert.equal(await stop("B", true), "warned");
+    // both stopping at the same moment, and one that clears it
+    const a = loadLedger(w.ws), b = loadLedger(w.ws); a.lastBlock = { ...a.lastBlock, A: "x" }; b.lastBlock = { ...b.lastBlock, B: "y" }; saveLedger(w.ws, a); saveLedger(w.ws, b); assert.deepEqual([onDiskNow(w).lastBlock.A, onDiskNow(w).lastBlock.B], ["x", "y"]);
+    a.lastBlock = null; saveLedger(w.ws, a); assert.equal(onDiskNow(w).lastBlock, null);
+  } finally { w.done(); }
+});
+test("a hook that names a document other subagents wrote meanwhile keeps all of them as owing it (SPB-329)", () => {
+  const w = workspace(SCRIPT);
+  try {
+    recordWrites(w.ws, { tool_use_id: "a", agent_id: "A" }, [{ name: "Main.(new M)", type: MF, unnamed: true }]); const mine = loadLedger(w.ws), [k, p] = Object.entries(mine.pending)[0];
+    for (const a of ["B", "C"]) recordWrites(w.ws, { tool_use_id: a, agent_id: a }, [{ name: "Main.X", type: MF }]); delete mine.pending[k]; mine.pending["main.x"] = { ...p, name: "Main.X" }; saveLedger(w.ws, mine);
+    assert.deepEqual(Object.keys(onDiskNow(w).pending), ["main.x"]); assert.deepEqual(agentsOf(onDiskNow(w).pending["main.x"]).sort(), ["A", "B", "C"]);
+  } finally { w.done(); }
+});
+test("a damaged file beside the list owes one clean check of the whole app, not two; where there is no such check, what to do is said (SPB-329)", async () => {
+  let w = workspace(SCRIPT); const half = () => { const f = path.join(w.state, "ledger-late-1-1-0.json"); fs.writeFileSync(f, "{ half"); const old = new Date(Date.now() - 60000); fs.utimesSync(f, old, old); };
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); half();
+    await hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(check-errors)" }, tool_response: [{ type: "text", text: CLEAN(SCRIPT) }] }, w); assert.deepEqual(Object.keys(loadLedger(w.ws).pending), []);
+  } finally { w.done(); }
+  w = workspace("11.12.6");
+  try {
+    half(); const gate = async () => JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop" }))).out).reason, how = await gate();
+    assert.match(how, /For \(whole app\): the error check on 11\.12\.6 takes documents by name and has no check of the whole app.*mx-check\.mjs.*park\.mjs" "\(whole app\)" --reason/); assert.doesNotMatch(how, /"documentName":"\(whole app\)"/);
+    recordWrites(w.ws, {}, [{ name: N, type: MF }]); assert.match(await gate(), /"documentName":"Main\.ACT_Save"/); assert.equal(wholeAppHow("11.15.0"), null);
+  } finally { w.done(); }
+});
+test("the after hook's waits for the list end with its time (SPB-329)", async () => {
+  const w = workspace("11.15.0"), waits = path.join(w.ws, "waits"), count = `data:text/javascript,${encodeURIComponent(`import fs from "node:fs"; const was = Atomics.wait; Atomics.wait = (...a) => { fs.appendFileSync(${JSON.stringify(waits)}, "x"); return was(...a); };`)}`;
+  const check = async (ms) => { fs.writeFileSync(waits, ""); fs.writeFileSync(path.join(w.state, "ledger.json.lock"), `${process.pid} 1 x`); w.env.NODE_TEST_CONTEXT = "child"; w.env.MENDIX_AFTER_TOOL_TEST_MS = String(ms); await run(["--import", count, path.join(HOOKS, "after-tool.mjs")], w, JSON.stringify({ hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: {} }, tool_response: [{ type: "text", text: "No errors found." }] })); return fs.readFileSync(waits, "utf8").length; };
+  try { assert.ok(await check(20000) > 5); assert.equal(await check(-4000), 0); } finally { w.done(); }
+});
+test("the after hook ends in its time when one of its steps is slow, says so and clears nothing (SPB-329)", async () => {
+  const w = workspace(SCRIPT), ended = path.join(w.ws, "ended"), transcript = path.join(w.ws, "s1.jsonl"), units = path.join(w.ws, "app", "mprcontents"), subs = path.join(w.ws, "s1", "subagents");
+  // each read of a file whose name matches takes so long by the hook's own clock, which is all it goes by
+  const slow = (re, ms) => `data:text/javascript,${encodeURIComponent(`import fs from "node:fs"; let more = 0; const now = Date.now, from = now(); Date.now = () => now() + more; for (const k of ["readFileSync", "statSync", "openSync"]) { const was = fs[k]; fs[k] = (f, ...a) => { if (${re}.test(String(f))) more += ${ms}; return was(f, ...a); }; } process.on("exit", () => fs.writeFileSync(${JSON.stringify(ended)}, String(Date.now() - from)));`)}`;
+  const docs = Array.from({ length: 150 }, (_, i) => `Main.D${i}`);
+  const check = async (re, ms) => {
+    for (const n of ["sent.log", "asked.log", "ledger.json"]) fs.rmSync(path.join(w.state, n), { force: true });
+    docs.forEach((name, i) => { recordWrites(w.ws, { tool_use_id: "h", agent_id: `g${i % 20}` }, [{ name, type: MF }], Date.now() - 120000); }); if (/agent/.test(re)) recordSent(w.ws, "h", Date.now() - 30000);
+    recordAsked(w.ws, "chk", Date.now() - 5000); Object.assign(w.env, { NODE_TEST_CONTEXT: "child", MENDIX_AFTER_TOOL_TEST_MS: "2000" });
+    const r = await run(["--import", slow(re, ms), path.join(HOOKS, "after-tool.mjs")], w, JSON.stringify({ hook_event_name: "PostToolUse", tool_use_id: "chk", transcript_path: transcript, tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(check-errors) (check-errors) (check-errors)" }, tool_response: [{ type: "text", text: '("No problems found" "No problems found" "No problems found")' }] }));
+    const took = Number(fs.readFileSync(ended, "utf8")); assert.ok(took < 9000, `${re}: ${took} ms, for an end at 2 s and 4 s more`); assert.equal(w.pending().length, 150, String(re)); return JSON.parse(r.out).hookSpecificOutput.additionalContext;
+  };
+  try {
+    // what is known of Studio Pro's checker, the same for each document: ~900 reads of it took 6 s
+    assert.match(await check("/last-check\\.json$/", 50), /clears nothing.*Still unchecked/);
+    // the app's files, where the last mx check has to be from after the last of them
+    fs.mkdirSync(units); for (let i = 0; i < 300; i++) fs.writeFileSync(path.join(units, `${i}.mxunit`), ""); const mark = onDisk({ mprPath: w.mpr }, 0).mark;
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { mx: { from: Date.now(), files: mark, errors: [] } });
+    assert.match(await check("/mxunit$/", 50), /clears nothing.*Still unchecked/);
+    // the session's records, one for each subagent
+    fs.rmSync(units, { recursive: true, force: true }); learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); fs.mkdirSync(subs, { recursive: true }); fs.writeFileSync(transcript, ""); for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(subs, `agent-g${i}.jsonl`), "");
+    assert.match(await check("/agent-g\\d+\\.jsonl$/", 1000), /on its way.*Still unchecked/);
+  } finally { w.done(); }
+});
+// SPB-323
+test("a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before", async () => {
+  for (const v of ["11.15.0", SCRIPT]) {
+    const w = workspace(v), lastBlock = () => onDiskNow(w).lastBlock;
+    // the write: recorded, let go and returned so long ago (null: not yet, or not known); the check: asked for so long ago (null: not noted)
+    const judged = async (at, out, back, asked) => {
+      for (const n of ["sent.log", "asked.log", "ledger.json"]) fs.rmSync(path.join(w.state, n), { force: true });
+      const now = Date.now(); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], now - at); changeLedger(w.ws, (l) => { l.lastBlock = "main:x"; });
+      if (out != null) recordSent(w.ws, "h", now - out); if (back != null) recordReturned(w.ws, "h", now - back); if (asked != null) recordAsked(w.ws, "chk", now - asked);
+      const said = await hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_use_id: "chk", ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :document ${N})` } } : { tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: N } } }), tool_response: [{ type: "text", text: CLEAN(v) }] }, w);
+      return { said, kept: w.pending().length === 1 };
+    };
+    const kept = async (why, ...times) => { const r = await judged(...times); assert.ok(r.kept, `${v}: ${why}`); assert.match(r.said, /was still held by the checks before it, or on its way, when this check was asked for/); assert.equal(lastBlock(), "main:x", "not taken for a new round"); };
+    const cleared = async (why, ...times) => { const r = await judged(...times); assert.ok(!r.kept, `${v}: ${why}: ${r.said}`); assert.equal(lastBlock(), null); };
+    try {
+      learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+      await kept("still held", 40000, null, null, 5000);
+      await kept("let go while the check ran", 30000, 6000, 5000, 12000);
+      await kept("back only after the check was asked for", 20000, 15000, 5000, 10000);
+      await kept("on its way", 20000, 15000, null, 5000);
+      await kept("when the check was asked for isn't known", 20000, 15000, 12000, null);
+      await cleared("held, and back before the check", 40000, 12000, 11000, 5000);
+      await cleared("not held", 11000, 11000, 10000, 5000);
+      await cleared("its return was never noted", 60000, 58000, null, 5000);
+      await cleared("its times are no longer kept", 100000, null, null, 5000);
+      await cleared("back longer ago than a check can take", 50000, 45000, 40000, null);
+      // the last write is from when it was sent: an mx check from before then covers nothing
+      await judged(60000, 1000, null, null); assert.ok(Date.now() - lastWrite(w.state) < 15000); await judged(60000, null, null, null); assert.ok(Date.now() - lastWrite(w.state) >= 60000);
+    } finally { w.done(); }
+  }
+});
+// a write h let go so long ago, and a clean check asked for so long ago; between: what happened to the write
+const checkAfter = async (w, v, { out = 15000, asked = 5000, id = "h", chk = "chk", between = () => {}, transcript_path } = {}) => {
+  for (const n of ["sent.log", "asked.log", "ledger.json", "refused.log"]) fs.rmSync(path.join(w.state, n), { force: true });
+  const now = Date.now(); recordWrites(w.ws, { tool_use_id: id, agent_id: "ag1" }, [{ name: N, type: MF }], now - out); recordSent(w.ws, id, now - out); await between(now);
+  recordAsked(w.ws, chk, now - asked);
+  await hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_use_id: chk, transcript_path, ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :document ${N})` } } : { tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: N } } }), tool_response: [{ type: "text", text: CLEAN(v) }] }, w);
+  return loadLedger(w.ws).pending["main.act_save"] ? "kept" : "cleared";
+};
+test("a write that timed out can still land: a clean check clears it only when asked for 20 s after that (SPB-323)", async () => {
+  for (const v of ["11.15.0", SCRIPT]) {
+    const w = workspace(v), back = (late, ago) => (now) => recordReturned(w.ws, "h", now - ago, late);
+    try {
+      learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+      assert.equal(await checkAfter(w, v, { between: back(true, 10000) }), "kept"); assert.equal(await checkAfter(w, v, { between: back(false, 10000) }), "cleared");
+      assert.equal(await checkAfter(w, v, { out: 40000, between: back(true, 30000) }), "cleared");
+      // the hook itself tells a time-out from another failure
+      for (const [error, late] of [["MCP error -32001: Request timed out", true], ["Unknown property 'timeout'", false]]) {
+        recordSent(w.ws, error, Date.now()); await hook("after-tool.mjs", { hook_event_name: "PostToolUseFailure", tool_use_id: error, tool_name: "mcp__mendix__ped_update_document", tool_input: {}, error }, w);
+        assert.equal(loadSent(w.ws).get(error).late, late, error);
+      }
+    } finally { w.done(); }
+  }
+});
+test("a write that a hook refused, was declined or failed as a handler doesn't hold the next clean check up for a minute (SPB-323)", async () => {
+  const v = "11.15.0", w = workspace(v), handler = { tool_use_id: "h", tool_name: "mcp__mendix__execute_handler", tool_input: { name: "generate_entity" } };
+  const write = { hook_event_name: "PreToolUse", tool_use_id: "h", tool_name: "mcp__mendix__ped_update_document", tool_input: { documentName: N, documentType: MF } };
+  const refused = async (name, ev, env = {}) => { const e = w.env; w.env = { ...e, ...env }; try { await run([path.join(HOOKS, name)], w, JSON.stringify(ev)); } finally { w.env = e; } return fs.existsSync(path.join(w.state, "refused.log")); };
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+    // two hooks that refuse without the write hook's knowledge
+    let was = false; const script = { ...write, tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(update ${MF} ${N} (set (id "a") :documentation "x"))` }, agent_type: "model-reviewer" };
+    await checkAfter(w, v, { between: async () => { was = await refused("guard-reviewers.mjs", script); } }); assert.ok(was, "guard-reviewers.mjs");
+    const settings = path.join(w.ws, ".claude", "mendix-project.json"), before = fs.readFileSync(settings, "utf8"); fs.writeFileSync(settings, JSON.stringify({ ...JSON.parse(before), autonomous: {} }));
+    fs.rmSync(path.join(w.state, "refused.log"), { force: true }); assert.ok(await refused("require-approval.mjs", write, { MENDIX_AUTONOMOUS_RUN: "1" }), "require-approval.mjs");
+    fs.rmSync(path.join(w.state, "refused.log")); assert.ok(!(await refused("require-approval.mjs", { ...write, tool_name: "Write", tool_input: { file_path: "work/plans/a.md", content: "x" } }, { MENDIX_AUTONOMOUS_RUN: "1" })), "not a model write"); fs.writeFileSync(settings, before);
+    // a handler that failed: hooks.json runs the after hook, which notes that it came back
+    const after = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks.PostToolUseFailure.filter((g) => new RegExp(g.matcher).test(handler.tool_name) && g.hooks.some((x) => x.command.includes("after-tool.mjs"))); assert.equal(after.length, 1);
+    recordSent(w.ws, "h", Date.now() - 1000); await hook("after-tool.mjs", { ...handler, hook_event_name: "PostToolUseFailure", error: "failed" }, w); assert.ok(loadSent(w.ws).get("h").returned);
+    // what only Claude Code's own record of the session tells: the main session's, and a subagent's
+    const transcript = path.join(w.ws, "s1.jsonl"), sub = path.join(w.ws, "s1", "subagents", "agent-ag1.jsonl"); fs.mkdirSync(path.dirname(sub), { recursive: true });
+    const says = (file, content, ago, is_error = true) => (now) => { for (const x of [transcript, sub]) fs.writeFileSync(x, ""); fs.writeFileSync(file, `{ half\n${JSON.stringify({ type: "user", timestamp: new Date(now - ago).toISOString(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: "h", is_error, content }] } })}\n`); };
+    const DECLINED = "The user doesn't want to proceed with this tool use. The tool use was rejected.", HOOK = "PreToolUse:mcp__mendix__ped_update_document hook error: BLOCKED: no", at = (o) => checkAfter(w, v, { transcript_path: transcript, out: 40000, ...o });
+    for (const file of [transcript, sub]) {
+      assert.equal(await at({ between: says(file, HOOK, 6000) }), "cleared", "refused by another hook");
+      assert.equal(await at({ between: says(file, [{ type: "text", text: "Permission for this action was denied by the Claude Code auto mode classifier." }], 6000) }), "cleared");
+      assert.equal(await at({ between: says(file, DECLINED, 30000) }), "cleared", "declined 25 s before the check");
+      assert.equal(await at({ between: says(file, DECLINED, 15000) }), "kept", "declined or stopped: it may have been running");
+      assert.equal(await at({ between: says(file, HOOK, 15000, false) }), "kept", "an answer that only quotes a refusal");
+    }
+    assert.equal(await at({ between: () => { for (const x of [transcript, sub]) fs.writeFileSync(x, ""); } }), "kept", "nothing known");
+  } finally { w.done(); }
+});
+test("a script that writes and then checks clears its own write (SPB-323)", async () => {
+  const w = workspace(SCRIPT);
+  try { learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); assert.equal(await checkAfter(w, SCRIPT, { chk: "h", out: 9000, asked: 10000 }), "cleared"); } finally { w.done(); }
+});
+test("a look at the saved app is kept from its end, not its start (SPB-323)", () => {
+  const w = workspace("11.15.0"), was = fs.statSync; let looks = 0, t = Date.now(); const clock = Date.now;
+  try { Date.now = () => t; fs.statSync = (...a) => { looks++; t += 2000; return was(...a); }; onDisk({ mprPath: w.mpr }); const n = looks; onDisk({ mprPath: w.mpr }); assert.equal(looks, n); }
+  finally { fs.statSync = was; Date.now = clock; w.done(); }
+});
+test("the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323)", async () => {
+  const w = workspace("11.15.0"), before = (id, tool, tool_input) => run([path.join(HOOKS, "connection-app.mjs")], w, JSON.stringify({ hook_event_name: "PreToolUse", session_id: "s", tool_name: `mcp__mendix__${tool}`, tool_use_id: id, tool_input }));
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], Date.now() - 30000);
+    const r = await before("c", "ped_check_errors", { filters: {} }); assert.doesNotMatch(r.out, /"deny"/); assert.ok(askedFor(w.ws, "c") > 0, r.err);
+    await before("s", "lisp_run_script", { script: "(check-errors)" }); await before("r", "lisp_run_script", { script: "(find-document)" }); assert.ok(askedFor(w.ws, "s")); assert.equal(askedFor(w.ws, "r"), null);
+    recordSent(w.ws, "h"); await wait(3500); // let go once the check was asked for, and longer ago than the margin when it is answered
+    const check = (id) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_use_id: id, tool_input: { filters: {} }, tool_response: [{ type: "text", text: "No errors found." }] }, w);
+    await check("c"); assert.deepEqual(w.pending(), [N]);
+    recordReturned(w.ws, "h"); await wait(20); await before("d", "ped_check_errors", { filters: {} }); await check("d"); assert.deepEqual(w.pending(), []);
   } finally { w.done(); }
 });
 test("a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311)", { skip: process.platform !== "win32" }, async (t) => {

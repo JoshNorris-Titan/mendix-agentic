@@ -43,6 +43,9 @@ const cases = [
   ["a save question open before is a person's: named and left", "before", 0, {}, false, [held('Question: "Do you want to save the changes to SUB_A [M]?"')], ["ready"]],
   ["its Crash Report box is closed on the way, unsent, and that is said", "report", 0, { waitSeconds: 20 }, true, ["Crash Report box", "unsent"], ["box asked to close", "box closed, pressed ''", "ended"]],
   ["a Crash Report box that won't close is named", "reportstays", 0, {}, false, [held('Crash Report: "We detected that something went wrong"')], ["box asked to close"]],
+  ["the debugger's error box is closed on the way, and that is said", "debugger", 0, { waitSeconds: 20 }, true, ["error box about its debugger; closed it", "closed: "], ["box closed, pressed 'Close'", "ended"]],
+  ["the debugger's error box that won't close is named", "debuggerstays", 0, {}, false, [held('Error: "An error occurred while communicating with the debugger. Error message: An error occurred while processing the response from the Debugger."')], ["box asked to close"]],
+  ["another Error box is named with its text, not closed", "errorbox", 0, {}, false, [held('Error: "An error occurred while saving."')], []],
   ["one that answers and stays open is left", "refuses", 0, {}, false, [`didn't close: it answers, and no window holds it (it may still be saving); ${LEFT}`], []],
   ["a save that fails with a box of its window's: the box is named with its text, not closed", "failowned", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],
   ["a save that fails with a box without an owner: the same", "failownerless", 0, { maxSeconds: 25 }, false, [A, held('Error: "The document could not be saved"')], ["SUB_A [M] Save"]],
@@ -95,6 +98,13 @@ test("one whose windows can't be seen from here isn't stopped, by either way; on
   assert.match(r.stdout, /^it is open in another Windows session \(7777; this runs in \d+\)[^\n]*Run this in that session\r?\nsame:\r?\n$/);
   const { closeStep, closeSaid } = await at("locked-launch.mjs"), step = closeStep({ id: "1", seconds: "1", dir: "'x'", polite: true }).join("\n"); assert.ok(step.indexOf("OTHER-SESSION") > 0 && step.indexOf("OTHER-SESSION") < step.indexOf("Close-AnsweringSave $p"));
   assert.equal(closeSaid("OTHER-SESSION it is there", 5), "studiopro pid 5 wasn't closed: it is there");
+});
+
+for (const [name, close] of Object.entries(ways)) test(`--no-force (${name}): the debugger's error box is named and not pressed; another Error box isn't taken for it`, { skip, timeout: 240000 }, async (t) => {
+  for (const [mode, named] of [["debugger", true], ["errorbox", false]]) {
+    const s = await standIn(t, mode), [ok, said] = await close(s, { waitSeconds: 2, polite: true });
+    assert.equal(ok, false); assert.equal(/shows an error box about its debugger, .*press Close on it there/.test(said), named, said); assert.match(said, /didn't close when asked/); assert.deepEqual(s.log(), []); assert.ok(alive(s.pid));
+  }
 });
 
 test("--no-force: a save question is left for Josh, unanswered", { skip, timeout: 240000 }, async (t) => {

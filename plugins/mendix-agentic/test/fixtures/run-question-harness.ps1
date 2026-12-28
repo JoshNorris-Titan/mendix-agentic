@@ -34,7 +34,7 @@ $App = 'x'; $Action = 'start'; $TimeoutSec = 30; $UiaTimeoutSec = 75; $a = [pscu
 $AE = @{ ControlTypeProperty = 1 }; $CT = @{ Text = 1 }; $Desc = 1; $env:HARNESS_LOCK = 'held'
 function Exit-UiInputLock { $env:HARNESS_LOCK = '' }
 function Assert-UiInputLock { if ($Loop -eq 'lock-taken') { throw 'refused: another agent' }; $env:HARNESS_LOCK = 'held' }
-function Cond {}; function Save-Shot {}; function Fail($m) { [Console]::Out.WriteLine("FAILED: $m"); exit 1 }
+function Clear-DebuggerBox {}; function Cond {}; function Save-Shot {}; function Fail($m) { [Console]::Out.WriteLine("FAILED: $m"); exit 1 }
 function Test-UiaTimeout { $false }; function Find-Uia($w) { $w }; function Read-Uia { 'The following documents contain unsaved changes. Do you' }
 function Get-AppPorts { 8123 }; function Invoke-WebRequest { if ($env:HARNESS_LOCK -ne 'held') { throw 'watching without the lock' }; [pscustomobject]@{ StatusCode = 200 } }; function Get-WindowsPrompt {}
 $script:n = 0; $others = { param($t) if ($script:n++ -lt 1) { 'dlg' } }

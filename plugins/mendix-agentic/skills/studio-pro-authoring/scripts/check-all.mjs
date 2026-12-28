@@ -40,11 +40,10 @@
 // from 1 each time it opens: a number from an earlier one is never compared (lib/error-check.mjs).
 // Exit codes: 0 all clean; 1 errors; 3 stale or unknown (no errors); 2 not set up / no connection.
 
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { errorCheckShape, docKey } from "../../../hooks/lib.mjs";
+import { errorCheckShape, docKey, loadLedger } from "../../../hooks/lib.mjs";
 import { studioProNow, sawNumber, cleanCounts, some, BUSY } from "../../../lib/error-check.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2));
@@ -122,7 +121,7 @@ function typeOf(entry) {
   if (type) return type;
   if (opts.type) return String(opts.type);
   try {
-    const l = JSON.parse(readFileSync(join(stateDir, "ledger.json"), "utf8"));
+    const l = loadLedger(root);
     const p = (l.pending || {})[docKey(name)] || (l.parked || {})[docKey(name)];
     if (p && p.type) return p.type === "Projects$Module" ? "DomainModels$DomainModel" : p.type;
   } catch {}

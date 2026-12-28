@@ -17,7 +17,9 @@
 // In a session Josh drives, those two note their starts too, in <state>/session-starts.json (the same shape, no ticket), and
 // say nothing when that fails. No commit goes by that one: it only lets start.mjs and merge.mjs tell a file a start wrote
 // from an edit, together with what changed in it (set-aside.mjs sessionWrote; SPB-307). A start by hand in Studio Pro isn't on record anywhere.
-// Usage: node start-record.mjs before|after    silent when it worked
+// After a start, what such a session left (copies, entries of its record) that is over 90 days old and nobody needs any more is
+// removed (old-copies.mjs, SPB-324); an entry's `at` is that script's.
+// Usage: node start-record.mjs before|after    silent when it worked, but for a note when old copies couldn't be looked through
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -90,13 +92,14 @@ export function readRecord(file) {
   return { rec: null, why: `the record of the starts is damaged (${file})` };
 }
 export function writeWhole(file, data) { fs.mkdirSync(path.dirname(file), { recursive: true }); writeShared(file, `${JSON.stringify(data, null, 1)}\n`); }
-// a copy of the file as it is, by its path; one already kept with the same bytes is enough. -> where
+// a copy of the file as it is, by its path; one already kept with the same bytes is enough, and counts as kept now
+// (old-copies.mjs goes by that date). -> where
 export function keepCopy(from, to) {
   const bytes = fs.readFileSync(from); fs.mkdirSync(path.dirname(to), { recursive: true });
   for (let i = 1; ; i++) {
     const at = i === 1 ? to : `${to}.${i}`;
     if (!fs.existsSync(at)) { fs.writeFileSync(at, bytes); return at; }
-    if (fs.readFileSync(at).equals(bytes)) return at;
+    if (fs.readFileSync(at).equals(bytes)) try { const now = new Date(); fs.utimesSync(at, now, now); return at; } catch { /* its date can't be set: a new copy */ }
   }
 }
 // What changed since a start that never ended began, and what is gone from it outside the marks: that start's doing or an
@@ -143,5 +146,7 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     const { cfg, currentTicket } = await import("./approvals.mjs"), ticket = currentTicket();
     const file = hands ? ticket && recordFile(cfg, ticket) : sessionFile(cfg);
     if (file) (step === "before" ? before : after)(cfg.checkout, file);
+    // none removed, or not all, is no fault of this start: it is said, and the next one looks again. Not awaited: it loads this file, which would wait for itself
+    if (step === "after") import("./old-copies.mjs").then((m) => m.removeOldCopies(cfg)).catch((e) => console.error(`note: the old copies of action files (session-starts, session-set-aside) stay, for ${String(e.message).split("\n")[0]}. The start isn't affected, and nothing kept is lost`));
   } catch (e) { if (hands) console.error(`warn: what this start does to the action files isn't recorded (${String(e.message).split("\n")[0]}); any it writes are committed whole and named`); process.exit(1); }
 }

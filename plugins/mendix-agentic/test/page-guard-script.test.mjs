@@ -134,6 +134,10 @@ test("a script that changes pages: each kept before, compared after, put back; a
     // when it went out, for the wait on a slow write (lib/mpr-settle.mjs); the one refused above never did
     const sent = fs.readFileSync(path.join(w.ws, ".claude", "state", "sent.log"), "utf8"); assert.match(sent, /^t5\t\d+$/m); assert.doesNotMatch(sent, /^t3\t/m);
     assert.deepEqual(await w.hook("after-page-write.mjs", "lisp_run_script", mf, "t5", "PostToolUse"), {});
+    // a write that can't be put in the list of what owes a check, nor beside it: Claude is told what it owes (SPB-329)
+    const full = `data:text/javascript,${encodeURIComponent('import fs from "node:fs"; const was = fs.writeFileSync; fs.writeFileSync = (f, ...a) => { if (/ledger/.test(f)) throw Object.assign(new Error("disk full"), { code: "ENOSPC" }); return was(f, ...a); };')}`;
+    const lost = JSON.parse((await w.node(["--import", full, path.join(ROOT, "hooks", "pre-write.mjs")], JSON.stringify({ hook_event_name: "PreToolUse", session_id: "s", tool_use_id: "t6", cwd: w.ws, tool_name: "mcp__mendix__lisp_run_script", tool_input: mf }))).out).hookSpecificOutput;
+    assert.notEqual(lost.permissionDecision, "deny"); assert.match(lost.additionalContext, /ledger\.json: disk full.*The whole app owes one: run the error check over all of it/);
     assert.deepEqual(w.calls, []);
   } finally { w.done(); }
 });

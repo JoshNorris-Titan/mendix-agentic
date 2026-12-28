@@ -154,7 +154,7 @@ version; the port held by nothing but this Studio Pro); any refusal stops it the
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
 does. When Studio Pro asks whether to save a document, it answers Save, never Discard, names the document, and gives
-the save until 4 minutes from the start of the close (SPB-303; the same code as `close-app.ps1`). Its Crash Report box is closed on the way, unsent (SPB-306). **A forced stop happens only
+the save until 4 minutes from the start of the close (SPB-303; the same code as `close-app.ps1`). Its Crash Report box is closed on the way, unsent (SPB-306), and so is its error box about the debugger (SPB-325; not with `--no-force`, which only names it). **A forced stop happens only
 when Studio Pro doesn't answer**: its main window took no message for 60 s, up to the moment of the stop, so a
 busy save isn't taken for a hang. **One that answers is never force-stopped.** Still open after 60 s, or when a save's time is
 up, it is left as it is, nothing is reopened, and it exits 1: it names the window that holds it with its text (an unknown
@@ -189,7 +189,7 @@ proves it is this app's.
 
 **`--no-force` (the starter's final pass).** Close politely only, and answer nothing, the save prompt included: a Studio
 Pro still open after 20 s (a save prompt, or someone still in it) is left as it is, nothing is reopened,
-and it says to hand it to Josh (exit 1). Use it
+and it says to hand it to Josh (exit 1). The error box about the debugger isn't closed either, but it is named. Use it
 whenever Josh may have been working in that Studio Pro, after he has confirmed it is saved. What it prints then is
 "studiopro pid <pid> didn't close when asked (a save prompt, or someone still working in it); nothing was
 force-stopped or reopened. Hand it to Josh: answer Studio Pro's save prompt (Discard closes it; with no prompt
