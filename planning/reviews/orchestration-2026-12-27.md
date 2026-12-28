@@ -115,3 +115,7 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 - SPB-300/305 review: **1 high** (the suite's own scripts commit and push through whichever Studio Pro answers the port; older hole on 11.17+, new on 11.15/11.16), 6 medium, 6 low (probes in scratchpad `review-300/`). Fix round 1 sent: the agent merges main into its branch first, then fixes. Needs a second fresh review. **Don't release without the high one closed.**
 - 11.18.0 `faulty`: 5 pass, 0 fail, 2 not possible (nothing held; no window there). The suite and the guard both refused over an error, live: `spb-300-evidence/runs/11.18.0-faulty-suite.txt`. SPB-300 #2 now live on all six versions (branch before the review fixes).
 - SPB-310/311 review: **1 high** (`generated-files.mjs commit` takes a person's edit as Studio Pro's), 6 medium, 6 low (probes in scratchpad `review-310/`). Fix round 1 sent: merge main first, use `generated-text.mjs`' rule, refuse on the wrong branch or mid-merge, tests that hide slowness tightened. Needs a second fresh review. 310 #2 partly met until then; 311 #1 is the orchestrator's three runs on main.
+
+## Follow-up tickets filed (2026-12-27, late)
+
+SPB-316 to SPB-328, from the "Tickets to file" lines above (316 starter Java actions, 317 page guard and `ped_update_document`: these two close 308 #2). Still to file at the end, if not fixed by then: the test ones (screen-demo-live lock and "TOO LONG", combine-short "a server that isn't reached", the line-up test, shared-file lost entries). `commit.mjs` comments are in the SPB-300 fix round.

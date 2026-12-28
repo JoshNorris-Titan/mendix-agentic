@@ -3,13 +3,13 @@
 
 # Backlog
 
-_313 tickets, 22 open._
+_326 tickets, 35 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 5 |
+| backlog | 18 |
 | in-progress | 14 |
 | blocked | 3 |
 | done | 252 |
@@ -413,6 +413,19 @@ _backlog · 14/20 done_
 | [SPB-313](SPB-313-follow-the-whole-new-release-guide-on-the-next-r.md) | Follow the whole new-release guide on the next real Studio Pro release | task | backlog | P2 |  |
 | [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | in-progress | P2 |  |
 | [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | in-progress | P2 |  |
+| [SPB-316](SPB-316-the-starter-lets-claude-make-its-three-java-acti.md) | The starter lets Claude make its three Java actions from 11.16 | task | backlog | P2 |  |
+| [SPB-317](SPB-317-the-page-guard-and-the-who-can-see-it-check-see.md) | The page guard and the who-can-see-it check see pages changed with ped_update_document | task | backlog | P2 |  |
+| [SPB-318](SPB-318-a-page-title-set-whole-is-warned-about-before-it.md) | A page title set whole is warned about before its other languages are lost | task | backlog | P3 |  |
+| [SPB-319](SPB-319-check-what-relies-on-deleting-documents-and-read.md) | Check what relies on deleting documents and reading the app log on 11.16 | spike | backlog | P3 |  |
+| [SPB-320](SPB-320-try-the-sign-in-box-helper-where-only-stand-ins.md) | Try the Sign In box helper where only stand-ins were used | spike | backlog | P3 |  |
+| [SPB-321](SPB-321-revive-mjs-doesn-t-take-a-studio-pro-whose-web-p.md) | revive.mjs doesn't take a Studio Pro whose web page crashed for one that works | bug | backlog | P3 |  |
+| [SPB-322](SPB-322-what-studio-pro-does-when-its-connection-port-is.md) | What Studio Pro does when its connection port is taken is written down per version | spike | backlog | P3 |  |
+| [SPB-323](SPB-323-the-error-check-counts-a-write-from-when-it-was.md) | The error check counts a write from when it was really sent | bug | backlog | P3 |  |
+| [SPB-324](SPB-324-records-of-app-starts-and-set-aside-copies-are-c.md) | Records of app starts and set-aside copies are cleaned up | chore | backlog | P3 |  |
+| [SPB-325](SPB-325-the-app-stop-reports-success-when-only-the-debug.md) | The app stop reports success when only the debugger's error box is in the way | bug | backlog | P3 |  |
+| [SPB-326](SPB-326-prove-version-leaves-an-app-that-another-run-ope.md) | prove-version leaves an app that another run opened alone | bug | backlog | P3 |  |
+| [SPB-327](SPB-327-a-push-a-server-hook-refused-still-reached-the-b.md) | A push a server hook refused still reached the bare remote on 11.17.0 | spike | backlog | P3 |  |
+| [SPB-328](SPB-328-studio-pro-s-unsaved-question-is-cleared-before.md) | Studio Pro's unsaved question is cleared before a commit instead of after a timeout | task | backlog | P3 |  |
 
 ## Closed
 
