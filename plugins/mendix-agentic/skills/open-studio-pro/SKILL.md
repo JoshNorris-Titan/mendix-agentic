@@ -154,7 +154,7 @@ version; the port held by nothing but this Studio Pro); any refusal stops it the
 asks that one Studio Pro to close: the app's `.mpr.lock` pid, of the project's version, with this `.mpr` or no
 `.mpr` on its command line, so a Studio Pro Josh opened from the Start menu counts and one on another app never
 does. When Studio Pro asks whether to save a document, it answers Save, never Discard, names the document, and gives
-the save until 4 minutes from the start of the close (SPB-303; the same code as `close-app.ps1`). Its Crash Report box is closed on the way, unsent (SPB-306). **A forced stop happens only
+the save until 4 minutes from the start of the close (SPB-303; the same code as `close-app.ps1`). Its Crash Report box is closed on the way, unsent (SPB-306), and so is its error box about the debugger (SPB-325). **A forced stop happens only
 when Studio Pro doesn't answer**: its main window took no message for 60 s, up to the moment of the stop, so a
 busy save isn't taken for a hang. **One that answers is never force-stopped.** Still open after 60 s, or when a save's time is
 up, it is left as it is, nothing is reopened, and it exits 1: it names the window that holds it with its text (an unknown

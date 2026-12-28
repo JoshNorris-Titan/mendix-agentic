@@ -12,6 +12,7 @@
 #   splash  shows a splash first, its main window 4 s after it is up
 #   ending  saves for -Secs while it answers, then its thread takes no messages
 #   report  has the Crash Report box open, which holds its main window; reportstays: a box that won't close
+#   debugger  has the debugger's error box open; debuggerstays: one whose Close does nothing; errorbox: another Error box open
 #   pane    refuses, and has a pane on a thread of its own whose text takes -Secs to read
 param([Parameter(Mandatory)][string]$Mode, [Parameter(Mandatory)][string]$Dir, [int]$Secs = 8)
 $ErrorActionPreference = 'Stop'; $WarningPreference = 'SilentlyContinue'
@@ -54,7 +55,7 @@ $main.Add_Closing({ $e = $args[1]
       elseif ($Mode -eq 'ending') { Pump $Secs; [Threading.Thread]::Sleep(120000) }
       else { if ($Mode -eq 'slow') { Pump $Secs } else { [Threading.Thread]::Sleep($Secs * 1000) }; Log 'on disk' }
     }
-    elseif ($Mode -notin 'gone', 'splash', 'report') { $e.Cancel = $true }
+    elseif ($Mode -notin 'gone', 'splash', 'report', 'debugger') { $e.Cancel = $true }
   } finally { $script:closing = $false } })
 function After([int]$ms, [scriptblock]$do) { $t = New-Object Windows.Threading.DispatcherTimer; $t.Interval = [TimeSpan]::FromMilliseconds($ms); $t.Tag = $do; $t.Add_Tick({ $this.Stop(); & $this.Tag }); $t.Start() }
 if ($Mode -eq 'splash') {
@@ -63,6 +64,9 @@ if ($Mode -eq 'splash') {
 $main.Add_Loaded({ After 300 {
   if ($Mode -like 'report*') { After 700 { [IO.File]::WriteAllText((Join-Path $Dir 'ready'), 'x') }
     After 300 { $script:d.Add_Closing({ Log 'box asked to close'; if ($Mode -eq 'reportstays') { $args[1].Cancel = $true } }) }; $a = Ask 'We detected that something went wrong' 'Yes', 'No', 'Send Report' 'Crash Report'; Log "box closed, pressed '$a'" }
+  elseif ($Mode -like 'debugger*' -or $Mode -eq 'errorbox') { After 700 { [IO.File]::WriteAllText((Join-Path $Dir 'ready'), 'x') }
+    if ($Mode -eq 'debuggerstays') { After 300 { $script:d.Add_Closing({ Log 'box asked to close'; $args[1].Cancel = $true }) } }
+    $a = Ask $(if ($Mode -eq 'errorbox') { 'An error occurred while saving.' } else { "An error occurred while communicating with the debugger.`r`n`r`nError message: An error occurred while processing the response from the Debugger." }) 'Copy details', 'Details >>', 'Close' 'Error'; Log "box closed, pressed '$a'" }
   elseif ($Mode -eq 'before') { After 700 { Log 'ready'; [IO.File]::WriteAllText((Join-Path $Dir 'ready'), 'x') }; $null = Save-Question 'SUB_A [M]' }
   else {
     if ($Mode -eq 'reads') { $script:pane = [SlowText]::Pane($Secs * 1000, $logFile); $script:pane.Owner = $main; $script:pane.Show() } elseif ($Mode -eq 'pane') { [SlowText]::OnItsOwnThread($Secs * 1000, $logFile) }

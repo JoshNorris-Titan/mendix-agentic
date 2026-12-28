@@ -43,6 +43,8 @@ was tried. Where it names no run on your version, check the result before relyin
 - **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
   service), `close-app.ps1`, `run-app.ps1 -Action start|stop`. `close-app.ps1` and `commit.mjs`, which closes Studio Pro too, can
   take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
+  Studio Pro's error box "An error occurred while communicating with the debugger", which can come up as the app stops, is closed by
+  `run-app.ps1`, `close-app.ps1` and `commit.mjs`, and said. A stop that fails over any other window says whether the app still listens.
 - **A Windows firewall question on the screen:** `powershell -File <scripts>/windows-prompt.ps1 -Action check|rules|set-up`
   and `allow-windows-prompt.ps1`. `check` says whether one is open; the second presses Allow, only for Java or Node under
   Program Files; `rules` lists what
