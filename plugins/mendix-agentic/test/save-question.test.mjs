@@ -267,10 +267,10 @@ test("-Changed: none of them open in a tab: Commit isn't opened; one noted witho
   is(changed(t, [MF("M.A"), MF("M.B")], ["Errors", "C [M]", "A [Other]"]), 0, [], /^nothing to save: no document the suite's scripts changed is open in a tab$/, null);
   is(changed(t, [{ type: "", module: null, qname: null }], ["Errors"], { first: "Commit" }), 0, [COMMIT, "Commit: Cancel"], /^nothing to save: a commit asks about no document \(it was cancelled\)$/, [false, false]);
 });
-test("-Changed: documents with no name of their own go by kind and module", { skip }, (t) => {
+test("-Changed: documents with no name of their own go by kind and module, in Studio Pro's own words for them", { skip }, (t) => {
   const dm = { type: "DomainModel", module: "M", qname: null }, nav = { type: "NavigationDocument", module: null, qname: null }, ask = (d) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n${d}"`;
-  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: .*Domain model 'M', Navigation$/, [true, false]);
-  is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model 'N', Module security 'M',/, [false, false]);
+  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model of module 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: .*Domain model of module 'M', Navigation$/, [true, false]);
+  is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model of module 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model of module 'N', Module security 'M',/, [false, false]);
   is(changed(t, [dm], ["Domain Model [N]", "Security [M]"]), 0, [], /^nothing to save/, null);
 });
 test("-Changed: the document is found among several open tabs, as Studio Pro names them", { skip }, (t) => {

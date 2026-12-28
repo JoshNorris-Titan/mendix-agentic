@@ -374,7 +374,7 @@ function Test-SuiteKind([string]$shown, [string]$type) {
 function Test-SuiteChanged($changes, [string]$shown, [switch]$tab) {
   $kind = $shown.Trim(); $in = ''; $full = ''
   if ($tab) { if ($shown -match '^\s*(.+?)\s*\[(.+)\]') { $kind = $Matches[1]; $in = $Matches[2].Trim(); $full = "$in.$kind" } }
-  elseif ($shown -match "^\s*(.*?)\s*'(.+)'\s*$") { $kind = $Matches[1]; $in = $full = $Matches[2].Trim() }
+  elseif ($shown -match "^\s*(.*?)\s*'(.+)'\s*$") { $kind = $Matches[1] -replace '\s+of module$'; $in = $full = $Matches[2].Trim() }   # "Domain model of module 'M'"
   foreach ($c in $changes) {
     if ($full -and $c.qname -and $c.qname -eq $full) {
       $k = ($kind -replace '[^\p{L}]', '').ToLower(); $t = "$($c.type)".ToLower()
