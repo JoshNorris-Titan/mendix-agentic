@@ -2,6 +2,26 @@
   "_comment": "Which area of the backlog page a ticket shows under. A ticket not listed goes by its first matching label, else Other.",
   "areas": [
     {
+      "name": "Mendix Portal",
+      "labels": [],
+      "tickets": [
+        263,
+        267,
+        277,
+        285,
+        287,
+        298
+      ]
+    },
+    {
+      "name": "Named roles",
+      "labels": [],
+      "tickets": [
+        247,
+        252
+      ]
+    },
+    {
       "name": "Ideas from Concord",
       "labels": [
         "concord-ideas"
@@ -25,7 +45,10 @@
         201,
         202,
         203,
-        216
+        216,
+        295,
+        327,
+        328
       ]
     },
     {
@@ -45,7 +68,15 @@
         212,
         214,
         215,
-        226
+        226,
+        320,
+        321,
+        322,
+        324,
+        325,
+        326,
+        331,
+        333
       ]
     },
     {
@@ -63,7 +94,12 @@
         128,
         133,
         135,
-        136
+        136,
+        317,
+        318,
+        319,
+        323,
+        329
       ]
     },
     {
@@ -96,7 +132,8 @@
       "tickets": [
         132,
         139,
-        140
+        140,
+        316
       ]
     },
     {
@@ -105,7 +142,8 @@
         "screen-demo"
       ],
       "tickets": [
-        211
+        211,
+        330
       ]
     },
     {
@@ -133,7 +171,10 @@
         219,
         220,
         222,
-        223
+        223,
+        311,
+        313,
+        332
       ]
     }
   ]
