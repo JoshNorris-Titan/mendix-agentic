@@ -181,7 +181,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
 test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
   // SPB-118: every script that searches, not only the run-app ones
   const all = ["uia.ps1", "ui.ps1", "run-app-ui.ps1", "run-app.ps1", "convert-ui.ps1", "private-value.ps1", "probe-background.ps1",
-    "save-app.ps1", "run-question.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "close-save.ps1", "../../../lib/sign-in-box.ps1"];
+    "save-app.ps1", "run-question.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "close-save.ps1", "debugger-box.ps1", "../../../lib/sign-in-box.ps1"];
   for (const f of all) {
     const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout
@@ -374,8 +374,8 @@ test("Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't 
 test("run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running'", () => {
   const s = read("run-app.ps1");
   assert.match(s, /if \(& \$listening\) \{ Fail "the app was still running after \$TimeoutSec s \(listening: True\)\.\$missed" \}/);
-  assert.match(s, /if \(\$uiaMissed\) \{ Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within \$TimeoutSec s\.\$missed" \}/);
-  assert.match(s, /Fail "this app's port closed, but Run > Stop was still enabled after \$TimeoutSec s"/);
+  assert.match(s, /if \(\$uiaMissed\) \{ Fail "\$closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within \$TimeoutSec s\.\$missed" \}/);
+  assert.match(s, /Fail "\$closed, but Run > Stop was still enabled after \$TimeoutSec s"/);
 });
 
 test("Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen)", { skip: !win }, () => {

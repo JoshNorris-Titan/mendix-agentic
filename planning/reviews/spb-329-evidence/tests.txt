@@ -1,0 +1,86 @@
+✔ the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329) (10228.9693ms)
+✔ a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329) (213.2699ms)
+✔ a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329) (12670.307ms)
+✔ a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311) (15980.0872ms)
+✔ a script that changes pages: each kept before, compared after, put back; an unclear one refused; others left alone (13072.7607ms)
+
+hooks.test.mjs, run alone:
+✔ 11.17: a builder may write only its brief's documents, and must name a created document literally (2277.2113ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280061.9067
+✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (20772.3434ms)
+✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (14518.2361ms)
+✔ a lock lets one at a time change a file; one a stopped process left doesn't hold the next up (2150.1728ms)
+
+After the review's fixes (9c78958c), 23 related files:
+✔ the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329) (4253.4583ms)
+✔ a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329) (303.5787ms)
+✔ a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329) (9854.6275ms)
+✔ a write kept beside the list is seen by all that reads it, and never goes over a newer one; each subagent that wrote a document owes its check (SPB-329) (770.4948ms)
+✔ a list that can't be saved after a check is said, not after a script that only writes; a damaged one is cleared by one clean check of the whole app (SPB-329) (4472.6432ms)
+✔ a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before (7602.0438ms)
+✔ the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323) (5027.6338ms)
+✔ a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311) (13305.6942ms)
+✔ a lock lets one at a time change a file; one a stopped process left doesn't hold the next up (2607.3457ms)
+ℹ pass 354
+ℹ fail 0
+combine-short.test.mjs:
+ℹ pass 69
+ℹ fail 0
+
+After the second review's fixes (6491696e): 30 related files, 583 pass, 0 fail, 7 skipped (no Playwright); then the two files with these tests again, on the final test text:
+✔ the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329) (5083.9455ms)
+✔ a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329) (161.8041ms)
+✔ a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329) (10462.996ms)
+✔ a write kept beside the list is seen by all that reads it, and never goes over a newer one; each subagent that wrote a document owes its check (SPB-329) (725.2948ms)
+✔ a list that can't be saved after a check is said, not after a script that only writes; a damaged one is cleared by one clean check of the whole app (SPB-329) (4903.4734ms)
+✔ two subagents that owe the same document are each held up once for it, then warned (SPB-329) (3348.6501ms)
+✔ a hook that names a document other subagents wrote meanwhile keeps all of them as owing it (SPB-329) (109.0001ms)
+✔ a damaged file beside the list owes one clean check of the whole app, not two; where there is no such check, what to do is said (SPB-329) (2100.4778ms)
+✔ the after hook's waits for the list end with its time (SPB-329) (3228.4953ms)
+✔ a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before (18487.7017ms)
+✔ a write that timed out can still land: a clean check clears it only when asked for 20 s after that (SPB-323) (8543.2592ms)
+✔ a write that a hook refused, was declined or failed as a handler doesn't hold the next clean check up for a minute (SPB-323) (9985.6055ms)
+✔ a script that writes and then checks clears its own write (SPB-323) (521.8329ms)
+✔ a look at the saved app is kept from its end, not its start (SPB-323) (16.2287ms)
+✔ the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323) (15834.8129ms)
+ℹ pass 39
+ℹ fail 0
+stress, final code: { ran: 20, lost: 0, late: 0, s: 66.113 } 
+Each change taken out on its own, tests that fail (first run; the agents one failed none, its test was then made stricter and fails without it):
+own 1 a script that writes and then checks clears its own write (SPB-323) (7
+late 1 a write that timed out can still land: a clean check clears it only wh
+ran 1 a write that a hook refused, was declined or failed as a handler doesn
+ended 1 a write that a hook refused, was declined or failed as a handler doesn
+onDisk 1 a look at the saved app is kept from its end, not its start (SPB-323) 
+waitsEndBy 1 the after hook's waits for the list end with its time (SPB-329) (4989.
+agents 0 
+agents2 1 a hook that names a document another subagent wrote meanwhile keeps bo
+latefile 1 a damaged file beside the list owes one clean check of the whole app, 
+blocks merge 1 two subagents that owe the same document are each held up once for it,
+per agent 1 two subagents that owe the same document are each held up once for it,
+reviewers 1 a write that a hook refused, was declined or failed as a handler doesn
+approval 1 a write that a hook refused, was declined or failed as a handler doesn
+matcher 1 a write that a hook refused, was declined or failed as a handler doesn
+
+After-tool's time on a busy machine (51a6db6b); slow.mjs, ten runs in a row, CPU at 100% (hook limit 30000 ms):
+slow + lock held: 23068 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22925 ms of 30000; onalCont	  cpu 100
+slow + lock held: 23146 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22924 ms of 30000; onalCont	  cpu 100
+slow + lock held: 23070 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22681 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22861 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22672 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22778 ms of 30000; onalCont	  cpu 100
+slow + lock held: 22678 ms of 30000; onalCont	  cpu 100
+error-check, hooks, shared-file, page-guard-script:
+✔ the after hook ends in its time when one of its steps is slow, says so and clears nothing (SPB-329) (15003.0468ms)
+ℹ pass 97
+ℹ fail 0

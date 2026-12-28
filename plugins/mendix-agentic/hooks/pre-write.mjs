@@ -49,9 +49,10 @@ if (broken) {
   process.exit(0);
 }
 
+let note = null; // a write that couldn't be recorded: Claude is told what it owes
 try {
   const { recordWrite } = await import("./before-write.mjs");
-  recordWrite(event);
+  note = recordWrite(event);
 } catch (e) { fail("before-write", e); }
 
 try {
@@ -59,7 +60,7 @@ try {
   // the deadline counts from this process's start, so the time the parts above took comes off it (SPB-096)
   const said = await preflight(event, { startedAt: processStartedAt() });
   if (said?.decision !== "deny") recordSent(dir, event.tool_use_id);
-  answer(dir, event, said);
+  answer(dir, event, note && said?.decision !== "deny" ? { ...said, context: [note, said?.context].filter(Boolean).join("\n") } : said);
 } catch (e) {
   fail("model-preflight", e);
   answer(dir, event, refuse("the suite's pre-write check failed", e));

@@ -118,6 +118,8 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     const dir = process.env.CLAUDE_PROJECT_DIR || event.cwd || process.cwd(); // lib.mjs projectDir
     let r; try { r = await connectionApp(dir, { who: [event.session_id, event.agent_id].filter(Boolean).join("/") || null, by: Date.now() - Math.round(process.uptime() * 1000) + LIMIT_MS }); }
     catch (e) { r = { context: `The suite's check of which app this connection answers for failed (${String(e?.message || e).split("\n")[0]}), so it isn't proven. Run scripts/which-app.mjs (studio-pro-authoring) before relying on what it returns.` }; }
+    // when a check was asked for: a write let go after this isn't in its answer (after-tool.mjs, SPB-323)
+    if (r?.decision !== "deny" && /ped_check_errors$|lisp_run_script$/.test(event.tool_name)) try { const { isCheck, recordAsked } = await import("./lib.mjs"); if (isCheck(event.tool_name, event.tool_input)) recordAsked(dir, event.tool_use_id); } catch {}
     // readEvent: so that a refusal goes in the failure log
     if (r) { const { answer, readEvent } = await import("./lib.mjs"); readEvent(text); answer(placeOf(dir)?.ws ?? dir, event, r); }
   }

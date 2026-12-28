@@ -106,7 +106,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script)$",
+        "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script|execute_handler)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
         ]
