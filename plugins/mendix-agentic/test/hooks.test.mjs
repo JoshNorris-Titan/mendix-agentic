@@ -8,12 +8,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { recordSent } from "../hooks/lib.mjs";
+import { isCheck, recordAsked, recordSent } from "../hooks/lib.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const PLUGIN = path.join(HOOKS, "..");
 
+let checks = 0;
 function run(hook, event, env = {}, args = []) {
+  // and connection-app.mjs, that a check was asked for
+  if (hook === "after-tool.mjs" && env.CLAUDE_PROJECT_DIR && isCheck(event.tool_name, event.tool_input)) recordAsked(env.CLAUDE_PROJECT_DIR, event.tool_use_id ??= `check-${++checks}`);
   const r = spawnSync("node", [path.join(HOOKS, hook), ...args], {
     input: JSON.stringify(event),
     encoding: "utf8",
@@ -1018,7 +1021,12 @@ test("11.17: stand-ins: one entry per create; only their own call names them; a 
     assert.ok(Object.keys(ledger(w.ws).pending).some((k) => k.startsWith("core.(new microflows$microflow)#t2")));
     const r = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason;
     assert.ok(r.includes("(check-errors :type Microflows$Microflow :document Core)"), r);
+    // still on its way for all that is known: not cleared yet; a minute later it is
     run("after-tool.mjs", answer("(check-errors :type Microflows$Microflow :document Core)", ["No problems found"], { tool_use_id: "t4" }), w.env);
+    assert.equal(Object.keys(ledger(w.ws).pending).length, 3);
+    const state = path.join(w.ws, ".claude", "state"), l = ledger(w.ws), ago = Date.now() - 60000; for (const x of l.writes) if (x.toolUseId === "t2") x.at = ago; fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify(l));
+    fs.writeFileSync(path.join(state, "sent.log"), fs.readFileSync(path.join(state, "sent.log"), "utf8").replace(/^t2\t\d+$/m, `t2\t${ago}`));
+    run("after-tool.mjs", answer("(check-errors :type Microflows$Microflow :document Core)", ["No problems found"], { tool_use_id: "t4b" }), w.env);
     assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.a", "main.b"]);
     // a check before a create doesn't clear what the create became
     const s2 = `(check-errors :document Main) (create Microflows$Microflow Main "" (let ((n (Microflow 'd'))) n))`;

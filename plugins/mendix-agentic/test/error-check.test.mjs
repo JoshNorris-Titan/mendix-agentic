@@ -10,8 +10,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { changeLedger, loadLedger, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
-import { errorsIn, known, lastWrite, learn, mxErrors, runNumber, sentSince, studioProNow } from "../lib/error-check.mjs";
+import { askedFor, changeLedger, loadLedger, recordAsked, recordReturned, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
+import { errorsIn, known, lastWrite, learn, mxErrors, runNumber, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -300,23 +300,47 @@ test("a list that can't be saved after a check is said, not after a script that 
   } finally { w.done(); }
 });
 // SPB-323
-test("a write held by the checks before it: a clean answer from before it went out doesn't clear it; one that wasn't held is judged as before", async () => {
+test("a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before", async () => {
   for (const v of ["11.15.0", SCRIPT]) {
-    const w = workspace(v), sent = path.join(w.state, "sent.log");
-    // recorded so long ago, sent so long ago (null: not yet, or no longer known)
-    const write = (ago, out) => { fs.rmSync(sent, { force: true }); fs.rmSync(path.join(w.state, "ledger.json"), { force: true }); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], Date.now() - ago); if (out != null) recordSent(w.ws, "h", Date.now() - out); };
+    const w = workspace(v), lastBlock = () => onDiskNow(w).lastBlock;
+    // the write: recorded, let go and returned so long ago (null: not yet, or not known); the check: asked for so long ago (null: not noted)
+    const judged = async (at, out, back, asked) => {
+      for (const n of ["sent.log", "asked.log", "ledger.json"]) fs.rmSync(path.join(w.state, n), { force: true });
+      const now = Date.now(); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], now - at); changeLedger(w.ws, (l) => { l.lastBlock = "main:x"; });
+      if (out != null) recordSent(w.ws, "h", now - out); if (back != null) recordReturned(w.ws, "h", now - back); if (asked != null) recordAsked(w.ws, "chk", now - asked);
+      const said = await hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_use_id: "chk", ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :document ${N})` } } : { tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: N } } }), tool_response: [{ type: "text", text: CLEAN(v) }] }, w);
+      return { said, kept: w.pending().length === 1 };
+    };
+    const kept = async (why, ...times) => { const r = await judged(...times); assert.ok(r.kept, `${v}: ${why}`); assert.match(r.said, /was still held by the checks before it, or on its way, when this check was asked for/); assert.equal(lastBlock(), "main:x", "not taken for a new round"); };
+    const cleared = async (why, ...times) => { const r = await judged(...times); assert.ok(!r.kept, `${v}: ${why}: ${r.said}`); assert.equal(lastBlock(), null); };
     try {
       learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
-      write(40000, null); assert.match(await answered(v, CLEAN(v), w), /from before the last write to Main\.ACT_Save went out/); assert.deepEqual(w.pending(), [N], `${v}: still held`);
-      // it went out after the answer was asked for, or before
-      write(40000, 1000); assert.deepEqual([...sentSince(w.state, Date.now() - 5000)], ["h"]); assert.deepEqual([...sentSince(w.state, Date.now())], []);
-      write(40000, 10000); assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), [], `${v}: out for 10 s`);
-      write(10000, 10000); await answered(v, CLEAN(v), w); assert.deepEqual(w.pending(), [], `${v}: not held`);
-      write(100000, null); await answered(v, CLEAN(v), w); assert.deepEqual(w.pending(), [], `${v}: its time is no longer kept`);
-      // the last write is from when it was sent: a check run by mx check before then covers nothing
-      write(60000, 1000); assert.ok(Date.now() - lastWrite(w.state) < 10000); write(60000, null); assert.ok(Date.now() - lastWrite(w.state) >= 60000);
+      await kept("still held", 40000, null, null, 5000);
+      await kept("let go while the check ran", 30000, 6000, 5000, 12000);
+      await kept("back only after the check was asked for", 20000, 15000, 5000, 10000);
+      await kept("on its way", 20000, 15000, null, 5000);
+      await kept("when the check was asked for isn't known", 20000, 15000, 12000, null);
+      await cleared("held, and back before the check", 40000, 12000, 11000, 5000);
+      await cleared("not held", 11000, 11000, 10000, 5000);
+      await cleared("its return was never noted", 60000, 58000, null, 5000);
+      await cleared("its times are no longer kept", 100000, null, null, 5000);
+      await cleared("back longer ago than a check can take", 50000, 45000, 40000, null);
+      // the last write is from when it was sent: an mx check from before then covers nothing
+      await judged(60000, 1000, null, null); assert.ok(Date.now() - lastWrite(w.state) < 15000); await judged(60000, null, null, null); assert.ok(Date.now() - lastWrite(w.state) >= 60000);
     } finally { w.done(); }
   }
+});
+test("the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323)", async () => {
+  const w = workspace("11.15.0"), before = (id, tool, tool_input) => run([path.join(HOOKS, "connection-app.mjs")], w, JSON.stringify({ hook_event_name: "PreToolUse", session_id: "s", tool_name: `mcp__mendix__${tool}`, tool_use_id: id, tool_input }));
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], Date.now() - 30000);
+    const r = await before("c", "ped_check_errors", { filters: {} }); assert.doesNotMatch(r.out, /"deny"/); assert.ok(askedFor(w.ws, "c") > 0, r.err);
+    await before("s", "lisp_run_script", { script: "(check-errors)" }); await before("r", "lisp_run_script", { script: "(find-document)" }); assert.ok(askedFor(w.ws, "s")); assert.equal(askedFor(w.ws, "r"), null);
+    recordSent(w.ws, "h"); await wait(3500); // let go once the check was asked for, and longer ago than the margin when it is answered
+    const check = (id) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_use_id: id, tool_input: { filters: {} }, tool_response: [{ type: "text", text: "No errors found." }] }, w);
+    await check("c"); assert.deepEqual(w.pending(), [N]);
+    recordReturned(w.ws, "h"); await wait(20); await before("d", "ped_check_errors", { filters: {} }); await check("d"); assert.deepEqual(w.pending(), []);
+  } finally { w.done(); }
 });
 test("a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311)", { skip: process.platform !== "win32" }, async (t) => {
   const v = "11.15.0", w = workspace(v), f = path.join(w.state, "ledger.json");

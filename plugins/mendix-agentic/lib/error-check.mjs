@@ -81,21 +81,27 @@ export function onDisk(project, keepMs = 500) {
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
   return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
 }
-// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent }]. at: before the checks a write goes
-// through first, which can hold it for a minute. sent: when they let it go; null when that isn't known (SPB-323).
+// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent, returned }]. at: before the checks a write goes
+// through first, which can hold it for a minute. sent: when they let it go; null when that isn't known. returned: null while it
+// is out (SPB-323).
 function writesMade(stateDir) {
   const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir), sent = loadSent(dir), now = Date.now(); if (w.unread) return null;
-  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId)?.sent; return { id: x.toolUseId, at: x.at, sent: s >= x.at && s <= now ? s : null }; });
+  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId), known = s?.sent >= x.at && s.sent <= now; return { id: x.toolUseId, at: x.at, sent: known ? s.sent : null, returned: known ? s.returned : null }; });
 }
 // when the last write went out; now, when the record of them can't be read
 export const lastWrite = (stateDir) => { const all = stateDir ? writesMade(stateDir) : []; return all ? Math.max(0, ...all.map((x) => x.sent ?? x.at)) : Date.now(); };
-// The write calls that went out after `asked`, when an answer about the model was asked for, and those still held by the checks
-// before them: that answer says nothing about them. null when it can't be told. Without a time of its own a call counts as held
-// for as long as those checks can take; after that it never went out, or its time is no longer kept.
+// The write calls that an answer about the model, asked for at `asked`, can be from before: those still held by the checks before
+// them, those that went out after it, and those that were still on their way (not returned) when it was asked for. null when it
+// can't be told. All of it is bounded: without a time of its own a call counts as held for as long as those checks can take (after
+// that it never went out, or its time is no longer kept), and one whose return was never noted as on its way for CALL_MS and LATE_MS.
+// own: the call that asked, whose writes and checks Studio Pro ran in their order.
 export const HELD_MS = 90000; // pre-write.mjs's limit (hooks/hooks.json)
-export function sentSince(stateDir, asked) {
-  const all = writesMade(stateDir);
-  return all && new Set(all.filter((x) => x.id && (x.sent ? x.sent > asked : Date.now() - x.at < HELD_MS)).map((x) => x.id));
+export const CALL_MS = 30000; // the connection's own limit on a call, after which it can still land
+export const LATE_MS = 20000; // for how long after that (lib/mpr-settle.mjs)
+export function sentSince(stateDir, asked, own = null) {
+  const all = writesMade(stateDir), now = Date.now();
+  const open = (x) => (!x.sent ? now - x.at < HELD_MS : x.sent > asked || (x.returned ? x.returned > asked : now - x.sent < CALL_MS + LATE_MS));
+  return all && new Set(all.filter((x) => x.id && x.id !== own && open(x)).map((x) => x.id));
 }
 // ms until a clean answer can be from after the last change (as sent, or on disk: some scripts write through the model
 // service, which isn't in the hooks' record). Only for a Studio Pro that is known, and keeps up.

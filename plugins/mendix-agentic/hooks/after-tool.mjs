@@ -9,7 +9,7 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, recordReturned, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, recordReturned, askedFor, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
@@ -19,25 +19,26 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
-const { studioProNow, believed, known, sawNumber, tooSoon, sentSince, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
+const { studioProNow, believed, known, sawNumber, tooSoon, sentSince, CALL_MS, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
 const { connectionPort } = await import("./lib.mjs"), { waitsEndBy } = await import("../lib/shared-file.mjs");
-// Every wait below comes off one time limit, counted from this process's start and 8 s under the hook's 30 s in hooks.json:
+// Every wait below comes off one time limit, counted from this process's start and 10 s under the hook's 30 s in hooks.json:
 // a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
 // MENDIX_AFTER_TOOL_TEST_MS: a shorter one, only under node's test runner.
-const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 22000 : 22000);
+const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 20000 : 20000);
 waitsEndBy(END + 4000); // and the waits for the list and the like, which can come after all of them
 const timeLeft = () => END - Date.now();
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("no time left")), Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
 const studioPro = studioProNow(project, port), held = [], asked = [], pause = (ms) => new Promise((r) => setTimeout(r, ms));
 let rpc = null, unasked = false; // unasked: it came too soon after a write, and couldn't be asked again
-// The answer judged here was asked for before this. Kept when it is asked again below: a write that goes out in that wait only
-// costs one more check.
-const askedAt = Date.now(), unsent = new Set(); // documents with a write that went out only after that, or hasn't yet: the checks before it held it (SPB-323)
+// When the answer judged here was asked for; not noted, as long ago as a call can take. Kept when it is asked again below: a write
+// that goes out in that wait only costs one more check.
+const askedAt = askedFor(dir, event.tool_use_id) ?? Date.now() - CALL_MS;
+const unsent = new Set(); // documents with a write that can be from after that (sentSince, SPB-323)
 let after; // the calls of those writes
 const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
 function believe(p) {
-  if (after === undefined) after = sentSince(state, askedAt); // once: with many documents and a list that is held, each look waits
+  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id); // once: with many documents and a list that is held, each look waits
   if (!after || p.toolUseIds?.some((id) => after.has(id))) { unsent.add(p.name); return false; }
   const ok = !unasked && !!judge(p).ok;
   if (!ok) held.push(p);
@@ -58,7 +59,7 @@ async function inTime(text, name, args) {
     return now;
   } catch { unasked = true; return text; }
 }
-const unsentNote = () => (unsent.size ? `This clean answer is from before the last write to ${[...unsent].join(", ")} went out (the checks before a write can hold it), so it doesn't clear that. Check again once that write has returned.` : null);
+const unsentNote = () => (unsent.size ? `The last write to ${[...unsent].join(", ")} was still held by the checks before it, or on its way, when this check was asked for, so its clean answer doesn't clear that. Check again once that write has returned (or, if it never does, a minute later).` : null);
 // Finds out about the held ones (mx check, in a process of its own) and says what to do, in the time that is left.
 async function heldNote(kind) {
   if (!held.length) return null;

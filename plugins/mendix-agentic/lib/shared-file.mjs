@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 // Each wait ends after 2 s, and all of a process's waits together after 4 s (then each after 0.5 s): the hooks have a time limit of
-// their own, and after-tool.mjs keeps 8 s of it free. Uneven moments, since at even ones four writers kept meeting (SPB-311).
+// their own, and after-tool.mjs keeps 10 s of it free. Uneven moments, since at even ones four writers kept meeting (SPB-311).
 // waitsEndBy: no wait goes on past then, for a hook that has used most of its time already.
 let waited = 0, endBy = Infinity;
 export const waitsEndBy = (at) => { endBy = at; };

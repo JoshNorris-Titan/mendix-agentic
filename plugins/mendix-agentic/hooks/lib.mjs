@@ -187,6 +187,15 @@ export function recordSent(dir, id, now = Date.now()) {
 export function recordReturned(dir, id, now = Date.now()) {
   if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
 }
+// When an error check was asked for, by tool_use_id: connection-app.mjs notes it just before the call goes out (asked.log). The
+// hook after it only knows when the answer came, which can be half a minute later. null: not noted.
+const askedFile = (dir) => path.join(dir, ".claude", "state", "asked.log");
+export const isCheck = (tool, input) => tool === `${MCP_PREFIX}ped_check_errors` || (tool === `${MCP_PREFIX}lisp_run_script` && /check-errors/.test(String(input?.script ?? "")));
+export function recordAsked(dir, id, now = Date.now()) { if (id) try { appendLine(askedFile(dir), `${id}\t${now}`, 50000, 200); } catch {} }
+export function askedFor(dir, id) {
+  if (!id) return null;
+  try { const at = Number(fs.readFileSync(askedFile(dir), "utf8").split("\n").findLast((l) => l.startsWith(`${id}\t`))?.split("\t")[1]); return at > 0 && at <= Date.now() ? at : null; } catch { return null; }
+}
 // Map of id → { sent, returned }; returned is null while it is out
 export function loadSent(dir) {
   const m = new Map();
