@@ -17,3 +17,19 @@ hooks.test.mjs, run alone:
 ✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (20772.3434ms)
 ✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (14518.2361ms)
 ✔ a lock lets one at a time change a file; one a stopped process left doesn't hold the next up (2150.1728ms)
+
+After the review's fixes (9c78958c), 23 related files:
+✔ the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329) (4253.4583ms)
+✔ a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329) (303.5787ms)
+✔ a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329) (9854.6275ms)
+✔ a write kept beside the list is seen by all that reads it, and never goes over a newer one; each subagent that wrote a document owes its check (SPB-329) (770.4948ms)
+✔ a list that can't be saved after a check is said, not after a script that only writes; a damaged one is cleared by one clean check of the whole app (SPB-329) (4472.6432ms)
+✔ a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before (7602.0438ms)
+✔ the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323) (5027.6338ms)
+✔ a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311) (13305.6942ms)
+✔ a lock lets one at a time change a file; one a stopped process left doesn't hold the next up (2607.3457ms)
+ℹ pass 354
+ℹ fail 0
+combine-short.test.mjs:
+ℹ pass 69
+ℹ fail 0
