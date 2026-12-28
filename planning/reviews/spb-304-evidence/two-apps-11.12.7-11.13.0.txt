@@ -1,27 +1,27 @@
-02:56:20 memory free 9.4 GB; before: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/
-02:58:44 11.12.7 opened in 142 s on 7825; pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 940 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
-02:58:45 starting node alone takes 97, 143, 121, 130, 130 ms here now
-02:58:45 the first app's own session, first read: 626 ms: goes on, nothing said
-02:58:46   next read: 112 ms: goes on, nothing said
-02:58:46   next read: 186 ms: goes on, nothing said
-02:58:46   next read: 223 ms: goes on, nothing said
-02:58:46   next read: 131 ms: goes on, nothing said
-02:58:46   next read: 161 ms: goes on, nothing said
-02:58:48 == 11.13.0 opened by hand with port 7825 in its settings; 7.9 GB free
-03:00:25 started at normal level (this session is elevated; SPB-206)
-lock: pid 14764 after 88 s 
-03:00:29 its session's first read, at once: 3765 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 940, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 14764, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
-03:02:22 who serves what: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 940 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
-03:02:22 its port setting now: 7825
-03:02:22 port 7825 answers as: Studio Pro 1.0.0, modules {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"WebActions","writable":false
-03:02:27 its session's read: 3076 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 940, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 14764, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
-03:02:28 again: 1405 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 940, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 14764, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
-03:02:29 the first app's session's read: 1037 ms: goes on, nothing said
-03:02:40 closed: closing: throwaway-11.13.0, Studio Pro pid 14764 [Throwaway (Main line ('main'), private server, Git)]
-closed: throwaway-11.13.0 (Studio Pro pid 14764); lock present: False
-03:02:45 checkout, branches, remote and the app's own database are as found (e2589082); Studio Pro's built files are its own to rewrite
-03:02:45 port setting back to 7828; after its close 7825 answers as: Studio Pro 1.0.0, modules {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"WebActions","writable":false
-03:02:52 closed: closing: throwaway-11.12.7, Studio Pro pid 940 [Throwaway (Main line ('main'), private server, Git)]
-closed: throwaway-11.12.7 (Studio Pro pid 940); lock present: False
-03:02:58 checkout, branches, remote and the app's own database are as found (596fa54e); Studio Pro's built files are its own to rewrite
-03:03:00 after: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; 9.7 GB free
+03:52:21 memory free 9.0 GB; before: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/
+03:55:14 11.12.7 opened in 171 s on 7825; pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 18548 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
+03:55:15 starting node alone takes 301, 210, 188, 228, 214 ms here now
+03:55:16 the first app's own session, first read: 1071 ms: goes on, nothing said
+03:55:16   next read: 167 ms: goes on, nothing said
+03:55:16   next read: 141 ms: goes on, nothing said
+03:55:17   next read: 134 ms: goes on, nothing said
+03:55:17   next read: 112 ms: goes on, nothing said
+03:55:17   next read: 101 ms: goes on, nothing said
+03:55:18 == 11.13.0 opened by hand with port 7825 in its settings; 7.9 GB free
+03:56:42 started at normal level (this session is elevated; SPB-206)
+lock: pid 10252 after 76 s 
+03:56:47 its session's first read, at once: 5278 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 18548, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 10252, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
+03:58:48 who serves what: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 18548 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
+03:58:48 its port setting now: 7825
+03:58:48 port 7825 answers as: Studio Pro 1.0.0, modules {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"WebActions","writable":false
+03:58:51 its session's read: 2049 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 18548, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 10252, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
+03:58:53 again: 2124 ms: deny: BLOCKED: this connection is another app, not throwaway-11.13.0. Port 7825 is served by Studio Pro pid 18548, which doesn't have C:\Users\josh52\Mendix\throwaway-11.13.0 open; throwaway-11.13.0 is open in pid 10252, which serves no connection. Nothing was read or changed. What this session read over the connection in the last few minutes can be the other app's too: read it again once this is put right. A Studio Pro takes its port only as it starts, so: have the other app closed (it isn't yours to close unless you opened it: tell Josh), close throwaway-11.13.0's Studio Pro too, then open throwaway-11.13.0 with the open-studio-pro skill, which refuses a port that is taken. A subagent stops and reports this to its parent.
+03:58:54 the first app's session's read: 563 ms: goes on, nothing said
+03:59:02 closed: closing: throwaway-11.13.0, Studio Pro pid 10252 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.13.0 (Studio Pro pid 10252); lock present: False
+03:59:07 checkout, branches, remote and the app's own database are as found (e2589082); Studio Pro's built files are its own to rewrite
+03:59:08 port setting back to 7828; after its close 7825 answers as: Studio Pro 1.0.0, modules {"modules":[{"moduleName":"System","writable":false,"fromMarketplace":false},{"moduleName":"WebActions","writable":false
+03:59:16 closed: closing: throwaway-11.12.7, Studio Pro pid 18548 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.12.7 (Studio Pro pid 18548); lock present: False
+03:59:22 checkout, branches, remote and the app's own database are as found (596fa54e); Studio Pro's built files are its own to rewrite
+03:59:24 after: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; 9.6 GB free

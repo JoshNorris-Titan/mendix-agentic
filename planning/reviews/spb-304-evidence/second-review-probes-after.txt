@@ -1,0 +1,34 @@
+== p1
+1 session in second checkout demo2, own port 7802 served by its own SP => SILENT
+2 acct1 proven (table took 20 s) => SILENT
+2 acct2, other app on port now => {"decision":"deny","reason":"BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\mine304p\\ws-9YSGjA\\b\\main open; Demo is open in pid 20816, which serves no connection. Nothing was read o
+2 acct1 again, 1 s after that refusal => {"decision":"deny","reason":"BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\mine304p\\ws-9YSGjA\\b\\main open; Demo is open in pid 20816, which serves no connection. Nothing was read o
+2 acct1, 200 s later => {"decision":"deny","reason":"BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\mine304p\\ws-9YSGjA\\b\\main open; Demo is open in pid 20816, which serves no connection. Nothing was read o
+3 own SP serves, lock not there => {"decision":"deny","reason":"BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 20816, which nothing shows to have C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\915623424935\\scratchpad\\mine304p\\ws-9YSGjA\\c\\main open; Demo isn't open in Studio Pro, or its lock file was taken away (
+3 lock half written => {"context":"Which app this Studio Pro connection answers for isn't proven: the lock file that says which Studio Pro has Demo open (D.mpr.lock) can't be read. If what it returns doesn't look like Demo, stop and run scripts/which-app.mjs (studio-pro-authoring)."}
+4a netsh 7 s, healthy, calls 6 s apart [[7,"-"],[0,"-"],[0,"-"],[0,"-"],[0,"-"],[0,"-"],[0,"-"],[0,"-"]]
+4b netsh 16 s once, 6 s after [[15,"note"],[5,"-"],[5,"-"],[5,"-"],[5,"-"],[5,"-"],[5,"note"],[5,"-"],[5,"-"],[5,"-"]]
+5 mendix-docs on 9123, nothing listening => "mendix-agentic: WARNING: \"mendix-docs\" (port 9123, in ~/.claude.json) is named like a Studio Pro connection, and what answers there isn't known (nothing did, or it didn't say); if it is a Studio Pro, this holds for it too. The suite watches only the connection named \"mendix\": a change to the app through another gets no rest
+5 junction session, unwatched on own port => "mendix-agentic: WARNING: \"sp\" (port 7801, in ~/.claude.json, this project's part) also connects this session to Studio Pro. The suite watches only the connection named \"mendix\": a change to the app through another gets no restore point, no check of which app it is and no error check. Don't change the app through mcp__sp__*;
+5 plain => "mendix-agentic: WARNING: \"sp\" (port 7801, in ~/.claude.json, this project's part) also connects this session to Studio Pro. The suite watches only the connection named \"mendix\": a change to the app through another gets no restore point, no check of which app it is and no error check. Don't change the app through mcp__sp__*;
+== p2
+none settled after 8230 ms; write landed: null
+no-op-write-returned-1s-ago settled after 19734 ms; write landed: null
+out-21s-still-not-returned-lands-in-12s settled after 20623 ms; write landed: 12012
+out-1s-lands-27s-after-sent-no-return settled after 35084 ms; write landed: 26023
+note: stopped waiting for D.mpr after 60 s: a write sent over the Studio Pro connection may not be on disk yet. What reads the app's files now can miss it.
+held-never-sent settled after 60464 ms; write landed: null
+== p3
+trim race: lost 0 of 48 damaged lines 0
+== p5
+deny 0 {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: this connection is another app, not Demo. P 
+refused.log lines after 6 denied reads false [ 'connection-app.json', 'failures.json' ]
+subfolder deny {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BL stray .claude in subfolder: false
+parallel 0 proven 1 told 5 of 6; denied 0
+parallel 1 proven 1 told 4 of 6; denied 0
+parallel 2 proven 1 told 6 of 6; denied 0
+parallel 3 proven 1 told 6 of 6; denied 0
+damaged files 0
+state with null entries: 0  file now {"told":{"x":null},"proven":{"c:\\users\\josh52\\appdata\\local\\temp\\claude\\s
+== p6
+lines after 5000 writes 904 last { sent: 4999, returned: 5000 }
