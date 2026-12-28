@@ -187,6 +187,22 @@ test("a commit held by the unsaved-changes question is refused as UNSAVED with w
   for (const said of ["", "UNSAVED: x. Its Question window is still open in Studio Pro: press Cancel there"]) { const { r } = await go([], said); assert.equal(r.timedOut, true, "it may still land"); assert.match(r.text, /asks a question, which holds it/); }
 });
 
+test("before a commit, not a push, documents the suite's scripts changed are cleared of that question; unsaved work of a person's stops it unsent (SPB-328)", async () => {
+  const go = async (state, step = "commit", opts = {}) => {
+    const sp = await fakeStudioPro({ version: "11.17.0" }), order = [], warned = [];
+    try {
+      const c = await open(sp.port, { mpr: MPR, warn: (m) => warned.push(m), clear: (m) => { assert.equal(m, MPR); order.push("clear"); return state; }, signIn: () => { order.push("look"); return { state: "absent", detail: "", windows: [] }; }, decline: () => ({ go() {}, end: async () => 0 }), owner: () => { order.push("owner"); return { is: "own", pid: 1 }; }, ...opts }); order.length = 0;
+      return { r: await c[step]("TT-1: x"), order, warned, sent: sp.calls.filter((x) => x.name === "execute_handler").length };
+    } finally { sp.close(); }
+  };
+  const saved = await go({ state: "clear", said: "Microflow 'M.A'" }); assert.equal(saved.r.ok, true); assert.deepEqual(saved.order, ["clear", "look", "owner"], "whose it is, last"); assert.match(saved.warned.join(), /saved before the commit, any edit of Josh's in it too: Microflow 'M\.A'/);
+  assert.deepEqual((await go({ state: "clear", said: "" })).warned, []); assert.deepEqual((await go(null)).warned, []);
+  const theirs = await go({ state: "theirs", said: "Studio Pro has unsaved changes in Page 'M.B'" }); assert.equal(theirs.sent, 0); assert.equal(theirs.r.ok, false); assert.ok(!theirs.r.timedOut); assert.match(theirs.r.text, /^UNSAVED: .*Page 'M\.B'.*nothing was saved/);
+  const left = await go({ state: "open", said: "x" }); assert.equal(left.sent, 0); assert.match(left.r.text, /wasn't sent, since a window may still be open/);
+  const odd = await go({ state: "unknown", said: "LOCKED" }); assert.equal(odd.r.ok, true); assert.match(odd.warned.join(), /LOCKED/);
+  assert.ok(!(await go({ state: "theirs", said: "x" }, "push")).order.includes("clear")); assert.ok(!(await go({ state: "theirs", said: "x" }, "commit", { clear: false })).order.includes("clear"));
+});
+
 test("Studio Pro's own time limit, which comes as an error answer (seen on 11.17.0), is a time-out too: the step may still land", async () => {
   for (const [text, timedOut] of [["Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout.", true], ["Error: nothing to commit", undefined], ["Error: Your changes could not be sent to the remote repository. fatal: unable to access: Operation timed out", undefined]]) {
     const sp = await fakeStudioPro({ version: "11.17.0", isError: true, answers: { vc_commit: text } });

@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import { readEvent, reply, loadProject, projectDir } from "./lib.mjs";
 import { declined, endDecline } from "../lib/decline-sign-in.mjs";
+import { clearModelWrites } from "../lib/model-writes.mjs";
 import { checkAfter, directRoute, noteFile as noteFor, stepOf } from "../lib/direct-vc.mjs";
 
 const event = readEvent();
@@ -30,5 +31,6 @@ const text = (v) => (typeof v === "string" ? v : Array.isArray(v) ? v.map((b) =>
 const answer = failed ? String(event.error ?? "") : text(event.tool_response);
 let r;
 try { r = checkAfter({ handler: name, project, answer, failed, before: mine ? noted.head : null, was: mine ? noted.windows ?? null : null }); } catch (e) { r = { ok: false, text: `couldn't check git after the ${stepOf(name)} (${String(e.message || e).split(/\r?\n/)[0]}); check git log before going on` }; }
+if (r.ok && mine && stepOf(name) === "commit") clearModelWrites(project.mprPath, Date.parse(noted.at) || 0);   // Studio Pro asked about none of them (SPB-328)
 reply({ hookSpecificOutput: { hookEventName: failed ? "PostToolUseFailure" : "PostToolUse", additionalContext: `after-vc: ${r.text}${boxes ? ` ${declined(boxes)}.` : ""}` } });
 process.exit(0);

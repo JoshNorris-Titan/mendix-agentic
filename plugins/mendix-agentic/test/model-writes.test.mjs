@@ -1,0 +1,74 @@
+// lib/model-writes.mjs: what the suite's scripts changed through the model service is noted, and before a commit over the connection
+// Studio Pro is cleared of its question about those documents, instead of the commit waiting 30 s behind it (SPB-328).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { clearBeforeCommit, clearModelWrites, CLEAR_LIMIT, modelWrites, noteModelWrite, writesFile } from "../lib/model-writes.mjs";
+import { saveFirst } from "../lib/direct-vc.mjs";
+
+const SCRIPTS = path.join(import.meta.dirname, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32" && "Windows only";
+const FLOW = { $Type: "Microflows$Microflow", $QualifiedName: "M.A", $ModuleName: "M", name: "A" };
+function app(t) {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "model-writes-")), was = process.env.LOCALAPPDATA, mpr = path.join(d, "App.mpr");
+  process.env.LOCALAPPDATA = path.join(d, "lad"); t.after(() => { process.env.LOCALAPPDATA = was; fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); });
+  fs.writeFileSync(mpr, ""); const lock = (pid) => fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: pid })); lock(41);
+  return { d, mpr, lock };
+}
+
+test("a change is noted with its document's name, and counts only while the same Studio Pro has the app open", { skip }, (t) => {
+  const a = app(t); assert.deepEqual(modelWrites(a.mpr), []);
+  noteModelWrite(a.mpr, FLOW); noteModelWrite(a.mpr, { $Type: "DomainModels$DomainModel", $ModuleName: "M" }); noteModelWrite(a.mpr, null);
+  assert.deepEqual(modelWrites(a.mpr.toUpperCase().replace("APP.MPR", "App.mpr")).map(({ type, module, qname }) => [type, module, qname]), [["Microflow", "M", "M.A"], ["DomainModel", "M", null], ["", null, null]]);
+  a.lock(42); assert.deepEqual(modelWrites(a.mpr), [], "opened again");
+  noteModelWrite(a.mpr, FLOW); assert.equal(modelWrites(a.mpr).length, 1); assert.equal(fs.readFileSync(writesFile(a.mpr), "utf8").trim().split("\n").length, 1, "the old ones are gone");
+  fs.rmSync(`${a.mpr}.lock`); assert.deepEqual(modelWrites(a.mpr), [], "closed"); noteModelWrite(a.mpr, FLOW);
+});
+
+test("before a commit: nothing noted runs nothing; saved, theirs, a window left open and not known are told apart, and only cleared ones are forgotten", { skip }, (t) => {
+  const a = app(t); let ran = 0; const go = (status, stdout, during = () => {}) => clearBeforeCommit(a.mpr, { ask: (m, f) => { ran++; assert.equal(m, a.mpr); assert.equal(f, writesFile(a.mpr)); during(); return { status, stdout, stderr: "" }; } });
+  assert.equal(go(0, "x"), null); assert.equal(ran, 0, "no change noted, so Studio Pro isn't looked at");
+  noteModelWrite(a.mpr, FLOW);
+  assert.deepEqual(go(3, "Studio Pro has unsaved changes in Page 'M.B'"), { state: "theirs", said: "Studio Pro has unsaved changes in Page 'M.B'" });
+  assert.equal(go(2, "not confirmed: x. LOOK AT STUDIO PRO: Commit is open").state, "open"); assert.equal(go(null, "").state, "open");
+  assert.equal(go(1, "NOT SAVED: LOCKED: x").state, "unknown"); assert.equal(modelWrites(a.mpr).length, 1, "kept for the next try");
+  // one more made while Studio Pro was saving stays
+  const wait = () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); noteModelWrite(a.mpr, { ...FLOW, $QualifiedName: "M.Late" }); };
+  assert.deepEqual(go(0, "saved: M.A", wait), { state: "clear", said: "M.A" }); assert.deepEqual(modelWrites(a.mpr).map((w) => w.qname), ["M.Late"]);
+  assert.deepEqual(go(0, "nothing to save: x"), { state: "clear", said: "" }); assert.equal(go(0, "x"), null);
+  noteModelWrite(a.mpr, FLOW); clearModelWrites(a.mpr, Date.now() - 1000); assert.equal(modelWrites(a.mpr).length, 1); clearModelWrites(a.mpr); assert.equal(fs.existsSync(writesFile(a.mpr)), false);
+  assert.ok(CLEAR_LIMIT >= (80 + 10) * 1000 + 5000, "past the script's own end, so it isn't stopped with a window open");
+});
+
+test("Claude's own commit: what was saved is said, work that isn't the suite's is a no that names it and saves nothing", () => {
+  const r = { ok: true, notes: ["n"], branch: "main" }, go = (c) => saveFirst(r, { project: { mprPath: "C:/a/App.mpr" }, clear: () => c });
+  assert.equal(go(null), r);
+  const saved = go({ state: "clear", said: "Microflow 'M.A'" }); assert.equal(saved.ok, true); assert.match(saved.notes.join("; "), /^n; saved first, any edit of Josh's in it too, so tell him: Microflow 'M\.A'$/);
+  assert.deepEqual(go({ state: "clear", said: "" }).notes, ["n"]);
+  const no = go({ state: "theirs", said: "Studio Pro has unsaved changes in Page 'M.B'" }); assert.equal(no.ok, false); assert.match(no.reason, /Page 'M\.B'.*nothing was saved: name it to him.*save-app\.ps1 -Mpr "C:\/a\/App\.mpr" -ForCommit/);
+  assert.equal(go({ state: "open", said: "x" }).ok, false); const odd = go({ state: "unknown", said: "LOCKED" }); assert.equal(odd.ok, true); assert.match(odd.notes[1], /LOCKED.*may wait/);
+});
+
+test("model.mjs notes each document it changes, by the name the lists give it, also when the change fails half way", { skip }, async (t) => {
+  const a = app(t), ws = path.join(a.d, "ws"), lad = process.env.LOCALAPPDATA, w = (f, x) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, x); };
+  let fail = false; const ms = http.createServer((req, res) => {
+    const u = new URL(req.url, "http://x"); req.resume();
+    if (u.pathname === "/model/units") return res.end(JSON.stringify([{ $ID: "m1", ...FLOW }]));
+    if (req.method === "PUT" && fail) { res.writeHead(500); return res.end("no"); }
+    res.end(JSON.stringify(req.method === "GET" ? { $ID: "m1", $Type: FLOW.$Type, name: "A" } : {}));
+  });
+  await new Promise((r) => ms.listen(0, "127.0.0.1", r)); t.after(() => ms.close());
+  w(path.join(ws, "main", "App.mpr"), ""); w(path.join(ws, "main", "App.mpr.lock"), '{"ProcessId":41}');
+  w(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "x", mcpPort: 7799, studioProVersion: "11.17.0", autonomous: { app: "notes", reviewPort: 8898 } }));
+  w(path.join(ws, "work", "project-manager", "T-9.json"), JSON.stringify({ round: 1, screenChanges: false, approval: { answer: "approved", round: 1, at: "2026-11-19" } })); w(path.join(ws, "work", "plans", "T-9.md"), "# plan\n");
+  w(path.join(lad, "mendix-agentic", "notes.model-token"), `${ms.address().port} tok`); w(path.join(a.d, "ops.json"), "[]");
+  const env = { ...process.env, MENDIX_WORKSPACE: ws, MENDIX_TICKET: "T-9" }; delete env.MENDIX_AUTONOMOUS_RUN;
+  const run = (...args) => new Promise((ok) => { const c = spawn(process.execPath, [path.join(SCRIPTS, "model.mjs"), ...args], { cwd: ws, env }); let out = ""; for (const s of [c.stdout, c.stderr]) s.on("data", (d) => (out += d)); c.on("close", (status) => ok({ status, out })); });
+  const mpr = path.join(ws, "main", "App.mpr"), names = () => modelWrites(mpr).map((x) => [x.type, x.qname]);
+  assert.equal((await run("get", "m1")).status, 0); assert.deepEqual(names(), [], "a read isn't a change");
+  const ok = await run("ops", "m1", path.join(a.d, "ops.json")); assert.equal(ok.status, 0, ok.out); assert.deepEqual(names(), [["Microflow", "M.A"]]);
+  fail = true; assert.equal((await run("ops", "m1", path.join(a.d, "ops.json"))).status, 1); assert.deepEqual(names(), [["Microflow", "M.A"], ["", null]]);
+});

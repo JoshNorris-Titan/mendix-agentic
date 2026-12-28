@@ -50,7 +50,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 120 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 235 }
         ]
       },
       {

@@ -95,7 +95,8 @@ current record is `reference/tested-limits.md`.
   Save All greyed out means it has nothing it can save; the answer then gives the `-ForCommit` command, since which document
   Studio Pro still counts as unsaved can't be told without it (SPB-315). A document a model-service script changed while it was open in a tab
   is on disk, but Studio Pro still counts it as unsaved and asks before a commit, a run or closing. `save-app.ps1 ... -ForCommit`
-  clears that just before a commit (it opens Studio Pro's Commit, answers Save and continue, and cancels the commit; SPB-301).
+  clears that just before a commit (it opens Studio Pro's Commit, answers Save and continue, and cancels the commit; SPB-301). It saves Josh's own unsaved edits too. A commit over the connection
+  does this by itself, for the documents the suite's scripts changed only (SPB-328).
   `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and
   the writes may be only in Studio Pro's memory. Stop anything that reads the disk (`mx check`, lint, a commit), tell
   Josh to connect to or unlock that machine, and save again once he has. Don't close Studio Pro.

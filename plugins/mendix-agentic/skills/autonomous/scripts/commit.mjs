@@ -206,7 +206,8 @@ process.on("uncaughtException", (e) => { let sha = ""; try { sha = committedNow(
 if (viaStudioPro) {
   // the connection proves whose Studio Pro answers (SPB-300) and looks for its sign-in box (read-only, SPB-074) before its commit
   // and push, by this .mpr
-  const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
+  // clear: false: nothing is saved between the review and this commit; gate-result.mjs did that before the review's green (SPB-301, SPB-328)
+  const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr), clear: false });
   if (conn?.otherApp) refuse(`${conn.otherApp}. Nothing was committed or pushed; park`);
   const c = conn ? await conn.commit(`${ticket}: ${title}`) : null;
   if (c?.unproven) console.log(`note: ${c.text}; committing through Studio Pro's window`);

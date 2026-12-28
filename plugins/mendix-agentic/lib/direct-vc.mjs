@@ -21,7 +21,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout } from "./settings.mjs";
-import { boxedBefore, cancelQuestion, LATE_MS, provenVersion, whenLockFree } from "./vc-connection.mjs";
+import { clearBeforeCommit, CLEAR_LIMIT, theirsText } from "./model-writes.mjs";
+import { boxedBefore, cancelQuestion, LATE_MS, LOCK_MS, provenVersion, whenLockFree } from "./vc-connection.mjs";
 import { findSignInBox, PROBE_MS, signInMessage } from "./sign-in-box.mjs";
 import { asksFor, branchNamedFor } from "./vc-words.mjs";
 import { trackedChanges } from "./after-sign-in.mjs";
@@ -69,7 +70,9 @@ export function agentFiles(project, changed) {
 // The guard's time, from its start, inside its limit in hooks.json (120 s): these checks and the errors end by GUARD.checks, the last
 // look by GUARD.all. until: when the checks have to be over; each command gets at most what is left, and out of time is a no.
 // GUARD_OVER: the longest that one command can go past it (the two looks of private-constants.mjs, or git being stopped)
-export const GUARD = { checks: 70_000, errorsLeast: 5_000, all: 105_000 }, GUARD_OVER = 20_000;
+// Before a commit that would wait behind Studio Pro's unsaved question, clearing that comes in between (saveFirst), at most GUARD.save:
+// what it took is added to both ends
+export const GUARD = { checks: 70_000, errorsLeast: 5_000, all: 105_000, save: CLEAR_LIMIT + LOCK_MS }, GUARD_OVER = 20_000;
 export function checkBefore({ handler, payload = {}, project, said = null, until = Infinity, signIn = findSignInBox, privates = checkPrivateConstants }) {
   const left = () => Math.max(1000, until - Date.now()), late = () => Date.now() >= until;
   const step = STEP[handler];
@@ -125,6 +128,18 @@ export function checkBefore({ handler, payload = {}, project, said = null, until
   if (late()) return slow();
   if (box.state !== "absent") notes.push(`couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${step}`);
   return { ok: true, head: tryGit("rev-parse", "HEAD"), branch, notes, windows: box.windows ?? null, looked: box.state === "absent" };
+}
+
+// Before a vc_commit that passed checkBefore: documents the suite's scripts changed through the model service, which Studio Pro would ask
+// about for the call's whole 30 s, are cleared of that (lib/model-writes.mjs, SPB-328). checkBefore's answer in, the same shape out;
+// ran: Studio Pro was looked at. What was saved is a note; unsaved work that isn't the suite's is a no
+export function saveFirst(r, { project, clear = clearBeforeCommit }) {
+  const c = clear(project.mprPath, { lockFree: whenLockFree });
+  if (!c) return r;
+  if (c.state === "theirs") return { ok: false, ran: true, reason: theirsText(project.mprPath, c.said) };
+  if (c.state === "open") return { ok: false, ran: true, reason: `a window may still be open in Studio Pro from the look for unsaved documents before the commit: ${c.said}` };
+  const note = c.state === "clear" ? c.said && `saved first, any edit of Josh's in it too, so tell him: ${c.said}` : `couldn't see whether Studio Pro counts a document as unsaved (${c.said}), so the commit may wait behind its question`;
+  return { ...r, ran: true, notes: note ? [...r.notes, note] : r.notes };
 }
 
 // Before a vc_commit that passed checkBefore: the reason not to send it over the app's errors, or null (SPB-300).

@@ -27,6 +27,9 @@
 //   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301). Known limit: a person's
 //   own such question, opened while the step ran, can't be told from the step's and is answered Cancel too: nothing of theirs is lost,
 //   and they press their button again.
+//   Before a commit, documents the suite's scripts changed through the model service are cleared of that question first (lib/model-writes.mjs,
+//   SPB-328), and what was saved is a note. Unsaved work that isn't theirs stops the commit, unsaved: { ok: false, text: "UNSAVED: ..." }.
+//   clear: false leaves that out (commit.mjs: its files were reviewed as they are).
 import { spawnSync } from "node:child_process";
 import { BY_HAND, whoServes } from "./connection-owner.mjs";
 import { fileURLToPath } from "node:url";
@@ -35,6 +38,7 @@ import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 import { answerKind } from "./vc-answer.mjs";
+import { clearBeforeCommit, clearModelWrites, theirsText } from "./model-writes.mjs";
 
 // a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
 export const provenVersion = (version) => fact(version, "directCommit") === true;
@@ -53,7 +57,7 @@ export function whenLockFree(run, { ms = LOCK_MS, wait = 1000 } = {}) {
 }
 export const cancelQuestion = (mpr, step) => (whenLockFree(() => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: QUESTION_MS, windowsHide: true })).stdout ?? "").trim();
 
-export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, owner = whoServes, unsaved = cancelQuestion, decline = startDecline, warn = (m) => console.error(m) } = {}) {
+export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, owner = whoServes, unsaved = cancelQuestion, decline = startDecline, clear = clearBeforeCommit, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
@@ -74,6 +78,10 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
     if (otherApp) return { ok: false, otherApp: true, text: `${otherApp}. The ${STEP[name]} wasn't sent` };
+    const at = Date.now(), first = name === "vc_commit" && mpr && clear ? clear(mpr, { lockFree: whenLockFree }) : null;
+    if (first?.state === "theirs") return { ok: false, text: `UNSAVED: ${theirsText(mpr, first.said)}` };
+    if (first?.state === "open") return { ok: false, text: `the commit wasn't sent, since a window may still be open in Studio Pro from the look before it: ${first.said}` };
+    if (first?.said) warn(first.state === "clear" ? `note: saved before the commit, any edit of Josh's in it too: ${first.said}` : `note: couldn't see whether Studio Pro counts a document as unsaved (${first.said}); going on with the commit`);
     // a box the step itself brings up is cancelled while it runs (SPB-306)
     const boxes = decline(mpr), box = signIn(mpr);
     if (box.state === "present") { await boxes.end(); return { ok: false, signIn: true, text: signInMessage(STEP[name]) }; }
@@ -83,6 +91,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     const who = owner(port, mpr);
     if (who.is !== "own") { await boxes.end(); return who.is === "other" ? { ok: false, otherApp: true, text: `${who.text}. ${BY_HAND}. The ${STEP[name]} wasn't sent` } : { ok: false, unproven: true, text: `the connection isn't proven to be this app's any more (${who.why}), so the ${STEP[name]} wasn't sent over it` }; }
     let r = await send(name, payload); const n = await boxes.end();
+    if (r.ok && name === "vc_commit") clearModelWrites(mpr, at);   // it asked about none of them
     if (r.timedOut) r.before = box.windows ?? null;
     if (n && r.ok) warn(`note: ${declined(n)}`);
     else if (n) r = { ...r, text: `${r.text}; ${declined(n)}` };   // not signIn: the step was sent, and may have failed over something else

@@ -142,6 +142,11 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   a person's own; nor, for your own `vc_commit` or `vc_push`, when Claude Code asked for permission first, and then it waits for
   Josh. Known limit: after your own call was interrupted, or blocked by
   another hook or a deny rule, a box that comes up is still cancelled for up to 40 s, a person's own too.)
+- **Before a commit over Studio Pro's connection (11.15.0 to 11.18.0), your own `vc_commit` and `vc.mjs` alike, documents a suite script
+  changed are saved first** when one is open in a tab, since Studio Pro would hold the commit over them (SPB-328). It takes about
+  a quarter of a minute, only after such a change; Studio Pro's Commit window opens and is cancelled. The answer names what was saved, with any
+  edit of Josh's in that same document: tell him. When Studio Pro also has unsaved work the suite didn't make, nothing is
+  saved and the commit is refused with the names: ask Josh, save as the refusal says once he agrees, then commit again.
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own

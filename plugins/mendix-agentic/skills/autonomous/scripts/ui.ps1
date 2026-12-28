@@ -274,7 +274,9 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
 # UI Automation; the menu isn't pressed later than 65 s before it. Returns { State; Docs; Why; Left; Note }: 'saved' (Docs; the
 # question went and $mpr changed after the press), 'clean' (Studio Pro asked nothing), or 'unknown' (Why). Left: a window that
 # may still be open, whatever the state. Note: an Error after a save, or that the app has errors. A session without a desktop is thrown.
-function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by) {
+# $only (Read-SuiteChanges, SPB-328): only when every document it names is one of these is it saved; else the question is answered
+# Cancel and the state is 'theirs' (Docs: the others), since those can hold what a person is still working on.
+function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
   $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''
   # any window but the progress ones before the Commit window: none was open, so it comes from this commit
   $next = { param([datetime]$until) Wait-Dialog $p { (Read-Uia $_ Name) -notin 'Prepare commit', 'Progress' } ([int][Math]::Max(1, ($until - (Get-Date)).TotalSeconds)) }
@@ -301,21 +303,28 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by) {
     $raw = if ($name -eq 'Question') { "$(Get-Message $first)" }
     if ($raw -like '*contain unsaved changes*') {
       $docs = if ($raw -match '(?s)continue\?(.*)$') { @($Matches[1] -replace '_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
-      if (-not $docs) { $docs = 'documents it didn''t name' }
-      $was = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc
-      Press (Find-Button $first 'Save and continue') 'the question''s Save and continue'
-      $gone = $null
-      do {
-        Start-Sleep -Milliseconds 500
-        if (-not $gone -and -not @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Question' }).Count) { $gone = Get-Date }
-        $moved = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc -gt $was
-      } until (($gone -and ($moved -or (Get-Date) -gt $gone.AddSeconds(10))) -or (Get-Date) -gt $by.AddSeconds(-30))
-      if (-not $gone) { $why = "Studio Pro's question about $docs is still open after Save and continue was pressed" }
+      $others = if ($null -ne $only) { @($docs -split ', ' | Where-Object { -not (Test-SuiteChanged $only $_) }) -join ', ' }
+      if (-not $docs) { $docs = 'documents it didn''t name'; if ($null -ne $only) { $others = $docs } }
+      if ($others) {
+        $said = Get-QuestionRefusal $p $first
+        if ($said -like '* still open *') { $why = $said } else { $state = 'theirs'; $docs = $others; $name = 'Commit' }   # 'Commit': nothing else is coming
+      }
       else {
-        if ($moved) { $state = 'saved' } else { $why = "Studio Pro's question about $docs went after Save and continue, but the app's .mpr didn't change" }
-        $first = & $next $by.AddSeconds(-20); $name = if ($first) { Read-Uia $first Name } else { '' }
-        if (-not $first) { & $desktop }
-        elseif ($name -notin 'Commit', 'Sign In', 'Warning') { $note = "Studio Pro's commit then showed $name`: '$(& $says $first)'"; if (-not $moved) { $why = "$why. $note" } }
+        $was = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc
+        Press (Find-Button $first 'Save and continue') 'the question''s Save and continue'
+        $gone = $null
+        do {
+          Start-Sleep -Milliseconds 500
+          if (-not $gone -and -not @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -eq 'Question' }).Count) { $gone = Get-Date }
+          $moved = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc -gt $was
+        } until (($gone -and ($moved -or (Get-Date) -gt $gone.AddSeconds(10))) -or (Get-Date) -gt $by.AddSeconds(-30))
+        if (-not $gone) { $why = "Studio Pro's question about $docs is still open after Save and continue was pressed" }
+        else {
+          if ($moved) { $state = 'saved' } else { $why = "Studio Pro's question about $docs went after Save and continue, but the app's .mpr didn't change" }
+          $first = & $next $by.AddSeconds(-20); $name = if ($first) { Read-Uia $first Name } else { '' }
+          if (-not $first) { & $desktop }
+          elseif ($name -notin 'Commit', 'Sign In', 'Warning') { $note = "Studio Pro's commit then showed $name`: '$(& $says $first)'"; if (-not $moved) { $why = "$why. $note" } }
+        }
       }
     }
     elseif ($name -in 'Commit', 'Sign In') { $state = 'clean' }   # the question comes before these, at once (11.12.6, 11.15.0 and 11.17.0)
@@ -328,7 +337,7 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by) {
     }
   } catch {
     if (Test-NoDesktop $_) { throw }
-    if ($state -ne 'saved') { $state = 'unknown' }
+    if ($state -notin 'saved', 'theirs') { $state = 'unknown' }
     $why = "$($_.Exception.Message)"
   }
   # the commit goes no further: its window, or the Sign In box and what follows it, is cancelled, and an Error closed; also when no
@@ -347,6 +356,33 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by) {
     } catch { $left = 'Studio Pro''s Commit window may be still open' }
     & $desktop }   # dropped meanwhile, its windows only looked closed
   [pscustomobject]@{ State = $state; Docs = $docs; Why = $why; Left = $left; Note = $note }
+}
+
+# SPB-328: what the suite's scripts changed through the model service (lib/model-writes.mjs), a line of JSON each: { type; module; qname }
+function Read-SuiteChanges([string]$file) { @(Get-Content -LiteralPath $file -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} }) }
+# "Domain model" for a DomainModel, "Navigation" for a NavigationDocument, "App settings" for the ProjectSettings
+function Test-SuiteKind([string]$shown, [string]$type) {
+  $k = ($shown -replace '[^\p{L}]', '').ToLower() -replace '^app(?=se)', 'project'; $t = $type.ToLower()
+  $k.Length -ge 6 -and $t -and ($t -eq $k -or $t -eq "${k}document" -or $t -eq "project$k" -or $t -eq "module$k")
+}
+# Is a document one of those: as the question names it ("Microflow 'M.F'", "Domain model 'M'", "Navigation"), or -tab, as its tab does ("F [M]",
+# "Domain Model [M]", "Navigation")
+function Test-SuiteChanged($changes, [string]$shown, [switch]$tab) {
+  $kind = $shown.Trim(); $in = ''; $full = ''
+  if ($tab) { if ($shown -match '^\s*(.+?)\s*\[(.+)\]') { $kind = $Matches[1]; $in = $Matches[2].Trim(); $full = "$in.$kind" } }
+  elseif ($shown -match "^\s*(.*?)\s*'(.+)'\s*$") { $kind = $Matches[1]; $in = $full = $Matches[2].Trim() }
+  foreach ($c in $changes) {
+    if ($full -and $c.qname -and $c.qname -eq $full) { return $true }
+    if ((Test-SuiteKind $kind $c.type) -and "$($c.module)" -eq $in) { return $true }
+  }
+  $false
+}
+# Is one of them open in a tab? Only then does Studio Pro take it for unsaved. A change noted without its name counts as open
+function Test-SuiteTabOpen($p, $changes) {
+  if (@($changes | Where-Object { -not $_.qname -and -not $_.module -and "$($_.type)" -notmatch '^(Navigation|Project)' }).Count) { return $true }
+  $tabs = @(Find-Uia ($AE::FromHandle($p.MainWindowHandle)) $Desc (Cond $AE::ControlTypeProperty $CT::TabItem) 'its open tabs' | ForEach-Object { "$(Read-Uia $_ Name)" })
+  if (-not $tabs.Count) { return $true }   # its panes are tabs too, so none at all is no answer
+  [bool]@($tabs | Where-Object { Test-SuiteChanged $changes $_ -tab }).Count
 }
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.

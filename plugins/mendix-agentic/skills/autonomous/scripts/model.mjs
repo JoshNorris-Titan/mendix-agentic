@@ -10,7 +10,8 @@
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with
 // `mx check` after writing. A unit open in an editor tab is on disk too, but
-// Studio Pro goes on taking it for unsaved and asks at the next commit, run or close: save-app.ps1 -ForCommit settles that (SPB-301).
+// Studio Pro goes on taking it for unsaved and asks at the next commit, run or close: save-app.ps1 -ForCommit settles that (SPB-301). ops() notes what it changed, so
+// that a commit over the connection has it settled first (lib/model-writes.mjs, SPB-328).
 // Library: import { model } from "./model.mjs"; const m = model(); await m.list("Pages$Layout") ...
 // CLI:     node model.mjs [--app <app>] list <type> | get <unit id> | by-name <type> <Module.Name>
 //                              | create <unit.json> <Module> | ops <unit id> <ops.json> | delete <unit id>
@@ -20,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, writeGate } from "./approvals.mjs";
 import { readModelToken, tokenFileFor } from "../../../lib/model-token.mjs";
+import { noteModelWrite } from "../../../lib/model-writes.mjs";
 
 // Where every launcher writes an app's model-service token: one file per app, named by the workspace's autonomous.app
 // (lib/model-token.mjs, which scripts outside a workspace import instead of this file; SPB-090).
@@ -47,6 +49,13 @@ export function model(app = cfg.app) {
     if (app !== cfg.app) throw new Error(`REFUSED: the current ticket is on ${cfg.app}; model writes to ${app} aren't covered by its approval`);
     const r = writeGate();
     if (!r.ok) throw new Error(`REFUSED: ${r.reason}. ${r.fix}`);
+  }
+  // the unit with its full name, for the note of what was changed: only the lists are sure to give that. Asked once a unit
+  const names = new Map();
+  async function named(id, unit) {
+    if (!unit || unit.$QualifiedName || unit.$ModuleName) return unit;
+    if (!names.has(id)) names.set(id, await m.list(unit.$Type).then((l) => l.find((u) => u.$ID === id) ?? null, () => null));
+    return { ...names.get(id), $Type: unit.$Type };
   }
   const m = {
     list: (type) => req("GET", `/model/units?documentType=${encodeURIComponent(type)}`),
@@ -83,9 +92,12 @@ export function model(app = cfg.app) {
     async ops(unitId, operations) {
       gate();
       const contextId = crypto.randomUUID();
-      await req("POST", "/model/operations", { contextId, operations });
-      await req("PUT", `/model/unit/by-id/${unitId}`, { contextId });
-      return m.get(unitId);
+      let unit = null;
+      try {
+        await req("POST", "/model/operations", { contextId, operations });
+        await req("PUT", `/model/unit/by-id/${unitId}`, { contextId });
+        return unit = await m.get(unitId);
+      } finally { noteModelWrite(cfg.mpr, await named(unitId, unit)); }   // also one that failed half way
     },
     async remove(unitId) { gate(); return req("DELETE", `/model/unit/by-id/${unitId}`); },
     // every unit of the app with its content, in one read (~1.3 s, 13 MB on the throwaway; SPB-037)

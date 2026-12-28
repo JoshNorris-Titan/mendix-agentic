@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { checkBefore, checkAfter, directRoute, errorsBefore, FETCH_MS, GUARD, GUARD_OVER, lookAgain, SERVER_MS, UNSENT_MS } from "../lib/direct-vc.mjs";
 import { LATE_MS, LOCK_MS, QUESTION_MS } from "../lib/vc-connection.mjs";
 import { PROBE_MS } from "../lib/sign-in-box.mjs";
+import { CLEAR_LIMIT, modelWrites, noteModelWrite } from "../lib/model-writes.mjs";
 import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 import { studioProNow } from "../lib/error-check.mjs";
 import { readSettings } from "../lib/settings.mjs";
@@ -399,6 +400,25 @@ test("Claude's own commit and push are proven this app's as the last thing: anot
   const v = setup(); try { let got; lookAgain({ ok: true, branch: "main", notes: [] }, { handler: "vc_push", project: v.project(), port: 77, until: Date.now() + 4999, signIn: (m, o) => { assert.ok(Number.isInteger(o.timeoutMs)); return absent(); }, owner: (...a) => { got = a; return { is: "own" }; } }); assert.equal(got[0], 77); assert.ok(got[2].ms <= 5000); } finally { v.done(); }
 });
 
+test("a commit after a suite script changed an open document: Studio Pro is cleared of its question first, and whose Studio Pro answers is proven after that (SPB-328)", { skip: process.platform !== "win32" && "Windows only" }, async () => {
+  const w = setup(), lad = process.env.LOCALAPPDATA;
+  try {
+    await w.studio(CLEAN); const p = played(w, [[]]), owners = path.join(w.ws, "owners"), ran = path.join(w.ws, "ran"), mpr = w.project().mprPath, save = path.join(p.copy, "skills/autonomous/scripts/save-app.ps1");
+    standInOwner(path.join(p.copy, "lib")); w.env.MX_TEST_OWNERS = owners; process.env.LOCALAPPDATA = path.join(w.ws, "lad"); fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed");
+    const ask = (exit, said, own = "own") => { fs.writeFileSync(owners, own); fs.rmSync(ran, { force: true }); fs.writeFileSync(save, `param([string]$Mpr, [switch]$ForCommit, [string]$Changed, [int]$Seconds)\nif (-not $ForCommit -or -not (Test-Path -LiteralPath $Changed)) { throw 'x' }\n[IO.File]::WriteAllText('${ran}', $Mpr)\n"${said}"; exit ${exit}`); return p.hook("guard-handlers.mjs", call("vc_commit", { message: "TT-1: x" })); };
+    const flow = { $Type: "Microflows$Microflow", $QualifiedName: "M.A", $ModuleName: "M" };
+    const none = ask(0, "saved: x"); assert.equal(none.permissionDecision, undefined, none.permissionDecisionReason); assert.equal(fs.existsSync(ran), false, "nothing noted: Studio Pro isn't looked at");
+    noteModelWrite(mpr, flow);
+    const theirs = ask(3, "Studio Pro has unsaved changes in Page 'M.B'"); assert.equal(theirs.permissionDecision, "deny"); assert.match(theirs.permissionDecisionReason, /Page 'M\.B'.*nothing was saved: name it to him/); assert.deepEqual(p.helpers(), []); assert.equal(modelWrites(mpr).length, 1);
+    const yes = ask(0, "saved: Microflow 'M.A'"); assert.equal(yes.permissionDecision, undefined, yes.permissionDecisionReason); assert.match(yes.additionalContext, /saved first, any edit of Josh's in it too, so tell him: Microflow 'M\.A'/); assert.equal(fs.readFileSync(ran, "utf8"), mpr); assert.equal(modelWrites(mpr).length, 0);
+    assert.ok(p.helpers().some((f) => f.endsWith(".go")), "the Sign In helper is let go");
+    noteModelWrite(mpr, flow); const other = ask(0, "saved: x", "own,other"); assert.equal(other.permissionDecision, "deny"); assert.match(other.permissionDecisionReason, /another Studio Pro/); assert.equal(fs.existsSync(ran), true);
+    // a commit that went through shows that Studio Pro asked about none of them
+    noteModelWrite(mpr, flow); ask(1, "NOT SAVED: LOCKED"); assert.equal(modelWrites(mpr).length, 1); git(w.app, "commit", "-q", "--allow-empty", "-m", "made");
+    p.hook("after-vc.mjs", { ...call("vc_commit"), hook_event_name: "PostToolUse", tool_response: [{ type: "text", text: "Committed successfully." }] }); assert.equal(modelWrites(mpr).length, 0);
+  } finally { process.env.LOCALAPPDATA = lad; w.done(); }
+});
+
 test("the guard's checks share one deadline: past it nothing more is started, and it is a no that says to call again", () => {
   const w = setup();
   try {
@@ -425,8 +445,10 @@ test("each hook's waits fit in its time limit, with room", () => {
   // the guard: one clock. A check that goes past the checks' end is a refusal, then nothing more runs; the errors get 5 s at least; the
   // last look ends by `all`, but for one short command of Windows' (8 s)
   const src = fs.readFileSync(path.join(HOOKS, "guard-handlers.mjs"), "utf8"), [n] = limits("PreToolUse", "guard-handlers.mjs");
-  assert.match(src, /until: started \+ GUARD\.checks/); assert.match(src, /Math\.max\(GUARD\.errorsLeast, GUARD\.checks - \(Date\.now\(\) - started\)\)/); assert.match(src, /until: started \+ GUARD\.all/);
-  assert.ok(n >= GUARD.checks + GUARD_OVER + 10_000, "a check past its end"); assert.ok(GUARD.all >= GUARD.checks + GUARD.errorsLeast + PROBE_MS / 2, "time for the last look"); assert.ok(n >= GUARD.all + 8_000 + 5_000, "the last look");
+  assert.match(src, /until: started \+ GUARD\.checks/); assert.match(src, /Math\.max\(GUARD\.errorsLeast, GUARD\.checks \+ extra - \(Date\.now\(\) - started\)\)/); assert.match(src, /until: started \+ GUARD\.all/);
+  // clearing Studio Pro's unsaved question comes in between, on top of both ends (SPB-328)
+  assert.match(src, /GUARD\.checks \+ extra - /); assert.match(src, /GUARD\.all \+ extra/); assert.ok(GUARD.save >= CLEAR_LIMIT + LOCK_MS);
+  assert.ok(n >= GUARD.checks + GUARD.save + GUARD_OVER + 10_000, "a check past its end"); assert.ok(GUARD.all >= GUARD.checks + GUARD.errorsLeast + PROBE_MS / 2, "time for the last look"); assert.ok(n >= GUARD.all + GUARD.save + 8_000 + 5_000, "the last look");
 });
 
 test("a refusal in Studio Pro's own words is no time-out; no words, or a connection that broke, can still land", () => {

@@ -246,3 +246,29 @@ test("closing: one in another Windows session isn't asked; one that ended with a
   assert.equal(r.status, 1); assert.deepEqual(r.did, []); assert.match(r.stderr, /^Studio Pro pid 4242 wasn't closed: it is open in another Windows session \(7777; this runs in \d+\)[^\r\n]*Run this in that session\r?\n$/);
   process.env.TEST_CODE = "3"; const c = close(t, { asks: [A] }); delete process.env.TEST_CODE; assert.equal(c.status, 0, c.stderr); assert.match(c.said, /took it for unsaved: SUB_A \[M\]; it ended with exit code 3, so whether everything was saved isn't certain$/);
 });
+
+// SPB-328: before a commit over the connection, for the documents the suite's scripts changed only (lib/model-writes.mjs)
+const TABS = (...n) => `function Cond { }; $CT = [NoAE]; function Find-Uia($e, $s, $c, [string]$what) { if ($what -eq 'its open tabs') { ${n.length ? n.map((x) => `[pscustomobject]@{ Name = '${x}' }`).join("; ") : "throw 'no answer'"} } }`;
+const NOTE = (...c) => `$Changed = Join-Path (Split-Path -Parent $Mpr) 'changes'; Set-Content -LiteralPath $Changed -Encoding UTF8 -Value @(${c.map((x) => `'${JSON.stringify(x)}'`).join(", ")}, '')`;
+const MF = (q) => ({ type: "Microflow", module: q.split(".")[0], qname: q }), changed = (t, notes, tabs, o = {}) => save(t, { ...o, args: ["-ForCommit", "-Changed", "x"], more: `${NOTE(...notes)}\n${TABS(...tabs)}\n${o.more ?? ""}` });
+const COMMIT = "Version Control > Commit*";
+test("-Changed: every document the question names is the suite's: saved, named, Save All never pressed", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }, MF("M.C")], ["A [M]"]), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: .*Microflow 'M\.A', Page 'M\.B'$/, [true, false]);
+  // a look at the tabs that failed asks all the same
+  is(changed(t, [MF("M.A"), MF("M.B")], []), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: /, [true, false]);
+});
+test("-Changed: a document that isn't the suite's is a person's: the question gets Cancel, nothing is saved, exit 3 with its name", { skip }, (t) => {
+  const r = changed(t, [MF("M.A")], ["A [M]"]); is(r, 3, [COMMIT, "Question: Cancel"], /^Studio Pro has unsaved changes in Page 'M\.B', which the suite's scripts didn't make\. Its question was answered Cancel$/, [false, false]);
+  is(changed(t, [MF("M.A")], ["A [M]"], { text: "'The following documents contain unsaved changes. Do you want to save these changes and continue?'" }), 3, [COMMIT, "Question: Cancel"], /in documents it didn't name/, [false, false]);
+  const stuck = changed(t, [MF("M.A")], ["A [M]"], { more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\" }" }); assert.equal(stuck.status, 2, stuck.stdout); assert.match(stuck.said, /LOOK AT STUDIO PRO/); assert.ok(!stuck.did.includes(SAVE));
+});
+test("-Changed: none of them open in a tab: Commit isn't opened; one noted without a name counts as open", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), MF("M.B")], ["Errors", "C [M]", "A [Other]"]), 0, [], /^nothing to save: no document the suite's scripts changed is open in a tab$/, null);
+  is(changed(t, [{ type: "", module: null, qname: null }], ["Errors"], { first: "Commit" }), 0, [COMMIT, "Commit: Cancel"], /^nothing to save: a commit asks about no document \(it was cancelled\)$/, [false, false]);
+});
+test("-Changed: documents with no name of their own go by kind and module", { skip }, (t) => {
+  const dm = { type: "DomainModel", module: "M", qname: null }, nav = { type: "NavigationDocument", module: null, qname: null }, ask = (d) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n${d}"`;
+  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: .*Domain model 'M', Navigation$/, [true, false]);
+  is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model 'N', Module security 'M',/, [false, false]);
+  is(changed(t, [dm], ["Domain Model [N]", "Security [M]"]), 0, [], /^nothing to save/, null);
+});

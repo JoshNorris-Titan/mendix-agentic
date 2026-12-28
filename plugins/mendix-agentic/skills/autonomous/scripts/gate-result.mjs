@@ -44,6 +44,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { clearModelWrites } from "../../../lib/model-writes.mjs";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES, GATES_VERSION, GATE_NAMES } from "./gates-file.mjs";
 import { mprOnlyChanges } from "../../pre-commit-check/scripts/change-set.mjs";
@@ -79,11 +80,12 @@ const changedBetween = (a, b) => a === b ? [] : execFileSync("git", ["-C", cfg.c
 // The save before the review's green: { ok, open, said }. The input lock held by another agent is tried again for 30 s. The script
 // ends by itself about 10 s after -Seconds; the limit here is well past that, so it isn't stopped with the Commit window open
 function saveFirst(mpr) {
-  for (const t0 = Date.now(); ; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000)) {
+  for (let t0 = Date.now(), at = t0; ; at = Date.now(), Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000)) {
     const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "save-app.ps1"), "-Mpr", mpr, "-StateDir", path.join(cfg.workspace, ".claude", "state"), "-ForCommit", "-Seconds", "150"], { encoding: "utf8", windowsHide: true, timeout: 200000 });
     const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").slice(0, 700);
     if (r.status !== 0 && /refused: another agent/.test(out) && Date.now() - t0 < 27000) continue;
     const said = r.error?.code === "ETIMEDOUT" ? `stopped after 200 s, so Studio Pro's Commit window may still be open. ${out}`.trim() : r.error?.message || out || `it said nothing (exit ${r.status})`;
+    if (r.status === 0) clearModelWrites(mpr, at);   // Studio Pro asks about none of them now (SPB-328)
     return { ok: r.status === 0, open: r.status !== 0 && /LOOK AT STUDIO PRO:|Commit window may still be open/.test(said), said };
   }
 }
