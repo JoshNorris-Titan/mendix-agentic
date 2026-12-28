@@ -1,5 +1,59 @@
 # Changelog
 
+## 3.7.0 (2026-12-28)
+
+**What a project must do:** nothing beyond the update and a new session, except where one of these fits:
+- **Session start names another Studio Pro connection:** remove or rename it as the message says. The suite watches only the one named `mendix`.
+- **A project script that commits or pushes with `mcp-call.mjs`:** it no longer sends `vc_commit` or `vc_push`. Use `vc.mjs`.
+- **A project script or rule that looks for the plan heading "What Josh approved":** it is "Summary and acceptance criteria" now. Older plans still work.
+
+**The suite acts only in this app's own Studio Pro (SPB-300, SPB-304)**
+- **Fixed, on 11.17.0 and later:** when another app's Studio Pro held the project's port, `vc.mjs` and `commit.mjs` could commit and push that app's work. Right before each commit and push, the scripts and Claude's own calls now prove whose Studio Pro answers. Another app's is refused and named. When it can't be proven, the scripts use the Commit window, and Claude's own call is pointed to `vc.mjs`.
+- Every other call over the connection is checked too, reads included, so a session no longer reads from the wrong app without knowing. Another app's is refused, saying which Studio Pro has the port and where this app's own one answers. When it can't be told, the call goes on with a note, at most once a minute. A proven answer is kept for a minute, or up to 10 where Windows is slow. A second checkout inside the workspace works too.
+- `app-run.mjs` refuses another app's Studio Pro.
+
+**Commits and pushes with no window on 11.15.0, 11.16.0 and 11.16.1 too (SPB-300, SPB-305)**
+- They go through Studio Pro over the connection, as on 11.17.0 and later. Studio Pro commits over errors that way without a word, so on all six versions the suite checks the app for errors first and refuses the commit when there are any.
+- Only Studio Pro's own refusal counts as "it didn't go". After a timeout, a broken connection or an answer the suite doesn't know, it looks in git, says whether the commit exists and is on the server, and never suggests committing again.
+- The first commit from a new clone can outlast Studio Pro's 30 s: check git, then push; never commit again.
+- The unsaved-changes question and the "could not be sent" box are named and closed. One that was open before the step is left. A question you open yourself while a step is running out of time is answered Cancel.
+- Ignore lines Studio Pro adds to `.gitignore` for a refused commit are removed once no commit can be coming. Otherwise they stay and that is said, as is a `.gitignore` it makes where there was none.
+
+**A commit that must combine with a colleague's work (SPB-312)**
+- One whose rebase or merge never begins (seen once, on 11.18.0) is pulled and pushed through Studio Pro after 20 s, instead of a five-minute wait. One that only begins late is followed to its push. If the branch, commits or files changed meanwhile, nothing more is pulled or pushed, and it says what is where. The merge route was tried on stand-ins only.
+
+**Studio Pro's own boxes (SPB-306, SPB-315)**
+- A Sign In box that a commit or push over the connection brings up is cancelled within seconds, nothing entered, and the answer says so. It waits for you when the suite couldn't look for a box first, or when Claude Code asked for permission first. After a call that was interrupted or blocked, a box that comes up is still cancelled for up to 40 s, your own too. Signing in once per Studio Pro version with "Keep me signed in" still stops the boxes.
+- The Crash Report box is closed unsent when the suite opens or closes the app, also when the open itself fails. A save names it and leaves it. No real one has turned up since, so this was tried on stand-ins only.
+- `save-app.ps1` gives the command that names and clears a document Studio Pro still counts as unsaved.
+
+**Generated action files (SPB-307, SPB-310, SPB-314)**
+- `start.mjs` and `merge.mjs` no longer stop on action files that starting the app in your own session rewrote: they put them back and keep copies. They do this only when nothing of the file is staged and it changed only in ways Studio Pro is known to change it. Any other change still stops them. If `merge.mjs` put files back, its last message says to close and reopen Studio Pro before starting the app. On an app with its whole model in one file (MPR v1), `start.mjs` asks you to close Studio Pro first.
+- A hands-off run now leaves a rewritten file out of its commit only by that same rule. A file that a model change needs, or that somebody edited while the app started, is committed and named. Still committed whole, on purpose: every such file on MPR v1, files from a start nobody recorded, and your own commits.
+- After a Studio Pro upgrade, Claude offers to commit the action files Studio Pro wrote anew, in a commit of their own. Only files that pass that rule go in; the others are left and named. The documentation above a JavaScript action's function is replaced by the model's: every line lost there is named, except `@param` and `@returns` lines. Anything a git hook adds to the commit is named too. An app in a folder inside its checkout isn't handled, and it says so.
+
+**Around a model change (SPB-308, SPB-309, SPB-311)**
+- The wait before a commit, merge or `mx check` covers every write still on its way to disk. It stops after 60 s in all and says so. With none under way it is as fast as before; right after one it can take up to 20 s.
+- On 11.15.0 and 11.17.0 a translation job (`batch_translate`, `reset_translations`), or a job the suite doesn't know, now counts as a change to the app, as on every other version: it gets a restore point, and the session owes a whole-app check.
+- When another program holds the list of documents that still owe an error check, it is no longer taken for empty and written back empty: the documents stay owed, and Claude is told the list couldn't be read. A damaged list is kept aside, and the whole app then owes a check.
+- The check after a write always ends inside its hook's time, and refused reads no longer push refused writes out of the suite's record.
+- The pre-commit check reports changes that are only in the `.mpr`. The launcher's port check also sees a program listening on IPv6 only.
+
+**What Claude can do per version (SPB-308)**
+- On 11.16.0 and 11.16.1 Claude makes and changes layouts itself; the scaffold page is for 11.12 to 11.15. The calls that worked are in the `mendix-layouts` skill (`reference/full-layout-11.16.md`).
+- On 11.16.1, 11.17.0 and 11.18.0 it can make a Java action with parameters and a return type, code it and compile it. The app has to be started once before the `.java` file exists.
+- A small change to a page with a Data grid 2 goes through `ped_update_document`, which keeps the grid's styling. The page guard and `role-visibility.mjs check` don't see such a change: take a snapshot before and compare after (SPB-317).
+- When Studio Pro offers no Convert, as for an imported Marketplace module on 11.18.0, the message says what was seen and names the setting. Whether to turn it off is your choice, since an update of the module replaces what is changed in it.
+
+**Studio Pro upgrades and versions (SPB-310)**
+- The check before an upgrade warns when the path of the app's folder or its `.mpr` is too long for the new version.
+- The client-certificate warning is gone from 11.17 and 11.18, where Mendix withdrew it, and shows for 11.12.5 and 11.15.0.
+- Session start says when only the starter is behind.
+
+**Hands-off approvals (SPB-307).** The approval page, the run's log and its record say when a plan was approved, and that who pressed Approve isn't known.
+
+**Fixed:** a small state file that several hooks write at once is waited for up to 2 s, not half a second, within the hooks' own time limit, and files left by a stopped write are cleaned up. screen-demo's OLD LIBRARY note sees version folders with a suffix (SPB-311).
+
 ## 3.6.0 (2026-12-25)
 
 **What a project must do:** nothing beyond the update and a new session, except where one of these fits:
