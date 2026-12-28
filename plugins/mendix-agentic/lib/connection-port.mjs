@@ -7,7 +7,9 @@ import path from "node:path";
 
 export const accountHome = () => process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "";
 const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
-const norm = (p) => path.resolve(p).replace(/\\/g, "/").toLowerCase();
+export const norm = (p) => path.resolve(p).replace(/\\/g, "/").toLowerCase();
+// a folder as given and by its own path, for ~/.claude.json's project entries: the session's can go through a junction
+export const folderKeys = (d) => { const keys = [norm(d)]; try { keys.push(norm(fs.realpathSync.native(d))); } catch {} return keys; };
 const portOf = (servers) => {
   const url = servers && servers.mendix && servers.mendix.url;
   try { return url ? Number(new URL(url).port) || null : null; } catch { return null; }
@@ -19,8 +21,7 @@ export function connectionFrom(dir, home = accountHome(), top = dir) {
   const file = path.join(home, ".claude.json"), user = read(file), dirs = [];
   for (let d = path.resolve(dir); ; d = path.dirname(d)) { dirs.push(d); if (norm(d) === norm(top) || path.dirname(d) === d) break; }
   for (const d of user?.projects ? dirs : []) {
-    // the folder by its own path too: the session's can go through a junction
-    const want = [norm(d)]; try { want.push(norm(fs.realpathSync.native(d))); } catch {}
+    const want = folderKeys(d);
     for (const [k, v] of Object.entries(user.projects)) {
       const port = want.includes(norm(k)) ? portOf(v && v.mcpServers) : null;
       if (port) return { port, from: file };

@@ -12,7 +12,7 @@ import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
 import { readShared, writeShared } from "../lib/shared-file.mjs";
 import { handlerKind } from "../lib/handlers.mjs";
-import { connectionPort } from "../lib/connection-port.mjs";
+import { accountHome, connectionPort, folderKeys, norm } from "../lib/connection-port.mjs";
 export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
@@ -117,8 +117,16 @@ export function liveWrites(dir, ledger) {
 // 3.4.0 for a call Josh was asked about and allowed, takes one back.
 const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
 
+// Only calls the ledger holds are asked about, so answer() leaves the others out (a read refused in a loop would push a
+// refused write out of the last 2,000). Kept bounded: two hooks cutting it at the same moment can lose a line, and a
+// refused write then owes a check it doesn't need.
 export function recordRefused(dir, toolUseId) {
-  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `${toolUseId}\n`); } catch {}
+  if (toolUseId) try { appendLine(refusedFile(dir), toolUseId, 200000, 2000); } catch {}
+}
+function appendLine(file, line, maxBytes, keep) {
+  let size = 0; try { size = fs.statSync(file).size; } catch {}
+  if (size > maxBytes) fs.writeFileSync(file, fs.readFileSync(file, "utf8").split("\n").filter(Boolean).slice(-keep).join("\n") + "\n");
+  fs.appendFileSync(file, `${line}\n`);
 }
 
 function loadRefused(dir) {
@@ -140,7 +148,7 @@ const sentFile = (dir) => path.join(dir, ".claude", "state", "sent.log");
 const sentLines = (dir) => { try { return fs.readFileSync(sentFile(dir), "utf8").split("\n").filter(Boolean); } catch { return []; } };
 export function recordSent(dir, id, now = Date.now()) {
   if (!id) return;
-  try { const l = sentLines(dir); if (l.length > 1000) fs.writeFileSync(sentFile(dir), l.slice(-200).join("\n") + "\n"); fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
+  try { appendLine(sentFile(dir), `${id}\t${now}`, 50000, 200); } catch {}
 }
 export function recordReturned(dir, id, now = Date.now()) {
   if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
@@ -159,12 +167,13 @@ export { connectionPort };
 // of the server of that name only (MCP_PREFIX, hooks.json), so a write through "mendix-studio-pro" gets no restore point, no
 // which-app check and no error check. From the same three places as connectionPort. A server here is one on this machine whose
 // address (or, started as a program, whose command) ends in /mcp, and that uses this app's port, has Mendix or Studio Pro
-// in its name, or says it is Studio Pro when it is asked. One switched off for this project is left out.
-// → [{ name, port, from }]. `ask(port)` → the name the server gives itself, or null; seam for the tests.
-export async function unwatchedConnections(dir, project, { home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "", ask = askServer } = {}) {
+// in its name, or says it is Studio Pro when it is asked. One switched off for this project is left out, and one that says it is
+// something else. → [{ name, port, from, sure }]; sure: false when only its name says so. `ask(port)` → the name the server
+// gives itself, or null; seam for the tests.
+export async function unwatchedConnections(dir, project, { home = accountHome(), ask = askServer } = {}) {
   const read = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(...f), "utf8")); } catch { return null; } };
-  const same = (p) => path.resolve(p).replace(/\\/g, "/").toLowerCase(), user = read(home, ".claude.json");
-  const entry = Object.entries(user?.projects ?? {}).find(([k]) => same(k) === same(dir))?.[1];
+  const user = read(home, ".claude.json"), projects = Object.entries(user?.projects ?? {});
+  const entry = folderKeys(dir).map((d) => projects.find(([k]) => norm(k) === d)?.[1]).find(Boolean);
   const off = new Set([entry, read(dir, ".claude", "settings.json"), read(dir, ".claude", "settings.local.json"), read(home, "settings.json")]
     .flatMap((s) => [s?.disabledMcpServers, s?.disabledMcpjsonServers]).filter(Array.isArray).flat());
   const own = new Set([project?.mcpPort, connectionPort(dir, home)].filter(Boolean)), found = new Map();
@@ -174,8 +183,13 @@ export async function unwatchedConnections(dir, project, { home = process.env.CL
       if (name !== "mendix" && port && !off.has(name) && !found.has(name)) found.set(name, { name, port, from });
     }
   }
-  const is = await Promise.all([...found.values()].map(async (s) => own.has(s.port) || /mendix|studio[-_ ]?pro/i.test(s.name) || /mendix|studio[-_ ]?pro/i.test((await ask(s.port)) ?? "")));
-  return [...found.values()].filter((_, i) => is[i]);
+  const NAMED = /mendix|studio[-_ ]?pro/i, all = await Promise.all([...found.values()].map(async (s) => {
+    if (own.has(s.port)) return { ...s, sure: true };
+    const says = await ask(s.port);
+    if (says ? !NAMED.test(says) : !NAMED.test(s.name)) return null;
+    return { ...s, sure: /studio[-_ ]?pro/i.test(says ?? "") };
+  }));
+  return all.filter(Boolean);
 }
 // at most 1.5 s: session start waits for it
 async function askServer(port) {
@@ -364,12 +378,17 @@ export function reply(obj) {
   if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
 }
 
+// Is this call one before-write.mjs puts in the ledger? One that can't be read counts as one.
+function inLedger({ tool_name: tool, tool_input: input }) {
+  try { return !!(documentsWritten(String(tool || ""), input).length || projectLevelWrites(String(tool || ""), input).length); } catch { return true; }
+}
+
 // A pre-write part's answer ({ decision?, reason?, context?, show?, waiting? }) as the hook's reply. A deny is recorded
 // as refused, so the write owes no error check. `show` is put before Josh; `waiting` (for his yes) keeps the deny out of
 // the failure log.
 export function answer(dir, event, d) {
   if (!d) return;
-  if (d.decision === "deny") recordRefused(dir, event.tool_use_id);
+  if (d.decision === "deny" && inLedger(event)) recordRefused(dir, event.tool_use_id);
   const out = { hookEventName: "PreToolUse" };
   if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
   if (d.context) out.additionalContext = d.context;

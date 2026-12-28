@@ -28,7 +28,8 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
 - **How soon a write is on disk** where it saves itself: 1 to 2 s in most runs, 6 s once on 11.17.1, and on 11.16.0 2 s in one
   run and 12 s in another (`spb-259-evidence/11.16.0.md`). The suite's scripts that read the disk
   wait until the `.mpr` and its unit files have been still for 8 s (`lib/mpr-settle.mjs`), and for a write the session sent that isn't on disk
-  yet, until it is or it was sent 20 s ago (SPB-309).
+  yet, until it is or it returned 20 s ago; one that hasn't returned is given the connection's 30 s first. They stop after 60 s in all
+  (30 s in the Marketplace scripts) and say so (SPB-309).
 - **Commit with no window:** the bare calls (`vc_commit`, `vc_push`) gave the same answer on 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and
   11.18.0: they land once the version-control Sign In boxes are declined (4 each time). Those boxes come from the sign-in this Windows
   user has or hasn't saved for that Studio Pro (SPB-074; kept per version, SPB-203), not from what the version can do. The suite's own

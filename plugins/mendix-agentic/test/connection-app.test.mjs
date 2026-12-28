@@ -13,9 +13,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { connectionApp, KEEP_MS, KEEP_MAX_MS, SPARE_MS } from "../hooks/connection-app.mjs";
-import { loadSent, recordSent, unwatchedConnections } from "../hooks/lib.mjs";
+import { answer, liveWrites, loadSent, recordRefused, recordSent, unwatchedConnections } from "../hooks/lib.mjs";
 import { unwatchedNote } from "../hooks/session-start.mjs";
-import { settleMpr } from "../lib/mpr-settle.mjs";
+import { MAX_MS, settleMpr } from "../lib/mpr-settle.mjs";
 import { portListener } from "../skills/open-studio-pro/scripts/launch.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), win = process.platform === "win32";
@@ -73,7 +73,8 @@ test("which app answers a read: what isn't known is never kept as proven: anothe
     assert.ok(await from("s1")); assert.equal(await from("s1"), null, "said to this one"); assert.ok(await from("s2")); assert.ok(await from("s1/agent")); assert.match(await from("s1", null), /in time/, "another reason"); t += KEEP_MS; assert.ok(await from("s2"), "a minute on");
     // slow to ask: Windows is left alone for a few seconds, and each session still gets the note; then it is asked again
     const slow = asks(() => { t += 15000; return null; }, { now }); for (const who of ["s3", "s4"]) assert.ok((await connectionApp(w.ws, { ...slow, who, table: slow.table })).context); assert.equal(slow.asked, 1);
-    t += SPARE_MS; let ms = 0; assert.equal((await connectionApp(w.ws, asks(null, { now, table: (m) => { ms = m; return bad; } }))).decision, "deny"); assert.equal(ms, 5000, "a slow table isn't waited for as long again");
+    t += SPARE_MS; let ms = 0; const again = (got) => connectionApp(w.ws, asks(null, { now, table: (m) => { ms = m; return got; } })); assert.equal((await again(bad)).decision, "deny"); assert.equal(ms, 5000, "a slow table isn't waited for as long again");
+    t += 2 * 60000; assert.equal((await again(bad)).decision, "deny"); assert.equal(ms, 15000, "two minutes on it is");
   } finally { w.done(); }
 });
 
@@ -82,6 +83,60 @@ test("which app answers a read: an answer is for the port the session's own acco
   const as = async (home, port) => { const h = path.join(w.ws, home); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, ".claude.json"), JSON.stringify(port ? { projects: { [w.ws]: { mcpServers: { mendix: { url: `http://localhost:${port}/mcp` } } } } } : {})); process.env.CLAUDE_CONFIG_DIR = h; return connectionApp(w.ws, asks(table)); };
   try { assert.equal(await as("one"), null); assert.match((await as("two", 7999)).reason, /Port 7999 is served by/); assert.equal(await as("one"), null); }
   finally { if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = was; w.done(); }
+});
+
+test("which app answers a read: a refusal on a port drops what was proven for it, for every account; and a proof is for the Studio Pro the lock names and the settings as they were", async () => {
+  const w = workspace(), was = process.env.CLAUDE_CONFIG_DIR, f = path.join(w.ws, ".claude", "mendix-project.json"), good = { [OURS]: [PORT] }, bad = { [OTHER]: [PORT] };
+  const as = (home, table, extra = {}) => { const h = path.join(w.ws, home); fs.mkdirSync(h, { recursive: true }); fs.writeFileSync(path.join(h, ".claude.json"), JSON.stringify({ mcpServers: { mendix: { url: `http://localhost:${PORT}/mcp` } } })); process.env.CLAUDE_CONFIG_DIR = h; return connectionApp(w.ws, asks(table, { alive: () => true, ...extra })); };
+  try {
+    assert.equal(await as("one", good), null); assert.equal((await as("two", bad)).decision, "deny"); assert.equal((await as("one", bad))?.decision, "deny", "the other account's proof went too");
+    assert.equal(await as("one", good), null); assert.equal(await as("one", bad), null, "kept"); fs.writeFileSync(w.lock, JSON.stringify({ ProcessId: 41003 })); assert.equal((await as("one", bad))?.decision, "deny", "another Studio Pro has the app now"); fs.writeFileSync(w.lock, JSON.stringify({ ProcessId: OURS }));
+    assert.equal(await as("one", good), null); fs.writeFileSync(f, `${fs.readFileSync(f, "utf8")}\n`); assert.equal((await as("one", bad))?.decision, "deny", "the project's settings changed");
+  } finally { if (was === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = was; w.done(); }
+});
+
+test("which app answers a read: a session in a second checkout inside the workspace is compared with that one's own Studio Pro", async () => {
+  const w = workspace(), two = path.join(w.ws, "demo2"), good = { [OURS]: [PORT], [OTHER]: [7802] }, o = (t) => asks(t, { alive: () => true });
+  try {
+    fs.mkdirSync(path.join(two, "theme"), { recursive: true }); fs.mkdirSync(path.join(two, ".git")); fs.writeFileSync(path.join(two, "D.mpr"), ""); fs.writeFileSync(path.join(two, "D.mpr.lock"), JSON.stringify({ ProcessId: OTHER })); fs.writeFileSync(path.join(two, ".mcp.json"), JSON.stringify({ mcpServers: { mendix: { url: "http://localhost:7802/mcp" } } }));
+    for (const d of [two, path.join(two, "theme")]) { assert.equal(await connectionApp(d, o(good)), null); assert.equal(await connectionApp(w.ws, o(good)), null); }
+    fs.rmSync(path.join(w.ws, ".claude", "state", "connection-app.json")); const r = await connectionApp(two, o({ [OURS]: [7802, PORT] })); assert.equal(r?.decision, "deny"); assert.match(r.reason, /not the app in .*demo2\. Port 7802/);
+  } finally { w.done(); }
+});
+
+test("which app answers a read: a lock file being written is read again, one that can't be read is a note, and none at all is a refusal that says so", async () => {
+  const w = workspace(), good = asks({ [OURS]: [PORT] });
+  // on a busy machine a virus scan can hold a file just written for a moment
+  const retry = (f) => { for (let i = 0; ; i++) try { return f(); } catch (e) { if (i === 20 || !/EPERM|EBUSY|EACCES/.test(e.code)) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); } }, put = (t) => retry(() => fs.writeFileSync(w.lock, t));
+  try {
+    put(""); setTimeout(() => put(JSON.stringify({ ProcessId: OURS })), 150); assert.equal(await connectionApp(w.ws, good), null);
+    put('{"Proc'); const r = await connectionApp(w.ws, good); assert.equal(r.decision, undefined); assert.match(r.context, /Demo\.mpr\.lock\) can't be read/);
+    retry(() => fs.rmSync(w.lock)); for (let i = 0; i < 40 && fs.existsSync(w.lock); i++) await new Promise((r) => setTimeout(r, 50)); assert.match((await connectionApp(w.ws, good)).reason, /which nothing shows to have .* open; Demo isn't open in Studio Pro, or its lock file was taken away/);
+  } finally { w.done(); }
+});
+
+// Windows' answers, in the hook's own process: STUB_PID serves the port, as a Studio Pro; STUB_THROW: loading the reader fails
+const STUB = `const cp=require("node:child_process"),{syncBuiltinESMExports}=require("node:module"),real=cp.execFileSync;
+cp.execFileSync=(c,a,o)=>c==="netsh"?"Request queue name: x\\n    Processes:\\n        ID: "+process.env.STUB_PID+", image: C:\\\\x\\\\studiopro.exe\\n    Registered URLs:\\n        HTTP://LOCALHOST:${PORT}/MCP/\\n":c==="tasklist"?'"studiopro.exe","'+a[1].split(" ").pop()+'","x"\\r\\n':real(c,a,o);syncBuiltinESMExports();`;
+test("the hook as Claude Code runs it: another app is refused and logged, in a folder inside the workspace too; the session is told once; its own failure is a note", { skip: !win }, () => {
+  const w = workspace(), sub = path.join(w.app, "theme"), stub = path.join(w.ws, "stub.cjs"), state = path.join(w.ws, ".claude", "state"); fs.mkdirSync(sub); fs.writeFileSync(stub, STUB);
+  const run = (pid, { cwd = w.ws, session = "s1", tool = "list_modules", id = "r1", input = {} } = {}) => { const r = spawnSync(process.execPath, ["--require", stub, path.join(ROOT, "hooks", "connection-app.mjs")], { cwd, env: { ...process.env, STUB_PID: String(pid), CLAUDE_PROJECT_DIR: cwd, CLAUDE_CONFIG_DIR: w.ws }, encoding: "utf8", input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: session, tool_name: `mcp__mendix__${tool}`, tool_use_id: id, tool_input: input }) }); assert.equal(r.status, 0, r.stderr); return r.stdout ? JSON.parse(r.stdout).hookSpecificOutput : null; };
+  const refused = () => { try { return fs.readFileSync(path.join(state, "refused.log"), "utf8"); } catch { return ""; } };
+  try {
+    for (const cwd of [w.ws, sub]) { const r = run(OTHER, { cwd }); assert.equal(r.permissionDecision, "deny"); assert.match(r.permissionDecisionReason, new RegExp(`Port ${PORT} is served by Studio Pro pid ${OTHER}`)); } assert.equal(fs.existsSync(path.join(sub, ".claude")), false);
+    assert.equal(refused(), "", "a read isn't in the ledger"); run(OTHER, { tool: "ped_update_document", id: "w1", input: { documentName: "Main.A" } }); assert.equal(refused(), "w1\n"); assert.match(fs.readFileSync(path.join(state, "failures.json"), "utf8"), /this connection is another app/);
+    assert.equal(run(OURS), null); fs.writeFileSync(w.lock, "{"); fs.rmSync(path.join(state, "connection-app.json"));
+    assert.match(run(OURS).additionalContext, /can't be read/); assert.equal(run(OURS), null, "told already"); assert.match(run(OURS, { session: "s2" }).additionalContext, /can't be read/);
+    fs.writeFileSync(stub, `${STUB}process.uptime=()=>{throw new Error("broken here")};`); assert.match(run(OURS).additionalContext, /check of which app this connection answers for failed \(broken here\)/);
+  } finally { w.done(); }
+});
+
+test("refused calls: the log stays bounded, and the newest are kept", () => {
+  const w = workspace(), f = path.join(w.ws, ".claude", "state", "refused.log"), id = (i) => `toolu_${String(i).padStart(30, "0")}`;
+  try {
+    fs.writeFileSync(f, Array.from({ length: 7000 }, (_, i) => `${id(i)}\n`).join("")); recordRefused(w.ws, "last"); const l = fs.readFileSync(f, "utf8").trim().split("\n"); assert.equal(l.length, 2001); assert.equal(l.at(-1), "last"); assert.equal(l.at(-2), id(6999));
+    assert.deepEqual(liveWrites(w.ws, { writes: [{ toolUseId: "last" }, { toolUseId: "sent" }] }).map((x) => x.toolUseId), ["sent"]);
+  } finally { w.done(); }
 });
 
 test("which app answers a read: every step comes off one limit, under the hook's 30 s, and what there was no time for is a note", async () => {
@@ -137,9 +192,14 @@ test("session start: a Studio Pro connection under another name is named, from e
     set({ mendix: http_(PORT) }); assert.equal(await names(), ""); assert.equal(await unwatchedNote(w.ws, project, { home, ask: async () => null }), null);
     set({ mendix: http_(PORT), "mendix-studio-pro": http_(7999), app: http_(PORT), docs: { url: "https://docs.mendix.com/mcp" }, other: http_(7000), "mendix-runtime": http_(8080, "api") }); assert.equal(await names(), "mendix-studio-pro,app");
     assert.equal(await names(async (p) => (p === 7000 ? "mendix-studio-pro" : null)), "mendix-studio-pro,app,other", "it says itself that it is Studio Pro");
-    const note = await unwatchedNote(w.ws, project, { home, ask: async () => null }); assert.match(note, /"mendix-studio-pro" \(port 7999, in \.mcp\.json\).*watches only the connection named "mendix".*mcp__mendix-studio-pro__\*/);
+    const note = await unwatchedNote(w.ws, project, { home, ask: async () => null }); assert.match(note, /"app" \(port 7801, in \.mcp\.json\) also connects this session.*"mendix-studio-pro" \(port 7999, in \.mcp\.json\) is named like/); assert.match(note, /"mendix-studio-pro" \(port 7999, in \.mcp\.json\).*watches only the connection named "mendix".*mcp__mendix-studio-pro__\*/);
     set({}, { mcpServers: { "Studio Pro": http_(7999) }, projects: { [w.ws]: { mcpServers: { sp: { command: "npx", args: ["mcp-remote", `http://127.0.0.1:${PORT}/mcp`] } } } } }); assert.equal(await names(), "sp,Studio Pro");
     set({ "mendix-studio-pro": http_(7999) }, { projects: { [w.ws]: { disabledMcpServers: ["mendix-studio-pro"] } } }); assert.equal(await names(), "", "switched off for this project");
+    set({ "mendix-studio-pro": http_(7999) }, { projects: { [w.ws]: { disabledMcpjsonServers: ["mendix-studio-pro"] } } }); assert.equal(await names(), "", "switched off in the other list");
+    // a name is no proof: nobody there, or it says it is something else
+    set({ "mendix-docs": http_(9123) }); const maybe = await unwatchedNote(w.ws, project, { home, ask: async () => null }); assert.match(maybe, /"mendix-docs".* is named like a Studio Pro connection, and what answers there isn't known/); assert.doesNotMatch(maybe, /connects this session|remove/); assert.equal(await names(async () => "docs search"), "");
+    assert.match(await unwatchedNote(w.ws, project, { home, ask: async () => "Studio Pro" }), /also connects this session to Studio Pro.*mcp remove "mendix-docs"/);
+    const link = `${w.ws}-link`; fs.symlinkSync(w.ws, link, "junction"); set({}, { projects: { [fs.realpathSync.native(w.ws)]: { mcpServers: { sp: http_(PORT) } } } }); try { assert.equal((await unwatchedConnections(link, project, { home, ask: async () => null })).map((x) => x.name).join(), "sp", "a session through a junction"); } finally { fs.unlinkSync(link); }
     set({ "mendix-studio-pro": http_(PORT) });
     const r = spawnSync(process.execPath, [path.join(ROOT, "hooks", "session-start.mjs")], { cwd: w.ws, env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, CLAUDE_CONFIG_DIR: home }, encoding: "utf8", input: JSON.stringify({ hook_event_name: "SessionStart" }) });
     assert.match(r.stdout, /WARNING: "mendix-studio-pro" \(port 7801, in \.mcp\.json\) also connects this session/);
@@ -170,7 +230,7 @@ test("settling: with several writes under way each is waited for, whichever land
   const clear = () => { for (const f of fs.readdirSync(units)) fs.utimesSync(path.join(units, f), old, old); fs.rmSync(path.join(state, "sent.log"), { force: true }); };
   // [ago logged, ago sent, ago returned]
   const writes = (...l) => { fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ writes: l.map(([at], i) => ({ at: Date.now() - at, name: `M.${i}`, toolUseId: `t${i}` })) })); fs.writeFileSync(path.join(state, "sent.log"), l.flatMap(([, ...s], i) => s.map((a) => `t${i}\t${Date.now() - a}\n`)).join("")); };
-  const took = async (lateMs) => { const t0 = Date.now(); await settleMpr(w.mpr, { stillMs: 1000, lateMs }); return Date.now() - t0; };
+  const took = async (lateMs) => { const t0 = Date.now(); await settleMpr(w.mpr, { stillMs: 1000, lateMs, callMs: 0 }); return Date.now() - t0; };
   try {
     fs.mkdirSync(units); fs.utimesSync(w.mpr, old, old);
     // the first lands at once, after the second went out; the second 5 s later
@@ -183,6 +243,18 @@ test("settling: with several writes under way each is waited for, whichever land
   } finally { w.done(); }
 });
 
+test("settling: a call that hasn't returned is still out, for up to the connection's limit; the wait has a cap, and says when it stops there", { timeout: 90000 }, async () => {
+  const w = workspace({ version: "11.16.0" }), units = path.join(w.app, "mprcontents"), state = path.join(w.ws, ".claude", "state"), old = new Date(Date.now() - 60000), f = path.join(units, "a.mxunit"), said = [];
+  const write = (at, sent) => { fs.writeFileSync(f, "1"); fs.utimesSync(f, old, old); fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ writes: [{ at: Date.now() - at, name: "M.A", toolUseId: "a" }] })); fs.writeFileSync(path.join(state, "sent.log"), sent == null ? "" : `a\t${Date.now() - sent}\n`); };
+  const settle = (o = {}) => settleMpr(w.mpr, { stillMs: 1000, lateMs: 3000, callMs: 6000, say: (m) => said.push(m), ...o });
+  try {
+    assert.ok(MAX_MS >= 58000 && MAX_MS <= 60000, "room for a call sent now, and no longer than the other callers give it"); fs.mkdirSync(units); fs.utimesSync(w.mpr, old, old);
+    write(4000, 4000); setTimeout(() => fs.writeFileSync(f, "22"), 3500); assert.equal(await settle(), null); assert.equal(fs.readFileSync(f, "utf8"), "22", "sent longer ago than a returned one is waited for"); assert.deepEqual(said, []);
+    // held by the checks before it, and never let go: only the cap ends that
+    write(0, null); const t0 = Date.now(), r = await settle({ maxMs: 3000 }); assert.ok(Date.now() - t0 < 6000); assert.match(r, /stopped waiting for Demo\.mpr after \d s: a write sent over the Studio Pro connection may not be on disk yet/); assert.deepEqual(said, [r]);
+  } finally { w.done(); }
+});
+
 test("a write's call is noted as gone out once the checks before it let it go, and as back when it returned; a refused one isn't", () => {
   const w = workspace({ port: 1023 }), log = path.join(w.ws, ".claude", "state", "sent.log");
   const run = (hook, id, name) => spawnSync(process.execPath, [path.join(ROOT, "hooks", hook)], { cwd: w.ws, env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, CLAUDE_CONFIG_DIR: w.ws }, encoding: "utf8", input: JSON.stringify({ hook_event_name: name, tool_name: "mcp__mendix__ped_update_document", tool_use_id: id, tool_input: { documentName: "Main.A", documentType: "Microflows$Microflow" }, tool_response: "ok" }) });
@@ -192,16 +264,25 @@ test("a write's call is noted as gone out once the checks before it let it go, a
   } finally { w.done(); }
 });
 
-test("after a write: a Studio Pro that takes the call and never answers can't hold the hook past its time (each of these four checks could wait 13 s), however many checks the script had", { timeout: 60000 }, async () => {
-  const held = [], server = http.createServer((req) => { held.push(req); }); await new Promise((r) => server.listen(0, r));
-  const w = workspace({ version: "11.17.0", port: server.address().port }), state = path.join(w.ws, ".claude", "state"), MF = "Microflows$Microflow";
-  try {
-    const now = Date.now(), names = ["Main.A", "Main.B", "Main.C", "Main.D"], entry = (n) => ({ name: n, type: MF, firstAt: now, lastAt: now, toolUseIds: [] });
-    fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ pending: Object.fromEntries(names.map((n) => [n.toLowerCase(), entry(n)])), parked: {}, writes: names.map((name) => ({ at: now, name })) }));
-    fs.writeFileSync(path.join(state, "last-check.json"), JSON.stringify({ [`${OURS}@${Math.round(fs.statSync(w.lock).mtimeMs)}`]: { steady: true, seenAt: now } }));
-    const event = { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: names.map((n) => `(check-errors :type ${MF} :document ${n})`).join("\n") }, tool_response: [{ type: "text", text: `(${names.map(() => '"No problems found"').join(" ")})` }] };
-    const t0 = Date.now(), out = await new Promise((resolve) => { const p = spawn(process.execPath, [path.join(ROOT, "hooks", "after-tool.mjs")], { cwd: w.ws, env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, CLAUDE_CONFIG_DIR: w.ws, MENDIX_AFTER_TOOL_TEST_MS: "7000", NODE_TEST_CONTEXT: "child-v8" } }); let s = ""; p.stdout.on("data", (d) => (s += d)); p.on("close", () => resolve(s)); p.stdin.end(JSON.stringify(event)); });
-    const ms = Date.now() - t0; assert.ok(ms < 20000, `${ms} ms`); assert.ok(held.length >= 1, "it did ask"); assert.match(out, /clears nothing/);
-    assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")).pending).length, 4);
-  } finally { server.closeAllConnections(); server.close(); w.done(); }
+// The after-write hook has 6 s here instead of 25. Each case waits on something that lasts 10 s or more, and is timed from what
+// the server saw, so a slow start of node doesn't count
+test("after a write: nothing holds the hook past its time, and what it had no time to ask clears nothing", { timeout: 90000 }, async (t) => {
+  const MF = "Microflows$Microflow", names = ["Main.A", "Main.B", "Main.C", "Main.D"];
+  const run = async ({ steady = true, answers = () => false, limit = 6000, running = null }) => {
+    const calls = [], server = http.createServer((req, res) => { let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => { const m = JSON.parse(b); calls.push({ method: m.method, at: Date.now() }); if (answers(m.method)) res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { serverInfo: { name: "Studio Pro" } } })); }); });
+    await new Promise((r) => server.listen(0, r)); const w = workspace({ version: "11.17.0", port: server.address().port }), state = path.join(w.ws, ".claude", "state"), last = path.join(state, "last-check.json");
+    try {
+      const now = Date.now(), key = `${OURS}@${Math.round(fs.statSync(w.lock).mtimeMs)}`, know = (x) => fs.writeFileSync(last, JSON.stringify({ [key]: { seenAt: Date.now(), ...x } }));
+      fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify({ pending: Object.fromEntries(names.map((n) => [n.toLowerCase(), { name: n, type: MF, firstAt: now, lastAt: now, toolUseIds: [] }])), parked: {}, writes: names.map((name) => ({ at: now, name })) })); know({ steady, ...(running ? { running: { pid: OURS, at: now } } : {}) });
+      const event = { hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: names.map((n) => `(check-errors :type ${MF} :document ${n})`).join("\n") }, tool_response: [{ type: "text", text: `(${names.map(() => '"No problems found"').join(" ")})` }] };
+      const t0 = Date.now(), out = await new Promise((resolve) => { const p = spawn(process.execPath, [path.join(ROOT, "hooks", "after-tool.mjs")], { cwd: w.ws, env: { ...process.env, CLAUDE_PROJECT_DIR: w.ws, CLAUDE_CONFIG_DIR: w.ws, MENDIX_AFTER_TOOL_TEST_MS: String(limit), NODE_TEST_CONTEXT: "child-v8" } }); let s = ""; p.stdout.on("data", (d) => (s += d)); p.on("close", () => resolve(s)); p.stdin.end(JSON.stringify(event)); });
+      const end = Date.now(); if (running) { know({ steady: true }); await new Promise((r) => setTimeout(r, 1500)); } // lets the check it started in the background end
+      assert.match(out, /clears nothing/); assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")).pending).length, 4);
+      return { ms: end - t0, since: calls.length ? end - calls.at(-1).at : null, calls: calls.map((c) => c.method) };
+    } finally { server.closeAllConnections(); server.close(); w.done(); }
+  };
+  await t.test("Studio Pro takes the call and never answers", async () => { const r = await run({}); assert.deepEqual(r.calls, ["initialize"]); assert.ok(r.since < 6500, `${r.since}`); });
+  await t.test("it answers, and never says what it finds", async () => { const r = await run({ answers: (m) => m !== "tools/call" }); assert.equal(r.calls.at(-1), "tools/call"); assert.ok(r.since < 6500, `${r.since}`); });
+  await t.test("no time to ask again", async () => { const r = await run({ limit: 3500, answers: (m) => m !== "tools/call" }); assert.deepEqual(r.calls, [], "3 s after the write is too near the limit"); });
+  await t.test("another check of this Studio Pro is still running", async () => { const r = await run({ steady: false, running: true }); assert.ok(r.ms < 15000, `${r.ms}`); });
 });

@@ -78,8 +78,12 @@ export function checkoutNote(dir, project = null) {
 export async function unwatchedNote(dir, project, options) {
   const found = await unwatchedConnections(dir, project, options);
   if (!found.length) return null;
-  const tools = found.map((s) => `mcp__${s.name.replace(/[^A-Za-z0-9_-]/g, "_")}__*`).join(", ");
-  return `mendix-agentic: WARNING: ${found.map((s) => `"${s.name}" (port ${s.port}, in ${s.from})`).join(", ")} also connect${found.length === 1 ? "s" : ""} this session to Studio Pro, and the suite watches only the connection named "mendix": a change through another gets no restore point, no check of which app it is and no error check. Don't use ${tools}; use ${MCP_PREFIX}* tools. Tell Josh in one line: remove it (claude mcp remove "${found[0].name}"), or name it "mendix" if there is no other.`;
+  const tools = found.map((s) => `mcp__${s.name.replace(/[^A-Za-z0-9_-]/g, "_")}__*`).join(", "), list = (l) => l.map((s) => `"${s.name}" (port ${s.port}, in ${s.from})`).join(", ");
+  const sure = found.filter((s) => s.sure), maybe = found.filter((s) => !s.sure), says = [];
+  if (sure.length) says.push(`${list(sure)} also connect${sure.length === 1 ? "s" : ""} this session to Studio Pro.`);
+  // by its name only, as with a documentation server: what it is isn't known, so removing it isn't advised
+  if (maybe.length) says.push(`${list(maybe)} ${maybe.length === 1 ? "is" : "are"} named like a Studio Pro connection, and what answers there isn't known (nothing did, or it didn't say); if it is a Studio Pro, this holds for it too.`);
+  return `mendix-agentic: WARNING: ${says.join(" ")} The suite watches only the connection named "mendix": a change to the app through another gets no restore point, no check of which app it is and no error check. Don't change the app through ${tools}; use ${MCP_PREFIX}* tools.${sure.length ? ` Tell Josh in one line: remove "${sure[0].name}" (claude mcp remove "${sure[0].name}"), or name it "mendix" if there is no other.` : ""}`;
 }
 
 async function projectLines(dir, settings, project) {

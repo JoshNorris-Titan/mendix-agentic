@@ -40,8 +40,8 @@ function believe(p) {
 async function inTime(text, name, args) {
   const ledger = loadLedger(dir), left = project && Object.keys({ ...ledger.pending, ...ledger.parked }).length ? tooSoon(state, studioPro, project) : 0;
   if (!left) return text;
-  // no time to ask again: not known, so it clears nothing (one that failed already isn't waited for a second time)
-  if (unasked || left + 1000 > timeLeft()) { unasked = true; return text; }
+  // no time to ask again: not known, so it clears nothing
+  if (left + 1000 > timeLeft()) { unasked = true; return text; }
   await pause(left);
   try {
     const { connect, resultText } = await import("../lib/mcp-rpc.mjs");

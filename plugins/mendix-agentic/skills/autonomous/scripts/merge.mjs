@@ -37,7 +37,7 @@ function sp(step, ...args) {
   return r.stdout.trim().split("\n").pop();
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const settle = () => settleMpr(path.join(cfg.checkout, mpr));
+const settle = () => settleMpr(path.join(cfg.checkout, mpr), { say: log });
 function mxCheck() {
   if (cfg.mxMissing) return { ok: false, text: `mx check can't run: ${cfg.mxMissing}` };
   const r = runMx(MX, ["check", path.join(cfg.checkout, mpr)]);
