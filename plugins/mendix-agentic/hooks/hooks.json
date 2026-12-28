@@ -120,6 +120,22 @@
         ]
       }
     ],
+    "PermissionRequest": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "hooks": [

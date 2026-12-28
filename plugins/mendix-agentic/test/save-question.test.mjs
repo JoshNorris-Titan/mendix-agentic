@@ -104,6 +104,13 @@ test("a session without a desktop at Save All is exit 1, and no commit is opened
   const r = save(t, { file: "throw 'DISCONNECTED: x'" }); assert.equal(r.status, 1, r.stdout); assert.deepEqual(r.did, ["File > Save All*"]); assert.match(r.stderr, /^NOT SAVED: DISCONNECTED: x/); assert.equal(r.state, null);
 });
 
+test("a Crash Report box open before the save is named and left: someone may be typing in it (SPB-306)", { skip }, (t) => {
+  for (const args of [["-ForCommit"], []]) {
+    const r = run(t, "save-app.ps1", "function Get-MprStudioPro($m) { Get-Process -Id $PID }\nfunction Assert-DesktopConnected { }\nfunction Invoke-Menu { throw 'stop here' }\nfunction Assert-Front { throw 'stop here' }\n$script:wins = @('Crash Report')", ["-Mpr", "MPR", ...args], "\nfunction Get-CloseWindows { [pscustomobject]@{ Handle = 5; Title = 'Crash Report' } }\nfunction Send-CloseRequest { Say 'CLOSED' }\n");
+    assert.deepEqual(r.did, []); assert.match(r.stdout, /Crash Report box is open and was left as it is/, r.stderr); assert.notEqual(r.status, 0);
+  }
+});
+
 test("a dialog open at the start: not even Save All is pressed; and a Studio Pro that isn't responding is waited for 10 s, not 300", { skip }, (t) => {
   const r = save(t, { more: "$script:wins = @('Options')" }); assert.equal(r.status, 1); assert.deepEqual(r.did, []); assert.match(r.stderr, /has a dialog open \(Options\)/);
   assert.ok(save(t, { file: "Say \"waits $UiaHungWaitSec\"; throw 'File > Save All* is disabled'" }).did.includes("waits 10"));

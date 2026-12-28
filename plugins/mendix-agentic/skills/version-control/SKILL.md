@@ -135,7 +135,9 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   commit or push itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: it is cancelled
   within seconds, nothing entered, and the step then ends by itself. The answer names it: tell Josh to sign in once. If the step
   timed out all the same it may still land, so never run it again. If the commit was made, only the push is missing: once he has
-  signed in, run `push`, never commit twice.
+  signed in, run `push`, never commit twice. (A box isn't cancelled when the look for one before the step failed, since it may be
+  a person's own; nor, for your own `vc_commit` or `vc_push`, when Claude Code asked for permission first, and then it waits for
+  Josh. After an interrupted call a box that comes up is still cancelled for up to 40 s.)
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own

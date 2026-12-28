@@ -216,6 +216,19 @@ test("guard-handlers reads Josh's latest message for a branch he names", () => {
   } finally { w.done(); }
 });
 
+test("the Sign In helper is let go only when the look for a box worked, and a permission prompt or a denial ends it (SPB-306)", { skip: process.platform !== "win32" && "Windows only" }, () => {
+  const w = setup(), state = path.join(w.ws, ".claude", "state"), its = () => fs.readdirSync(state).filter((f) => /^direct-vc-vc_push\.json\.decline\./.test(f));
+  try {
+    fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: 0 })); git(w.app, "commit", "-q", "--allow-empty", "-m", "mine");   // no Studio Pro to look at: the look fails
+    const r = run("guard-handlers.mjs", call("vc_push"), w.env); assert.notEqual(r.permissionDecision, "deny", r.permissionDecisionReason); assert.match(r.additionalContext, /couldn't look for Studio Pro's sign-in box/); assert.deepEqual(its(), []);
+    for (const ev of ["PermissionRequest", "PermissionDenied"]) {
+      for (const f of ["1a2b3c4d", "1a2b3c4d.go"]) fs.writeFileSync(path.join(state, `direct-vc-vc_push.json.decline.${f}`), "");
+      assert.equal(run("end-decline.mjs", { ...call("vc_push"), hook_event_name: ev }, w.env), null); assert.deepEqual(its(), [], ev);
+    }
+  } finally { w.done(); }
+  const h = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks; for (const ev of ["PermissionRequest", "PermissionDenied"]) assert.match(JSON.stringify(h[ev]), /\^mcp__mendix__execute_handler\$.*end-decline\.mjs/);
+});
+
 test("after-vc: reports from git, matched to the guard's note; other handlers and versions are left alone", () => {
   const w = setup();
   try {

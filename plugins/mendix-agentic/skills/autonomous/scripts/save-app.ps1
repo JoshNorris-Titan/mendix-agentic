@@ -28,7 +28,7 @@ param([Parameter(Mandatory = $true)][string]$Mpr, [string]$StateDir, [switch]$Fo
 $start = Get-Date
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ui.ps1')
-. (Join-Path $PSScriptRoot 'close-save.ps1')   # Close-CrashReport only
+. (Join-Path $PSScriptRoot 'close-save.ps1')   # the list of its windows only
 try {   # ui.ps1 took the input lock as it loaded; the finally at the end releases it
 Add-Type -AssemblyName System.Windows.Forms
 $p = Get-MprStudioPro $Mpr
@@ -37,7 +37,8 @@ function Stop-NoDesktop([string]$why) {
   [Console]::Error.WriteLine("NOT SAVED: $why. Until it is saved, any unsaved change is only in Studio Pro's memory: don't close Studio Pro or restart the machine, and don't build on files on disk as if they were current. Tell Josh"); exit 1
 }
 try { Assert-DesktopConnected $p } catch { Stop-NoDesktop $_.Exception.Message }
-$said = Close-CrashReport $p; if ($said) { $said }   # it would be a dialog open, below (SPB-306)
+# SPB-306: open before this save, so it may hold what a person is typing: named and left, never closed here
+if (@(Get-CloseWindows $p.Id | Where-Object { $_.Title -eq 'Crash Report' }).Count) { "Studio Pro's Crash Report box is open and was left as it is, since someone may be filling it in: once it isn't needed, close it there with the X in its corner, then save again" }
 $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $saved = $pressed = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false

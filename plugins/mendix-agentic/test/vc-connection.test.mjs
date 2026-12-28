@@ -189,10 +189,25 @@ test("a Sign In box the step brings up is cancelled while it runs: a step that w
       const c = await open(sp.port, { mpr: MPR, signIn: () => { order.push("look"); return { state: "absent", detail: "", windows: [] }; }, decline: (m) => { order.push(`start ${m === MPR}`); return { go: () => order.push("go"), end: async () => { order.push("end"); return boxes; } }; }, warn: (m) => warned.push(m) });
       const r = await c.commit("x"); assert.deepEqual(order, ["start true", "look", "go", "end"]); assert.equal(r.ok, ok);
       if (ok) { assert.equal(r.signIn, undefined); assert.match(warned[0], /^note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered\. Only Josh can sign in/); }
-      else if (boxes) { assert.equal(r.signIn, true); assert.match(r.text, /^Error: no; Studio Pro's Sign In box came up and was cancelled/); }
+      else if (boxes) { assert.equal(r.signIn, undefined, "a cancelled box isn't why it failed"); assert.match(r.text, /^Error: no; Studio Pro's Sign In box came up and was cancelled/); }
       else assert.deepEqual(r, { ok: false, text: "Error: no" });
     } finally { sp.close(); }
   }
+});
+
+test("a look that failed can't tell whose box it is, so none is cancelled (SPB-306)", async () => {
+  const sp = await fakeStudioPro({ version: "11.17.0" }), order = [];
+  try { const c = await open(sp.port, { mpr: MPR, signIn: stub("failed"), decline: () => ({ go: () => order.push("go"), end: async () => { order.push("end"); return 0; } }), warn: () => {} }); assert.equal((await c.push()).ok, true); assert.deepEqual(order, ["end"]); } finally { sp.close(); }
+});
+
+test("a push that failed after a cancelled box: vc.mjs never says it wasn't sent, and commit.mjs still closes the box a push that timed out left (SPB-306)", async () => {
+  const src = (...p) => fs.readFileSync(path.join(PLUGIN, "skills", ...p), "utf8"), box = "Studio Pro's Sign In box came up and was cancelled, nothing entered. Only Josh can sign in";
+  const push = async (text) => { const sp = await fakeStudioPro({ version: "11.17.0", isError: true, answers: { vc_push: text } }); try { return await (await open(sp.port, { mpr: MPR, signIn: stub("absent"), decline: () => ({ go() {}, end: async () => 1 }) })).push(); } finally { sp.close(); } };
+  const refused = await push("Push failed: authentication failed"), late = await push("Request did not receive a response within the configured timeout"), vc = src("version-control", "scripts", "vc.mjs");
+  const connCommit = new Function("conn", `${vc.match(/const boxFirst = .*;/)[0]}\n${vc.match(/async function connCommit[\s\S]*?\n}/)[0]}\nreturn connCommit;`)({ commit: async () => ({ ok: true, text: "Committed." }), push: async () => refused });
+  const said = (await connCommit("m")).failed; assert.match(said, /^FAILED: committed, but Studio Pro's push over its connection failed: Push failed: authentication failed; Studio Pro's Sign In box came up/); assert.doesNotMatch(said, /wasn't sent/);
+  let ran = 0; const pushOver = new Function("ps", "path", "here", "cfg", `${src("autonomous", "scripts", "commit.mjs").match(/async function pushOver[\s\S]*?\n}/)[0]}\nreturn pushOver;`)(() => (ran++, "Studio Pro made the commit, but its push didn't go"), path, "", { app: "" });
+  const r = await pushOver({ push: async () => late }); assert.equal(ran, 1); assert.equal(r.timedOut, undefined); assert.match(r.text, /^Studio Pro made the commit, but its push didn't go; /); assert.ok(r.text.includes(box), r.text);
 });
 
 test("vc.mjs and commit.mjs turn the box into a refusal that names it", () => {

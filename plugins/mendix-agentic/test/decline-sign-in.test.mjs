@@ -7,7 +7,8 @@ import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { beginDecline, declined, endDecline, goDecline, startDecline } from "../lib/decline-sign-in.mjs";
+import { pathToFileURL } from "node:url";
+import { beginDecline, declined, endDecline, goDecline, startDecline, stopDecline } from "../lib/decline-sign-in.mjs";
 import { removeTemp } from "./temp-helpers.mjs";
 
 const skip = process.platform !== "win32" && "Windows only", wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -30,7 +31,7 @@ $main.Add_Loaded({ [IO.File]::WriteAllText('${path.join(dir, "ready")}', 'x'); $
   return { mpr, dir, show: () => fs.writeFileSync(path.join(dir, "show"), ""), log: () => { try { return fs.readFileSync(log, "utf8").trim().split("\n"); } catch { return []; } } };
 }
 const opts = (name = lock()) => ({ extra: ["-ProcessName", "powershell", "-LockName", name] });
-const up = (stop) => until(() => fs.existsSync(`${stop}.up`), 60);
+const up = (base) => until(() => fs.readdirSync(path.dirname(base)).some((f) => f.startsWith(`${path.basename(base)}.`) && f.endsWith(".up")), 60);
 const until = async (f, s) => { for (const end = Date.now() + s * 1000; Date.now() < end; await wait(200)) if (f()) return true; return f(); };
 
 for (const inner of [false, true]) test(`a box ${inner ? "inside another window" : "over the main window"} is cancelled within 10 s, the next one too, and nothing is entered`, { skip, timeout: 120000 }, async (t) => {
@@ -64,6 +65,25 @@ test("while another agent holds the input lock nothing is pressed; once it is fr
 
 test("startDecline: the count comes once it has ended, and its files go", { skip, timeout: 120000 }, async (t) => {
   const s = await standIn(t), d = startDecline(s.mpr, opts()); s.show(); d.go(); assert.ok(await until(() => s.log().length === 1, 60)); assert.equal(await d.end(), 1);
+});
+
+test("ended and started again at once, only the new one is left; a folder taken away ends it", { skip, timeout: 120000 }, async (t) => {
+  const s = await standIn(t, { title: "Commit" }), base = path.join(s.dir, "d"), ended = (c) => { let gone = false; c.once("exit", () => (gone = true)); return () => gone; };
+  const a = ended(beginDecline(s.mpr, base, opts())); assert.ok(await up(base)); endDecline(base); const b = ended(beginDecline(s.mpr, base, opts())); assert.ok(await until(a, 20), "the first ended"); assert.ok(await up(base)); await wait(1500); assert.equal(b(), false);
+  const dir = path.join(s.dir, "own"); fs.mkdirSync(dir); const c = ended(beginDecline(s.mpr, path.join(dir, "d"), opts())); assert.ok(await up(path.join(dir, "d"))); fs.rmSync(dir, { recursive: true, force: true }); assert.ok(await until(c, 20), "its folder gone");
+  stopDecline(base); assert.ok(await until(b, 20));
+});
+
+test("one that ends its look only after it was told to stop presses nothing; end() leaves none running", { skip, timeout: 120000 }, async (t) => {
+  // the real script with a search that takes 14 s, as on a busy Studio Pro
+  const s = await standIn(t), lib = path.join(s.dir, "p", "lib"), auto = path.join(s.dir, "p", "skills", "autonomous", "scripts"); fs.mkdirSync(lib, { recursive: true }); fs.mkdirSync(auto, { recursive: true });
+  const from = new URL("../", import.meta.url); for (const f of fs.readdirSync(new URL("skills/autonomous/scripts/", from)).filter((x) => x.endsWith(".ps1"))) fs.copyFileSync(new URL(`skills/autonomous/scripts/${f}`, from), path.join(auto, f));
+  fs.copyFileSync(new URL("lib/decline-sign-in.mjs", from), path.join(lib, "decline-sign-in.mjs"));
+  const ps = fs.readFileSync(new URL("lib/decline-sign-in.ps1", from), "utf8"), slow = ps.replace(/\$c = Find-Uia /, `[IO.File]::WriteAllText('${path.join(s.dir, "looking")}', ''); $c = Find-Uia `).replace(/-First -tries 1/, "-First -tries 1; Start-Sleep 14"); assert.notEqual(slow, ps); fs.writeFileSync(path.join(lib, "decline-sign-in.ps1"), slow);
+  const m = await import(pathToFileURL(path.join(lib, "decline-sign-in.mjs")).href), d = m.startDecline(s.mpr, opts()); s.show(); d.go(); assert.ok(await until(() => fs.existsSync(path.join(s.dir, "looking")), 60));
+  assert.equal(await d.end(), 0); await wait(10000); assert.deepEqual(s.log(), []);
+  // one nobody stops, as after a hook: its own look at the file, right before the press
+  fs.rmSync(path.join(s.dir, "looking")); const base = path.join(s.dir, "d"); m.beginDecline(s.mpr, base, opts()); assert.ok(await until(() => fs.existsSync(path.join(s.dir, "looking")), 60)); assert.equal(m.endDecline(base), 0); await wait(18000); assert.deepEqual(s.log(), []);
 });
 
 test("without a Studio Pro on the app nothing is started", async () => {

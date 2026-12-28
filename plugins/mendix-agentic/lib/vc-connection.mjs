@@ -54,9 +54,10 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     const boxes = decline(mpr), box = signIn(mpr);
     if (box.state === "present") { await boxes.end(); return { ok: false, signIn: true, text: signInMessage(STEP[name]) }; }
     if (box.state !== "absent") warn(`note: couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${STEP[name]}`);
-    boxes.go(); let r = await send(name, payload); const n = await boxes.end();
+    else boxes.go();   // a look that failed can't tell a box of the step's from one a person has open, so then none is cancelled
+    let r = await send(name, payload); const n = await boxes.end();
     if (n && r.ok) warn(`note: ${declined(n)}`);
-    else if (n) r = { ...r, signIn: true, text: `${r.text}; ${declined(n)}` };
+    else if (n) r = { ...r, text: `${r.text}; ${declined(n)}` };   // not signIn: the step was sent, and may have failed over something else
     // what held a step that timed out: a box showing now is named, so nobody waits on it blind
     const now = r.timedOut ? signIn(mpr) : null;
     if (now?.state === "absent" && now.windows?.includes("Question") && box.windows && !box.windows.includes("Question")) {

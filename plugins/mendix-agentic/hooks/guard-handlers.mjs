@@ -21,6 +21,7 @@ import { readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
 import { beginDecline, endDecline, goDecline } from "../lib/decline-sign-in.mjs";
 import { checkBefore, directRoute, noteFile, stepOf } from "../lib/direct-vc.mjs";
 import { latestWords } from "../lib/vc-words.mjs";
+import { findSignInBox } from "../lib/sign-in-box.mjs";
 import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
 
 const out = (decision, reason, context) =>
@@ -51,11 +52,13 @@ if (!name) {
   else {
     const said = event.transcript_path ? (latestWords(event.transcript_path)?.text ?? null) : null;
     // a Sign In box this step brings up is cancelled until after-vc.mjs ends it: it would hold the step past the connection's 30 s
-    // (SPB-306). Started before the checks, since it takes seconds to come up; it looks at nothing until they have passed.
-    let r, stop = `${noteFile(dir, name)}.stop`;
-    try { stateDir(dir); beginDecline(project.mprPath, stop, { alone: true, waits: true }); } catch {}
-    try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
-    if (r.ok) goDecline(stop); else endDecline(stop);
+    // (SPB-306). Started before the checks, since it takes seconds to come up; it looks at nothing until they have passed, and never
+    // when the look for a box that is there already failed. No hook says when the call itself starts: a permission prompt or a denial
+    // ends it (end-decline.mjs), and after an interruption it goes on for what is left of 40 s (the connection's own limit is 30 s).
+    let r, box = null; const run = `${noteFile(dir, name)}.decline`;
+    try { stateDir(dir); beginDecline(project.mprPath, run, { alone: true, waits: true, seconds: 40 }); } catch {}
+    try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said, signIn: (mpr) => (box = findSignInBox(mpr)) }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
+    if (r.ok && box?.state === "absent") goDecline(run); else endDecline(run);
     if (!r.ok) out("deny", `BLOCKED: ${r.reason}. Nothing was sent to Studio Pro.`);
     else {
       // what HEAD was, for after-vc.mjs to tell a commit made from one that wasn't

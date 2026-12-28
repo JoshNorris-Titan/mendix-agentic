@@ -21,7 +21,7 @@ try { noted = JSON.parse(fs.readFileSync(noteFile, "utf8")); } catch {}
 // the note is this call's when the ids match, or when either side has none (it is this handler's own note)
 const mine = noted && noted.handler === name && (!noted.toolUseId || !event.tool_use_id || noted.toolUseId === event.tool_use_id);
 try { fs.rmSync(noteFile, { force: true }); } catch {}
-const boxes = noted ? endDecline(`${noteFile}.stop`) : 0;   // the Sign In boxes cancelled meanwhile (SPB-306)
+const boxes = noted ? endDecline(`${noteFile}.decline`) : 0;   // the Sign In boxes cancelled meanwhile (SPB-306)
 
 const failed = event.hook_event_name === "PostToolUseFailure";
 const text = (v) => (typeof v === "string" ? v : Array.isArray(v) ? v.map((b) => (b && b.text) || "").join("\n") : v && typeof v === "object" ? text(v.content ?? v.text ?? JSON.stringify(v)) : "");
