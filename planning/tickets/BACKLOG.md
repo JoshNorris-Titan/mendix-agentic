@@ -3,13 +3,13 @@
 
 # Backlog
 
-_330 tickets, 28 open._
+_331 tickets, 29 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 22 |
+| backlog | 23 |
 | in-progress | 3 |
 | blocked | 3 |
 | done | 263 |
@@ -419,6 +419,7 @@ _backlog · 14/20 done_
 | [SPB-330](SPB-330-the-screen-demo-line-up-test-measures-the-cut-it.md) | The screen-demo line-up test measures the cut itself | chore | backlog | P3 |  |
 | [SPB-331](SPB-331-the-crash-report-box-closing-checked-on-a-real-o.md) | The Crash Report box closing, checked on a real one | task | backlog | P3 |  |
 | [SPB-332](SPB-332-the-approval-page-s-browser-tests-run-in-every-f.md) | The approval page's browser tests run in every full run | chore | backlog | P3 |  |
+| [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | backlog | P3 |  |
 
 ## Closed
 

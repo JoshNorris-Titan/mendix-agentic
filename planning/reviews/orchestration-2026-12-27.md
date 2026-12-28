@@ -168,3 +168,5 @@ Looked at each first: no unsaved or unpushed work, none open, all six branches f
 - Mendix CLI 0.9.0-beta (`%LOCALAPPDATA%\mendix-cli`). Its entry on the user's PATH is still there and points at nothing.
 
 SPB-311, three full runs: run 1 1989 pass, 0 fail, 7 skipped (08:02 to 09:31, 0996f261). Run 2 started 09:31.
+
+SPB-311, run 2: 1988 pass, 1 fail (`side-by-side.test.mjs`, "the port guard puts the port back, through a busy database"). The test read the settings file without waiting while the guard was writing ("database is locked"). Fixed in the test (it waits up to 5 s); 24 of 24 under load. Run 3 stopped, since it started before the fix; the count of three starts again (`full37d`).

@@ -336,7 +336,8 @@ async function settingsDb(port) {
   db.close();
   return { dir, file, DatabaseSync };
 }
-const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
+// Waits its turn: the guard may be writing at that moment.
+const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { db.exec("PRAGMA busy_timeout = 5000"); return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 function guard(dir, args) {
   const child = spawn(process.execPath, ["--no-warnings", GUARD, ...args.map(String)], { env: { ...process.env, LOCALAPPDATA: dir }, windowsHide: true });
