@@ -54,13 +54,31 @@ for (const [name, of] of Object.entries(scripts)) {
   });
 }
 
-test("while another program is in the middle of a save, the file isn't touched, so that save can't be refused", { timeout: 60000 }, async (t) => {
+test("while another program is in the middle of a save, the file isn't touched, so a save under way isn't refused", { timeout: 60000 }, async (t) => {
   const s = settings(t), [args, check] = scripts["set-mcp-port.mjs"](s), opened = path.join(s.dir, "opened"), count = path.join(s.dir, "count.mjs");
   fs.writeFileSync(count, `import fs from "node:fs"; import { DatabaseSync } from "node:sqlite"; const exec = DatabaseSync.prototype.exec;
     DatabaseSync.prototype.exec = function (q) { fs.appendFileSync(${JSON.stringify(opened)}, q); return exec.call(this, q); };`);
   const { d, commit } = s.writer(); d.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ McpServerPort: 7755 })); assert.ok(fs.existsSync(`${s.file}-journal`));
   const run = s.run("--import", pathToFileURL(count).href, ...args); await wait(2000); assert.equal(fs.existsSync(opened), false); await commit();
   const r = await run; assert.equal(r.code, 0, r.out); check(s.row()); assert.ok(fs.existsSync(opened));
+});
+
+for (const mode of ["delete", "wal"]) test(`the backup is made while others can write; what is written meanwhile stays and is in the backup (journal mode ${mode})`, async (t) => {
+  const s = settings(t), old = process.env.LOCALAPPDATA, d = new DatabaseSync(s.file, { timeout: 0 }), write = fs.writeFileSync, prepare = DatabaseSync.prototype.prepare; let saves = 0, asked = 0;
+  t.after(() => { process.env.LOCALAPPDATA = old; fs.writeFileSync = write; DatabaseSync.prototype.prepare = prepare; try { d.close(); } catch { /* closed */ } });
+  d.exec(`PRAGMA journal_mode = ${mode}`); const { changeSettings } = await import(pathToFileURL(path.join(PLUGIN, "lib", "settings-db.mjs")).href);
+  // the other program saves, without waiting, while the first backup is made
+  const save = () => { if (saves++) return; const r = JSON.parse(d.prepare("select Settings from ModelerSettings").get().Settings); d.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ ...r, Theme: "theirs" })); };
+  fs.writeFileSync = (f, ...a) => { if (String(f).endsWith(".bak")) save(); return write(f, ...a); };
+  DatabaseSync.prototype.prepare = function (q) { if (q.startsWith("VACUUM")) save(); return prepare.call(this, q); };
+  process.env.LOCALAPPDATA = s.dir; const { backup } = changeSettings(V, (x) => { asked++; return x.replace("7700", "7801"); });
+  assert.deepEqual([asked, saves], [2, 2]); assert.deepEqual([s.row().McpServerPort, s.row().Theme], [7801, "theirs"]); assert.deepEqual(s.backups(), [path.basename(backup)]);
+  const b = new DatabaseSync(backup, { readOnly: true }); try { const r = JSON.parse(b.prepare("select Settings from ModelerSettings").get().Settings); assert.deepEqual([r.McpServerPort, r.Theme], [7700, "theirs"]); } finally { b.close(); }
+});
+
+test("a backup that can't be written: said at once, naming the folder, and nothing is changed", async (t) => {
+  const s = settings(t); fs.writeFileSync(path.join(s.dir, "Mendix", "settings-backups"), "a file"); const r = await s.run(...scripts["set-mcp-port.mjs"](s)[0]);
+  assert.equal(r.code, 1); assert.match(r.out, /^ERROR: the backup couldn't be written in .*settings-backups, so nothing was changed: /); assert.ok(r.ms < 8000, `${r.ms} ms`); assert.equal(s.row().McpServerPort, 7700);
 });
 
 test("the backup is whole when the file is in WAL mode, its last changes still beside it", async (t) => {
