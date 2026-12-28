@@ -1,0 +1,10 @@
+8 processes, 92 writes recorded at once with recordWrites (stress.mjs)
+--- before (e9e3bc47)
+run 0 kept 19 of 92
+run 1 kept 22 of 92
+run 2 kept 19 of 92
+run 3 kept 17 of 92
+run 4 kept 20 of 92
+{ ran: 5, lost: 5, late: 0, s: 6.435 }
+--- after (36ea2541)
+{ ran: 21, lost: 0, late: 0, s: 109.66 }

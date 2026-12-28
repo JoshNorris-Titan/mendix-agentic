@@ -1,0 +1,21 @@
+✔ settling: a write sent a moment ago that isn't on disk yet is waited for; with none under way, or on a version that doesn't save by itself, it takes no longer (22713.9274ms)
+✔ settling: with several writes under way each is waited for, whichever lands first, counted from when its call went out (21214.124ms)
+✔ settling: a call that hasn't returned is still out, for up to the connection's limit; the wait has a cap, and says when it stops there (8587.8189ms)
+✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (20772.3434ms)
+✔ after-tool 11.15.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (40448.5778ms)
+✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (14518.2361ms)
+✔ after-tool 11.17.0: a clean answer just after an open clears nothing until mx check agrees, then the next one does; an error it finds is told (34059.4495ms)
+✔ 11.12.6, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (48546.3699ms)
+✔ 11.15.0, no check numbers to go by: compared for every change until a comparison 5 minutes or more after the open agrees; one that catches it out starts that over (48215.8644ms)
+✔ a write held by the checks before it: a clean answer from before it went out doesn't clear it; one that wasn't held is judged as before (4373.5735ms)
+
+hooks.test.mjs, run alone:
+✔ 11.17: a builder may write only its brief's documents, and must name a created document literally (2277.2113ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280061.9067

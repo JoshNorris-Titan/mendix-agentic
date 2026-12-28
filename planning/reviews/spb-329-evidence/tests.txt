@@ -1,0 +1,19 @@
+✔ the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329) (10228.9693ms)
+✔ a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329) (213.2699ms)
+✔ a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329) (12670.307ms)
+✔ a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311) (15980.0872ms)
+✔ a script that changes pages: each kept before, compared after, put back; an unclear one refused; others left alone (13072.7607ms)
+
+hooks.test.mjs, run alone:
+✔ 11.17: a builder may write only its brief's documents, and must name a created document literally (2277.2113ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280061.9067
+✔ numbers 11.15.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (20772.3434ms)
+✔ numbers 11.17.0: two broken documents aren't stale; a repeat after a write is, once, its errors shown, by check-all or the hook; not for a refused write or a late save; another Studio Pro's never counts (14518.2361ms)
+✔ a lock lets one at a time change a file; one a stopped process left doesn't hold the next up (2150.1728ms)
