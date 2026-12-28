@@ -8,7 +8,8 @@
 //    the .mpr and mprcontents/ in one commit object without touching the working tree.
 //    It covers the last SAVED state only; unsaved Studio Pro edits are not on disk.
 //
-// Never blocks the write: every failure here is logged and the tool call goes ahead.
+// Never blocks the write: every failure here is logged and the tool call goes ahead. recordWrite returns what Claude must be
+// told then: a write that couldn't be recorded at all (SPB-329).
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -22,16 +23,17 @@ export function recordWrite(event) {
   const dir = projectDir(event), project = loadProject(dir);
   // a handler that changes nothing in the app (lib/handlers.mjs) gets neither, too
   if (toolName.endsWith("execute_handler") && !handlerWrites(event.tool_input && event.tool_input.name)) return;
-  const now = Date.now();
+  const now = Date.now(); let note;
   try {
     recordWrites(dir, event, documentsWritten(toolName, event.tool_input), now);
     // a project-level update (no documentName): in the write log only, owing no check (SPB-075)
     recordLogOnly(dir, event, projectLevelWrites(toolName, event.tool_input), now);
   } catch (e) {
     process.stderr.write(`before-write: ledger not updated (${e.message})\n`);
+    note = `This write couldn't be put in the list of what still owes an error check (.claude/state/ledger.json: ${e.message}), so nothing will ask for its check. The whole app owes one: run the error check over all of it before you finish, and fix what it reports.`;
   }
 
-  if (!project) return;
+  if (!project) return note;
   let line;
   try {
     const sha = execFileSync("git", ["-C", project.checkoutDir, "stash", "create"], { encoding: "utf8", timeout: 20000 }).trim();
@@ -44,6 +46,7 @@ export function recordWrite(event) {
   try {
     fs.appendFileSync(path.join(stateDir(dir), "checkpoints.log"), line + "\n");
   } catch {}
+  return note;
 }
 
 if (isMain(import.meta.url)) {

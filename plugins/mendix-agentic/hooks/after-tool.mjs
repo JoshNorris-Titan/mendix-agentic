@@ -156,7 +156,7 @@ if (tool === "lisp_run_script") {
         }
       }
     });
-    saveLedger(dir, ledger);
+    if (!saveLedger(dir, ledger)) scriptNotes.push("Nothing was cleared: .claude/state/ledger.json, the list of what owes a check, is held by another program. Run the same error check again.");
     const note = await heldNote("script");
     if (note) scriptNotes.push(note);
   }

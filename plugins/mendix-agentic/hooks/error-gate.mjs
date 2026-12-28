@@ -60,7 +60,11 @@ if (event.stop_hook_active && ledger.lastBlock === signature) {
 }
 
 ledger.lastBlock = signature;
-saveLedger(dir, ledger);
+// not saved, the next stop couldn't tell it was held up for these already: then only the first one is
+if (!saveLedger(dir, ledger) && event.stop_hook_active) {
+  reply({ systemMessage: `Warning: ${names.length} model document(s) were changed and never passed the error check: ${names.join(", ")}. .claude/state/ledger.json, the list of them, is held by another program.` });
+  process.exit(0);
+}
 // The call's argument shape depends on the Studio Pro version (lib/studio-pro-versions.mjs).
 const shape = errorCheckShape(loadProject(dir)?.studioProVersion);
 const calls = errorCheckCalls([...pending].sort((a, b) => a.name.localeCompare(b.name)));

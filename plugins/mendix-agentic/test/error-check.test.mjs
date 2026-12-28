@@ -10,6 +10,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { changeLedger, loadLedger, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
 import { errorsIn, known, learn, mxErrors, runNumber, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -221,6 +222,59 @@ test("the ledger written by many hooks at once: none fails", async () => {
   try {
     const all = await Promise.all([1, 2, 3, 4].map(() => run(["--input-type=module", "-e", `const { loadLedger, saveLedger } = await import(${JSON.stringify(lib)}); for (let i = 0; i < 100; i++) { const l = loadLedger(${JSON.stringify(w.ws)}); if (i && !l.pending.kept) throw new Error("read as empty"); l.pending.kept = 1; saveLedger(${JSON.stringify(w.ws)}, l); }`], w)));
     for (const r of all) assert.equal(r.code, 0, r.err); assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp/.test(f)), []);
+  } finally { w.done(); }
+});
+// SPB-329
+const LIB = JSON.stringify(new URL("../hooks/lib.mjs", import.meta.url).href), onDiskNow = (w) => JSON.parse(fs.readFileSync(path.join(w.state, "ledger.json"), "utf8"));
+const lateFiles = (w) => fs.readdirSync(w.state).filter((f) => /^ledger-late-/.test(f));
+test("the ledger written by many hooks at once: every entry is kept, and what one of them clears stays cleared (SPB-329)", { timeout: 120000 }, async () => {
+  const w = workspace("11.15.0"), WRITERS = 8, EACH = 20, go = path.join(w.ws, "go");
+  try {
+    recordWrites(w.ws, { tool_use_id: "old" }, Array.from({ length: 20 }, (_, i) => ({ name: `Old.D${i}`, type: MF })));
+    const start = `const fs = await import("node:fs"); while (!fs.existsSync(${JSON.stringify(go)})) await new Promise((r) => setTimeout(r, 5)); const L = await import(${LIB}), ws = ${JSON.stringify(w.ws)};`;
+    const all = Array.from({ length: WRITERS }, (_, n) => run(["--input-type=module", "-e", `${start} for (let i = 0; i < ${EACH}; i++) L.recordWrites(ws, { tool_use_id: "w${n}-" + i }, [{ name: "New.D${n}_" + i, type: "" }]);`], w));
+    // as the after-tool hook does: reads it, takes its time, clears what it judged, saves
+    all.push(run(["--input-type=module", "-e", `${start} for (let i = 0; i < 20; i++) { let l; do { l = L.loadLedger(ws); await new Promise((r) => setTimeout(r, 20)); delete l.pending["old.d" + i]; } while (!L.saveLedger(ws, l)); }`], w));
+    // and whole hooks
+    fs.writeFileSync(go, ""); all.push(...["A", "B", "C", "D"].map((d) => run([path.join(HOOKS, "before-write.mjs")], w, JSON.stringify({ tool_name: "mcp__mendix__ped_update_document", tool_use_id: d, tool_input: { documentName: `Hook.${d}`, documentType: MF } }))));
+    for (const r of await Promise.all(all)) assert.equal(r.code, 0, r.err);
+    const want = [...Array.from({ length: WRITERS * EACH }, (_, i) => `new.d${Math.floor(i / EACH)}_${i % EACH}`), "hook.a", "hook.b", "hook.c", "hook.d"].sort();
+    assert.deepEqual(Object.keys(loadLedger(w.ws).pending).sort(), want);
+    changeLedger(w.ws, () => {}); assert.deepEqual(Object.keys(onDiskNow(w).pending).sort(), want); assert.equal(onDiskNow(w).writes.length, want.length + 20);
+    assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp|lock|late|old/.test(f)), []);
+  } finally { w.done(); }
+});
+test("a hook that saves what it read earlier: what others wrote meanwhile stays, and a document one of them wrote again isn't cleared (SPB-329)", () => {
+  const w = workspace("11.15.0"), wrote = (id, name, at) => recordWrites(w.ws, { tool_use_id: id }, [{ name, type: MF }], at);
+  try {
+    wrote("1", "Main.A", 1000); wrote("2", "Main.B", 1000); const mine = loadLedger(w.ws);
+    wrote("3", "Main.B", 2000); wrote("4", "Main.C", 2000); mine.pending = {}; mine.lastBlock = "x"; mine.writes.find((x) => x.toolUseId === "1").failed = true;
+    assert.equal(saveLedger(w.ws, mine), true); const l = onDiskNow(w);
+    assert.deepEqual(Object.keys(l.pending).sort(), ["main.b", "main.c"]); assert.deepEqual(l.pending["main.b"].toolUseIds, ["2", "3"]); assert.equal(l.lastBlock, "x");
+    assert.deepEqual(l.writes.map((x) => [x.toolUseId, !!x.failed]), [["1", true], ["2", false], ["3", false], ["4", false]]); assert.deepEqual(mine.pending, l.pending, "the hook says what is really left");
+    // a call's own writes taken out of the log, as after a refused create
+    const again = loadLedger(w.ws); wrote("5", "Main.D", 3000); again.writes = again.writes.filter((x) => x.toolUseId !== "4"); saveLedger(w.ws, again); assert.deepEqual(onDiskNow(w).writes.map((x) => x.toolUseId), ["1", "2", "3", "5"]);
+  } finally { w.done(); }
+});
+test("a write made while another program holds the ledger, or its lock, is recorded all the same, and in time (SPB-329)", { skip: process.platform !== "win32", timeout: 120000 }, async (t) => {
+  const w = workspace("11.15.0"), f = path.join(w.state, "ledger.json"), write = (id, name, hook = "before-write.mjs") => run([path.join(HOOKS, hook)], w, JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_update_document", tool_use_id: id, tool_input: { documentName: name, documentType: MF } }));
+  try {
+    await write("1", "Main.A"); const was = fs.readFileSync(f, "utf8");
+    const h = spawn("powershell.exe", ["-NoProfile", "-Command", `$f = [IO.File]::Open('${f}', 'Open', 'ReadWrite', 'None'); 'held'; Start-Sleep 300`], { stdio: ["ignore", "pipe", "inherit"], windowsHide: true }), over = new Promise((r) => h.on("exit", r)); t.after(() => h.kill());
+    await new Promise((r) => h.stdout.once("data", r));
+    let t0 = Date.now(); assert.doesNotMatch((await write("2", "Main.B")).err, /ledger not updated/); assert.ok(Date.now() - t0 < 15000, `${Date.now() - t0}`); assert.equal(lateFiles(w).length, 1);
+    h.kill(); await over; assert.equal(fs.readFileSync(f, "utf8"), was);
+    assert.match(JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop" }))).out).reason, /Main\.A, Main\.B/); assert.deepEqual(w.pending(), ["Main.A", "Main.B"]); assert.deepEqual(lateFiles(w), []);
+    // a lock held by a running process that never lets go: no hook waits past its limit (30 s; the pre-write one's is 90)
+    const lock = `${f}.lock`, hold = () => fs.writeFileSync(lock, `${process.pid} 1 x`);
+    hold(); t0 = Date.now(); await write("3", "Main.C"); assert.ok(Date.now() - t0 < 15000); assert.equal(lateFiles(w).length, 1);
+    hold(); t0 = Date.now(); const again = JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop", stop_hook_active: true }))).out); assert.ok(Date.now() - t0 < 15000); assert.match(again.systemMessage, /Main\.C/, "said, and not held up without end"); assert.equal(again.decision, undefined);
+    hold(); t0 = Date.now(); learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); assert.match(await answered("11.15.0", "No errors found.", w, "Main.C"), /can't be told/); assert.ok(Date.now() - t0 < 25000);
+    fs.rmSync(lock); assert.deepEqual(Object.keys(loadLedger(w.ws).pending).sort(), ["main.a", "main.b", "main.c"]);
+    // cut off between saving it and removing the file: nothing comes back that was cleared
+    const late = lateFiles(w)[0], kept = fs.readFileSync(path.join(w.state, late), "utf8"); changeLedger(w.ws, (l) => { l.pending = {}; }); fs.writeFileSync(path.join(w.state, late), kept); assert.deepEqual(loadLedger(w.ws).pending, {});
+    // one that is damaged: the whole app owes a check, once
+    fs.writeFileSync(path.join(w.state, late), "{ half"); changeLedger(w.ws, () => {}); assert.deepEqual(w.pending(), ["(whole app)"]); assert.deepEqual(lateFiles(w), []);
   } finally { w.done(); }
 });
 test("a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311)", { skip: process.platform !== "win32" }, async (t) => {
