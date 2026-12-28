@@ -8,13 +8,20 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
 
 const PLUGIN = path.join(import.meta.dirname, ".."), AUTO = path.join(PLUGIN, "skills", "autonomous", "scripts"), TOOL = path.join(PLUGIN, "..", "..", "planning", "tools", "set-mcp-port.mjs");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), V = "11.99.9";
 
 function settings(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-busy-")), file = path.join(dir, "Mendix", "Settings.sqlite"), mpr = path.join(dir, "App.mpr"); t.after(() => removeTemp(dir));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mx-busy-")), file = path.join(dir, "Mendix", "Settings.sqlite"), mpr = path.join(dir, "App.mpr"), others = [];
+  t.after(() => { for (const d of others) try { d.close(); } catch { /* closed */ } removeTemp(dir); });
+  // the other program: in the middle of a write until it commits; its COMMIT is tried again when it meets a reader
+  const writer = () => {
+    const d = new DatabaseSync(file); others.push(d); d.exec("BEGIN IMMEDIATE");
+    return { d, commit: async () => { for (let i = 0; ; i++) try { d.exec("COMMIT"); break; } catch (e) { if (e.errcode !== 5 || i === 200) throw e; await wait(10); } d.close(); } };
+  };
   fs.mkdirSync(path.dirname(file)); fs.writeFileSync(mpr, "");
   const db = new DatabaseSync(file); db.exec("create table ModelerSettings (Version text, Settings text)");
   db.prepare("insert into ModelerSettings values (?, ?)").run(V, JSON.stringify({ McpServerPort: 7700, Theme: "x", ProjectSpecificSettings: { [mpr]: { ActiveConfigurationID: "old" } } })); db.close();
@@ -22,7 +29,7 @@ function settings(t) {
   fs.writeFileSync(path.join(dir, "dump-mpr"), `require("fs").writeFileSync(process.argv[process.argv.indexOf("--output-file") + 1], JSON.stringify({ configurations: [{ $Type: "Settings$Configuration", $ID: "new", name: "Tests" }] }));`);
   const row = () => { const d = new DatabaseSync(file, { readOnly: true }); try { return JSON.parse(d.prepare("select Settings from ModelerSettings").get().Settings); } finally { d.close(); } };
   const run = (script, ...args) => { const c = spawn(process.execPath, ["--no-warnings", script, ...args], { cwd: dir, env: { ...process.env, LOCALAPPDATA: dir, MENDIX_MX: process.execPath }, windowsHide: true }), from = Date.now(); let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); return new Promise((r) => c.on("close", (code) => r({ code, out, ms: Date.now() - from }))); };
-  return { dir, file, mpr, row, run, backups: () => { try { return fs.readdirSync(path.join(dir, "Mendix", "settings-backups")); } catch { return []; } } };
+  return { dir, file, mpr, row, run, writer, backups: () => { try { return fs.readdirSync(path.join(dir, "Mendix", "settings-backups")); } catch { return []; } } };
 }
 const scripts = {
   "set-mcp-port.mjs": (s) => [[path.join(AUTO, "set-mcp-port.mjs"), V, "7801"], (r) => assert.equal(r.McpServerPort, 7801)],
@@ -32,20 +39,41 @@ if (fs.existsSync(TOOL)) scripts["planning/tools/set-mcp-port.mjs"] = () => [[TO
 
 for (const [name, of] of Object.entries(scripts)) {
   test(`${name} waits for a settings file another program is writing, and what that wrote stays`, { timeout: 60000 }, async (t) => {
-    const s = settings(t), [args, check] = of(s), db = new DatabaseSync(s.file); db.exec("BEGIN IMMEDIATE");
+    const s = settings(t), [args, check] = of(s), { d: db, commit } = s.writer();
     const run = s.run(...args); await wait(3000);
     // the other program's own change, made while the script waits
-    const theirs = JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings); theirs.Theme = "theirs"; db.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify(theirs)); db.exec("COMMIT"); db.close();
+    const theirs = JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings); theirs.Theme = "theirs"; db.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify(theirs)); await commit();
     const r = await run; assert.equal(r.code, 0, r.out); assert.ok(r.ms >= 2900, `${r.ms} ms`); check(s.row()); assert.equal(s.row().Theme, "theirs");
     const { backup } = JSON.parse(r.out); const b = new DatabaseSync(backup, { readOnly: true }); assert.equal(JSON.parse(b.prepare("select Settings from ModelerSettings").get().Settings).Theme, "theirs", "the backup is the file as it was right before"); b.close();
   });
   test(`${name}: one that stays busy is named, with what holds it up, and nothing is changed`, { timeout: 60000 }, async (t) => {
-    const s = settings(t), [args] = of(s), was = fs.readFileSync(s.file), db = new DatabaseSync(s.file); db.exec("BEGIN IMMEDIATE");
+    const s = settings(t), [args] = of(s), was = fs.readFileSync(s.file), { d: db } = s.writer();
     const r = await s.run(...args); db.exec("ROLLBACK"); db.close();
     assert.equal(r.code, 1, r.out); assert.match(r.out, /^ERROR: .*Settings\.sqlite stayed busy for 10 s: another program is using it \(a Studio Pro saving its settings, or another launch\), so nothing was changed\. .*run this again \(database is locked\)\r?\n$/);
     assert.ok(r.ms >= 9500 && r.ms < 30000, `${r.ms} ms`); assert.ok(fs.readFileSync(s.file).equals(was)); assert.deepEqual(s.backups(), []);
   });
 }
+
+test("while another program is in the middle of a save, the file isn't touched, so that save can't be refused", { timeout: 60000 }, async (t) => {
+  const s = settings(t), [args, check] = scripts["set-mcp-port.mjs"](s), opened = path.join(s.dir, "opened"), count = path.join(s.dir, "count.mjs");
+  fs.writeFileSync(count, `import fs from "node:fs"; import { DatabaseSync } from "node:sqlite"; const exec = DatabaseSync.prototype.exec;
+    DatabaseSync.prototype.exec = function (q) { fs.appendFileSync(${JSON.stringify(opened)}, q); return exec.call(this, q); };`);
+  const { d, commit } = s.writer(); d.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ McpServerPort: 7755 })); assert.ok(fs.existsSync(`${s.file}-journal`));
+  const run = s.run("--import", pathToFileURL(count).href, ...args); await wait(2000); assert.equal(fs.existsSync(opened), false); await commit();
+  const r = await run; assert.equal(r.code, 0, r.out); check(s.row()); assert.ok(fs.existsSync(opened));
+});
+
+test("the backup is whole when the file is in WAL mode, its last changes still beside it", async (t) => {
+  const s = settings(t), db = new DatabaseSync(s.file); t.after(() => { try { db.close(); } catch { /* closed */ } });
+  db.exec("PRAGMA journal_mode = WAL"); db.exec("PRAGMA wal_autocheckpoint = 0"); db.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ McpServerPort: 7755 })); assert.ok(fs.statSync(`${s.file}-wal`).size > 0);
+  const r = await s.run(...scripts["set-mcp-port.mjs"](s)[0]); assert.equal(r.code, 0, r.out); db.close(); assert.equal(s.row().McpServerPort, 7801);
+  const b = new DatabaseSync(JSON.parse(r.out).backup, { readOnly: true }); try { assert.equal(JSON.parse(b.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort, 7755); } finally { b.close(); }
+});
+
+test("a journal a crash left doesn't stop it", async (t) => {
+  const s = settings(t), [args, check] = scripts["set-mcp-port.mjs"](s); fs.writeFileSync(`${s.file}-journal`, "");
+  const r = await s.run(...args); assert.equal(r.code, 0, r.out); check(s.row());
+});
 
 test("a program that has the file to itself is waited for too", { skip: process.platform !== "win32", timeout: 60000 }, async (t) => {
   const s = settings(t), [args, check] = scripts["set-mcp-port.mjs"](s);
