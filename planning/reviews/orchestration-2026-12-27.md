@@ -140,3 +140,8 @@ SPB-316 to SPB-328, from the "Tickets to file" lines above (316 starter Java act
 - Fragment changes. Added, instead of the sentence on which files go in: "Only files in which nothing changed but what Studio Pro is known to change go in; any that lost code or another comment, have something staged, or may hold somebody's edit are left and named. The documentation above a JavaScript action's function is replaced by the model's; every line lost there is named, except `@param` and `@returns` lines. Anything a git hook adds to the commit is named too. An app in a folder inside its checkout isn't handled, and it says so." Fixed, add: "When another program holds the list of documents that still owe an error check, it is no longer taken for empty and written back empty: the documents stay owed, and Claude is told the list couldn't be read. A damaged list is kept aside, and the whole app then owes a check."
 - To file: a write made while the ledger is held isn't recorded, and several writers lose entries (43 of 160 kept): one ticket. The line-up test's own measure.
 - **311 #1: three full runs on main, after 300/305 is merged.**
+
+## SPB-300 / 305: merged to main (2026-12-28). All 12 are in main.
+
+- Last round f222d191, 966dcab8: full plugin suite 1971 pass, 0 fail; live 11.15.0 `sharing` 6 of 6 (Claude's own route included), `together` 6 of 6 (four refusals). Orchestrator reran p1 to p3 on the merged code (scratchpad `verify300/`): broken answers say "may still land", an unproven push is denied.
+- The final fragment is in the agent's last report; it goes into the changelog now. Next: version, changelog, three full runs, review of the notes, release.
