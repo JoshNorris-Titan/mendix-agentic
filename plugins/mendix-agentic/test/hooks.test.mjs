@@ -8,6 +8,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordSent } from "../hooks/lib.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const PLUGIN = path.join(HOOKS, "..");
@@ -19,6 +20,8 @@ function run(hook, event, env = {}, args = []) {
     env: { ...process.env, ...env },
   });
   assert.equal(r.status, 0, `${hook} exited ${r.status}: ${r.stderr}`);
+  // before-write.mjs on its own stands for pre-write.mjs here, which notes that the call went out (SPB-323)
+  if (hook === "before-write.mjs" && env.CLAUDE_PROJECT_DIR) recordSent(env.CLAUDE_PROJECT_DIR, event.tool_use_id);
   return r.stdout ? JSON.parse(r.stdout) : null;
 }
 

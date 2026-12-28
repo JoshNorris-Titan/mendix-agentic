@@ -176,7 +176,7 @@ function loadRefused(dir) {
 
 // When a write call really went out: pre-write.mjs notes it once its checks let the call go (the ledger's `at` is from before
 // them, and they can take a minute), and after-tool.mjs when it returned. By tool_use_id, one line each, appended so parallel
-// hooks can't lose each other's lines. lib/mpr-settle.mjs reads it.
+// hooks can't lose each other's lines. lib/mpr-settle.mjs and lib/error-check.mjs read it.
 const sentFile = (dir) => path.join(dir, ".claude", "state", "sent.log");
 const sentLines = (dir) => { try { return fs.readFileSync(sentFile(dir), "utf8").split("\n").filter(Boolean); } catch { return []; } };
 export function recordSent(dir, id, now = Date.now()) {

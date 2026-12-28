@@ -16,13 +16,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { liveWrites, loadLedger, loadSent } from "../hooks/lib.mjs";
-import { onDisk } from "./error-check.mjs";
+import { HELD_MS, onDisk } from "./error-check.mjs";
 import { findWorkspace, readSettings } from "./settings.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 
 export const LATE_MS = 20000;
 const CALL_MS = 30000; // the connection's own limit on a call, after which it can still land
-const HELD_MS = 90000; // pre-write.mjs's limit (hooks/hooks.json): a call it hasn't let go by then won't go out
 // room for a write sent just now that never returns: CALL_MS, LATE_MS and the 8 s of stillness
 export const MAX_MS = 60000;
 const samePath = (a, b) => path.resolve(String(a ?? "")).toLowerCase() === path.resolve(String(b ?? "")).toLowerCase();

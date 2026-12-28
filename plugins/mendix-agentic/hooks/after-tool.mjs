@@ -19,7 +19,7 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
-const { studioProNow, believed, known, sawNumber, tooSoon, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
+const { studioProNow, believed, known, sawNumber, tooSoon, sentSince, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
 const { connectionPort } = await import("./lib.mjs");
 // Every wait below comes off one time limit, counted from this process's start and 5 s under the hook's 30 s in hooks.json:
 // a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
@@ -30,8 +30,14 @@ const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) =
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
 const studioPro = studioProNow(project, port), held = [], asked = [], pause = (ms) => new Promise((r) => setTimeout(r, ms));
 let rpc = null, unasked = false; // unasked: it came too soon after a write, and couldn't be asked again
+// The answer judged here was asked for before this. Kept when it is asked again below: a write that goes out in that wait only
+// costs one more check.
+const askedAt = Date.now(), unsent = new Set(); // documents with a write that went out only after that, or hasn't yet: the checks before it held it (SPB-323)
+let after; // the calls of those writes
 const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
 function believe(p) {
+  if (after === undefined) after = sentSince(state, askedAt); // once: with many documents and a list that is held, each look waits
+  if (!after || p.toolUseIds?.some((id) => after.has(id))) { unsent.add(p.name); return false; }
   const ok = !unasked && !!judge(p).ok;
   if (!ok) held.push(p);
   return ok;
@@ -51,6 +57,7 @@ async function inTime(text, name, args) {
     return now;
   } catch { unasked = true; return text; }
 }
+const unsentNote = () => (unsent.size ? `This clean answer is from before the last write to ${[...unsent].join(", ")} went out (the checks before a write can hold it), so it doesn't clear that. Check again once that write has returned.` : null);
 // Finds out about the held ones (mx check, in a process of its own) and says what to do, in the time that is left.
 async function heldNote(kind) {
   if (!held.length) return null;
@@ -146,7 +153,7 @@ if (tool === "lisp_run_script") {
             if (covered && believe(p)) delete bucket[k];
           }
         }
-        if (!held.length) ledger.lastBlock = null;
+        if (!held.length && !unsent.size) ledger.lastBlock = null;
         ledger.lastParkedNotice = null;
       } else {
         // a stale checker: the same check id again although the model was written since the last check
@@ -158,7 +165,7 @@ if (tool === "lisp_run_script") {
     });
     if (!saveLedger(dir, ledger)) scriptNotes.push("Nothing was cleared: .claude/state/ledger.json, the list of what owes a check, is held by another program. Run the same error check again.");
     const note = await heldNote("script");
-    if (note) scriptNotes.push(note);
+    for (const n of [note, unsentNote()]) if (n) scriptNotes.push(n);
   }
   if (!script.writes) {
     const left = Object.values(livePending(dir, loadLedger(dir))).map((p) => p.name);
@@ -195,7 +202,7 @@ if (tool === "ped_check_errors") {
         }
       }
     }
-    if (!held.length) ledger.lastBlock = null;
+    if (!held.length && !unsent.size) ledger.lastBlock = null;
     ledger.lastParkedNotice = null;
   } else if (!input.pagination) {
     // A stale checker (11.15.0): an error listing repeats the previous Check ID although the
@@ -208,7 +215,7 @@ if (tool === "ped_check_errors") {
   }
   saveLedger(dir, ledger);
   const note = await heldNote(Array.isArray(input.documents) ? "documents" : "filters");
-  if (note) notes.push(note);
+  for (const n of [note, unsentNote()]) if (n) notes.push(n);
   const left = Object.values(livePending(dir, ledger)).map((p) => p.name);
   if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
   if (notes.length) say(notes.join(" "));

@@ -19,7 +19,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { liveWrites, loadLedger } from "../hooks/lib.mjs";
+import { liveWrites, loadLedger, loadSent } from "../hooks/lib.mjs";
 import { readShared, writeShared } from "./shared-file.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 
@@ -81,8 +81,22 @@ export function onDisk(project, keepMs = 500) {
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
   return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
 }
-// the last write a session sent, one Studio Pro or a hook refused left out; now, when the record of them can't be read
-export const lastWrite = (stateDir) => { if (!stateDir) return 0; const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir); if (w.unread) return Date.now(); return Math.max(0, ...liveWrites(dir, { writes: Array.isArray(w.writes) ? w.writes : [] }).filter((x) => x && !x.failed && x.at <= Date.now()).map((x) => x.at)); };
+// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent }]. at: before the checks a write goes
+// through first, which can hold it for a minute. sent: when they let it go; null when that isn't known (SPB-323).
+function writesMade(stateDir) {
+  const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir), sent = loadSent(dir), now = Date.now(); if (w.unread) return null;
+  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId)?.sent; return { id: x.toolUseId, at: x.at, sent: s >= x.at && s <= now ? s : null }; });
+}
+// when the last write went out; now, when the record of them can't be read
+export const lastWrite = (stateDir) => { const all = stateDir ? writesMade(stateDir) : []; return all ? Math.max(0, ...all.map((x) => x.sent ?? x.at)) : Date.now(); };
+// The write calls that went out after `asked`, when an answer about the model was asked for, and those still held by the checks
+// before them: that answer says nothing about them. null when it can't be told. Without a time of its own a call counts as held
+// for as long as those checks can take; after that it never went out, or its time is no longer kept.
+export const HELD_MS = 90000; // pre-write.mjs's limit (hooks/hooks.json)
+export function sentSince(stateDir, asked) {
+  const all = writesMade(stateDir);
+  return all && new Set(all.filter((x) => x.id && (x.sent ? x.sent > asked : Date.now() - x.at < HELD_MS)).map((x) => x.id));
+}
 // ms until a clean answer can be from after the last change (as sent, or on disk: some scripts write through the model
 // service, which isn't in the hooks' record). Only for a Studio Pro that is known, and keeps up.
 export function tooSoon(stateDir, studioPro, project) {

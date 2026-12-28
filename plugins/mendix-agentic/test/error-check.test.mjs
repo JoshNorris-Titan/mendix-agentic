@@ -11,7 +11,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeLedger, loadLedger, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
-import { errorsIn, known, learn, mxErrors, runNumber, studioProNow } from "../lib/error-check.mjs";
+import { errorsIn, known, lastWrite, learn, mxErrors, runNumber, sentSince, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -276,6 +276,25 @@ test("a write made while another program holds the ledger, or its lock, is recor
     // one that is damaged: the whole app owes a check, once
     fs.writeFileSync(path.join(w.state, late), "{ half"); changeLedger(w.ws, () => {}); assert.deepEqual(w.pending(), ["(whole app)"]); assert.deepEqual(lateFiles(w), []);
   } finally { w.done(); }
+});
+// SPB-323
+test("a write held by the checks before it: a clean answer from before it went out doesn't clear it; one that wasn't held is judged as before", async () => {
+  for (const v of ["11.15.0", SCRIPT]) {
+    const w = workspace(v), sent = path.join(w.state, "sent.log");
+    // recorded so long ago, sent so long ago (null: not yet, or no longer known)
+    const write = (ago, out) => { fs.rmSync(sent, { force: true }); fs.rmSync(path.join(w.state, "ledger.json"), { force: true }); recordWrites(w.ws, { tool_use_id: "h" }, [{ name: N, type: MF }], Date.now() - ago); if (out != null) recordSent(w.ws, "h", Date.now() - out); };
+    try {
+      learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+      write(40000, null); assert.match(await answered(v, CLEAN(v), w), /from before the last write to Main\.ACT_Save went out/); assert.deepEqual(w.pending(), [N], `${v}: still held`);
+      // it went out after the answer was asked for, or before
+      write(40000, 1000); assert.deepEqual([...sentSince(w.state, Date.now() - 5000)], ["h"]); assert.deepEqual([...sentSince(w.state, Date.now())], []);
+      write(40000, 10000); assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), [], `${v}: out for 10 s`);
+      write(10000, 10000); await answered(v, CLEAN(v), w); assert.deepEqual(w.pending(), [], `${v}: not held`);
+      write(100000, null); await answered(v, CLEAN(v), w); assert.deepEqual(w.pending(), [], `${v}: its time is no longer kept`);
+      // the last write is from when it was sent: a check run by mx check before then covers nothing
+      write(60000, 1000); assert.ok(Date.now() - lastWrite(w.state) < 10000); write(60000, null); assert.ok(Date.now() - lastWrite(w.state) >= 60000);
+    } finally { w.done(); }
+  }
 });
 test("a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311)", { skip: process.platform !== "win32" }, async (t) => {
   const v = "11.15.0", w = workspace(v), f = path.join(w.state, "ledger.json");
