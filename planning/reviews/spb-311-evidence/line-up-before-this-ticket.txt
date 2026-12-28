@@ -1,1 +1,5 @@
 run 1
+screen-demo-live: playwright's line-up was 0.062 s off (0.06, 0.06, 0.07, 0.07); recording again, 2 of 3 (SPB-232)
+screen-demo-live: playwright's line-up was -0.056 s off (-0.06, -0.04, -0.08, -0.05); recording again, 3 of 3 (SPB-232)
+screen-demo-live: playwright's line-up: -0.110 s off on average (-0.11, -0.12, -0.11, -0.10)
+run 2

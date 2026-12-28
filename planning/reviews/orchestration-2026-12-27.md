@@ -35,3 +35,9 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
   clears a document still counted unsaved. A Sign In box a commit or push over the connection brings up is cancelled in seconds and the answer says so. The Crash Report box is closed unsent when the suite opens, saves or
   closes the app. Projects: nothing; signing in once per version with "Keep me signed in" still stops the boxes.
   Tickets to file: revive.mjs may take a Studio Pro whose web page crashed for answering (untested); a cancelled sign-in on a real Team Server with no saved sign-in may stop the step (untried).
+- **304 + 309 reported** (11ed7a4d, 7c98d640). Fresh review running. Its first live run asked SPB-307's test app (11.12.9) to close: refused by Studio Pro, nothing lost, script fixed.
+  Fragment: every call to the Studio Pro connection, reads too, is refused when another app answers it, with where this app's own Studio Pro is. The launch check sees a port taken on IPv6. Session start warns about a Studio Pro
+  connection not named `mendix`. The change list and the review result name a document moved to another folder. A slow write is waited for. The check after a write always answers in its time limit.
+  Projects: nothing; if session start names another connection, remove it, or name it `mendix` if it is the only one.
+  Tickets to file: 11.13.0 and 11.17.0 don't move to another port when theirs is taken (SPB-260's notes and busy-port.test.mjs say they do); two Studio Pros sharing one port through localhost and 127.0.0.1, untried;
+  prove-version's putBackLeft closes an app another run left open without asking whose it is.
