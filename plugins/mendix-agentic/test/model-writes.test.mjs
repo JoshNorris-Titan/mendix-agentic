@@ -7,8 +7,8 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { clearBeforeCommit, clearModelWrites, CLEAR_LIMIT, modelWrites, noteModelWrite, writesFile } from "../lib/model-writes.mjs";
-import { saveFirst } from "../lib/direct-vc.mjs";
+import { clearBeforeCommit, clearModelWrites, clearRefusal, CLEAR_LIMIT, modelWrites, noteModelWrite, SCRIPT_MS, writesFile } from "../lib/model-writes.mjs";
+import { GUARD, guardEnds, saveFirst } from "../lib/direct-vc.mjs";
 
 const SCRIPTS = path.join(import.meta.dirname, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32" && "Windows only";
 const FLOW = { $Type: "Microflows$Microflow", $QualifiedName: "M.A", $ModuleName: "M", name: "A" };
@@ -40,16 +40,33 @@ test("before a commit: nothing noted runs nothing; saved, theirs, a window left 
   assert.deepEqual(go(0, "saved: M.A", wait), { state: "clear", said: "M.A" }); assert.deepEqual(modelWrites(a.mpr).map((w) => w.qname), ["M.Late"]);
   assert.deepEqual(go(0, "nothing to save: x"), { state: "clear", said: "" }); assert.equal(go(0, "x"), null);
   noteModelWrite(a.mpr, FLOW); clearModelWrites(a.mpr, Date.now() - 1000); assert.equal(modelWrites(a.mpr).length, 1); clearModelWrites(a.mpr); assert.equal(fs.existsSync(writesFile(a.mpr)), false);
-  assert.ok(CLEAR_LIMIT >= (80 + 10) * 1000 + 5000, "past the script's own end, so it isn't stopped with a window open");
+  noteModelWrite(a.mpr, FLOW); assert.equal(go(4, "too slow").state, "busy"); assert.equal(go(0, "SAVING: M.A\r\nsaved: M.A").said, "M.A");
+  noteModelWrite(a.mpr, FLOW); const cut = go(null, "SAVING: Microflow 'M.A'\r\n"); assert.equal(cut.state, "open"); assert.match(cut.said, /Commit window may still be open.*Save and continue was pressed for Microflow 'M\.A', so that was probably saved.*tell him$/);
+  clearModelWrites(a.mpr);
 });
 
 test("Claude's own commit: what was saved is said, work that isn't the suite's is a no that names it and saves nothing", () => {
-  const r = { ok: true, notes: ["n"], branch: "main" }, go = (c) => saveFirst(r, { project: { mprPath: "C:/a/App.mpr" }, clear: () => c });
-  assert.equal(go(null), r);
-  const saved = go({ state: "clear", said: "Microflow 'M.A'" }); assert.equal(saved.ok, true); assert.match(saved.notes.join("; "), /^n; saved first, any edit of Josh's in it too, so tell him: Microflow 'M\.A'$/);
+  const r = { ok: true, notes: ["n"], branch: "main" }, go = (c, o = {}) => saveFirst(r, { project: { mprPath: "C:/a/App.mpr" }, clear: () => c, noted: () => [1], ...o });
+  assert.equal(go(null, { noted: () => [], clear: () => assert.fail("nothing noted") }).took, 0);
+  const saved = go({ state: "clear", said: "Microflow 'M.A'" }); assert.equal(saved.ok, true); assert.ok(saved.took > 0); assert.match(saved.notes.join("; "), /^n; saved first, any edit of Josh's in it too, so tell him: Microflow 'M\.A'$/);
   assert.deepEqual(go({ state: "clear", said: "" }).notes, ["n"]);
-  const no = go({ state: "theirs", said: "Studio Pro has unsaved changes in Page 'M.B'" }); assert.equal(no.ok, false); assert.match(no.reason, /Page 'M\.B'.*nothing was saved: name it to him.*save-app\.ps1 -Mpr "C:\/a\/App\.mpr" -ForCommit/);
-  assert.equal(go({ state: "open", said: "x" }).ok, false); const odd = go({ state: "unknown", said: "LOCKED" }); assert.equal(odd.ok, true); assert.match(odd.notes[1], /LOCKED.*may wait/);
+  const no = go({ state: "theirs", said: "Studio Pro has unsaved changes in Page 'M.B'" }); assert.equal(no.ok, false); assert.match(no.reason, /Page 'M\.B'.*nothing was saved: name it to him and ask\. Only once he says/);
+  const file = /-File "([^"]+)" -Mpr "C:\/a\/App\.mpr" -ForCommit/.exec(no.reason)[1]; assert.ok(path.isAbsolute(file) && fs.existsSync(file), file);
+  assert.equal(go({ state: "open", said: "x" }).ok, false); assert.match(go({ state: "busy", said: "slow" }).reason, /slow.*less busy/); const odd = go({ state: "unknown", said: "LOCKED" }); assert.equal(odd.ok, true); assert.match(odd.notes[1], /LOCKED.*may wait/);
+  // no room left for it: not begun
+  const late = go(null, { started: Date.now() - GUARD.saveBy - 1000, clear: () => assert.fail("begun") }); assert.equal(late.ok, false); assert.match(late.reason, /call vc_commit again/);
+});
+
+test("the guard's two ends move by what the save took, and stay inside the hook's limit at the worst", () => {
+  const limit = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "..", "hooks", "hooks.json"), "utf8")).hooks.PreToolUse.flatMap((x) => x.hooks).find((x) => x.command.includes("guard-handlers.mjs")).timeout * 1000;
+  assert.deepEqual(guardEnds(1000, 0), { checks: 1000 + GUARD.checks, all: 1000 + GUARD.all }); assert.deepEqual(guardEnds(0, 15_000), { checks: GUARD.checks + 15_000, all: GUARD.all + 15_000 });
+  const worst = guardEnds(0, GUARD.save); assert.ok(worst.checks >= GUARD.saveBy + GUARD.save + GUARD.errorsLeast, "the errors get their least"); assert.ok(worst.all + 13_000 <= limit, `${worst.all} of ${limit}`);
+  assert.ok(CLEAR_LIMIT >= SCRIPT_MS + 15_000, "PowerShell's own slow start, then the script's own end");
+});
+
+test("vc.mjs: the save comes before the look for errors, both times; a refusal for a person's work never tells to save it first", () => {
+  const src = fs.readFileSync(path.join(import.meta.dirname, "..", "skills", "version-control", "scripts", "vc.mjs"), "utf8"); assert.equal(src.match(/&& clearFirst\([^)]*\) && await noErrors\(/g).length, 2); assert.equal(src.match(/await noErrors\(/g).length, 2);
+  const words = clearRefusal("C:/a/App.mpr", { state: "theirs", said: "x" }); assert.doesNotMatch(words, /UNSAVED:|Save the app first/); assert.match(src, /if \(no\) refuse\(`\$\{no\}\. Nothing was \$\{what\}`\)/);
 });
 
 test("model.mjs notes each document it changes, by the name the lists give it, also when the change fails half way", { skip }, async (t) => {
@@ -70,5 +87,5 @@ test("model.mjs notes each document it changes, by the name the lists give it, a
   const mpr = path.join(ws, "main", "App.mpr"), names = () => modelWrites(mpr).map((x) => [x.type, x.qname]);
   assert.equal((await run("get", "m1")).status, 0); assert.deepEqual(names(), [], "a read isn't a change");
   const ok = await run("ops", "m1", path.join(a.d, "ops.json")); assert.equal(ok.status, 0, ok.out); assert.deepEqual(names(), [["Microflow", "M.A"]]);
-  fail = true; assert.equal((await run("ops", "m1", path.join(a.d, "ops.json"))).status, 1); assert.deepEqual(names(), [["Microflow", "M.A"], ["", null]]);
+  fail = true; assert.equal((await run("ops", "m1", path.join(a.d, "ops.json"))).status, 1); assert.deepEqual(names(), [["Microflow", "M.A"], ["Microflow", "M.A"]], "named all the same");
 });

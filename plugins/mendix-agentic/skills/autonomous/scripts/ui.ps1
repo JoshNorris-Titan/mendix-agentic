@@ -277,7 +277,7 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
 # $only (Read-SuiteChanges, SPB-328): only when every document it names is one of these is it saved; else the question is answered
 # Cancel and the state is 'theirs' (Docs: the others), since those can hold what a person is still working on.
 function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
-  $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''
+  $tried = $false; $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''
   # any window but the progress ones before the Commit window: none was open, so it comes from this commit
   $next = { param([datetime]$until) Wait-Dialog $p { (Read-Uia $_ Name) -notin 'Prepare commit', 'Progress' } ([int][Math]::Max(1, ($until - (Get-Date)).TotalSeconds)) }
   $says = { param($d) ("$(Get-Message $d)" -replace '\s+', ' ').Trim() }
@@ -294,7 +294,9 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
     if ($open.Count) { throw "Studio Pro has a window open ($($open -join ', '))" }
     # greyed out for a moment while Studio Pro reads the checkout's state (seen on 11.17.0 just after it opened)
     while ($true) {
-      if ((Get-Date) -gt $by.AddSeconds(-65)) { throw "Studio Pro's Commit couldn't be opened in time$(if ($why) { " ($why)" })" }
+      # tried once at least when getting here took long, as long as there is time for its windows
+      if ((Get-Date) -gt $by.AddSeconds($(if ($tried) { -65 } else { -55 }))) { throw "Studio Pro's Commit couldn't be opened in time$(if ($why) { " ($why)" })" }
+      $tried = $true
       try { Invoke-Menu $p 'Version Control' 'Commit*'; $menu = $true; $why = ''; break } catch { $why = "$($_.Exception.Message)"; if ($why -notlike '* is disabled') { throw }; Start-Sleep -Seconds 3 }
     }
     $first = & $next $by.AddSeconds(-45)
@@ -310,6 +312,7 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
         if ($said -like '* still open *') { $why = $said } else { $state = 'theirs'; $docs = $others; $name = 'Commit' }   # 'Commit': nothing else is coming
       }
       else {
+        if ($null -ne $only) { [Console]::Out.WriteLine("SAVING: $docs"); [Console]::Out.Flush() }   # known also when this is stopped before its end
         $was = (Get-Item -LiteralPath $mpr).LastWriteTimeUtc
         Press (Find-Button $first 'Save and continue') 'the question''s Save and continue'
         $gone = $null
@@ -363,24 +366,48 @@ function Read-SuiteChanges([string]$file) { @(Get-Content -LiteralPath $file -En
 # "Domain model" for a DomainModel, "Navigation" for a NavigationDocument, "App settings" for the ProjectSettings
 function Test-SuiteKind([string]$shown, [string]$type) {
   $k = ($shown -replace '[^\p{L}]', '').ToLower() -replace '^app(?=se)', 'project'; $t = $type.ToLower()
-  $k.Length -ge 6 -and $t -and ($t -eq $k -or $t -eq "${k}document" -or $t -eq "project$k" -or $t -eq "module$k")
+  $k.Length -ge 4 -and $t -and ($t -eq $k -or $t -eq "${k}document" -or $t -eq "project$k" -or $t -eq "module$k")
 }
 # Is a document one of those: as the question names it ("Microflow 'M.F'", "Domain model 'M'", "Navigation"), or -tab, as its tab does ("F [M]",
 # "Domain Model [M]", "Navigation")
+# A name counts with its kind, loosely, since the words differ ("Task queue" for a Queue, "Menu" for a MenuDocument); a tab shows no kind
 function Test-SuiteChanged($changes, [string]$shown, [switch]$tab) {
   $kind = $shown.Trim(); $in = ''; $full = ''
   if ($tab) { if ($shown -match '^\s*(.+?)\s*\[(.+)\]') { $kind = $Matches[1]; $in = $Matches[2].Trim(); $full = "$in.$kind" } }
   elseif ($shown -match "^\s*(.*?)\s*'(.+)'\s*$") { $kind = $Matches[1]; $in = $full = $Matches[2].Trim() }
   foreach ($c in $changes) {
-    if ($full -and $c.qname -and $c.qname -eq $full) { return $true }
+    if ($full -and $c.qname -and $c.qname -eq $full) {
+      $k = ($kind -replace '[^\p{L}]', '').ToLower(); $t = "$($c.type)".ToLower()
+      if ($tab -or ($k.Length -ge 4 -and $t -and ($k.Contains($t) -or $t.Contains($k)))) { return $true }
+    }
     if ((Test-SuiteKind $kind $c.type) -and "$($c.module)" -eq $in) { return $true }
   }
   $false
 }
+# The names of Studio Pro's tabs, its panes' too; $null when they didn't come within $ms (a big app, a busy machine). Read in one call,
+# on a thread that is left behind then and doesn't keep this process going
+function Get-OpenTabs($p, [int]$ms = 8000) {
+  if (-not ('SuiteTabs' -as [type])) { Add-Type -ReferencedAssemblies UIAutomationClient, UIAutomationTypes, WindowsBase @'
+using System; using System.Collections.Generic; using System.Threading; using System.Windows.Automation;
+public static class SuiteTabs {
+  public static string[] Of(IntPtr main, int ms) {
+    string[] names = null;
+    var t = new Thread(delegate() { try {
+      var top = AutomationElement.FromHandle(main);   // before the request: one read under it can't be searched
+      var c = new CacheRequest(); c.Add(AutomationElement.NameProperty); c.AutomationElementMode = AutomationElementMode.None;
+      using (c.Activate()) { var l = new List<string>();
+        foreach (AutomationElement e in top.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem))) l.Add(e.Cached.Name);
+        names = l.ToArray(); } } catch { } });
+    t.IsBackground = true; t.SetApartmentState(ApartmentState.MTA); t.Start(); t.Join(ms); return names;
+  }
+}
+'@ }
+  $n = [SuiteTabs]::Of($p.MainWindowHandle, $ms); if ($null -ne $n) { , $n }
+}
 # Is one of them open in a tab? Only then does Studio Pro take it for unsaved. A change noted without its name counts as open
 function Test-SuiteTabOpen($p, $changes) {
   if (@($changes | Where-Object { -not $_.qname -and -not $_.module -and "$($_.type)" -notmatch '^(Navigation|Project)' }).Count) { return $true }
-  $tabs = @(Find-Uia ($AE::FromHandle($p.MainWindowHandle)) $Desc (Cond $AE::ControlTypeProperty $CT::TabItem) 'its open tabs' | ForEach-Object { "$(Read-Uia $_ Name)" })
+  $tabs = @(Get-OpenTabs $p)
   if (-not $tabs.Count) { return $true }   # its panes are tabs too, so none at all is no answer
   [bool]@($tabs | Where-Object { Test-SuiteChanged $changes $_ -tab }).Count
 }

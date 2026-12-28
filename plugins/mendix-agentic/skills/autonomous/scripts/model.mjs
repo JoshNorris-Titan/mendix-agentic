@@ -52,11 +52,15 @@ export function model(app = cfg.app) {
   }
   // the unit with its full name, for the note of what was changed: only the lists are sure to give that. Asked once a unit
   const names = new Map();
-  async function named(id, unit) {
-    if (!unit || unit.$QualifiedName || unit.$ModuleName) return unit;
-    if (!names.has(id)) names.set(id, await m.list(unit.$Type).then((l) => l.find((u) => u.$ID === id) ?? null, () => null));
-    return { ...names.get(id), $Type: unit.$Type };
+  async function named(id) {
+    if (!names.has(id)) try {
+      const u = await m.get(id), full = u.$QualifiedName || u.$ModuleName ? u : (await m.list(u.$Type)).find((x) => x.$ID === id);
+      names.set(id, { $Type: u.$Type, name: u.name, $ModuleName: full?.$ModuleName, $QualifiedName: full?.$QualifiedName });
+    } catch { return null; }
+    return names.get(id);
   }
+  // the name it has now, when the change gave it another
+  const renamed = (was, now) => (was?.$ModuleName && now?.name && now.name !== was.name ? { ...was, name: now.name, $QualifiedName: `${was.$ModuleName}.${now.name}` } : was ?? now);
   const m = {
     list: (type) => req("GET", `/model/units?documentType=${encodeURIComponent(type)}`),
     get: (id) => req("GET", `/model/unit/by-id/${id}`),
@@ -92,12 +96,12 @@ export function model(app = cfg.app) {
     async ops(unitId, operations) {
       gate();
       const contextId = crypto.randomUUID();
-      let unit = null;
+      const was = await named(unitId); let unit = null;   // asked before: a write can land and its answer or the read after it still fail
       try {
         await req("POST", "/model/operations", { contextId, operations });
         await req("PUT", `/model/unit/by-id/${unitId}`, { contextId });
         return unit = await m.get(unitId);
-      } finally { noteModelWrite(cfg.mpr, await named(unitId, unit)); }   // also one that failed half way
+      } finally { noteModelWrite(cfg.mpr, renamed(was, unit)); }   // also one that failed half way
     },
     async remove(unitId) { gate(); return req("DELETE", `/model/unit/by-id/${unitId}`); },
     // every unit of the app with its content, in one read (~1.3 s, 13 MB on the throwaway; SPB-037)

@@ -15,7 +15,8 @@
 # -Changed (with -ForCommit): the file of what the suite's scripts changed through the model service (lib/model-writes.mjs, SPB-328), for just
 # before a commit over the connection. It never presses Save All, and answers Save and continue only when every document the question
 # names is in that file: then all of it is on disk already. Any other can be a person's unfinished work: the question is answered Cancel,
-# nothing is saved, and it is exit 3 with the names. When none of the documents is open in a tab, Commit isn't opened: exit 0.
+# nothing is saved, and it is exit 3 with the names. -Seconds then counts from just before Commit is opened, but it is all over within
+# 105 s of the start: when too little of that is left (a busy machine), Commit isn't opened: exit 4. When none of the documents is open in a tab, Commit isn't opened: exit 0.
 # Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the
 # menu or the key) and confirms the save by the .mpr's modified time moving; tries twice, then reports.
 # Exit 0 saved, 2 not confirmed (nothing was unsaved, or the save didn't go through), 1 not attempted or refused. A session
@@ -69,7 +70,11 @@ if ($ForCommit) {
       do { Start-Sleep -Milliseconds 500; $saved = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before } until ($saved -or (Get-Date) -gt $until)
       if (-not $saved) { $menuFailed = "it was pressed, but the app's .mpr didn't change within 10 s" }
     } catch { if (Test-NoDesktop $_) { throw }; $menuFailed = $_.Exception.Message } }
-    try { $asked = if ($Changed) { Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds) $only } else { Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds) } } finally { if ($null -ne $wasIgnore) { Undo-IgnoreLines $wasIgnore } }
+    if ($Changed) {
+      $now = Get-Date; $by = @($now.AddSeconds($Seconds), $start.AddSeconds(95) | Sort-Object)[0]
+      if ($by -lt $now.AddSeconds(65)) { "this computer or Studio Pro was too slow: $([int]($now - $start).TotalSeconds) s went by before Studio Pro's Commit could be opened, so it wasn't"; exit 4 }
+    }
+    try { $asked = if ($Changed) { Save-ByCommitQuestion $p $Mpr $by $only } else { Save-ByCommitQuestion $p $Mpr $start.AddSeconds($Seconds) } } finally { if ($null -ne $wasIgnore) { Undo-IgnoreLines $wasIgnore } }
     # a Save All that took longer than its 10 s
     if ($pressed -and -not $saved -and $asked.State -eq 'clean' -and (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc -gt $before) { $saved = $true; $menuFailed = $null }
   } catch { if (Test-NoDesktop $_) { Stop-NoDesktop $_.Exception.Message }; throw }

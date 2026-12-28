@@ -47,22 +47,38 @@ export function clearModelWrites(mpr, before = Date.now()) {
   } catch { /* one left over only costs a look before the next commit */ }
 }
 
-// The time: the script ends about 10 s after -Seconds by itself. LIMIT is past that, so that it isn't stopped with a window open
-const SECONDS = 80; export const CLEAR_LIMIT = 100_000;
+// The time: with -Changed the script is over within 105 s of its start by itself, and PowerShell itself took up to 15 s to start on a
+// loaded machine. LIMIT is past both, so that it isn't stopped with a window open
+const SECONDS = 80; export const SCRIPT_MS = 105_000, CLEAR_LIMIT = 125_000;
 const run = (mpr, file) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", SAVE_APP, "-Mpr", mpr, "-ForCommit", "-Changed", file, "-Seconds", String(SECONDS)], { encoding: "utf8", timeout: CLEAR_LIMIT, windowsHide: true });
 // Before a commit over the connection: null when no change is noted, else { state, said }
 //   "clear"   Studio Pro takes none of them for unsaved now; said: what was saved, "" when nothing had to be
 //   "theirs"  it also has unsaved work that isn't the suite's: nothing was saved, and the commit must not be sent
+//   "busy"    the computer was too slow to open Commit in time: nothing was done, and the commit must not be sent, since it would wait
 //   "open"    a window may still be open in Studio Pro: the commit must not be sent
 //   "unknown" it couldn't be looked at (locked screen, another window open): the commit goes ahead as if nothing were noted
 // lockFree: runs it again while another agent has the mouse and keyboard (vc-connection.mjs whenLockFree)
 export function clearBeforeCommit(mpr, { ask = run, lockFree = (f) => f() } = {}) {
   if (!modelWrites(mpr).length) return null;
   const at = Date.now(), r = lockFree(() => ask(mpr, writesFile(mpr)));
-  const said = (r.status === null ? `it was stopped after ${CLEAR_LIMIT / 1000} s, so Studio Pro's Commit window may still be open there: close it with Cancel, never Commit` : `${r.stdout ?? ""}${r.stderr ?? ""}`).replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").trim().slice(0, 700);
+  // SAVING: said as Save and continue is pressed, all that is known of a run that was stopped
+  const all = `${r.stdout ?? ""}${r.stderr ?? ""}`, saving = all.match(/^SAVING: (.*?)\r?$/m)?.[1], text = all.replace(/^SAVING: .*\r?\n?/gm, "");
+  const said = (r.status === null ? `it was stopped after ${CLEAR_LIMIT / 1000} s, so Studio Pro's Commit window may still be open there: close it with Cancel, never Commit${saving ? `. Before that Save and continue was pressed for ${saving}, so that was probably saved, any edit of Josh's in it too: tell him` : ""}` : text).replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").trim().slice(0, 700);
   if (r.status === 0) { clearModelWrites(mpr, at); return { state: "clear", said: /^saved: /.test(said) ? said.replace(/^saved: /, "") : "" }; }
   if (r.status === 3) return { state: "theirs", said };
+  if (r.status === 4) return { state: "busy", said };
   return { state: r.status === null || /LOOK AT STUDIO PRO:|Commit window may still be open/.test(said) ? "open" : "unknown", said };
 }
-// "theirs" in words for Claude; the command that saves everything, once Josh has said so
-export const theirsText = (mpr, said) => `${said}. It may be Josh's own unfinished work, so nothing was saved: name it to him. When it should go into the commit, save it (skills/autonomous/scripts/save-app.ps1 -Mpr "${mpr}" -ForCommit, which saves every open document), then commit again`;
+// The command that saves every open document before a commit
+export const saveCommand = (mpr) => `powershell -NoProfile -File "${SAVE_APP}" -Mpr "${mpr}" -ForCommit`;
+// said before that command where Studio Pro's question named documents and it isn't known who changed them
+export const ASK_FIRST = "It saves every open document: when one that was named isn't the suite's change, it can be Josh's unfinished work, so ask him first";
+// Why the commit must not be sent, for Claude, or "" when it can be
+export function clearRefusal(mpr, c) {
+  if (c?.state === "theirs") return `${c.said}. It may be Josh's own unfinished work, so nothing was saved: name it to him and ask. Only once he says it goes into the commit, save every open document (${saveCommand(mpr)}), then commit again`;
+  if (c?.state === "busy") return `${c.said}. Studio Pro would hold the commit over a document a suite script changed, which has to be saved first: run the commit again when the computer is less busy`;
+  if (c?.state === "open") return `a window may still be open in Studio Pro from the look for unsaved documents before the commit: ${c.said}`;
+  return "";
+}
+// What to tell of one that can be sent, or ""
+export const clearNote = (c) => (!c?.said ? "" : c.state === "clear" ? `saved first, any edit of Josh's in it too, so tell him: ${c.said}` : `couldn't see whether Studio Pro counts a document as unsaved (${c.said}), so the commit may wait behind its question`);

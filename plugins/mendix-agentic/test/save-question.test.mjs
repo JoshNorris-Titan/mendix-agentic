@@ -248,14 +248,14 @@ test("closing: one in another Windows session isn't asked; one that ended with a
 });
 
 // SPB-328: before a commit over the connection, for the documents the suite's scripts changed only (lib/model-writes.mjs)
-const TABS = (...n) => `function Cond { }; $CT = [NoAE]; function Find-Uia($e, $s, $c, [string]$what) { if ($what -eq 'its open tabs') { ${n.length ? n.map((x) => `[pscustomobject]@{ Name = '${x}' }`).join("; ") : "throw 'no answer'"} } }`;
+const TABS = (...n) => `function Get-OpenTabs($p) { ${n.map((x) => `'${x}'`).join("; ")} }`;
 const NOTE = (...c) => `$Changed = Join-Path (Split-Path -Parent $Mpr) 'changes'; Set-Content -LiteralPath $Changed -Encoding UTF8 -Value @(${c.map((x) => `'${JSON.stringify(x)}'`).join(", ")}, '')`;
 const MF = (q) => ({ type: "Microflow", module: q.split(".")[0], qname: q }), changed = (t, notes, tabs, o = {}) => save(t, { ...o, args: ["-ForCommit", "-Changed", "x"], more: `${NOTE(...notes)}\n${TABS(...tabs)}\n${o.more ?? ""}` });
 const COMMIT = "Version Control > Commit*";
 test("-Changed: every document the question names is the suite's: saved, named, Save All never pressed", { skip }, (t) => {
-  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }, MF("M.C")], ["A [M]"]), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: .*Microflow 'M\.A', Page 'M\.B'$/, [true, false]);
+  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }, MF("M.C")], ["A [M]"]), 0, [COMMIT, SAVE, "Commit: Cancel"], /^SAVING: Microflow 'M\.A', Page 'M\.B'\s+saved: .*Microflow 'M\.A', Page 'M\.B'$/, [true, false]);
   // a look at the tabs that failed asks all the same
-  is(changed(t, [MF("M.A"), MF("M.B")], []), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: /, [true, false]);
+  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }], []), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: /, [true, false]);
 });
 test("-Changed: a document that isn't the suite's is a person's: the question gets Cancel, nothing is saved, exit 3 with its name", { skip }, (t) => {
   const r = changed(t, [MF("M.A")], ["A [M]"]); is(r, 3, [COMMIT, "Question: Cancel"], /^Studio Pro has unsaved changes in Page 'M\.B', which the suite's scripts didn't make\. Its question was answered Cancel$/, [false, false]);
@@ -268,7 +268,16 @@ test("-Changed: none of them open in a tab: Commit isn't opened; one noted witho
 });
 test("-Changed: documents with no name of their own go by kind and module", { skip }, (t) => {
   const dm = { type: "DomainModel", module: "M", qname: null }, nav = { type: "NavigationDocument", module: null, qname: null }, ask = (d) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n${d}"`;
-  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /^saved: .*Domain model 'M', Navigation$/, [true, false]);
+  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: .*Domain model 'M', Navigation$/, [true, false]);
   is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model 'N', Module security 'M',/, [false, false]);
   is(changed(t, [dm], ["Domain Model [N]", "Security [M]"]), 0, [], /^nothing to save/, null);
+});
+test("-Changed: a document of the same name but another kind isn't the suite's", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), MF("M.B")], ["A [M]"]), 3, [COMMIT, "Question: Cancel"], /changes in Page 'M\.B', which/, [false, false]);
+});
+test("-Changed on a slow machine: a tab look of 12 s, and one of 20 s, still reach Commit; when it can't be over in time Commit isn't opened, exit 4, and it always ends within 105 s", { skip }, (t) => {
+  const slow = (s, o = {}) => changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }], [], { ...o, more: `function Get-OpenTabs($p) { $script:t = $script:t.AddSeconds(${s}); 'A [M]' }\n${o.more ?? ""}` });
+  for (const s of [12, 20]) { const r = slow(s); is(r, 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: /, [true, false]); assert.ok(r.secs <= 105, `${r.secs} s`); }
+  const no = slow(40); is(no, 4, [], /^this computer or Studio Pro was too slow: \d+ s went by before Studio Pro's Commit could be opened/, null);
+  const none = slow(20, { first: "" }); assert.equal(none.status, 2); assert.ok(none.secs <= 105, `${none.secs} s`);
 });

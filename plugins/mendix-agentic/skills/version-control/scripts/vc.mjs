@@ -34,7 +34,8 @@ import { fileURLToPath } from "node:url";
 import { keptInCheckout, readSettings } from "../../../lib/settings.mjs";
 import { spend, takePass, unspend, untouched } from "../../../lib/vc-pass.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
-import { boxedBefore, landsLate, open as openVc, nothingToCommit, pushClosing } from "../../../lib/vc-connection.mjs";
+import { boxedBefore, landsLate, open as openVc, nothingToCommit, pushClosing, whenLockFree } from "../../../lib/vc-connection.mjs";
+import { ASK_FIRST, clearBeforeCommit, clearNote, clearRefusal, saveCommand } from "../../../lib/model-writes.mjs";
 import { STRAYS } from "../../studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
 import { describeAfterSignIn, gitView, metSignIn, trackedChanges, waitForGit, windowsLeft } from "../../../lib/after-sign-in.mjs";
@@ -47,7 +48,7 @@ import { closeNotSent } from "../../../lib/direct-vc.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SP_MERGE = path.join(here, "..", "..", "autonomous", "scripts", "sp-merge.ps1");
-const SAVE_APP = path.join(path.dirname(SP_MERGE), "save-app.ps1"), IGNORE_LINES = path.join(path.dirname(SP_MERGE), "ignore-lines.ps1");
+const IGNORE_LINES = path.join(path.dirname(SP_MERGE), "ignore-lines.ps1");
 // Josh's message is spent for this step as soon as the pass is taken, so a second run started while this one
 // is still getting ready finds it spent. Ending without success before announce() (nothing done yet: a refusal, or a
 // git call that throws) gives it back; after announce() it stays, unless Studio Pro's step failed having changed
@@ -318,7 +319,7 @@ async function afterSignIn(kind, before, branch, failed, opts = {}) {
 const landedOpen = (a, extra = "") => { console.log(`${a.text}.${extra}\n${a.note}`); process.exit(1); };
 const SIGNED_OUT = "Studio Pro asked to sign in to the version control server, and the box was cancelled or may still be open";
 // SPB-294: what to run when Studio Pro stopped a step to ask about unsaved changes (ui.ps1 Get-QuestionRefusal), else ""
-const saveFirst = (failed) => /\bUNSAVED:/.test(failed) ? ` Save the app first: powershell -NoProfile -File "${SAVE_APP}" -Mpr "${mpr}" -ForCommit` : "";
+const saveFirst = (failed) => /\bUNSAVED:/.test(failed) ? ` Save the app first: ${saveCommand(mpr)}${failed.includes(ASK_FIRST) ? "" : `. ${ASK_FIRST}`}` : "";
 // Studio Pro's clash report: the files, then what was backed out
 const clash = (failed, extra = "") => /CLASH:/.test(failed)
   ? `${failed.replace(/^FAILED:\s*/, "")}${extra} Nothing was pushed. Josh settles it in Studio Pro: Version Control > Pull, pick ${pass.combine === "merge" ? "Merge" : "Rebase"}, resolve the clash, then push.`
@@ -355,6 +356,13 @@ function privateConstantsFirst(what, noteOnly) {
 }
 // SPB-300: before a commit over the connection, which asks nothing about errors. true: none, go ahead that way. An error
 // refuses. Not known: false, and the commit goes through Studio Pro's window, which asks for itself (answered No).
+// before it, over the connection: the documents a suite script changed that Studio Pro would hold the commit over are saved (SPB-328)
+function clearFirst(what) {
+  const c = clearBeforeCommit(mpr, { lockFree: whenLockFree }), no = clearRefusal(mpr, c), note = clearNote(c);
+  if (no) refuse(`${no}. Nothing was ${what}`);
+  if (note) console.log(`note: ${note}`);
+  return true;
+}
 async function noErrors(what) {
   const r = await appErrors({ root: workspace, project });
   if (r.state === "other") refuse(`${r.why}. Nothing was ${what}`);
@@ -398,7 +406,7 @@ if (step === "commit") {
   const changes = `${files} file(s) changed on disk; model changes in Studio Pro aren't counted here`;
   // the connection's own list of changes (its in-memory model too): nothing there and nothing on disk is nothing to commit
   if (conn && behind === 0 && !files && nothingToCommit(await conn.changes())) refuse("nothing to commit: Studio Pro lists no changed documents or files, and git sees none");
-  const viaConn = !!conn && behind === 0 && await noErrors("committed");
+  const viaConn = !!conn && behind === 0 && clearFirst("committed") && await noErrors("committed");
   if (!viaConn) needDesktop();
   announce(behind > 0
     ? `on ${branchNow()} through Studio Pro: COMMIT Josh's changes (${changes}), PULL the server's ${behind} newer commit(s) and combine them by ${HOW[pass.combine]}, then PUSH the result. If the two clash, nothing is pushed and the combine is backed out.`
@@ -492,7 +500,7 @@ if (step === "commit") {
     await settleMpr(mpr, { maxMs: 60_000 });
     privateConstantsFirst("committed and the pull didn't run", !!conn);
   }
-  const viaConn = changed.length > 0 && !!conn && await noErrors("committed and the pull didn't run");
+  const viaConn = changed.length > 0 && !!conn && clearFirst("committed and the pull didn't run") && await noErrors("committed and the pull didn't run");
   const both = mine0 > 0 || changed.length > 0;
   if (both && !pass.combine) refuse(`${branchNow()} has work not on the server and the server has ${theirs} new commit(s), so Studio Pro has to combine them, and the guard's pass carries no way to combine (rebase or merge). Run the pull again through the guard`);
   needDesktop(); // the pull itself always goes through the window, so check before the local commit too

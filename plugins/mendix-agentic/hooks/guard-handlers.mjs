@@ -19,7 +19,7 @@
 import fs from "node:fs";
 import { connectionPort, readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
 import { beginDecline, endDecline, goDecline } from "../lib/decline-sign-in.mjs";
-import { checkBefore, directRoute, errorsBefore, GUARD, lookAgain, noteFile, saveFirst, stepOf } from "../lib/direct-vc.mjs";
+import { checkBefore, directRoute, errorsBefore, GUARD, guardEnds, lookAgain, noteFile, saveFirst, stepOf } from "../lib/direct-vc.mjs";
 import { latestWords } from "../lib/vc-words.mjs";
 import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
 
@@ -62,22 +62,21 @@ if (!name) {
     try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said, until: started + GUARD.checks }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
     // a document a suite script changed that Studio Pro takes for unsaved would hold the commit: cleared first, on its own time. The
     // helper for the Sign In box waits 120 s at most, so it is started again after that (SPB-328)
-    let extra = 0;
     if (r.ok && step === "commit") {
-      const from = Date.now();
-      try { r = saveFirst(r, { project }); } catch (e) { r.notes.push(`the look for unsaved documents failed (${String(e.message || e).split(/\r?\n/)[0]})`); }
-      if (r.ran) { extra = Date.now() - from; if (r.ok) try { beginDecline(project.mprPath, run, { alone: true, waits: true, seconds: 40 }); } catch {} }
+      try { r = saveFirst(r, { project, started }); } catch (e) { r.notes.push(`the look for unsaved documents failed (${String(e.message || e).split(/\r?\n/)[0]})`); }
+      if (r.took && r.ok) try { beginDecline(project.mprPath, run, { alone: true, waits: true, seconds: 40 }); } catch {}
     }
+    const ends = guardEnds(started, r.took);
     // then, with what is left of the checks' time (GUARD): does the app have an error? (SPB-300). And last, since that can take a
     // minute, what is open now, a Sign In box that came up meanwhile being a person's and never the helper's to cancel, and whether
     // this app's own Studio Pro is the one on the port: a push over another's would push that app's work
     const port = connectionPort(dir) || project.mcpPort;
     if (r.ok && step === "commit") {
-      let why; try { why = await errorsBefore({ root: dir, project, port, ms: Math.max(GUARD.errorsLeast, GUARD.checks + extra - (Date.now() - started)) }); } catch (e) { why = `the check for errors failed (${String(e.message || e).split(/\r?\n/)[0]})`; }
+      let why; try { why = await errorsBefore({ root: dir, project, port, ms: Math.max(GUARD.errorsLeast, ends.checks - Date.now()) }); } catch (e) { why = `the check for errors failed (${String(e.message || e).split(/\r?\n/)[0]})`; }
       if (why) r = { ok: false, reason: why };
     }
     if (r.ok) {
-      try { r = lookAgain(r, { handler: name, project, port, until: started + GUARD.all + extra }); } catch (e) { r = { ok: false, reason: `the look before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
+      try { r = lookAgain(r, { handler: name, project, port, until: ends.all }); } catch (e) { r = { ok: false, reason: `the look before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
     }
     if (r.ok && r.looked) goDecline(run); else endDecline(run);
     if (!r.ok) out("deny", `BLOCKED: ${r.reason}. Nothing was sent to Studio Pro.`);

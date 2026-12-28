@@ -27,9 +27,9 @@
 //   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301). Known limit: a person's
 //   own such question, opened while the step ran, can't be told from the step's and is answered Cancel too: nothing of theirs is lost,
 //   and they press their button again.
-//   Before a commit, documents the suite's scripts changed through the model service are cleared of that question first (lib/model-writes.mjs,
-//   SPB-328), and what was saved is a note. Unsaved work that isn't theirs stops the commit, unsaved: { ok: false, text: "UNSAVED: ..." }.
-//   clear: false leaves that out (commit.mjs: its files were reviewed as they are).
+//   Documents the suite's scripts changed through the model service raise that question: vc.mjs has them cleared before it checks the app for
+//   errors and commits (lib/model-writes.mjs, SPB-328). Not here, and not commit.mjs: nothing is saved between a review and its commit;
+//   gate-result.mjs did that before the review's green.
 import { spawnSync } from "node:child_process";
 import { BY_HAND, whoServes } from "./connection-owner.mjs";
 import { fileURLToPath } from "node:url";
@@ -38,7 +38,7 @@ import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 import { answerKind } from "./vc-answer.mjs";
-import { clearBeforeCommit, clearModelWrites, theirsText } from "./model-writes.mjs";
+import { ASK_FIRST, clearModelWrites } from "./model-writes.mjs";
 
 // a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
 export const provenVersion = (version) => fact(version, "directCommit") === true;
@@ -57,7 +57,7 @@ export function whenLockFree(run, { ms = LOCK_MS, wait = 1000 } = {}) {
 }
 export const cancelQuestion = (mpr, step) => (whenLockFree(() => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", RUN_QUESTION, "-Mpr", mpr, "-Refuse", step, "-Utf8"], { encoding: "utf8", timeout: QUESTION_MS, windowsHide: true })).stdout ?? "").trim();
 
-export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, owner = whoServes, unsaved = cancelQuestion, decline = startDecline, clear = clearBeforeCommit, warn = (m) => console.error(m) } = {}) {
+export async function open(port, { timeoutMs = 300000, mpr = null, signIn = findSignInBox, owner = whoServes, unsaved = cancelQuestion, decline = startDecline, warn = (m) => console.error(m) } = {}) {
   if (!port) return null;
   let c;
   try { c = await connect(port, { timeoutMs, client: "mendix-agentic-vc" }); } catch { return null; }
@@ -78,10 +78,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
     if (otherApp) return { ok: false, otherApp: true, text: `${otherApp}. The ${STEP[name]} wasn't sent` };
-    const at = Date.now(), first = name === "vc_commit" && mpr && clear ? clear(mpr, { lockFree: whenLockFree }) : null;
-    if (first?.state === "theirs") return { ok: false, text: `UNSAVED: ${theirsText(mpr, first.said)}` };
-    if (first?.state === "open") return { ok: false, text: `the commit wasn't sent, since a window may still be open in Studio Pro from the look before it: ${first.said}` };
-    if (first?.said) warn(first.state === "clear" ? `note: saved before the commit, any edit of Josh's in it too: ${first.said}` : `note: couldn't see whether Studio Pro counts a document as unsaved (${first.said}); going on with the commit`);
+    const at = Date.now();
     // a box the step itself brings up is cancelled while it runs (SPB-306)
     const boxes = decline(mpr), box = signIn(mpr);
     if (box.state === "present") { await boxes.end(); return { ok: false, signIn: true, text: signInMessage(STEP[name]) }; }
@@ -99,7 +96,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     const now = r.timedOut ? signIn(mpr) : null;
     if (now?.state === "absent" && now.windows?.includes("Question") && box.windows && !box.windows.includes("Question")) {
       const said = unsaved(mpr, STEP[name]);
-      if (/^UNSAVED:/.test(said) && !/ still open /.test(said)) return { ok: false, text: `${said}. Save the app first (save-app.ps1 -ForCommit), then run this again` };
+      if (/^UNSAVED:/.test(said) && !/ still open /.test(said)) return { ok: false, text: `${said}. Save the app first (save-app.ps1 -ForCommit), then run this again. ${ASK_FIRST}` };
       return { ...r, text: `${r.text}; Studio Pro asks a question, which holds it${said ? ` (${said})` : ""}` };
     }
     if (now?.state === "present") return { ...r, signIn: true, text: `${r.text}; Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it` };
