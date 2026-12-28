@@ -145,3 +145,9 @@ SPB-316 to SPB-328, from the "Tickets to file" lines above (316 starter Java act
 
 - Last round f222d191, 966dcab8: full plugin suite 1971 pass, 0 fail; live 11.15.0 `sharing` 6 of 6 (Claude's own route included), `together` 6 of 6 (four refusals). Orchestrator reran p1 to p3 on the merged code (scratchpad `verify300/`): broken answers say "may still land", an unproven push is denied.
 - The final fragment is in the agent's last report; it goes into the changelog now. Next: version, changelog, three full runs, review of the notes, release.
+
+## Release 3.7.0 in progress (2026-12-28)
+
+- Lock taken (`.claude/state/release.lock`), version and notes at 943b8d3b. Notes reviewed by a fresh reviewer: 1 high, 7 medium, the rest low, all in the notes or two docs (no time limit named for `vc.mjs commit`; tested-limits' old line on the sign-in box). All corrected. Its one possible code fault (the guard's times add up to 125 s) isn't one: only the earlier checks can go 20 s over; the last look goes 8 s over at most, 113 s.
+- Full runs: `full37/run.sh` in the scratchpad, summary in `full37/summary.txt`: planning/tools exit 0, starter exit 0, then the plugin's tests three times. Run 1 began before the words were corrected (no code changed since), runs 2 and 3 on the final text.
+- Then: push main, move `release`, push the tag last, `release-lock.mjs end`, close the 12 tickets.

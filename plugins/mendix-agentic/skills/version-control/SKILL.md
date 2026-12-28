@@ -47,6 +47,8 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   and refuses a switch or new branch it doesn't ask for. When it allows one, his message is the
   go-ahead: run it straight away, with no confirm box (the Yes/No box was taken out). The branch (or its last
   part) has to be in his message. One message allows each step once: to do a step again, ask him.
+- **Give each `vc.mjs` command 10 minutes** (`timeout: 600000`). A commit first waits for the model's files and checks the whole app for errors, which
+  can outlast the shell's own 2 minutes. If one is cut off all the same, read `git log` and the server before anything else, and never just run it again.
 - **Every step:** `vc.mjs` prints what it's doing (project, branch, step, commit message); tell him that and how it
   ended. One step per command, run as
   `cd "<workspace>" && node "<suite>/skills/version-control/scripts/vc.mjs" <step> …` exactly: the hook's one-use
