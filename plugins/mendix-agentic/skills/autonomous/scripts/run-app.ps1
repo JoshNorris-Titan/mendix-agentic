@@ -36,7 +36,7 @@ function Fail([string]$msg) {
 function Write-StartRecord([string]$step) {
   $ErrorActionPreference = 'Continue'
   $said = & node --no-warnings (Join-Path $PSScriptRoot 'start-record.mjs') $step 2>&1 | ForEach-Object { "$_" }
-  if ($LASTEXITCODE -eq 0) { return $true }
+  if ($LASTEXITCODE -eq 0) { if ($said) { [Console]::Out.WriteLine("$said") }; return $true }   # a note about old copies
   if ($env:MENDIX_AUTONOMOUS_RUN) { [Console]::Out.WriteLine("$said") }; $false
 }
 
