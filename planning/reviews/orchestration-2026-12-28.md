@@ -66,3 +66,8 @@ Studio Pro and the screen: one at a time, through the queue SPB-311's session us
   > Nothing to do in a project.
 - To file: (1) `ped_delete_document` (11.16+) is missing from the write tools list and the hook matchers, low; (2) undoing a `pg_patch_page` write with a whole-page replace on 11.12 to 11.15 can lose the title's other languages without saying so.
 - SPB-328: more commits after the review (head 03fe094c); a last live run on 11.15.0 is going since 17:37, report not in yet.
+
+### First review of 317/318 (0 commits merged): 1 high, 2 medium, 1 medium/low, 5 low; 392 of 392 tests
+
+High: a whole-page replace with `pg_patch_page` drops the title's languages with no word before or after, and `revert` calls it a match. Also: a script that sets the title (11.17+) isn't checked; `revert` misses an added language; settings outside the fixed list aren't mentioned. All sent back to the builder (fix round 1). Probes: scratchpad `review-317`.
+SPB-318 criterion 1 is not met as worded until the high one is fixed.
