@@ -7,10 +7,12 @@
 //   look     before the app is started: the checkout must have no changes. Notes what every action file is.
 //   commit   after the start: commits the files it wrote anew, and nothing else. Not pushed.
 //
-// Which files those are comes from the two looks (start-record.mjs), never from a file's text. Left as they are and named:
-//   - a file from which the start dropped program text that somebody had put outside the USER CODE and EXTRA CODE marks (a
-//     Marketplace module's default value, say): committing it would lose that. Comments dropped there don't count
-//   - one whose hand-written code changed meanwhile, one the start removed, and one the last commit doesn't have
+// A file goes in only when it changed between the two looks (start-record.mjs) and all that changed in it is what Studio Pro is
+// known to change (generated-text.mjs): the looks can't tell a start from somebody editing at the same time. Left and named:
+//   - a file from which the start dropped code that somebody had put outside the USER CODE and EXTRA CODE marks (a Marketplace
+//     module's default value, say), or a comment: committing it would lose that
+//   - one with any other change in it, one with something staged, one that is gone, and one the last commit doesn't have
+// Both commands refuse without a branch, or in the middle of a merge, rebase, cherry-pick or revert; commit refuses on another branch.
 // A change to the model since `look` stops it: whoever made it may have changed an action, and its file then belongs to that.
 //
 // Exit: 0 done, or nothing to do; 1 some files were left out; 2 refused or failed.
@@ -18,7 +20,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject } from "../../studio-pro-authoring/scripts/lib/workspace.mjs";
-import { ACTION, after, before, changedFiles, committed, git, hash, readRecord } from "../../autonomous/scripts/start-record.mjs";
+import { ACTION, after, before, blobTexts, changedFiles, committed, git, hash, readRecord } from "../../autonomous/scripts/start-record.mjs";
+import { onlyRewritten } from "../../autonomous/scripts/generated-text.mjs";
 import { named } from "../../autonomous/scripts/set-aside.mjs";
 
 class Stop extends Error {}
@@ -35,48 +38,63 @@ function workspace() {
 const head = (ws) => git(ws.dir, ["rev-parse", "HEAD"]).trim();
 // every changed file, new ones too, by its path in the checkout
 const dirty = (ws) => git(ws.dir, ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"]).split("\0").filter(Boolean).map((l) => l.slice(3));
+// the branch, or a refusal: a commit without one, or in the middle of something, would end up in that or be lost
+function onBranch(ws) {
+  const DOING = { MERGE_HEAD: "merge", "rebase-merge": "rebase", "rebase-apply": "rebase", CHERRY_PICK_HEAD: "cherry-pick", REVERT_HEAD: "revert" }, names = Object.keys(DOING);
+  const at = git(ws.dir, ["rev-parse", ...names.flatMap((n) => ["--git-path", n])]).trim().split(/\r?\n/), i = at.findIndex((p) => fs.existsSync(path.resolve(ws.dir, p)));
+  if (i >= 0) throw new Stop(`a ${DOING[names[i]]} is under way in the checkout. Finish it or cancel it first, then run look`);
+  try { return git(ws.dir, ["symbolic-ref", "-q", "--short", "HEAD"]).trim(); } catch { throw new Stop("the checkout isn't on a branch, so a commit here could get lost. Switch to the branch first, then run look"); }
+}
 const forget = (ws) => { for (const f of [ws.note, ws.record, ws.record.replace(/\.json$/, "")]) fs.rmSync(f, { recursive: true, force: true }); };
 
 function look(ws) {
-  const changed = dirty(ws);
+  const branch = onBranch(ws), changed = dirty(ws);
   if (changed.length) throw new Stop(`the checkout has ${changed.length} uncommitted change(s) (${changed.slice(0, 3).join(", ")}${changed.length > 3 ? ", ..." : ""}); commit them first, so that what the start writes is told from them`);
   forget(ws); before(ws.dir, ws.record);
-  fs.writeFileSync(ws.note, JSON.stringify({ head: head(ws) }));
+  fs.writeFileSync(ws.note, JSON.stringify({ head: head(ws), branch }));
   say(`LOOKED   ${Object.keys(readRecord(ws.record).rec.open.files).length} action file(s) noted. Now start the app in a Studio Pro that hasn't started it since it was opened (only its first start writes them), change nothing meanwhile, and run commit once the app answers.`);
   return 0;
 }
 
-// what is gone from a file outside the marks and would be missed: not a comment, not an export that is written on the function now,
-// and not a Java import of a class nothing in the file names (the start tidies those away)
-function missed(ws, f, lost) {
-  const text = fs.readFileSync(path.join(ws.dir, f), "latin1"), COMMENT = /^(\/\/|\*|\/\*((?!\*\/).)*(\*\/)?$)/;
-  const exported = (l) => { const n = l.match(/^export \{ ?(\w+) ?\};?$/)?.[1]; return n && new RegExp(`^export (async )?function ${n}\\b`, "m").test(text); };
-  const unused = (l) => { const n = l.match(/^import (?:\w+\.)+(\w+);$/)?.[1]; return n && !new RegExp(`\\b${n}\\b`).test(text); };
-  return lost.filter((l) => !COMMENT.test(l) && !exported(l) && !unused(l));
+// What is gone from a file outside the marks, less what a start is known to take away without loss: `export { Name };` where the function
+// itself is exported now, and an import nothing uses
+const CUSTOM = "import com.mendix.webui.CustomJavaAction;", COMMENT = /^(\/\/|\*|\/\*)/;
+function gone(ws, f, lost) {
+  const text = fs.readFileSync(path.join(ws.dir, f), "latin1"), exported = (l) => { const n = l.match(/^export \{ ?(\w+) ?\};?$/)?.[1]; return n && new RegExp(`^export (async )?function ${n}\\b`, "m").test(text); };
+  return lost.filter((l) => !(l === CUSTOM && !/\bCustomJavaAction\b/.test(text)) && !exported(l)).map((l) => Buffer.from(l, "latin1").toString("utf8"));
 }
 
 function commit(ws) {
   let note; try { note = JSON.parse(fs.readFileSync(ws.note, "utf8")); } catch { throw new Stop("run look first, before the app is started"); }
-  if (head(ws) !== note.head) throw new Stop("there is a new commit, or another branch, since look: which files the start wrote can't be told any more. Run look again on a checkout without changes");
+  const branch = onBranch(ws);
+  if (branch !== note.branch) throw new Stop(`look was run on ${note.branch}, and the checkout is on ${branch} now. Switch back to ${note.branch}, or run look again here on a checkout without changes`);
+  if (head(ws) !== note.head) throw new Stop("there is a new commit since look: which files the start wrote can't be told any more. Run look again on a checkout without changes");
   const all = dirty(ws), model = all.filter((f) => f.toLowerCase() === ws.mpr.toLowerCase() || /(^|\/)mprcontents\//i.test(f));
   if (model.length) throw new Stop(`the model was changed since look (${model.length} file(s)), so an action's file can belong to that change: commit it all the usual way`);
   after(ws.dir, ws.record);
   const { rec, why } = readRecord(ws.record); if (!rec) throw new Stop(`${why}: run look again`);
-  const blobs = committed(ws.dir), files = [], left = [];
-  for (const f of new Set([...changedFiles(ws.dir), ...all.filter((x) => ACTION.test(x))])) {
+  const blobs = committed(ws.dir), files = [], left = [], names = [...new Set([...changedFiles(ws.dir), ...all.filter((x) => ACTION.test(x))])];
+  const staged = new Set(git(ws.dir, ["diff", "--cached", "--no-renames", "--name-only", "-z"]).split("\0")), was = blobTexts(ws.dir, names.filter((f) => blobs.has(f)).map((f) => blobs.get(f)));
+  for (const f of names) {
     const r = rec.files[f], now = hash(ws.dir, f);
     if (!blobs.has(f)) left.push([f, "the last commit doesn't have it"]);
     else if (now === "gone") left.push([f, "it is gone"]);
+    else if (staged.has(f)) left.push([f, "something in it is staged (git add), and this commit would lose that: commit it or take it out of the staging first"]);
     else if (!r) continue;   // git called it different before the start already (line ends), and the start left it alone
     else if (!r.from || r.from !== blobs.get(f) || r.left !== now) left.push([f, "its hand-written code was changed since look, or git called it different before the start already"]);
-    else { const gone = missed(ws, f, r.lost); if (gone.length) left.push([f, `the start dropped this from outside the marks: ${gone.map((x) => Buffer.from(x, "latin1").toString("utf8")).join(" | ")}`]); else files.push(f); }
+    else {
+      const lost = gone(ws, f, r.lost), code = lost.filter((l) => !COMMENT.test(l)), only = onlyRewritten(f, was.get(blobs.get(f)), fs.readFileSync(path.join(ws.dir, f), "utf8"));
+      if (code.length) left.push([f, `the start dropped this from outside the marks: ${code.join(" | ")}. Between the USER CODE or EXTRA CODE marks Studio Pro keeps it`]);
+      else if (only) files.push(f);
+      else left.push([f, `more changed in it than a start is known to change, so it can be somebody's edit${lost.length ? `; it no longer has: ${lost.slice(0, 3).join(" | ")}${lost.length > 3 ? " | ..." : ""}` : ""}. Look at it with git diff`]);
+    }
   }
   const others = all.filter((f) => !ACTION.test(f));
   if (files.length) {
     git(ws.dir, ["commit", "-q", "--only", "-m", `Generated action files, as Studio Pro ${ws.version ?? ""} writes them`.replace("  ", " "), "--pathspec-from-file=-", "--pathspec-file-nul"], { input: files.join("\0") });
     say(`COMMITTED ${files.length} generated file(s) as ${head(ws).slice(0, 8)}, on this machine, not pushed. Nothing else is in it.\n${named(files)}`);
   } else if (!left.length) say("NOTHING  no action file was written anew: they are up to date, or this Studio Pro had started the app before. To be sure, close it, open it again, and run look before the start");
-  if (left.length) say(`LEFT     ${left.length} file(s), changed and not committed; what a start dropped goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it\n${left.map(([f, w]) => `  ${f}: ${w}`).join("\n")}`);
+  if (left.length) say(`LEFT     ${left.length} file(s), changed and not committed\n${left.map(([f, w]) => `  ${f}: ${w}`).join("\n")}`);
   if (others.length) say(`KNOW     ${others.length} other changed file(s) aren't in the commit: ${others.slice(0, 5).join(", ")}${others.length > 5 ? ", ..." : ""}`);
   forget(ws);
   return left.length ? 1 : 0;

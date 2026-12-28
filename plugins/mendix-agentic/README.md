@@ -118,7 +118,8 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
   conversion is put back. Before that it warns when the path of the app's folder or its `.mpr` is too long for the new version. After
   the first start in a newer Studio Pro it offers, and only offers, to commit the action files Studio Pro wrote anew on their
-  own (`generated-files.mjs`), leaving out any that lost code.
+  own (`generated-files.mjs`). Any that lost code or a comment, has something staged, or changed in a way Studio Pro isn't known to
+  change them is left out and named.
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
@@ -397,7 +398,9 @@ starter's and `planning/tools`' tests (*Releasing*, step 2).
 
 **Tests that need the screen.** Four files show real windows: `convert-ui-search`, `nested-sign-in`, `sign-in-box` and
 `uia-hung`. They are named, with what each shows, in `test/screen-helpers.mjs`, and nowhere else decides it: a test there
-is defined with `onScreen`, and a new file that shows a window and isn't named there fails `screen-helpers.test.mjs`. While an
+is defined with `onScreen`. A new file that isn't named there fails `screen-helpers.test.mjs` when it uses a fixture that shows a
+window, or makes a Windows Forms or WPF one with `New-Object` in PowerShell of its own and doesn't place it far off the screen; a
+window made another way isn't noticed, so name such a file yourself. While an
 agent has the mouse and keyboard on the machine they are skipped, with "the screen is in use: ..." as the reason. A skipped
 test hasn't passed: before a release, run those four files again once the screen is free.
 

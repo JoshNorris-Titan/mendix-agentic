@@ -52,9 +52,9 @@ test("reasons to stop, and things to know", () => {
 test("paths too long for the new version are said before the upgrade, never a reason to stop (SPB-310)", () => {
   const ok = { from: "11.12.6", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6" }, mpr = (folder, name = "App.mpr") => `C:\\${"d".repeat(folder - 3)}\\${name}`;
   const said = (to, f, name) => { const r = C.judge({ ...ok, to, mpr: mpr(f, name) }); assert.deepEqual(r.stop, []); return r.know.filter((x) => /characters/.test(x)).join("|"); };
-  assert.equal(said("11.18.0", 177), ""); assert.match(said("11.18.0", 178), /folder path is 178 characters, and Studio Pro 11\.18\.0 takes 177.*shorter folder before the upgrade/);
-  assert.match(said("11.19.0", 178), /takes 177/, "newer ones too"); assert.equal(said("11.17.1", 178), "", "the old limit is 259"); assert.match(said("11.17.1", 260), /takes 259/);
-  const name = (n) => `${"a".repeat(n - 151 - 4)}.mpr`; assert.equal(said("11.18.0", 150, name(210)), ""); assert.match(said("11.18.0", 150, name(211)), /\.mpr is 211 characters, and 11\.18\.0 takes 210/); assert.equal(said("11.17.1", 150, name(211)), "");
+  assert.equal(said("11.18.0", 177), ""); assert.match(said("11.18.0", 178), /folder path is 178 characters, and Studio Pro 11\.18\.0 takes 177.*Before the upgrade, move the app to a shorter folder.*to where it is then\. It is now in C:/);
+  assert.match(said("11.19.0", 178), /takes 177/, "newer ones too"); assert.equal(said("11.17.1", 178), "", "Windows' limit is 259"); assert.match(said("11.17.1", 260), /260 characters, and Windows takes 259\./);
+  const name = (n) => `${"a".repeat(n - 151 - 4)}.mpr`; assert.equal(said("11.18.0", 150, name(210)), ""); assert.match(said("11.18.0", 150, name(211)), /\.mpr is 211 characters, and 11\.18\.0 allows a new app 210: this app isn't new/); assert.equal(said("11.17.1", 150, name(211)), "");
 });
 const clash = (f) => C.judge({ from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6", ...f }).know.find((x) => /writes|write /.test(x) && /branch/.test(x)) ?? "";
 test("what the move does to other branches is said, for either model format (SPB-258)", (t) => {

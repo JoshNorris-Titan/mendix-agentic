@@ -72,8 +72,9 @@ after an upgrade, or when such files keep showing up in a project. `<gen>` is
 
 1. No changes in the checkout, and the app opened anew in Studio Pro: only its first start since then writes them.
 2. `<gen> look`, start the app (as in part 3), and change nothing until it answers.
-3. `<gen> commit`. It commits those files and nothing else, on this machine. Tell Josh the count, and every `LEFT` line: a file
-   from which the start dropped code that isn't between the marks stays uncommitted, because committing it would lose that code.
-   He decides: move the code between the marks, or put the file back once Studio Pro is closed.
+3. `<gen> commit`, on the same branch. It commits only files in which nothing changed but what Studio Pro is known to change, and
+   nothing else, on this machine. Tell Josh the count, and every `LEFT` line with its reason: code or a comment outside the marks
+   would be lost, something in it is staged, or it can be somebody's edit. He decides: move the code between the marks, commit it
+   himself, or put the file back once Studio Pro is closed.
 
 What was tested: `../studio-pro-authoring/reference/tested-limits.md`, *Moving an app to a newer Studio Pro*.
