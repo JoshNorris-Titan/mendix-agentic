@@ -133,11 +133,12 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already
   showing is refused with "answer Studio Pro's sign-in box first", sending nothing; tell Josh. A box the
   commit or push itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: it is cancelled
-  within seconds, nothing entered, and the step then ends by itself. The answer names it: tell Josh to sign in once. If the step
+  within seconds (while another agent holds the mouse and keyboard lock, only once that is free), nothing entered, and the step then ends by itself. The answer names it: tell Josh to sign in once. If the step
   timed out all the same it may still land, so never run it again. If the commit was made, only the push is missing: once he has
   signed in, run `push`, never commit twice. (A box isn't cancelled when the look for one before the step failed, since it may be
   a person's own; nor, for your own `vc_commit` or `vc_push`, when Claude Code asked for permission first, and then it waits for
-  Josh. After an interrupted call a box that comes up is still cancelled for up to 40 s.)
+  Josh. Known limit: after your own call was interrupted, or blocked by
+  another hook or a deny rule, a box that comes up is still cancelled for up to 40 s, a person's own too.)
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own

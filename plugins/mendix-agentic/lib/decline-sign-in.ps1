@@ -1,6 +1,7 @@
 # While a commit or push goes over Studio Pro's connection, cancels the version-control "Sign In" box it brings up, so the
-# step isn't held until the connection gives up (30 s) (SPB-306). For lib/decline-sign-in.mjs, which starts it just before the
-# step, once no box was showing, and ends it just after: a box a person has open before that is never touched.
+# step isn't held until the connection gives up (30 s) (SPB-306). For lib/decline-sign-in.mjs, which starts it before
+# the look for a box that is there already, lets it go (-Go) once that look found none, just before the step, and ends it just after:
+# a box a person has open before that is never touched.
 # Only Cancel is ever pressed, through UI Automation (no mouse, no key), and nothing is entered. It only looks until a box shows,
 # and takes the input lock then; when another agent holds the lock it tries again each second.
 # Runs only while the file -While exists, for -Seconds at most, and while Studio Pro is open: looked at again right before each press.

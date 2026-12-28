@@ -87,7 +87,20 @@ test("the open scripts close a Crash Report box unsent, say so, and leave Studio
   const look = (pid) => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", `. '${path.join(OSP, "launch-core.ps1").replaceAll("'", "''")}'; Close-OpenCrashReport ${pid}`], { encoding: "utf8", windowsHide: true }).stdout.trim();
   const s = await standIn(t, "report"); assert.equal(look(s.pid), "closed Studio Pro's Crash Report box, unsent"); assert.deepEqual(s.log(), ["box asked to close", "box closed, pressed ''"]); assert.equal(look(s.pid), "", "none left: nothing said"); assert.ok(alive(s.pid));
   const n = await standIn(t, "reportstays"); assert.match(look(n.pid), /^Studio Pro's Crash Report box is still open: close it there with the X in its corner/); assert.ok(alive(n.pid));
-  for (const f of [path.join(AUTO, "open-app.ps1"), path.join(OSP, "open-studio-pro.ps1")]) assert.match(fs.readFileSync(f, "utf8"), /^\s*Close-OpenCrashReport \$owner\.Id\r?$/m, f);
+});
+test("the open scripts deal with that box however the open ends: no connection, a port that isn't its own or can't be told (SPB-306)", { skip, timeout: 240000 }, (t) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "open-ends-")); t.after(() => fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }));
+  for (const f of [path.join(AUTO, "open-app.ps1"), path.join(OSP, "open-studio-pro.ps1")]) {
+    // the script's own end, from the wait for the connection on
+    const text = fs.readFileSync(f, "utf8"), at = text.search(/^\s*\$mcp = Wait-AppMcp/m); assert.ok(at > 0, f); const end = text.slice(at), outer = /^\} finally \{ Exit-UiInputLock/m.test(end);
+    for (const [name, ok, mine, code] of [["no connection", "$false", "$true", 1], ["not its port", "$true", "$false", 1], ["port unknown", "$true", "$null", 1], ["open", "$true", "$true", 0]]) {
+      const p = path.join(d, "x.ps1"); fs.writeFileSync(p, `$a = $p = [pscustomobject]@{ port = 1; sideBySide = $true; version = 'v' }; $cfg = [pscustomobject]@{ version = 'v' }; $App = $name = 'App'; $owner = [pscustomobject]@{ Id = 7 }; $others = @()
+function Wait-AppMcp { [pscustomobject]@{ ok = ${ok}; line = 'mcp' } }; function Stop-PortGuard { }; function Get-McpFix { 'fix' }; function Test-PortServedBy { ${mine} }; function Get-VersionMcpPorts { @() }; function Compare-VersionMcpPorts { }
+function Exit-VersionLaunch { }; function Exit-UiInputLock { }; function Close-OpenCrashReport([int]$Id) { "BOX $Id" }
+${outer ? "try {\n" : ""}try {\n${end}`);
+      const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", p], { encoding: "utf8", windowsHide: true }); assert.equal(r.status, code, `${f} ${name}: ${r.stderr}`); assert.equal(r.stdout.split("BOX 7").length, 2, `${f} ${name}: ${r.stdout}`);
+    }
+  }
 });
 test("a number that has gone to another process is not closed", { skip, timeout: 240000 }, async (t) => {
   for (const [way, close] of Object.entries(ways)) {

@@ -181,9 +181,10 @@ $checkout = if ($Mpr) { Split-Path -Parent $Mpr }
 # limit git and the helpers it started are stopped, by git's own process id; that is no answer (exit code 124). As in
 # lib/net-git.mjs git gives up on a silent server by itself first, and a fetch starts no clean-up of the store: a stopped
 # fetch can leave lock files.
+# --no-optional-locks, and for diff its own setting: a look never takes .git/index.lock, which would make Studio Pro's own rebase fail.
 function G {
   $ErrorActionPreference = 'Continue'
-  if ($args[0] -notin 'ls-remote', 'fetch') { try { return (& git -C $checkout @args 2>$null) } catch { return $null } }
+  if ($args[0] -notin 'ls-remote', 'fetch') { try { return (& git --no-optional-locks -c diff.autoRefreshIndex=false -C $checkout @args 2>$null) } catch { return $null } }
   $q = $null; $global:LASTEXITCODE = 128
   try {
     $i = New-Object Diagnostics.ProcessStartInfo 'git', ("-c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 -c maintenance.auto=false -c gc.auto=0 $($args -join ' ')")
@@ -363,25 +364,42 @@ function Get-MovedOn([switch]$combined, [switch]$merging) {
   if ($LASTEXITCODE) { return "git couldn't say whether files have changed since" }
   if ($dirty) { return 'files have changed since the commit' }
 }
-function Pull-Instead([string]$how, [string]$from) {
+# Whether the commit's own combine has begun after all, or has already finished: open in git, a window of its own, or the server's work
+# under this branch. While a rebase is open git names no branch (it answers HEAD), so this is asked before anything is made of that.
+function Test-OwnCombine([string]$how) {
+  (Combine-Open) -or @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -match "^($how|$how complete|Detected conflicts while (rebase|merging))$" }).Count -or
+    ((G rev-parse --abbrev-ref HEAD) -eq $branch0 -and (Combine-Begun))
+}
+# Fails as not combined, $why; only returns when the combine has begun meanwhile, for the caller to follow
+function Stop-NotBegun([string]$how, [string]$none, [string]$why) { if (-not (Test-OwnCombine $how)) { Fail "$none, and $why" }; $script:Left.Late = $true }
+# The window that holds the main one, by name; nothing when the main one can be used. One that was open before the commit doesn't: the
+# Commit window could be opened then. A window that is held itself isn't the one either.
+$NoName = 'one without a name'
+function Get-Holder([string[]]$were = @()) {
+  if (Main-Free) { return }
+  $n = @(Get-Dialogs $p | Where-Object { (Read-Uia $_ Name) -and (Read-Uia $_ Name) -notin $were -and (Read-Uia $_ IsEnabled) -ne $false } | ForEach-Object { Read-Uia $_ Name })
+  if ($n) { $n -join ', ' } else { $NoName }
+}
+function Pull-Instead([string]$how, [string]$from, [string[]]$were = @()) {
   $none = "NOT-COMBINED: Studio Pro made the commit but never began the $($how.ToLower()) with the server's newer work"
-  $script:Left = @{ Head = G rev-parse HEAD; Commits = @(Get-OwnCommits) }
+  $script:Left = @{ Head = G rev-parse HEAD; Commits = @(Get-OwnCommits); Were = $were }
   # Studio Pro's commit is right on top of what was here before
-  if ((G rev-parse 'HEAD^') -ne $from -and (G rev-parse --abbrev-ref HEAD) -eq $branch0) { Fail "$none, and it wasn't pulled here because there are other commits here since" }
-  if ($why = Get-MovedOn) { Fail "$none, and it wasn't pulled here because $why" }
-  $held = @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name })
-  if (-not (Main-Free)) { Fail "$none, and a window holds Studio Pro ($(if ($held) { $held -join ', ' } else { 'one without a name' })): close it there first" }
-  $r = Pull-Here $how -push -none $none
+  if ((G rev-parse 'HEAD^') -ne $from -and (G rev-parse --abbrev-ref HEAD) -eq $branch0) { Stop-NotBegun $how $none "it wasn't pulled here because there are other commits here since" }
+  if (-not $script:Left.Late -and ($why = Get-MovedOn)) { Stop-NotBegun $how $none "it wasn't pulled here because $why" }
+  if (-not $script:Left.Late -and ($held = Get-Holder $were)) { Stop-NotBegun $how $none "a window holds Studio Pro ($held): close it there first" }
+  $r = if ($script:Left.Late) { Finish-Combine $how } else { Pull-Here $how -push -none $none }
+  # Pull had nothing to do ("up to date", say)
+  if ($r -notlike 'combined by *') { Stop-NotBegun $how $none "its Pull then said: $r"; $r = Finish-Combine $how }
   if ($r -like 'combined by *' -and $script:Left.Late) { return "$r (the $($how.ToLower()) began late, by itself)" }
   if ($r -like 'combined by *') { return "$r (the $($how.ToLower()) hadn't begun 20 s after the commit, so Studio Pro's Pull was asked for it)" }
-  Fail "$none. Its Pull then said: $r"
+  $r
 }
 # after the combine started: follow Studio Pro to a pushed result, or back a clash out. A Crash Report box (Studio Pro's
 # own, e.g. a portal look-up failing) is left alone. $from, $were (a commit's combine): HEAD, and the windows open, before its
 # button was pressed. Begun, a rebase shows within about 5 s of the commit, so 20 s with no window of its own and nothing in git
 # is one that never began (SPB-312).
 function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [string[]]$were = @()) {
-  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false; $shut = 0; $before = @(); $still = $null
+  $until = (Get-Date).AddSeconds(300); $pushed = $false; $errSeen = $null; $infoClosed = $false; $shut = 0; $before = @(); $still = $null; $over = $null
   do {
     Start-Sleep -Milliseconds 700
     $all = @(Get-Dialogs $p)
@@ -413,9 +431,15 @@ function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [strin
     if ($from -and -not $pushed) {
       # a window of the combine's own, or a main window held by one without a name, is one still going
       $own = @($all | Where-Object { (Read-Uia $_ Name) -notin (@($were) + 'Crash Report', 'Oops!') }).Count
-      if ($own -or (-not $all.Count -and -not (Main-Free)) -or (G rev-parse HEAD) -in $null, $from -or (Combine-Begun) -ne $false) { $still = $null }
+      if ($own -or (Get-Holder $were) -eq $NoName -or (G rev-parse HEAD) -in $null, $from -or (Combine-Begun) -ne $false) { $still = $null }
       elseif (-not $still) { $still = Get-Date }
-      elseif (((Get-Date) - $still).TotalSeconds -ge 20) { return (Pull-Instead $how $from) }
+      elseif (((Get-Date) - $still).TotalSeconds -ge 20) { return (Pull-Instead $how $from $were) }
+    }
+    # one that began late can be finished by the time it is looked at, with no window left to push it from
+    if ($script:Left -and -not $pushed) {
+      if (@($all | Where-Object { (Read-Uia $_ Name) -notin $script:Left.Were }).Count -or (Combine-Open) -or -not (Main-Free) -or -not (Combine-Begun)) { $over = $null }
+      elseif (-not $over) { $over = Get-Date }
+      elseif (((Get-Date) - $over).TotalSeconds -ge 20) { return (End-Combined $how.ToLower() "The $($how.ToLower()) is finished, and Studio Pro shows no window for its push") }
     }
     if ($how -eq 'Rebase') {
       $c = $all | Where-Object { (Read-Uia $_ Name) -eq 'Detected conflicts while rebase' } | Select-Object -First 1
@@ -503,6 +527,7 @@ function Finish-Combine([string]$how, [switch]$local, [string]$from = '', [strin
   # the windows still showing, so nobody has to guess which one it waited on (SPB-294)
   $left = try { @(Get-Dialogs $p | ForEach-Object { Read-Uia $_ Name } | Select-Object -Unique) -join ', ' } catch { '' }
   $showing = if ($left) { " Open in Studio Pro: $left." } else { '' }
+  if ($(try { Get-Holder $were } catch { '' }) -eq $NoName) { $showing += ' A window without a name holds Studio Pro.' }
   if ($pushed -and -not $open) { return (End-Combined 'rebase' "Studio Pro didn't say within 300 s that it pushed.$showing$said".TrimEnd('.')) }
   Fail "the $($how.ToLower()) didn't finish in time; look at Studio Pro.$open$showing$said"
 }
@@ -513,10 +538,10 @@ function Pull-Here([string]$how, [switch]$push, [string]$none = '') {
   # Pull is disabled for a moment while Studio Pro finishes a commit or push: try for a minute
   $until = (Get-Date).AddSeconds(60)
   $head0 = if ($checkout) { G rev-parse HEAD 2>$null }
-  while ($true) { if ($why = Get-MovedOn) { Fail "$none, and it wasn't pulled here because $why" }
-    try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { Fail "$(if ($none) { "$none, and " })Studio Pro's Pull isn't available: $_" }; Start-Sleep -Seconds 5
+  while ($true) { if ($why = Get-MovedOn) { Stop-NotBegun $how $none "it wasn't pulled here because $why"; return (Finish-Combine $how) }
+    try { Invoke-Menu $p 'Version Control' 'Pull*'; break } catch { if (Test-NoDesktop $_) { Fail $_.Exception.Message }; if ((Get-Date) -gt $until) { $e = "Studio Pro's Pull isn't available: $_"; if (-not $push) { Fail $e }; Stop-NotBegun $how $none $e; return (Finish-Combine $how) }; Start-Sleep -Seconds 5
     # it began after all while Pull was greyed out: followed like any other
-    if ($push -and (Combine-Begun)) { $script:Left.Late = $true; return (Finish-Combine $how) } } }
+    if ($push -and (Test-OwnCombine $how)) { $script:Left.Late = $true; return (Finish-Combine $how) } } }
   # local commits not yet pushed: Studio Pro asks Rebase or Merge in a window named Pull. That's Josh's
   # choice: cancel and say so. Only that window has a Rebase option; any other window named Pull is waited out.
   # Every open window is looked at on each pass, so a lingering Pull window can't hide the Information box.
@@ -530,12 +555,12 @@ function Pull-Here([string]$how, [switch]$push, [string]$none = '') {
     $uq = $all | Where-Object { (Read-Uia $_ Name) -eq 'Question' } | Select-Object -First 1
     if ($uq) { Fail (Get-QuestionRefusal $p $uq 'pull') }   # SPB-294: unsaved changes
     # a commit's own combine that began as Pull was pressed (SPB-312): followed like any other
-    if ($push -and (@($all | Where-Object { (Read-Uia $_ Name) -match '^(Rebase|Rebase complete|Detected conflicts while (rebase|merging))$' }).Count -or (Combine-Begun))) { return (Finish-Combine $how) }
+    if ($push -and (Test-OwnCombine $how)) { return (Finish-Combine $how) }
     $q = $all | Where-Object { (Read-Uia $_ Name) -eq 'Pull' -and (Find-In $_ 'Rebase' $CT::RadioButton) } | Select-Object -First 1
     # a pull never pushes (SPB-047): the combined result stays here; -push is a commit's own combine (SPB-312)
     if ($q -and $how) {
       Select-Radio $q $how
-      if ($why = Get-MovedOn) { try { Press (Find-In $q 'Cancel' $CT::Button) } catch {}; Fail "$none, and it wasn't pulled here because $why" }
+      if ($why = Get-MovedOn) { try { Press (Find-In $q 'Cancel' $CT::Button) } catch {}; Stop-NotBegun $how $none "it wasn't pulled here because $why"; return (Finish-Combine $how) }
       Press (Find-Button $q 'Pull'); Finish-Combine $how -local:(-not $push); return
     }
     if ($q) { $c = Find-In $q 'Cancel' $CT::Button; if ($c) { Press $c }; Fail 'there are local commits not on the server, so Studio Pro asks whether to rebase or merge them, which is for Josh to pick: he pulls from Studio Pro' }
