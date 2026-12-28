@@ -14,7 +14,7 @@
 //   push() }. otherApp: null, or why nothing may go over it: another app's Studio Pro answers there. The callers refuse with it.
 //   Who serves the port is asked again right before each commit and push (lib/connection-owner.mjs, SPB-300); nothing is sent then:
 //   { ok: false, otherApp: true, text } refuse; { ok: false, unproven: true, text } use Studio Pro's window, which goes by the lock.
-//   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way. A timeout is
+//   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way. A timeout, or a connection that broke, is
 //   { ok: false, timedOut: true, before }: the step may still have landed, so callers check git before saying anything.
 //   before: the names of the windows open before the step, null when they couldn't be looked at.
 //   Before each, Studio Pro's version-control sign-in box is looked for (lib/sign-in-box.mjs, read-only, by `mpr`):
@@ -102,8 +102,9 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
       // whose network timed out did fail, and says so in its own words
       return !ok && res.isError && /Request did not receive a response within the configured timeout/i.test(text) ? { ok, timedOut: true, text } : { ok, text };
     } catch (e) {
-      const msg = String(e.message || e);
-      return { ok: false, timedOut: /timed out|timeout|aborted/i.test(msg), text: msg };
+      // a connection that broke after the step was sent may have carried it: no answer, as a time-out is. Never reached, it didn't
+      const msg = String(e.message || e), broke = /fetch failed|terminated|ECONNRESET|EPIPE|socket/i.test(msg) && !/ECONNREFUSED/.test(`${e.cause?.code} ${msg}`);
+      return { ok: false, timedOut: broke || /timed out|timeout|aborted/i.test(msg), text: broke ? `the connection broke before it answered (${msg})` : msg };
     }
   }
   async function readVc(file) {

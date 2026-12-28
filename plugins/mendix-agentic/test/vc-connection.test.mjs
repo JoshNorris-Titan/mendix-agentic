@@ -13,13 +13,14 @@ const open = (port, o = {}) => openReal(port, { owner: () => ({ is: "own", pid: 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 // A stand-in Studio Pro connection: answers initialize with `version`, lists `tools`, and answers the handlers.
-function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {}, delayMs = 0, isError = false }) {
+function fakeStudioPro({ version, tools = ["execute_handler", "query_handlers", "read_file"], handlers = ["vc_commit", "vc_push"], answers = {}, delayMs = 0, isError = false, drop = false }) {
   const calls = [];
   const server = http.createServer((req, res) => {
     let body = "";
     req.on("data", (d) => (body += d)).on("end", async () => {
       // a handler held behind a box: answers only after delayMs
       if (delayMs && /execute_handler/.test(body)) await new Promise((r) => setTimeout(r, delayMs));
+      if (drop && /execute_handler/.test(body)) return req.socket.destroy();
       const m = JSON.parse(body);
       if (m.id === undefined) { res.writeHead(202).end(); return; }
       let result;
@@ -146,6 +147,14 @@ test("the look fails: a warning, then the commit goes ahead as it did before the
     assert.equal(warned.length, 1);
     assert.match(warned[0], /couldn't look for Studio Pro's sign-in box \(stub failed\); going on with the commit/);
   } finally { sp.close(); }
+});
+
+test("a connection that breaks after the step was sent gives no answer, so the step may still have landed; one never reached sent nothing", async () => {
+  const absent = () => ({ state: "absent", detail: "", windows: [] }), sp = await fakeStudioPro({ version: "11.17.0", drop: true });
+  const c = await open(sp.port, { mpr: MPR, signIn: absent });
+  const r = await c.commit("x"); assert.deepEqual([r.ok, r.timedOut, r.before], [false, true, []]); assert.match(r.text, /^the connection broke before it answered/);
+  sp.close(); await new Promise((k) => setTimeout(k, 200));
+  const gone = await c.commit("x"); assert.deepEqual([gone.ok, gone.timedOut], [false, false], gone.text);
 });
 
 test("a commit that times out with the box showing by then says so, and stays 'timed out' (it may still land)", async () => {

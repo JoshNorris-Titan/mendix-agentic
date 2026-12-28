@@ -414,6 +414,7 @@ async function overConnection(t, { answer = '("No problems found")', body = "thr
     if (n === "execute_handler") { const a = m.params.arguments; sent.push(a.name); if (a.name === "vc_commit") { g("add", "-A"); g("commit", "-qm", a.payload.message); done = "Committed successfully."; } else { g("push", "-q", "origin", "main"); done = "Push succeeded."; } }
     const text = done || (n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer);
     r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
+  srv.keepAliveTimeout = 60000; // node's own 5 s drops an idle one as the next call goes out, on a busy machine
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
   const r = await vcRun(t, body, { level: true, owners: "own", ...o, setup: (git, dir) => { g = git; co = dir; const f = path.join(dir, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
   return { ...r, sent };

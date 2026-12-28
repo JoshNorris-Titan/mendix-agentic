@@ -20,5 +20,6 @@ const server = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b 
   const result = m.method === "initialize" ? { serverInfo: { version: "11.15.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }], isError };
   r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
 }); });
+server.keepAliveTimeout = 60000;
 server.listen(0, "127.0.0.1", () => console.log(server.address().port));
 setTimeout(() => process.exit(0), 180000);
