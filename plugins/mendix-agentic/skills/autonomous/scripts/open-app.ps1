@@ -79,5 +79,5 @@ $after = Get-VersionMcpPorts $cfg.version $owner.Id
 if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
 foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
 # the Crash Report box is dealt with however this ends, a connection that doesn't answer included (SPB-306)
-} finally { if ($owner) { Close-OpenCrashReport $owner.Id }; $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
+} finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch; if ($owner) { Close-OpenCrashReport $owner.Id } }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
