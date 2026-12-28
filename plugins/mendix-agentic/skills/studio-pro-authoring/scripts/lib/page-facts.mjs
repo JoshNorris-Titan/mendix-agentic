@@ -204,11 +204,11 @@ export function extractFacts(page, own = null) {
   walk(page, "page", "", false);
   // The page itself: its title, layout (inside layoutCall on 11.18), parameters, the roles that may open it and its other settings.
   if (isObj(page)) {
-    const t = textOf(page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
+    const t = textOf(typeof page.title === "string" && own?.title ? own.title : page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
       binds: [...new Set([...(typeof layout === "string" && layout ? [layout] : []), ...refsIn(page.parameters || [], null)])].sort(),
-      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: Array.isArray(page.allowedRoles) ? page.allowedRoles.filter((r) => typeof r === "string").sort() : [], visibleIf: "", inDataGrid: false, settings: settingsOf(page, own),
+      action: null, actionRefs: [], events: {}, editable: "", class: "", designProperties: {}, visibleTo: Array.isArray(page.allowedRoles ?? own?.allowedRoles) ? (page.allowedRoles ?? own.allowedRoles).filter((r) => typeof r === "string").sort() : [], visibleIf: "", inDataGrid: false, settings: settingsOf(page, own),
     };
   }
   return { widgets, order, unnamed };

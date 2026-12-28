@@ -1,4 +1,4 @@
-// The page guard on pages changed by a script (lisp_run_script, 11.17 and 11.18): the before-record, the comparison
+// The page guard on pages changed by a script (lisp_run_script, 11.17 and 11.18) and by ped_update_document (before 11.17): the before-record, the comparison
 // after, the put-back, and what is refused. The hooks run as Claude Code runs them, against a stand-in for Studio Pro.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -55,8 +55,9 @@ test("who may open a page is compared", () => {
   assert.match(compareFacts(extractFacts(page()), extractFacts(now)).map((f) => `${f.kind} ${f.text}`).join(), /VISIBILITY \(page\).*MyFirstModule\.Other/);
 });
 
-// A workspace whose Studio Pro is a stand-in here: pages held in memory.
-async function world() {
+// A workspace whose Studio Pro is a stand-in here: pages held in memory. ped: the connection from before 11.17, whose
+// ped_read_document answers a path from `own`.
+async function world({ ped = false } = {}) {
   const box = fs.mkdtempSync(path.join(os.tmpdir(), "mx-pgs-")), ws = path.join(box, "ws"), app = path.join(ws, "app"), git = (...a) => execFileSync("git", a, { stdio: "ignore" });
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   git("init", "-q", "-b", "main", app); fs.writeFileSync(path.join(app, "Demo.mpr"), "x");
@@ -74,11 +75,12 @@ async function world() {
   const server = http.createServer((req, res) => {
     let body = ""; req.on("data", (d) => (body += d)); req.on("end", () => {
       const m = body ? JSON.parse(body) : {}, a = m.params?.arguments ?? {}; let result = {};
-      if (m.method === "tools/list") result = { tools: [{ name: "lisp_run_script" }, { name: "pg_read_page" }, { name: "pg_patch_page" }] };
+      if (m.method === "tools/list") result = { tools: [{ name: ped ? "ped_read_document" : "lisp_run_script" }, { name: "pg_read_page" }, { name: "pg_patch_page" }] };
       if (m.method === "tools/call") {
         calls.push(m.params.name); if (a.script) sent.push(a.script);
         const p = pages[`${a.moduleName}.${a.pageName}`];
-        result = { content: [{ type: "text", text: m.params.name === "pg_read_page" ? (typeof p === "string" ? p : p ? JSON.stringify(p) : "Page not found")
+        const at = (path) => path.split("/").filter(Boolean).reduce((v, k) => v?.[k], own[a.documentName]);
+        result = { content: [{ type: "text", text: m.params.name === "ped_read_document" ? JSON.stringify({ results: a.paths.map((path) => (at(path) === undefined ? { path, error: "no such property" } : { path, result: at(path) })) }) : m.params.name === "pg_read_page" ? (typeof p === "string" ? p : p ? JSON.stringify(p) : "Page not found")
           : lisp(a.script) }] };
       }
       res.setHeader("content-type", "application/json"); res.end(m.id ? JSON.stringify({ jsonrpc: "2.0", id: m.id, result }) : "");
@@ -138,11 +140,11 @@ test("a script that changes pages: each kept before, compared after, put back; a
   } finally { w.done(); }
 });
 
-test("both write tools run the page check after a call, a failed one too", () => {
+test("every write tool that can change a page runs the page check after a call, a failed one too", () => {
   const h = JSON.parse(fs.readFileSync(path.join(ROOT, "hooks", "hooks.json"), "utf8")).hooks;
   for (const ev of ["PostToolUse", "PostToolUseFailure"]) {
     const m = h[ev].find((g) => g.hooks.some((x) => x.command.includes("after-page-write"))).matcher;
-    for (const t of ["pg_patch_page", "lisp_run_script"]) assert.ok(new RegExp(m).test(`mcp__mendix__${t}`), `${ev} ${t}`);
+    for (const t of ["pg_patch_page", "ped_update_document", "lisp_run_script"]) assert.ok(new RegExp(m).test(`mcp__mendix__${t}`), `${ev} ${t}`);
   }
 });
 
@@ -256,4 +258,88 @@ test("a script of very many pages that runs out of time is told to split", () =>
   const src = fs.readFileSync(path.join(ROOT, "hooks", "model-preflight.mjs"), "utf8");
   assert.match(unchecked("x", "This script changes 30 pages").reason, /nothing was written\. This script changes 30 pages If it is refused/); assert.match(unchecked("x").reason, /Try the same write once more\./);
   assert.equal(src.match(/, next\(\)\)\);/g).length, 2);
+});
+
+const T = (...l) => ({ $Type: "Texts$Text", translations: l.map(([languageCode, text]) => ({ $Type: "Texts$Translation", languageCode, text })) });
+// SPB-317: before 11.17 a page is changed with ped_update_document too
+const PED = () => ({ name: "P", title: T(["en_US", "Orders"], ["nl_NL", "Bestellingen"]), documentation: "", url: "orders", popupWidth: 0, popupResizable: true, allowedRoles: ["M.User", "M.Boss"], appearance: { class: "a", style: "" } });
+const upd = (operations, documentName = "M.P", documentType = "Pages$Page") => ({ documentType, documentName, operations });
+const set = (path, value) => ({ path, operation: { type: "set", value } });
+// a page as pg_read_page gives it there: without those
+const pedPage = () => { const p = page(); for (const k of Object.keys(PED())) delete p[k]; p.title = "Orders"; return p; };
+
+test("a page changed with ped_update_document: kept before, compared after, put back", async () => {
+  const w = await world({ ped: true });
+  try {
+    w.pages["M.P"] = pedPage(); w.own["M.P"] = PED();
+    const ops = upd([set("/url", "x")]);
+    const pre = await w.hook("pre-write.mjs", "ped_update_document", ops, "p1"); assert.notEqual(pre.permissionDecision, "deny", pre.permissionDecisionReason); assert.doesNotMatch(pre.additionalContext ?? "", /own settings/);
+    assert.equal(w.records("M.P").length, 1); assert.deepEqual(JSON.parse(fs.readFileSync(w.records("M.P")[0], "utf8")).operations, ops.operations);
+    btn(w.pages["M.P"]).action = MF; widgets(w.pages["M.P"]).shift();
+    Object.assign(w.own["M.P"], { url: "x", popupWidth: 640, allowedRoles: ["M.User", "M.New"], appearance: { class: "b", style: "" }, title: T(["en_US", "Orders"], ["nl_NL", "Anders"]) });
+    for (const ev of ["PostToolUse", "PostToolUseFailure"]) {
+      const said = (await w.hook("after-page-write.mjs", "ped_update_document", ops, "p1", ev)).additionalContext;
+      for (const re of [/Page check on M\.P/, /LOST/, /ACTION: btnNano[\s\S]*ACT_Other/, /title was "Orders \| Bestellingen", now "Orders \| Anders"/, /own url was "orders", now "x"/, /own popupWidth was 0, now 640/, /appearance\.class was "a", now "b"/, /VISIBILITY: \(page\).*M\.Boss, M\.User -> M\.New, M\.User/]) assert.match(said, re);
+    }
+    const out = (await w.node([GUARD, "revert", w.records("M.P")[0]])).out, sent = jsons(out), patch = sent.pop();
+    assert.match(out, /Send each line with ped_update_document, one at a time/); assert.equal(stable(applyPatches(w.pages["M.P"], patch.patches)), stable(pedPage()));
+    assert.deepEqual(sent.map((c) => [c.documentName, c.operations[0].path, c.operations[0].operation]), [["/popupWidth", { type: "set", value: 0 }], ["/url", { type: "set", value: "orders" }], ["/appearance/class", { type: "set", value: "a" }],
+      ["/allowedRoles", { type: "remove", index: 1 }], ["/allowedRoles", { type: "add", value: "M.Boss" }], ["/title/translations/1/text", { type: "set", value: "Bestellingen" }]].map((x) => ["M.P", ...x]));
+    // only its own settings left to put back, then nothing
+    w.pages["M.P"] = pedPage(); assert.equal(jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out).length, 6);
+    w.own["M.P"] = PED(); assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /already matches/);
+    assert.match((await w.node([GUARD, "check", "M.P", w.records("M.P")[0]])).out, /No losses/);
+  } finally { w.done(); }
+});
+
+test("a page renamed with ped_update_document is followed, and its name put back first", async () => {
+  const w = await world({ ped: true });
+  try {
+    w.pages["M.P"] = pedPage(); w.own["M.P"] = PED(); const o = upd([set("/name", "Q"), set("/url", "x")]);
+    await w.hook("pre-write.mjs", "ped_update_document", o, "r1");
+    w.pages["M.Q"] = w.pages["M.P"]; w.own["M.Q"] = { ...PED(), name: "Q", url: "x" }; delete w.pages["M.P"]; delete w.own["M.P"];
+    assert.match((await w.hook("after-page-write.mjs", "ped_update_document", o, "r1", "PostToolUse")).additionalContext, /renamed M\.P to M\.Q[\s\S]*name was "P", now "Q"/);
+    assert.deepEqual(jsons((await w.node([GUARD, "revert", w.records("M.P")[0]])).out).map((c) => [c.documentName, c.operations[0].path, c.operations[0].operation.value]), [["M.Q", "/name", "P"], ["M.P", "/url", "orders"]]);
+    // a whole-page replace takes the title's other languages and the page's settings along: said, and listed by the next run
+    delete w.pages["M.Q"]; delete w.own["M.Q"]; assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /title's other languages with it.*run this command again/);
+    w.pages["M.P"] = pedPage(); w.own["M.P"] = { ...PED(), allowedRoles: [], title: T(["en_US", "Orders"]) };
+    const rest = (await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out; assert.match(rest, /title in nl_NL \(was "Bestellingen"\)/); assert.deepEqual(jsons(rest).map((c) => c.operations[0].operation.value), ["M.User", "M.Boss"]);
+  } finally { w.done(); }
+});
+
+test("who sees what: a page changed with ped_update_document is in the check", async () => {
+  const w = await world({ ped: true });
+  try {
+    const at = (...p) => path.join(w.ws, "app", "deployment", ...p), build = (role) => { fs.mkdirSync(at("web", "pages"), { recursive: true }); fs.mkdirSync(at("model"), { recursive: true });
+      fs.writeFileSync(at("web", "pages", "M.P.js"), `$widgetId={"p.M.P.btnA$visibility"}, visible={ "name": "_hasSomeRole", "parameters": [{"value": "${role}"}] }`); fs.writeFileSync(at("model", "model.mdp"), "x"); };
+    build("HR"); w.pages["M.P"] = pedPage(); w.own["M.P"] = PED();
+    await w.hook("pre-write.mjs", "ped_update_document", upd([set("/appearance/class", "x")]), "v1"); build("Everyone");
+    const r = await w.node([path.join(ROOT, "skills", "studio-pro-authoring", "scripts", "role-visibility.mjs"), "check", "--since", "2000-01-01", "--allow-stale"]);
+    assert.equal(r.code, 1, r.out + r.err); assert.match(r.out, /pages written since[^\n]*M\.P/); assert.match(r.out, /ROLES\s+M\.P :: btnA/);
+  } finally { w.done(); }
+});
+
+test("ped_update_document on anything but a page reads no page and says nothing new", async () => {
+  const w = await world({ ped: true });
+  try {
+    for (const [name, type] of [["M.ACT", "Microflows$Microflow"], ["M", "DomainModels$DomainModel"], ["M.S", "Pages$Snippet"], ["M.L", "Pages$Layout"], [undefined, "Settings$ProjectSettings"], ["../x", "Pages$Page"]]) {
+      const o = upd([set("/title", "x")], name, type), pre = await w.hook("pre-write.mjs", "ped_update_document", o, `n-${type}`);
+      assert.notEqual(pre.permissionDecision, "deny", type); assert.doesNotMatch(pre.additionalContext ?? "", /before-record/);
+      assert.deepEqual(await w.hook("after-page-write.mjs", "ped_update_document", o, `n-${type}`, "PostToolUse"), {});
+    }
+    assert.deepEqual(w.calls, []); assert.ok(!fs.existsSync(path.join(w.ws, ".claude", "state", "pages")));
+  } finally { w.done(); }
+});
+
+test("ped_update_document keeps a data grid's styling: no warning before, and the put-back says how to keep it", async () => {
+  const w = await world({ ped: true });
+  try {
+    const grid = () => { const p = pedPage(); widgets(p).push({ $Type: "CustomWidgets$CustomWidget", name: "dg", widgetId: "com.mendix.widget.web.datagrid.Datagrid", object: { columns: [{ $Type: "CustomWidgets$WidgetObject", content: [{ $Type: "Pages$DynamicText", name: "txtBold", appearance: { class: "", designProperties: { Weight: "Bold" } } }] }] } }); return p; };
+    w.pages["M.P"] = grid(); w.own["M.P"] = PED(); const patch = { moduleName: "M", pageName: "P", patches: [] };
+    assert.match((await w.hook("pre-write.mjs", "pg_patch_page", patch, "g0")).additionalContext, /txtBold/);
+    const o = upd([set("/layoutCall/arguments/0/widgets/0/appearance/class", "x")]);
+    assert.doesNotMatch((await w.hook("pre-write.mjs", "ped_update_document", o, "g1")).additionalContext ?? "", /txtBold/);
+    widgets(w.pages["M.P"]).shift();
+    const file = w.records("M.P").find((f) => fs.readFileSync(f, "utf8").includes('"operations"')); assert.match((await w.node([GUARD, "revert", file])).out, /made with ped_update_document, which keeps that styling.*\/layoutCall\/arguments\/0\/widgets\/0\/appearance\/class/);
+  } finally { w.done(); }
 });

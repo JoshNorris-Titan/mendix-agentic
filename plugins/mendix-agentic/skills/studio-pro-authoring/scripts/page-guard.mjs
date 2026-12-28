@@ -1,5 +1,5 @@
 // Page writes: the before-value records and the checks the error check can't do.
-// Before every pg_patch_page, and every script that updates or deletes a page, the suite reads the page and keeps it in
+// Before every pg_patch_page, every ped_update_document on a page, and every script that updates or deletes a page, the suite reads the page and keeps it in
 // .claude/state/pages/<Module.Page>/ (hooks/model-preflight.mjs), and compares straight after
 // (hooks/after-page-write.mjs). This script is the manual side of the same records.
 //
@@ -11,8 +11,8 @@
 //   node page-guard.mjs revert <record> [--root] [--over-later-changes]
 //                                                   prints the pg_patch_page call that puts the
 //                                                   page back as the record has it (applies nothing), and
-//                                                   before it a script for the page's own settings when a
-//                                                   script changed those:
+//                                                   before it a script (or ped_update_document calls) for
+//                                                   the page's own settings when the write changed those:
 //                                                   only the parts that changed since, read from the
 //                                                   live page; --root (or no connection) gives the
 //                                                   whole-page replace. A page changed again after
@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { changeLines, emptyPage, noSuchPage, ownBack, pageFindings, readOwn } from "./lib/page-own.mjs";
+import { changeLines, emptyPage, noSuchPage, ownBack, ownBackPed, pageFindings, readOwnFor } from "./lib/page-own.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
 
@@ -65,7 +65,7 @@ async function readLive(page) {
 // The page's own settings now, for a record that has them; null (and a line said) when they can't be read
 async function ownLive(rec, page) {
   if (!rec.own) return null;
-  try { return await readOwn(await connect(project.mcpPort), page); }
+  try { return await readOwnFor(await connect(project.mcpPort), page, rec); }
   catch (e) { console.log(`# The page's own settings that pg_read_page leaves out (name, address, documentation) couldn't be read now (${e.message.split("\n")[0]}), so nothing here says whether they changed.`); return null; }
 }
 
@@ -187,9 +187,11 @@ try {
     // the page as it was right after that write (after-page-write.mjs); older ones hold the page alone
     let after = null;
     try { after = JSON.parse(fs.readFileSync(file.replace(/\.json$/, ".after.json"), "utf8")); if (!after.page && !after.deleted) after = { page: after }; } catch {}
-    const page = after?.renamed ?? rec.page;
+    let page = after?.renamed ?? rec.page;
     let now = null, why = "", gone = false;
     try { now = await readLive(page); } catch (e) { gone = noSuchPage(e.message); why = `the page could not be read now (${e.message.split("\n")[0]})`; }
+    // renamed by that write, and its old name given back since
+    if (gone && page !== rec.page) { try { now = await readLive(rec.page); page = rec.page; gone = false; why = ""; } catch {} }
     if (gone && rec.script) {
       console.log(`# ${page} isn't there. Make it again, empty, with this script (lisp_run_script), then run this command again for what it held:`);
       if (rec.folder === undefined) console.log("# Which folder it was in isn't known, so this makes it at the top of the module.");
@@ -198,8 +200,8 @@ try {
     }
     if (gone) console.log(`# ${page} isn't there: create an empty page of that name first, then send this.`);
     const ownNow = now ? await ownLive(rec, page) : null;
-    const back = rec.own && ownNow ? ownBack(page, rec.own, ownNow, now) : null;
-    const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.hand.length;
+    const back = rec.own && ownNow ? (rec.operations ? ownBackPed : ownBack)(page, rec.own, ownNow, now) : null;
+    const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.calls?.length && !back?.hand.length;
     // someone's change since that write would be undone with it: never without being told
     if (now && !done && !flags.includes("--over-later-changes")) {
       const later = after?.deleted

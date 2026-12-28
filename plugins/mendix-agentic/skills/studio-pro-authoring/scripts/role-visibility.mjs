@@ -8,8 +8,7 @@
 // (hooks/model-preflight.mjs). This compares those with the build now.
 //
 //   node role-visibility.mjs check [--since <ISO date>] [--allow-stale]
-//        every page written since the checkout's last commit (or --since), oldest record per page. Pages changed with
-//        ped_update_document have no record, so they aren't in it: take a snapshot before such a write and compare it
+//        every page written since the checkout's last commit (or --since), oldest record per page
 //   node role-visibility.mjs snapshot <file> [Module.Page ...]     the build's gates now
 //   node role-visibility.mjs compare <file> [--allow-stale]        a snapshot vs the build now
 //   node role-visibility.mjs self-test                             proves it can go red
@@ -105,7 +104,7 @@ if (cmd === "check") {
     }
   }
   const pages = Object.keys(before);
-  if (!pages.length) { console.log(`No page written since ${new Date(since).toISOString()}. A page changed with ped_update_document isn't seen here: compare a snapshot taken before it.`); process.exit(2); }
+  if (!pages.length) { console.log(`No page written since ${new Date(since).toISOString()}.`); process.exit(2); }
   for (const p of noBuild) console.log(`  --    ${p}: there was no build when it was first written, so who could see what before is unknown`);
   staleGuard(latest);
   if (lockOwner(checkoutDir, project.mpr) == null) console.log("  --    the app is not open in Studio Pro; reading the build on disk");

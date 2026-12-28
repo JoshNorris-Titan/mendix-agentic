@@ -10,7 +10,7 @@
 //      Server unreachable: refused until Josh types a yes (lib/portal-yes.mjs, SPB-282). It covers the
 //      rest of this session's writes, a builder's too, while this same Studio Pro is open. In a hands-off
 //      run and in a session a program started there is nobody to type it, so it stays refused.
-// 2. Before every page write (pg_patch_page, or a script that updates or deletes a page): read each page and keep it as
+// 2. Before every page write (pg_patch_page, ped_update_document on a page, or a script that updates or deletes a page): read each page and keep it as
 //    the before-value record in .claude/state/pages/, with who could see each widget in the last build. Undo in
 //    Studio Pro does not cover a connection write, so this record is the way back.
 //    after-page-write.mjs compares against it once the write is done. A script whose page can't be told from it is
@@ -28,7 +28,7 @@ import { proveApp, lockOwner, portOwnerRead, NETSH_SLOW_MS } from "../skills/stu
 import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-authoring/scripts/lib/checkout.mjs";
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
-import { noSuchPage, readOwn } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
+import { noSuchPage, readOwnFor } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
 import { documentsListed, results } from "../lib/lisp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
@@ -198,7 +198,7 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       const [moduleName, pageName] = name.split(".");
       const pagesDir = path.join(stateDir(dir), "pages", name);
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-      const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, ...(tool === "lisp_run_script" ? { script: input.script } : { patches: input.patches || [] }), before: null, beforeError: null };
+      const record = { page: name, at: new Date().toISOString(), toolUseId: event.tool_use_id || null, ...(tool === "lisp_run_script" ? { script: input.script } : tool === "ped_update_document" ? { operations: input.operations || [] } : { patches: input.patches || [] }), before: null, beforeError: null };
       let text = "", kept = true;
       try {
         const conn = await client();
@@ -207,9 +207,9 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       } catch (e) {
         record.beforeError = (text || e.message).slice(0, 300);
       }
-      // what pg_read_page leaves out of the page, a script can change too (page-own.mjs)
-      if (record.before && tool === "lisp_run_script") {
-        try { record.own = await readOwn(await client(), name); } catch (e) { record.ownError = e.message.split("\n")[0]; }
+      // what pg_read_page leaves out of the page, a script and ped_update_document can change too (page-own.mjs)
+      if (record.before && tool !== "pg_patch_page") {
+        try { record.own = await readOwnFor(await client(), name, record); } catch (e) { record.ownError = e.message.split("\n")[0]; }
         if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${moduleName})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
       }
       const built = buildTime(project.checkoutDir);
@@ -228,7 +228,8 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       }
       if (record.ownError) notes.push(`${name} is kept, but not its own settings that pg_read_page leaves out, such as its name, address (url) and documentation (${record.ownError}): the check after this write won't cover them.`);
       if (record.before) {
-        const grid = gridStyling(extractFacts(record.before));
+        // ped_update_document leaves these alone (tested-limits.md)
+        const grid = record.operations ? [] : gridStyling(extractFacts(record.before));
         if (grid.length) {
           notes.push(`${name} has a Data grid 2 with design properties inside it, which the connection can't write back and a write to this page can strip: ${grid.map((g) => `${g.widget} {${Object.entries(g.designProperties).map(([k, v]) => `${k}: ${typeof v === "string" ? v : JSON.stringify(v)}`).join(", ")}}`).join("; ")}. After the write, any of these that are gone go on Josh's list to set by hand.`);
         }

@@ -14,7 +14,7 @@
 // When the differences can't be narrowed below the page itself, or would take more than `max`
 // operations, `root` is true and the one operation is the whole-page replace.
 
-import { extractFacts, compareFacts } from "./page-facts.mjs";
+import { extractFacts, compareFacts, gridStyling } from "./page-facts.mjs";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const stable = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
@@ -110,7 +110,7 @@ export { stable };
 
 // What page-guard.mjs revert prints for a record and the page now (null: not read, so a root
 // replace): comment lines, then the pg_patch_page call as the last line. `own` (page-own.mjs, ownBack) is the script
-// for the settings that call can't write, printed before it: it may have to give the page its name back first. Grid styling that differs
+// (or ped_update_document calls, `own.calls`) for the settings that call can't write, printed before it: it may have to give the page its name back first. Grid styling that differs
 // is always listed for Josh, also when nothing else needs putting back.
 export function revertReport(rec, now, { why = "", file = "<record>", own = null } = {}) {
   const [moduleName, pageName] = rec.page.split(".");
@@ -123,8 +123,9 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
   const ownLines = () => {
     for (const h of own?.hand ?? []) lines.push(`# Not put back, set it in Studio Pro: the page's own ${h}.`);
     if (own?.script) lines.push("# The page's own settings that pg_patch_page can't write. Send this with lisp_run_script" + (r.ops.length ? ", before the call below:" : ":"), JSON.stringify({ script: own.script }));
+    if (own?.calls?.length) lines.push(`# The page's own settings that pg_patch_page can't write. Send each line with ped_update_document, one at a time and in this order${r.ops.length ? ", before the call below" : ""}:`, ...own.calls.map((c) => JSON.stringify(c)));
   };
-  if (!r.ops.length && (own?.script || own?.hand.length)) {
+  if (!r.ops.length && (own?.script || own?.calls?.length || own?.hand.length)) {
     lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
     for (const f of hand) lines.push(`# In a Data grid 2, to set by hand in Studio Pro: ${f.text}`);
     ownLines();
@@ -143,6 +144,10 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
     : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);
   lines.push("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
   for (const f of hand) lines.push(`#   ${f.text}`);
+  // seen on 11.12.6 and 11.15.0, where a title in the page's read is one bare text
+  if (r.root && rec.operations) lines.push("# That can take the page's own settings (roles, class) and its title's other languages with it. Once it is sent, run this command again with --over-later-changes: it prints what is still to put back.");
+  // the write that changed it left the grid's styling alone; this call wouldn't
+  if (rec.operations && gridStyling(extractFacts(rec.before)).length) lines.push(`# The write this undoes was made with ped_update_document, which keeps that styling. To keep it now, put a changed value back the same way, at the path it was written to (${[...new Set(rec.operations.map((o) => o?.path))].join(", ")}), instead of sending the call below.`);
   lines.push("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");
   lines.push("# then run: page-guard.mjs check " + rec.page + " " + JSON.stringify(file));
   lines.push(JSON.stringify({ moduleName, pageName, patches: r.ops }));
