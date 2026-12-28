@@ -10,6 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageWrites } from "../lib/lisp.mjs";
 import { unchecked } from "../hooks/model-preflight.mjs";
+import { asOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
 import { ownBack } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
 import { applyPatches, stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { compareFacts, extractFacts } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
@@ -341,5 +342,45 @@ test("ped_update_document keeps a data grid's styling: no warning before, and th
     assert.doesNotMatch((await w.hook("pre-write.mjs", "ped_update_document", o, "g1")).additionalContext ?? "", /txtBold/);
     widgets(w.pages["M.P"]).shift();
     const file = w.records("M.P").find((f) => fs.readFileSync(f, "utf8").includes('"operations"')); assert.match((await w.node([GUARD, "revert", file])).out, /made with ped_update_document, which keeps that styling.*\/layoutCall\/arguments\/0\/widgets\/0\/appearance\/class/);
+  } finally { w.done(); }
+});
+
+// SPB-318
+const two = () => T(["en_US", "Accounts"], ["nl_NL", "Gebruikers"]), whole = (v) => set("/title", v), en = { $Type: "Texts$Text", text: "People" };
+// a connection whose ped_read_document gives this title
+const giving = (title) => async () => ({ kind: async () => "documents", json: async () => ({ results: [{ path: "/title", result: title }] }) });
+
+test("which languages a title write drops: named, one translation's own change passes", async () => {
+  // as 11.16's pg_read_page gives a title, as 11.18's does, and a bare text, where only the title's own read names the languages
+  for (const read of [two(), { translations: [["en_US", "Accounts"], ["nl_NL", "Gebruikers"]] }, "Accounts"]) {
+    const say = (...ops) => titleRefusal("M.P", ops, read, giving(two()));
+    for (const ops of [[whole(en)], [whole("People")], [whole(T(["en_US", "People"]))], [set("/popupWidth", 3), whole(en)], [set("/title/translations/1", { languageCode: "de_DE", text: "x" })], [set("/title/translations/1/languageCode", "de_DE")]])
+      assert.match((await say(...ops)).refuse ?? "", /drop this language from the title of M\.P, with no error: [^:]*nl_NL \("Gebruikers"\)\. Nothing was sent.*0 is en_US, 1 is nl_NL/, JSON.stringify(ops));
+    assert.match((await say(whole({ ...en, languageCode: "nl_NL" }))).refuse, /: en_US \("Accounts"\)\. Nothing/); for (const op of [whole({ ...en, languageCode: "de_DE" }), set("/title/translations", [])]) assert.match((await say(op)).refuse, /these languages.*en_US.*nl_NL/);
+    // one language's text, one more language, all of them, or no title at all: without a word
+    for (const ops of [[set("/title/translations/0/text", "People")], [set("/title/translations/1/text", "Mensen")], [{ path: "/title/translations", operation: { type: "add", value: { languageCode: "de_DE", text: "Leute" } } }], [whole(T(["nl_NL", "a"], ["en_US", "b"]))], [set("/layoutCall/arguments/0/widgets/0/title", "x")], []])
+      assert.deepEqual(await say(...ops), {}, JSON.stringify(ops));
+    assert.deepEqual(await say({ path: "/title/translations", operation: { type: "remove", index: 1 } }), { note: "This write takes nl_NL out of the title of M.P." });
+  }
+  // pg_patch_page writes a title too: a bare text drops the rest (11.12.6, 11.15.0)
+  const patch = (title, ...patches) => titleRefusal("M.P", asOperations(patches), title, giving(two()));
+  assert.match((await patch("Accounts", { op: "replace", path: "/title", value: "People" })).refuse, /nl_NL.*with ped_update_document: \/title/); assert.match((await patch(two(), { op: "replace", path: "/title", value: T(["en_US", "x"]) })).refuse, /nl_NL/);
+  assert.deepEqual(await patch(two(), { op: "remove", path: "/title/translations/1" }), { note: "This write takes nl_NL out of the title of M.P." });
+  for (const p of [{ op: "replace", path: "/title/translations/0/text", value: "x" }, { op: "replace", path: "/title/translations/0/1", value: "x" }, { op: "add", path: "/title/translations/-", value: ["de_DE", "x"] }, { op: "replace", path: "/widgets/0", value: {} }]) assert.deepEqual(await patch(two(), p), {}, p.path);
+  // one language, or a second one that is empty: nothing to lose
+  for (const t of [T(["en_US", "Accounts"]), T(["en_US", "Accounts"], ["nl_NL", ""]), T()]) assert.deepEqual(await titleRefusal("M.P", [whole(en)], t), {});
+  // its languages can't be read: refused, since the other way always works
+  for (const c of [giving({ translations: [{ $stub: true }, { $stub: true }] }), async () => { throw new Error("no connection"); }]) assert.match((await titleRefusal("M.P", [whole(en)], "Accounts", c)).refuse, /couldn't be read.*\/title\/translations\/<n>\/text/);
+});
+
+test("a title write that drops a language is refused before it is sent, and no record says it was made", async () => {
+  const w = await world({ ped: true });
+  try {
+    const send = (op, id) => w.hook("pre-write.mjs", "ped_update_document", upd([op]), id);
+    w.pages["M.P"] = { ...pedPage(), title: "Accounts" }; w.own["M.P"] = { ...PED(), title: two() };
+    const no = await send(whole(en), "t1"); assert.equal(no.permissionDecision, "deny"); assert.match(no.permissionDecisionReason, /nl_NL \("Gebruikers"\)/); assert.deepEqual(w.records("M.P"), []);
+    assert.deepEqual(await send(set("/title/translations/0/text", "People"), "t2"), {}); assert.equal(w.records("M.P").length, 1);
+    assert.equal((await w.hook("pre-write.mjs", "pg_patch_page", { moduleName: "M", pageName: "P", patches: [{ op: "replace", path: "/title", value: "People" }] }, "t4")).permissionDecision, "deny");
+    delete w.pages["M.P"]; assert.notEqual((await send(whole(en), "t3")).permissionDecision, "deny");   // no such page: Studio Pro's to refuse
   } finally { w.done(); }
 });

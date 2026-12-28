@@ -709,8 +709,10 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 |---|---|---|---|
 | `/popupWidth`, `/popupResizable`, `/documentation`, `/url`, a role added to `/allowedRoles`, `/appearance/class` | yes | yes | yes |
 | A widget's class, inside a Data grid 2's column too | yes | yes | yes |
-| Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` (which language `0` is, `ped_read_document` doesn't show: `pages.md`) | yes, the other languages kept | the same | the same |
-| `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone** (`nl_NL` was). Use the path above. |
+| Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` (which language `0` is, `ped_read_document` answers at `/title/translations/0`: `pages.md`) | yes, the other languages kept | the same | the same |
+| `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone** (`nl_NL` was). Use the path above; the suite refuses the whole value first (SPB-318). |
+| `/title` replaced with a bare text by `pg_patch_page` (SPB-318) | not tried | accepted, **the other languages are gone** | 11.15.0 the same; 11.16.1 refuses a bare text |
+| `/name` | not tried | renames the page | the same |
 | Add a text to a content slot | yes, `content` a plain string | the same | yes, `content` a `Pages$ClientTemplate` with `text` |
 | Remove a widget | **refused** (`cannot be removed`, a text and a container) | yes | yes |
 | Two operations in one call, the second one wrong | not tried | not tried | neither is saved |
@@ -719,7 +721,10 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 - **It keeps the design properties inside a Data grid 2; `pg_patch_page` strips them.** On a copy of `Administration.Account_Overview`,
   `ped_update_document` changed the page's documentation and class, and on 11.12.6 to 11.16.1 removed a widget or changed the title, with every design property
   in the grid still there. One `pg_patch_page` of the title on the same page then took `Size` and `Spacing` off the buttons in the column (`actionButton3`, `actionButton4`), on all four.
-- **The page guard doesn't watch it:** no before-record is kept and nothing is compared afterwards for a page changed this way, and `role-visibility.mjs check` doesn't see it (`pages.md` says what to do). The restore point and the error check are the same as for any write.
+- **The page guard watches it (SPB-317).** The page is kept before such a write and compared after it, its own settings and its title's languages included, and `role-visibility.mjs check` covers it. Run on
+  11.12.6, 11.15.0 and 11.16.1; 11.12.2 not run. The put-back gave every value back but the grid's column styling, which its `pg_patch_page` call strips.
+- **What that costs:** on a page 0.7 to 1 s more before the write and 0.8 to 1.1 s after it (medians of 9 on each version, on the test app's page with a Data grid 2 and on a plain one). On any other document
+  nothing before it and about 0.1 s after it; no page is read. Evidence: `planning/reviews/spb-317-evidence/`.
 
 ### Convert in an imported (Marketplace) module on 11.18.0
 

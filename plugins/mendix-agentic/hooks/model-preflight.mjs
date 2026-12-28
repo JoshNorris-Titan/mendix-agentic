@@ -14,7 +14,7 @@
 //    the before-value record in .claude/state/pages/, with who could see each widget in the last build. Undo in
 //    Studio Pro does not cover a connection write, so this record is the way back.
 //    after-page-write.mjs compares against it once the write is done. A script whose page can't be told from it is
-//    refused, with how to write it.
+//    refused, with how to write it. So is a call that would drop a language of the page's title (page-title.mjs).
 //
 // The whole hook runs on a time budget below its 90 s limit; running out, or a check that fails, ends in a refusal
 // that says to try once more, never in a write that went ahead unchecked. Set "preflight": { "enabled": false } to
@@ -29,6 +29,7 @@ import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-a
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { noSuchPage, readOwnFor } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
+import { asOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
 import { documentsListed, results } from "../lib/lisp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
@@ -206,6 +207,11 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         record.before = JSON.parse(text);
       } catch (e) {
         record.beforeError = (text || e.message).slice(0, 300);
+      }
+      if (!record.script && !noSuchPage(record.beforeError)) {
+        const { refuse, note } = await titleRefusal(name, record.operations ?? asOperations(record.patches), record.before?.title, client);
+        if (refuse) { decide("deny", refuse); return; }
+        if (note) notes.push(note);
       }
       // what pg_read_page leaves out of the page, a script and ped_update_document can change too (page-own.mjs)
       if (record.before && tool !== "pg_patch_page") {

@@ -95,7 +95,7 @@ several adds land reversed (`tested-limits.md`). Replace operations at different
 array are fine together.
 
 **The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
-write, so before every `pg_patch_page`, and every script that updates or deletes a page (11.17 and later), the page is read and kept in
+write, so before every `pg_patch_page`, every `ped_update_document` on a page, and every script that updates or deletes a page (11.17 and later), the page is read and kept in
 `.claude/state/pages/<Module.Page>/`, with who could see each widget in the last build. After the
 write the page is compared with it, and you are told what was lost that `ped_check_errors` can't
 see:
@@ -136,14 +136,17 @@ needs styling the project owns, a class (`appearance/class`) does persist there.
 
 **`ped_update_document` keeps them (11.12.2, 11.12.6, 11.15.0, 11.16.1; SPB-308).** For a small change to such a page (pop-up size,
 address, roles, documentation, a class, words at `…/translations/0/text`), use it instead of `pg_patch_page`: it changes only the value named, and the
-grid's design properties stay. Never set `/title` whole: that drops the other languages. **Which language index `0` is isn't shown** by
-`ped_read_document`, and it isn't always the same: on the test apps it was `en_US` in a page title and `nl_NL` in a text of another page. Look first with
-`pg_read_page`, whose `translations` name each `languageCode` in order, and again after the write.
+grid's design properties stay. Never set `/title` whole, with this or with `pg_patch_page`: that drops the
+title's other languages, so the suite refuses it and names the ones that would go. **Which language index `0` is** isn't always the same (on the test apps `en_US` in a page
+title, `nl_NL` in a text of another page): `ped_read_document` with the path `…/translations/0` answers with its `languageCode`. `pg_read_page` names a widget text's languages too, but
+up to 11.15 gives a page title as one bare text.
+Watching these writes takes about 2 s for each on a page (`tested-limits.md`).
 
-**The page guard doesn't watch these writes**, so note the before-value yourself, and `role-visibility.mjs check` doesn't know the page was
-written: it says "No page written since", or reports the other pages and leaves this one out. So make a change to who sees something (roles, what a
-button runs, a visibility rule) with `pg_patch_page` where you can. On a page where that would strip a grid, run `role-visibility.mjs snapshot <file>` first,
-with no page named (a page's roles decide who sees the buttons that open it, on other pages), and `compare <file>` once the app has run on the change. What each version takes: `tested-limits.md`, *Changing a page with `ped_update_document`*.
+These writes are kept, compared and in `role-visibility.mjs check` like any other page write. `page-guard.mjs revert` prints the page's own settings (address, documentation,
+pop-up size, roles, class) as `ped_update_document` calls and the rest as one `pg_patch_page` call, which strips a grid's column styling: on such a page
+put a changed value back with `ped_update_document` at the path you wrote it to instead (the record holds the operations). **Before you change a page's roles**, run
+`role-visibility.mjs snapshot <file>` with no page named, and `compare <file>` once the app has run on the change: they decide who sees the buttons that open the page,
+which are on other pages, and `check` looks only at the pages written. What each version takes: `tested-limits.md`, *Changing a page with `ped_update_document`*.
 
 **Who can see a button** is checked once Josh has saved and run the app (QA):
 `scripts/role-visibility.mjs check` compares each written page's gates in the build before the
