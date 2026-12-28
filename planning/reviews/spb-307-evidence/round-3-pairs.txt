@@ -1,0 +1,29 @@
+in a run:
+C:/Users/Josh/Mendix/Ameristar Orion X/main { tot: 2, changed: 0, only: 2 }
+C:/Users/Josh/Mendix/Purchasing/main { tot: 6, changed: 0, only: 6 }
+C:/Users/Josh/Mendix/Talon Scheduler/main { tot: 138, changed: 0, only: 138 }
+C:/Users/Josh/Mendix/Titan Time/main { tot: 6, changed: 0, only: 5 }
+   @dc27a31b282662b35c755824182095d66e416193
+      javasource/main/actions/Create_Token.java
+      NOTONLY
+      182980c072c90d92bbbcef29ef078909036bd178
+      4dbc715456ea06658ec09efbe44338ec4f531b27
+C:/Users/Josh/Mendix/WebCoQuote/Sales-main { tot: 56, changed: 0, only: 56 }
+C:/Users/josh52/Mendix/throwaway-11.12.9 { tot: 0, changed: 0, only: 0 }
+in Josh's own session:
+C:/Users/Josh/Mendix/Ameristar Orion X/main { tot: 2, changed: 0, only: 2 }
+C:/Users/Josh/Mendix/Purchasing/main { tot: 6, changed: 0, only: 6 }
+C:/Users/Josh/Mendix/Talon Scheduler/main { tot: 138, changed: 0, only: 138 }
+C:/Users/Josh/Mendix/Titan Time/main { tot: 6, changed: 0, only: 4 }
+   @c8cb6095874a7a787d6223048662a948969205bb
+      javasource/main/actions/JA_Xlsx_FromText.java
+      NOTONLY
+      185fed0e8761408afbcfab191ee119c71503d000
+      5c783486f09d29647669eb1b5a689a1c402f2bf4
+   @dc27a31b282662b35c755824182095d66e416193
+      javasource/main/actions/Create_Token.java
+      NOTONLY
+      182980c072c90d92bbbcef29ef078909036bd178
+      4dbc715456ea06658ec09efbe44338ec4f531b27
+C:/Users/Josh/Mendix/WebCoQuote/Sales-main { tot: 56, changed: 0, only: 56 }
+C:/Users/josh52/Mendix/throwaway-11.12.9 { tot: 0, changed: 0, only: 0 }
