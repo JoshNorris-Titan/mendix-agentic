@@ -7,25 +7,26 @@ so for Java use `ped_get_schema` and this chapter.
 
 ## What the connection can and cannot do
 
-**On 11.17 and 11.18 the table below doesn't apply:** Claude creates and changes the definition itself, writes the `.java`
-with `write_file`, and compiles with `compile_java` (a failed compile answers `isError: false`; read the text).
+**On 11.17 and 11.18 the table below doesn't apply:** Claude creates and changes the definition itself, starts the app once and stops it
+(which makes the `.java`), writes the user code with `write_file`, and compiles with `compile_java` (a failed compile answers `isError: false`; read the text).
 See `studio-pro-11.17.md`, *Java actions*. The table is for a connection with the `ped_*` tools, up to 11.16.1.
-**11.16.0 and 11.16.1 are in between:** Claude makes a new definition itself and compiles; the table says where.
+**11.16 is in between:** Claude makes a new definition itself and compiles; the table says where.
+The whole run (definition, code, compile, call) was made on 11.16.1, 11.17.0 and 11.18.0; 11.16.0 and 11.17.1 weren't run (SPB-308).
 
 | Task | Over the connection? |
 |---|---|
 | Find a Java action | Yes: `ped_find_document` with `documentType: "JavaActions$JavaAction"` (11.15) |
 | Read its definition (parameters, return type) | Yes: `ped_read_document` |
-| Create the definition | **11.16.0 and 11.16.1: yes**, `ped_create_document` (its schema first); return type and type parameters go in the create, parameters in an update after it (SPB-308; `tested-limits.md`, *The starter's Java steps*). Read it back. **11.12.2 to 11.15.0: no** ("Document type 'JavaActions$JavaAction' cannot be created"): it is Josh's (below). |
+| Create the definition | **11.16.1: yes** (11.16.0 not run), `ped_create_document` (its schema first); return type and type parameters go in the create, parameters in an update after it (SPB-308; `tested-limits.md`, *The starter's Java steps*). Read it back. **11.12.2 to 11.15.0: no** ("Document type 'JavaActions$JavaAction' cannot be created"): it is Josh's (below). |
 | Change the definition | **No** up to 11.15.0 ("Document type JavaActions$JavaAction is read-only", seen on 11.15.0). **11.16.1: yes for adding a parameter**, `add` on `/actionParameters`; other changes weren't tried. |
 | Read or write the `.java` file | **No.** There is no Java file area (only `/jsactions` for JavaScript). Use Claude Code's own file tools on disk. |
 | Add a Maven/JAR dependency | Lives in the module's `Projects$ModuleSettings` singleton (read it with the module name). Whether it can be written over the connection is unproven; re-check, or ask Josh to add it in Studio Pro. |
 | Call it from a microflow | Yes: `Microflows$JavaActionCallAction` with `parameterMappings`; get its schema first. |
-| Compile it | **11.16.0 and 11.16.1: yes**, `compile_java` (read its text: a failed compile answers `isError: false`), once the app has been built and while it isn't running. **11.12.2 to 11.15.0: no.** Only a run compiles Java: Claude's own `mendix_app` run where the workspace allows it (`scripts/app-run.mjs`), or Josh's F5. |
+| Compile it | **11.16.1: yes** (11.16.0 not run), `compile_java` (read its text: a failed compile answers `isError: false`), once the app has been built and while it isn't running. **11.12.2 to 11.15.0: no.** Only a run compiles Java: Claude's own `mendix_app` run where the workspace allows it (`scripts/app-run.mjs`), or Josh's F5. |
 
 ## Who does what
 
-1. **Josh defines the action in Studio Pro** (on 11.16.0 and 11.16.1 Claude makes it, and steps 2 to 4 are the same, with
+1. **Josh defines the action in Studio Pro** (on 11.16 Claude makes it, and steps 2 to 4 are the same, with
    `compile_java` for the last compile). During setup that is Sitting A
    (the mendix-starter plugin's `new-mendix-project/reference/manual-steps.md`, for a new app); later, a `# Next Steps` item with the exact
    definition: module and folder, name, parameters (name and type, type parameters included),

@@ -689,7 +689,7 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 |---|---|---|---|
 | `/popupWidth`, `/popupResizable`, `/documentation`, `/url`, a role added to `/allowedRoles`, `/appearance/class` | yes | yes | yes |
 | A widget's class, inside a Data grid 2's column too | yes | yes | yes |
-| Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` | yes, the other languages kept | the same | the same |
+| Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` (which language `0` is, `ped_read_document` doesn't show: `pages.md`) | yes, the other languages kept | the same | the same |
 | `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone** (`nl_NL` was). Use the path above. |
 | Add a text to a content slot | yes, `content` a plain string | the same | yes, `content` a `Pages$ClientTemplate` with `text` |
 | Remove a widget | **refused** (`cannot be removed`, a text and a container) | yes | yes |
@@ -699,7 +699,7 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 - **It keeps the design properties inside a Data grid 2; `pg_patch_page` strips them.** On a copy of `Administration.Account_Overview`,
   `ped_update_document` changed the page's documentation and class, and on 11.12.6 to 11.16.1 removed a widget or changed the title, with every design property
   in the grid still there. One `pg_patch_page` of the title on the same page then took `Size` and `Spacing` off the buttons in the column (`actionButton3`, `actionButton4`), on all four.
-- **The page guard doesn't watch it:** no before-record is kept and nothing is compared afterwards for a page changed this way. The restore point and the error check are the same as for any write.
+- **The page guard doesn't watch it:** no before-record is kept and nothing is compared afterwards for a page changed this way, and `role-visibility.mjs check` doesn't see it (`pages.md` says what to do). The restore point and the error check are the same as for any write.
 
 ### Convert in an imported (Marketplace) module on 11.18.0
 
@@ -712,23 +712,23 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 | `importState` of the module's settings set to `Source` through the model service | Refused: `IMPORTED_MODULE_DOCUMENT_MODIFICATION_FORBIDDEN`. |
 | ***Imported module* turned off** in `FeedbackModule`'s settings window (its *Settings* row in the App Explorer), OK | `importState` goes from `Imported` to `Source` at once, no reopen. The new flow converted to a nanoflow and back with `convert-flow.mjs`, exit 0 both ways. For the module's own `SUB_Feedback_Sanitize` Convert was offered too; Studio Pro warned of one usage it can't re-point, and nothing was converted (exit 3), as anywhere. |
 
-The switch only makes the module editable: it stays a Marketplace module, and an update still replaces it.
+The switch only makes the module editable: it still counts as a Marketplace module (`fromAppStore` stays true). Updating the module after that wasn't run.
 
 ### The connection's extra jobs on 11.15.0 and 11.17.0
 
-Both can follow the rule of every other version, so their looser one is gone from the suite. `reset_translations` cleared 435 Dutch texts on each, 44 files changed on disk by
-itself: it is a change to the app. Through the suite's hooks, a job that only reads (`check_translation_status`) owed nothing; `reset_translations` got its restore point and held the session until a check
+Both can follow the rule of every other version, so their looser one is gone from the suite. `reset_translations` cleared 435 Dutch texts on each and saved by itself: it is a change to the app.
+(`git status` listed 44 files after it, the test's own changes among them: Dutch added to the languages and a Dutch title.) Through the suite's hooks, a job that only reads (`check_translation_status`) owed nothing; `reset_translations` got its restore point and held the session until a check
 of the whole app (`ped_check_errors` with `{}`; `(check-errors)`) came back clean, which it did the second time it was asked (`loose-11.15.0.txt`, `loose-11.17.0.txt`). `batch_translate` wasn't run, so that no text left the machine; the suite counts it the same way.
 
 ### A full layout on 11.16.0 and 11.16.1
 
-**Claude can make one, change it and build pages on it; the scaffold protocol isn't needed there.** (`layout-11.16.0.txt`, `layout-11.16.1.txt`, `layout-11.16.0.png`, `layout-11.16.1.png`; the script that did it, with every element written out: `layout.mjs`.)
+**Claude can make one, change it and build pages on it; the scaffold protocol isn't needed there.** (`layout-11.16.0.txt`, `layout-11.16.1.txt`, `layout-11.16.0.png`, `layout-11.16.1.png`; the calls, whole: `skills/mendix-layouts/reference/full-layout-11.16.md`.)
 
 | What | Result |
 |---|---|
 | Create, one `ped_create_document` with `folderPath` | A scroll container with a sidebar (232 px, `toggleMode: "ShrinkContentInitiallyOpen"`), a top bar and a middle; containers with classes, a text, three buttons that call `NAV_` microflows, a navigation tree of the Responsive profile, a sidebar toggle, and two placeholders (`TopbarEnd`, `Main`). Saved as sent, 0 errors from the connection and from `mx check`. |
 | Read it back | `ped_read_document` with `Pages$Layout` works (11.15.0 answers `No API registered`). |
-| Change it, `ped_update_document` | A region's class, a button added between two others, a caption, a button removed, a third placeholder, a `Spacing` design property: each done, still 0 errors, and the page on it unharmed. An option design property (`Size`) as a plain string is refused. |
+| Change it, `ped_update_document` | A region's class, a button added between two others, a caption, a button removed, a third placeholder: each done, still 0 errors, and the page on it unharmed. Design properties aren't settled: `Spacing` was accepted, but sent with no values in it, so it set nothing; an option one (`Size`) as a plain string is refused. |
 | A page on it | `ped_create_document` with `layoutCall`, an argument for each placeholder (`Module.Layout.TopbarEnd`, `Module.Layout.Main`): 0 errors; `pg_read_page` shows each placeholder as a slot, `pg_patch_page` writes the page. |
 | In the browser, both | The running app shows the sidebar, its buttons, the menu, the top bar and both placeholders' content, with the changed class and caption. |
 | Delete it | `ped_delete_document` answers `Error executing tool handler: Session 'mcp-server' not found` on both, with a page. Use `restructure.mjs`. |
@@ -737,10 +737,10 @@ Not tried: snippets inside a layout, a phone or tablet layout, and the starter's
 
 ### The starter's Java steps (Sitting A4 to A6) with 11.16's and later Java actions
 
-**Yes: from 11.16 Claude can do all three without Josh.** Run with the starter's own definitions and code (`JA_GetApplicationRootUrl`, `JA_GetObjectKey`, `JA_TestProof_Register` in `Core`),
+**Yes: Claude did all three without Josh on 11.16.1, 11.17.0 and 11.18.0** (11.16.0 and 11.17.1 weren't run). Run with the starter's own definitions and code (`JA_GetApplicationRootUrl`, `JA_GetObjectKey`, `JA_TestProof_Register` in `Core`),
 in this order (`java-11.16.1.txt`, `java-11.17.0.txt`, `java-11.18.0.txt`; the script: `java.mjs`):
 
-| Step | 11.16.1 | 11.17 and 11.18 |
+| Step | 11.16.1 | 11.17.0 and 11.18.0 |
 |---|---|---|
 | The definition: folder, return type, documentation | `ped_create_document` with `folderPath`; `returnType: {"type": "String"}`, `returnName` | `(create JavaActions$JavaAction Core "Folder" (JavaAction …))` |
 | Type parameter `RecordType` | `typeParameters: ["RecordType"]` in the create | `:typeParameters ("RecordType")` in the create |
@@ -750,7 +750,7 @@ in this order (`java-11.16.1.txt`, `java-11.17.0.txt`, `java-11.18.0.txt`; the s
 | Calls from a microflow | `Microflows$JavaActionCallAction`, set on the activity, then a mapping per parameter. **A type parameter takes no mapping of its own** (`Reference … not found`); it follows the object given | `(set (id …) :action (JavaActionCallAction …))` |
 | Run | A start-up flow calling all three: 0 errors, and the app started, which it does only if the root URL, the object's key and the registering all came back | the same on 11.17.0 and 11.18.0; the log also shows `Test-proof endpoint registered` |
 
-- **A `typeParameterId` left out isn't refused cleanly** (11.16.1): the call answers a 500 (`contains invalid by-id reference`, in Studio Pro's log), yet the parameter is there, pointing at no type parameter. So after a 500, read the action back before trying again.
+- **A `typeParameterId` left out isn't refused cleanly** (11.16.1): the call answers a 500 (`contains invalid by-id reference`, in Studio Pro's log: `java-500-log-line.txt`), yet the parameter is there, pointing at no type parameter. So after a 500, read the action back before trying again.
 - **`/app-logs/app.log` couldn't be read on 11.16.1** (`Cannot read properties of undefined (reading 'trim')`), so what the flow logged wasn't seen; its end returned true only if all three gave their value (Mendix stops a start whose start-up flow returns false).
 - The starter still asks Josh for A4 to A6 on every version; nothing in it was changed.
 

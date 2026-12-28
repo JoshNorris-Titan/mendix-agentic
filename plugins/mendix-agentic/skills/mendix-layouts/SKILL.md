@@ -6,8 +6,8 @@ description: Create or change a Mendix layout when authoring goes through the St
 # Building Mendix layouts through the MCP server
 
 **Studio Pro 11.16, 11.17 and 11.18: don't use this protocol.** There Claude creates and changes layouts itself over the
-connection: on 11.16 with `ped_create_document` and `ped_update_document` (`studio-pro-authoring/reference/tested-limits.md`,
-*A full layout on 11.16.0 and 11.16.1*), from 11.17 with a script (`studio-pro-authoring/reference/studio-pro-11.17.md`,
+connection: on 11.16 with `ped_create_document` and `ped_update_document` (the calls that worked, whole: `reference/full-layout-11.16.md`; what was
+seen: `studio-pro-authoring/reference/tested-limits.md`, *A full layout on 11.16.0 and 11.16.1*), from 11.17 with a script (`studio-pro-authoring/reference/studio-pro-11.17.md`,
 *Layouts and snippets*). Everything below is for 11.12 to 11.15; steps 1 and 2 (the spec first, buttons that call `NAV_` flows)
 are good practice on every version.
 
@@ -39,8 +39,8 @@ other generic word before it reaches Josh. If the plan uses a name Studio Pro wi
 rename it in the plan (and for every page that fills it) first.
 
 ### 2. Navigation buttons call NAV_ microflows, never pages
-A layout can't be edited over the connection afterwards, so anything in it that points at a
-document must point at something Claude CAN edit later. For every button in the layout (sidebar
+Up to 11.15 a layout can't be edited over the connection afterwards, so anything in it that points at a
+document must point at something Claude CAN edit later (from 11.16 the reason is the per-role visibility below). For every button in the layout (sidebar
 items, top-bar links):
 - create `Main.NAV_<Layout area>_<Item>` (e.g. `Main.NAV_Sidebar_Processing`): for now just
   start → end, Documentation naming the page it will open;

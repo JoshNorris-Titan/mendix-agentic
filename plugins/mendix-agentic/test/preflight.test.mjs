@@ -885,6 +885,18 @@ test("pre-write: an event that can't be read, and settings that can't be, refuse
   } finally { w.done(); }
 });
 
+test("the connection's extra jobs: one that changes the app gets the pre-write checks on 11.15.0 and 11.17.0 too, one that only reads doesn't (SPB-308)", async () => {
+  const { preflight } = await import("../hooks/model-preflight.mjs"), w = unreachable(), settings = path.join(w.ws, ".claude", "mendix-project.json"), was = Object.fromEntries(Object.keys(w.env).map((k) => [k, process.env[k]])); Object.assign(process.env, w.env);
+  try {
+    for (const v of ["11.15.0", "11.17.0", "11.18.0"]) {
+      fs.writeFileSync(settings, JSON.stringify({ ...JSON.parse(fs.readFileSync(settings, "utf8")), studioProVersion: v }));
+      const job = (name) => preflight({ ...writeEv("session-1", name), cwd: w.ws, tool_name: "mcp__mendix__execute_handler", tool_input: { name } });
+      for (const name of ["reset_translations", "a_job_nobody_sorted"]) assert.equal((await job(name))?.decision, "deny", `${v} ${name}: the server can't be asked`);
+      for (const name of ["check_translation_status", "find_text_usages"]) assert.equal(await job(name), null, `${v} ${name}`);
+    }
+  } finally { for (const k of Object.keys(w.env)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k]; w.done(); }
+});
+
 test("nobody to type it: a hands-off run, a session a program started and one without an id are refused with no words", () => {
   const w = unreachable();
   try {
