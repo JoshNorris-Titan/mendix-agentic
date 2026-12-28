@@ -70,15 +70,15 @@ Where the connection has `compile_java`, steps 1 and 2 and the code in step 4 we
 1. Write `TestProofHandler.java` to `javasource\core\impl\` with Claude Code's file tools.
    This needs nothing from Josh.
 2. The Java action definition: Core → `995. Unit Tests`, name
-   `JA_TestProof_Register`, no parameters, returns Boolean. Without `compile_java` it is Josh's **Sitting A6**, since that
-   connection refuses to create or change a Java action. Claude detects it with `ped_read_document`; until then steps 3
-   and 4 are "parked: Sitting A6".
+   `JA_TestProof_Register`, no parameters, returns Boolean. Where the page above leaves it to Josh (no `compile_java`, or that create
+   was refused), it is his **Sitting A6**; until it is detected, steps 3 and 4 are "parked: Sitting A6".
 3. Add the call to `Core.ASU_Core_OnStartup`, after the Unit Testing start-up (decision on the
    switch, Custom handler, Critical, continue).
-4. Build the app (the suite's `studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`) so Studio
+4. Build the app (the suite's `studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`; `run-app.ps1` where the
+   connection has no `execute_handler`, as that page's step 2 gives it) so Studio
    Pro generates the action's file; paste the user code between its `BEGIN USER CODE` /
    `END USER CODE` markers; build again with `--wait unittests`.
-5. Check: `run-unit-tests.mjs` prints a `TESTS` line, not `PROOF NOT AVAILABLE`, and the
+5. Check: `run-unit-tests.mjs` prints a `TESTS` line, not `NOT AVAILABLE` after `PROOF`, and the
    endpoint answers 404 without the password header. (`/app-logs/app.log` was empty over the
    connection on 11.15.0, so the `Test-proof endpoint registered` line may not be readable.)
 

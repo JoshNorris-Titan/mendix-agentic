@@ -57,7 +57,7 @@ subagents, so the main session launches every helper.
 | 3 | main | Modules, folders, constants switch | `scaffold-model-structure` |
 | 3b | main | The three Java actions, where the connection has `compile_java`: made, the app started once, coded and compiled, so A4 to A6 stay out of Sitting A. Before security, while the app has no errors and can start. Elsewhere: nothing yet | `scaffold-core-module/reference/java-helpers.md` |
 | 4 | main | Security: project settings, module and user roles, Core.Account and its access rules | `scaffold-security` (model part) |
-| → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md` (without A4 to A6 when Claude made them), open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
+| → | main | **Hand out Sitting A**: write `work/studio-pro-checklist.md` (without A4 to A6 where the connection has `compile_java`, but for one whose create was refused), open it in VS Code, one message to Josh. Do not wait | `reference/manual-steps.md` |
 | 5 | main | Core module: settings, change log, migrations, start-up, test-data guard and seed, error handling | `scaffold-core-module` |
 | 5 | helpers | Theme helper: theme files, compile and theme checks, `docs/theme.md`. Docs helper: the `docs/` registers | `scaffold-theme` (files part) |
 | 6 | main | Unit Testing module, its settings, the first tests (model only) | `scaffold-verification` steps 1–5 |

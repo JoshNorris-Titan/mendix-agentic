@@ -43,13 +43,14 @@ Detail: `reference/unit-testing-module.md` → *The password*.
 `Core.JA_TestProof_Register`, registered at start-up only when
 `CONST_IsTestEnv` is on; answers only this machine, only with the password.
 Where the connection has `compile_java`, Claude has made both already (`../scaffold-core-module/reference/java-helpers.md`; if not, now):
-add the start-up call. Otherwise the action is Josh's (Sitting A6): write the handler now, and the start-up call and
-the user code wait until A6 is detected; until then they are "parked: Sitting A6".
+add the start-up call. Where that page leaves the action to Josh (no `compile_java`, or that create was refused), it is "parked: Sitting A6":
+write the handler now, and once the action is detected do that page's steps 2 to 4 and add the start-up call.
 Detail: `reference/test-proof-endpoint.md`.
 
 ## 5. The first tests
 
-The harness rollback pair, the migration pair, the change log, and the test-data guard, in
+The harness rollback pair, the migration pair, the change log, the test-data guard, and the two Java actions of step 3 of
+`scaffold-core-module`, in
 `995. Unit Tests/<Subject>`. Detail: `reference/first-tests.md`.
 
 ## 6. Run them
@@ -80,7 +81,7 @@ contain a literal). Leads only: read each hit before judging it. Used by `pre-co
 ## Josh's Studio Pro steps
 
 From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself. A6 is on it only where Claude couldn't make the action
-(step 4):
+(step 4); how it is detected without `ped_read_document` is in `../scaffold-core-module/reference/java-helpers.md`:
 
 | Item | What | Checked by |
 |---|---|---|

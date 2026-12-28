@@ -43,17 +43,14 @@ start-up and then Main's migrations. Core never calls Main. Then set App Setting
 `afterStartupMicroflow` to `Main.ASU_App_OnStartup`. Detail: `reference/migrations.md` →
 *Start-up*.
 
-The two Java actions, `Core.JA_GetApplicationRootUrl` and `Core.JA_GetObjectKey`: who makes them goes by the connection's
-tools (`reference/java-helpers.md`).
+The two Java actions, `Core.JA_GetApplicationRootUrl` and `Core.JA_GetObjectKey`: `reference/java-helpers.md` says who makes
+each, and has the definitions, the code and the compile. Where the connection has `compile_java`, Claude made them in phase 3b of
+`new-mendix-project`; if they aren't there (this skill run by itself), make them now, by that page.
 
-- **It has `compile_java`:** Claude made and compiled them in phase 3b of `new-mendix-project`; if they aren't there (this skill
-  run by itself), make them now, by that page. Wire the calls now (the test-data guard, `SUB_<Entity>_SetStatus` flows).
-- **It doesn't, or a create was refused:** they are Josh's (Sitting A4 and A5). Build everything that does not call them now. Once both are detected
-  (`ped_read_document`) and the app has been built once (the suite's `studio-pro-authoring/scripts/app-run.mjs`),
-  paste the user code from `templates/java/` between `BEGIN USER CODE` / `END USER CODE` in the
-  generated files, then wire the calls.
-  Until then the calling flows are "parked: Sitting A4/A5" in `work/setup.md`
-  (`studio-pro-authoring/reference/java-actions.md`).
+Wire the calls to each one that exists now (the test-data guard, `SUB_<Entity>_SetStatus` flows). One that page leaves to Josh
+(no `compile_java`, or that create was refused) is "parked: Sitting A4" or "parked: Sitting A5" in `work/setup.md`. Build
+everything that does not call it now. Once it is detected, do that page's steps 2 to 4 for it, then wire its calls
+(`studio-pro-authoring/reference/java-actions.md`).
 
 ## 4. Self-running migrations (Core → 994 Migrations)
 
@@ -102,7 +99,7 @@ with no environment columns, and that step adds them. The logging rules themselv
 ## Josh's Studio Pro steps
 
 From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself. A4 and A5 are on it only where Claude couldn't make
-them (step 3):
+them; how each is detected without `ped_read_document` is in `reference/java-helpers.md`:
 
 | Item | What | Checked by |
 |---|---|---|

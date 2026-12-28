@@ -873,7 +873,7 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | `/app-logs/app.log` | Empty over the connection for the whole of that run. Readable in a later run (SPB-030, 2026-11-16): `read_file /app-logs/app.log` returned the whole runtime log, the after-startup flow's lines included. On 11.12.2 there is no `/app-logs` route at all ("No virtual file system plugin matches"). |
 | Create a layout, snippet or scheduled event | Refused (layouts and snippets above; scheduled events the same). Scheduled events: `jobs.mjs` through the model service (`scripts.md`, *Scheduled events*; SPB-052). |
 | Read a scheduled event | Not reachable over the connection. `jobs.mjs show event`, or the unit from disk with `scripts/read-unit.mjs`. |
-| Java action create and update | Both refused (above). Reading works. Definitions are Josh's (`java-actions.md`). |
+| Java action create and update | Both refused (above). Reading works. Definitions are Josh's on this version; from 11.16.0 Claude makes them (`java-actions.md`). |
 | Move, rename or delete a document, folder or module | No tool on the connection. Done through the model service with `restructure.mjs` (`scripts.md`, *Delete, rename and move*); module rename is refused there too (`MODULE_RENAME_FORBIDDEN`): Josh's Studio Pro step. |
 
 Clean-up: the connection has no delete tool (`restructure.mjs` deletes through the model service now). Josh deleted `ZZ_ConnTest` in Studio Pro; on
