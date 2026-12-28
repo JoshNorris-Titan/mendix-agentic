@@ -92,8 +92,8 @@ test("the documentation above an action's function: committed as the model has i
 test("line ends alone aren't a change; an app in a folder of its checkout is refused; a git hook's additions are named; a refused commit can be done again", () => {
   const a = app(); a.start(["One"]); a.g("commit", "-qam", "up to date"); a.g("config", "core.autocrlf", "true"); a.g("rm", "-rq", "--cached", "."); a.g("reset", "-q", "--hard"); a.run("look");
   assert.match(fs.readFileSync(path.join(a.dir, JS("One")), "utf8"), /\r\n/); a.start(["One"]);
-  let c = a.run("commit"); assert.equal(c.code, 0, c.out); assert.match(c.out, /^NOTHING/); assert.equal(a.commits(), 2);
-  a.g("reset", "-q", "--hard"); a.run("look"); a.start(["One", "Two"]); c = a.run("commit"); assert.match(c.out, /COMMITTED 1 generated/); assert.deepEqual(a.last().slice(1), [JS("Two")]);
+  let c = a.run("commit"); assert.equal(c.code, 0, c.out); assert.match(c.out, /^NOTHING/); assert.equal(a.commits(), 2); assert.deepEqual(a.changed(), []);
+  c = a.run("look"); assert.equal(c.code, 0, c.out); a.start(["One", "Two"]); c = a.run("commit"); assert.match(c.out, /COMMITTED 1 generated/); assert.deepEqual(a.last().slice(1), [JS("Two")]);
 
   const s = app(); s.put("app/App.mpr", "m"); fs.writeFileSync(path.join(s.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "main", mpr: "app/App.mpr", studioProVersion: "11.17.0", mcpPort: 7999 }));
   c = s.run("look"); assert.equal(c.code, 2); assert.match(c.out, /the app is in a folder inside its checkout \(app\), and this only handles an app at the top/);

@@ -82,13 +82,13 @@ function commit(ws) {
   const blobs = committed(ws.dir), files = [], left = [], names = [...new Set([...changedFiles(ws.dir), ...all.filter((x) => ACTION.test(x))])];
   const staged = new Set(git(ws.dir, ["diff", "--cached", "--no-renames", "--name-only", "-z"]).split("\0")), was = blobTexts(ws.dir, names.filter((f) => blobs.has(f)).map((f) => blobs.get(f)));
   const there = names.filter((f) => blobs.has(f) && fs.existsSync(path.join(ws.dir, f)) && !/\n/.test(f));
-  const ids = there.length ? git(ws.dir, ["hash-object", "--stdin-paths"], { input: `${there.join("\n")}\n` }).trim().split("\n") : [], id = new Map(there.map((f, i) => [f, ids[i]])), docs = [];
+  const ids = there.length ? git(ws.dir, ["hash-object", "--stdin-paths"], { input: `${there.join("\n")}\n` }).trim().split("\n") : [], id = new Map(there.map((f, i) => [f, ids[i]])), docs = [], same = [];
   for (const f of names) {
     const r = rec.files[f], now = hash(ws.dir, f);
     if (!blobs.has(f)) left.push([f, "the last commit doesn't have it"]);
     else if (now === "gone") left.push([f, "it is gone"]);
     else if (staged.has(f)) left.push([f, "something in it is staged (git add), and this commit would lose that: commit it or take it out of the staging first"]);
-    else if (id.get(f) === blobs.get(f)) continue;   // as git stores it, it is the committed one
+    else if (id.get(f) === blobs.get(f)) same.push(f);   // as git stores it, it is the committed one
     else if (!r) continue;   // git called it different before the start already (line ends), and the start left it alone
     else if (!r.from || r.from !== blobs.get(f) || r.left !== now) left.push([f, "its hand-written code was changed since look, or git called it different before the start already"]);
     else {
@@ -98,6 +98,8 @@ function commit(ws) {
       else left.push([f, `more changed in it than a start is known to change, so it can be somebody's edit${lost.length ? `; it no longer has: ${lost.slice(0, 3).join(" | ")}${lost.length > 3 ? " | ..." : ""}` : ""}. Look at it with git diff`]);
     }
   }
+  // git status goes on calling those changed until it has looked at them again; an add of the same content does only that
+  if (same.length) git(ws.dir, ["add", "--pathspec-from-file=-", "--pathspec-file-nul"], { input: same.join("\0") });
   const others = all.filter((f) => !ACTION.test(f)); let more = [];
   if (files.length) {
     git(ws.dir, ["commit", "-q", "--only", "-m", `Generated action files, as Studio Pro ${ws.version ?? ""} writes them`.replace("  ", " "), "--pathspec-from-file=-", "--pathspec-file-nul"], { input: files.join("\0") });
