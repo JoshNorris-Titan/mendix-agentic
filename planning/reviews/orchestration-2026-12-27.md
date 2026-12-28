@@ -42,3 +42,5 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
   Tickets to file: 11.13.0 and 11.17.0 don't move to another port when theirs is taken (SPB-260's notes and busy-port.test.mjs say they do); two Studio Pros sharing one port through localhost and 127.0.0.1, untried;
   prove-version's putBackLeft closes an app another run left open without asking whose it is.
 - **314/307 review, round 2:** 3 medium, 1 low, no loss without a copy. Back with the same agent for the last round; then I rerun `review-314/` and `review-314b/` myself and merge.
+- **312/315/306 review, round 1:** 2 high (a branch switch or changed file during the Pull retry isn't noticed; the "could not be sent" box can be left open), 4 medium, 3 low. Back with the same agent; probes in `review-312/`.
+  312 criterion 1 isn't met yet (cause inferred): the orchestrator runs `clash/combine` ten times in a row on 11.18.0 once the builders are done and the box is quiet.
