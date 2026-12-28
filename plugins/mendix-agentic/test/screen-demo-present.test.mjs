@@ -356,17 +356,18 @@ test("waitForOtherRuns ends by its limit, retries a failed listing, and the last
 // SPB-236 review: the listing is asynchronous, so a timer (the screen-demo-live lock's heartbeat) keeps running while
 // the machine answers. A real listing, with a 100 ms interval counting beside it.
 test("nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236)", async () => {
-  let ticks = 0;
-  const iv = setInterval(() => ticks++, 100);
+  let ticks = 0, last = Date.now(), longest = 0;
+  const seen = () => { const now = Date.now(); longest = Math.max(longest, now - last); last = now; };
+  const iv = setInterval(() => { ticks++; seen(); }, 100);
   const t = Date.now();
   const procs = await nodeProcesses(60000);
   const took = Date.now() - t;
-  clearInterval(iv);
+  clearInterval(iv); seen();
   assert.ok(Array.isArray(procs) && procs.some((p) => p.pid === process.pid), "this process is in the listing");
-  process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile\n`);
-  // a listing that held the loop leaves no tick at all, since the interval is stopped before a timer gets its turn; how many
-  // there are otherwise is the machine's doing (SPB-245, SPB-311)
-  if (took >= 300) assert.ok(ticks >= 1, `${ticks} ticks in ${took} ms`);
+  process.stderr.write(`nodeProcesses: ${procs.length} node processes in ${took} ms; the 100 ms timer fired ${ticks} times meanwhile, at most ${longest} ms apart\n`);
+  // How many ticks there are is the machine's doing (SPB-245, SPB-311). A listing that holds the loop, from its start or after a
+  // while, shows as one gap about as long as itself; a busy machine's gaps are short and many
+  assert.ok(longest < Math.max(1000, took / 2), `nothing else ran for ${longest} of the listing's ${took} ms (${ticks} ticks)`);
 });
 
 test("Playwright's recorder: a recording that drifted between the title card and the end card is said to, a clean one isn't (SPB-240)", () => {

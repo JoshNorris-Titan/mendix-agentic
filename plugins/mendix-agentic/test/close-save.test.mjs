@@ -59,11 +59,22 @@ const cases = [
   ["a look that never comes back holds nothing up: silent, it is force-stopped in time", "reads", 170, { waitSeconds: 10, maxSeconds: 60 }, true, [`doesn't answer and didn't close when asked; ${LOST}`], ["read"], 60],
   ["a look that never comes back holds nothing up: answering, it is left open in time", "pane", 170, { waitSeconds: 5, maxSeconds: 20 }, false, [`it answers, and no window holds it (it may still be saving); also open: Pane; ${LEFT}`], ["read"], 60],
 ];
-// A case that ends by a short limit gets a second go with every time in it 2.5 times as long: on a busy machine the limit came before
-// the question was answered (SPB-311). What is said and done is what is tested, so a fault in that fails both.
-const SHORT = 25;
+// On a busy machine a short limit came before the question was answered (SPB-311). So how slow the machine is gets measured while such
+// a case runs, by something that has nothing to do with the script: how long a PowerShell takes to start and load what the script
+// loads. Only where that took over twice its usual time does a failed case get a second go, its times longer by as much, up to
+// 2.5 times. On a machine that isn't slow, a script that takes too long fails at once.
+const SHORT = 25, USUAL_MS = 500, YARDSTICK = `const { spawnSync } = require("child_process"); for (;;) { const t = Date.now(); spawnSync("powershell", ["-NoProfile", "-Command", "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; [void][Windows.Automation.AutomationElement]::RootElement"], { windowsHide: true }); console.log(Date.now() - t); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }`;
+function yardstick() {
+  const c = spawn(process.execPath, ["-e", YARDSTICK], { stdio: ["ignore", "pipe", "ignore"], windowsHide: true }), took = []; c.stdout.on("data", (d) => took.push(...String(d).trim().split(/\s+/).map(Number)));
+  // the middle one: a single slow start says little
+  return async () => { await wait(100); c.kill(); return (took.sort((a, b) => a - b)[Math.floor(took.length / 2)] ?? 0) / USUAL_MS; };
+}
 for (const [way, close] of Object.entries(ways)) for (const [what, mode, secs, o, closed, want, log, within] of cases) test(`${way}: ${what}`, { skip, timeout: 300000 }, async (t) => {
-  try { await go(1); } catch (e) { if (!(e instanceof assert.AssertionError) || !(o.maxSeconds <= SHORT)) throw e; t.diagnostic(`too little time, so once more with longer times: ${e.message}`); await go(2.5); }
+  const slow = o.maxSeconds <= SHORT ? yardstick() : async () => 0;
+  try { await go(1); } catch (e) {
+    const by = await slow(); if (!(e instanceof assert.AssertionError) || by < 2) throw e;
+    t.diagnostic(`the machine is ${by.toFixed(1)} times as slow as usual, so once more with longer times: ${e.message}`); await go(Math.min(2.5, by));
+  } finally { await slow(); }
   async function go(times) {
   const s = await standIn(t, mode, Math.round(secs * times)), [ok, said, took] = await close(s, { waitSeconds: 3, maxSeconds: 60, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * times)])) });
   assert.equal(ok, closed, said); assert.equal(alive(s.pid), !closed, said);

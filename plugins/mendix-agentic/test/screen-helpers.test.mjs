@@ -17,7 +17,10 @@ test("every test file that shows a window is named, and every fixture that has o
   const fixtures = fs.readdirSync(path.join(HERE, "fixtures")).filter((f) => f.endsWith(".ps1") && WINDOW.test(read(path.join("fixtures", f))));
   assert.deepEqual(fixtures.sort(), [...SHOWN, ...OFF_SCREEN].sort(), "a new one goes into SHOWN or OFF_SCREEN (screen-helpers.mjs)");
   for (const f of OFF_SCREEN) assert.match(read(path.join("fixtures", f)), /-9000|-\d{4,}/, `${f} keeps its windows far off the screen`);
-  const shows = (t) => SHOWN.some((f) => t.includes(`"${f}"`)) || /Windows\.Forms\.Form[\s\S]*\.Show\(/.test(t);
+  // a window a test makes itself, in PowerShell inside it: a Windows Forms or a WPF one, unless each is placed far off the screen
+  const inline = (t) => { const made = t.match(/New-Object (?:System\.)?Windows\.(?:Forms\.Form|Window)\b/g)?.length ?? 0; return made > (t.match(/\.Left = -\d{4,}/g)?.length ?? 0) && WINDOW.test(t); };
+  const shows = (t) => SHOWN.some((f) => t.includes(`"${f}"`)) || inline(t);
+  const wpf = "$w = New-Object Windows.Window; $w.Show()"; assert.ok(shows(wpf)); assert.ok(!shows(wpf.replace("; ", "; $w.Left = -9000; "))); assert.ok(shows("$f = New-Object System.Windows.Forms.Form; $null = $f.ShowDialog()"));
   const files = fs.readdirSync(HERE).filter((f) => f.endsWith(".test.mjs") && f !== path.basename(import.meta.filename) && shows(read(f)));
   assert.deepEqual(files.sort(), Object.keys(SCREEN_TESTS).sort());
   // whatever starts one asks for the screen first, so a test that isn't defined with onScreen fails at once

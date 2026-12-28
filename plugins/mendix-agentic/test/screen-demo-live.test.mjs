@@ -131,7 +131,8 @@ afterEach(() => {
 const time = async (fn) => { const t = Date.now(); let err = null; try { await fn(); } catch (e) { err = e; } return { ms: Date.now() - t, err }; };
 // Up to three goes at something timed; the first within its limit is the answer, else the quickest. The limits tell a wait that
 // shouldn't be there (a whole time limit, every time) from none. A busy machine is slow now and then, so a wait of the code's
-// own is still over the limit all three times (SPB-311).
+// own is still over the limit all three times (SPB-311). Only for what can be done again the same: never where the first go
+// changes what the next one meets.
 async function quickest(fn, limit) {
   let best = null;
   for (let i = 0; i < 3 && !(best?.ms < limit); i++) { const r = await time(fn); if (!best || r.ms < best.ms) best = r; }
@@ -300,18 +301,22 @@ async function tooLongRun() {
 }
 
 test("TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168)", opts, async () => {
-  const before = logouts("consultant.1@example.invalid");
   const acted = () => app.calls("executeaction").filter((c) => c.name === "Fixture.ACT_LookAgain").length;
   const was = acted();
-  let late = null;
-  const d = await startDemo({ kind: "demo", folder: "fx", name: "too-long", maxSeconds: 5, mp4: false, end: { title: "The end", seconds: 6 } });
-  await assert.rejects(() => d.run(async () => {
-    const started = Date.now();
-    await d.signIn("Consultant");
-    // past the limit, while finish() shows the end card: a script that doesn't know it was stopped carries on
-    await sleep(Math.max(0, 7000 - (Date.now() - started)));
-    try { await d.click("btnAfter"); } catch (e) { late = e; }
-  }), /STEP FAILED: TOO LONG/);
+  let late = null, signedIn = false, before;
+  // the sign-in has to fit in the limit, or the click is never tried: on a busy machine 5 s went in the sign-in alone (SPB-311)
+  for (let limit = 5; !signedIn && limit <= 40; limit *= 2) {
+    before = logouts("consultant.1@example.invalid");
+    const d = await startDemo({ kind: "demo", folder: "fx", name: "too-long", maxSeconds: limit, mp4: false, end: { title: "The end", seconds: 6 } });
+    await assert.rejects(() => d.run(async () => {
+      const started = Date.now();
+      await d.signIn("Consultant"); signedIn = true;
+      // past the limit, while finish() shows the end card: a script that doesn't know it was stopped carries on
+      await sleep(Math.max(0, limit * 1000 + 2000 - (Date.now() - started)));
+      try { await d.click("btnAfter"); } catch (e) { late = e; }
+    }), /STEP FAILED: TOO LONG/);
+  }
+  assert.ok(signedIn, "the sign-in never finished inside 40 s");
   assert.match(String(late?.message), /^STOPPED \(TOO LONG/, "the late click was refused");
   assert.equal(acted(), was, "no click landed after the time-out");
   assert.equal(logouts("consultant.1@example.invalid") - before, 1, "the sign-out request reached the app");
@@ -621,7 +626,8 @@ test("a stuck server call doesn't make every later wait run its limit (SPB-172)"
   await d.run(async () => {
     await d.signIn("Consultant");
     await d.click("btnHang");   // never answers, shows no progress bar
-    const { ms, err } = await quickest(async () => { for (let i = 0; i < 3; i++) { await d.click("btnReports"); await d.click("btnBack"); } }, 15000);
+    // once: the first wait is what marks the call as stuck, so a second go would have nothing to wait for
+    const { ms, err } = await time(async () => { for (let i = 0; i < 3; i++) { await d.click("btnReports"); await d.click("btnBack"); } });
     assert.equal(err, null);
     // before: each of the six clicks waited the 15 s limit (90 s); now only the first wait sees it as busy
     assert.ok(ms < 15000, `${ms} ms`);
@@ -858,7 +864,7 @@ async function lineUp(ff, capture, attempt) {
     return black - (now.start + gap);
   });
   const mean = errs.reduce((x, e) => x + e, 0) / errs.length;
-  // how much later the recorder put the picture at the end card than at the title card, both measured in the video itself
+  // how much later the recorder put the picture at the end card than at the title card, by the run's own measure: only said
   const drift = capture === "playwright" && testHooks.lastLag !== null && testHooks.lastEndLag !== null ? testHooks.lastLag - testHooks.lastEndLag : 0;
   return { out, errs, mean, drift, lagAt: testHooks.lastLagAt };
 }
@@ -883,10 +889,10 @@ test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (
     const { out, errs, mean, drift } = got;
     process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")}), the recorder ${drift.toFixed(3)} s later at the end card than at the title card${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
     // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
-    // The flashes lie between the two cards, so a recorder that fell behind on the way puts them up to that much late, which the
-    // cut can't mend and the run says (SPB-240). So much is let through, late only (SPB-311). Without drift, as on a quiet
-    // machine, the limit is the old 0.05 s; and a cut that isn't corrected lands early, where the limit is always 0.05 s
-    assert.ok(mean > -0.05 && mean < Math.max(0, drift) + 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")}), with a drift of ${drift.toFixed(3)} s${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
+    // UNRELIABLE on a busy machine: a recorder that falls behind between the two cards puts the black late by that much, and the cut
+    // can't mend it (SPB-240). The drift printed above comes from the same lag the cut uses, so it can't excuse a miss here: a
+    // wrong lag would excuse itself. A failure with a drift about as large as the miss: run this test alone (SPB-311)
+    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")}), with a drift of ${drift.toFixed(3)} s${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
     // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
     const endCard = readVtt(out).at(-1);
     assert.match(endCard.text, /^That's it/);
