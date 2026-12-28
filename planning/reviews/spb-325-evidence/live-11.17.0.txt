@@ -1,1 +1,21 @@
 2026-12-28T18:15:34.473Z screen SPB-325 waiting for 20860 SPB-311
+2026-12-28T21:57:14.344Z screen SPB-325 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/747057212815/scratchpad/scripts/live-325.mjs
+  74s opened in 73 s
+ 178s run-app.ps1 -Action start -Port 8233 -TimeoutSec 400 -> exit 0
+started: http://localhost:8233/ answered 200 after 73 s
+ 190s run-app.ps1 -Action stop -Port 8233 -> exit 0
+stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8233/ after 4 s
+ 225s run-app.ps1 -Action start -Port 8233 -TimeoutSec 400 -> exit 0
+started: http://localhost:8233/ answered 200 after 23 s
+ 236s run-app.ps1 -Action stop -Port 8233 -> exit 0
+stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8233/ after 4 s
+ 274s run-app.ps1 -Action start -Port 8233 -TimeoutSec 400 -> exit 0
+started: http://localhost:8233/ answered 200 after 27 s
+ 285s run-app.ps1 -Action stop -Port 8233 -> exit 0
+stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8233/ after 4 s
+ 299s close-app.ps1  -> exit 0
+closed: throwaway-11.17.0 (studiopro pid 20196); lock present: False
+ 299s still open: false
+ 302s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+ 303s git status: ""; open: false
+2026-12-28T22:02:17.521Z screen SPB-325 end, exit 0

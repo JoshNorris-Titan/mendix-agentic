@@ -1,0 +1,43 @@
+21:47:08 Studio Pro 11.17.1: opened in 116 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+21:47:08 -- module Core: ok Created module Core
+21:47:09 -- the test switch: ok Core.CONST_IsTestEnv, default false
+21:47:12 -- ports of its own: ok 8234
+21:47:12 the page: 3 actions, 2 script blocks, 2 calls; compile_java is one of the connection's tools: true
+21:47:13 -- 1. (create JavaActions$JavaAction Core "998. Configuration" (JavaAction "JA_GetApplicationRootUrl" :returnName "R…: ok Created Core.JA_GetApplicationRootUrl
+21:47:14 -- 1. (create JavaActions$JavaAction Core "993. Change Log" (JavaAction "JA_GetObjectKey" :returnName "ObjectKey" :r…: ok Created Core.JA_GetObjectKey
+21:47:14 -- 1. (create JavaActions$JavaAction Core "995. Unit Tests" (JavaAction "JA_TestProof_Register" :returnName "Registe…: ok Created Core.JA_TestProof_Register
+21:47:15 -- 1. the type parameter's full id, from read-unit.mjs --ids: ok aaccbf37-d7ce-47d1-bd23-7f7088a1da09
+21:47:15    (update JavaActions$JavaAction Core.JA_GetObjectKey (insert (into (id "1f35") actionParameters) (JavaActionParameter "Record" (:type "Object" :typeParameterId "aaccbf37-d7ce-47d1-bd23-7f7088a1da09"))))
+21:47:15 -- 1. its parameter: ok ("success")
+21:47:34 -- 1. JA_GetApplicationRootUrl read back, and checked: ok CodeActions$StringType [] folder 998. Configuration; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:47:36 -- 1. JA_GetObjectKey read back, and checked: ok CodeActions$StringType [Record:CodeActions$ParameterizedEntityType of RecordType] folder 993. Change Log; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:47:37 -- 1. JA_TestProof_Register read back, and checked: ok CodeActions$BooleanType [] folder 995. Unit Tests; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:47:56 the whole app before the start, by mx check: The app contains: 0 errors.
+21:47:56 java files before the start: no folder
+21:48:45 -- 2. the app started once and stopped: ok ent (try 1); Studio Pro says http://localhost:8234/
+BUILD     fresh files under deployment/ (31 s after run)
+RUNNING   after 32 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8234/login.html -> 200
+URL=http://localhost:8234/ | App stopped successfully.
+21:48:53 java files after it: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+21:48:53 -- 3. the handler and the three blocks of code: ok JA_GetApplicationRootUrl 2 lines, JA_GetObjectKey 4 lines, JA_TestProof_Register 7 lines
+21:48:57 -- 4. compile_java: ok Compilation succeeded. Compilation successful.
+21:48:58 -- the entity Core.ChangeLog: ok ("success")
+21:49:01 -- Core.ASU_Core_OnStartup: ok built
+21:49:02 -- the three calls, over the connection: ok ("success" "success" "success")
+21:49:02 -- its log line, and an end that is true only if all three gave their value (false stops the start): ok set
+21:49:03 -- the overrides and the start-up flow: ok Core.ASU_Core_OnStartup
+21:49:26 -- the whole app, by mx check: ok The app contains: 0 errors.
+21:50:29 -- the app starts with the flow that calls all three: ok red Save and continue
+BUILD     fresh files under deployment/ (37 s after run)
+RUNNING   after 54 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8234/login.html -> 200
+URL=http://localhost:8234/
+21:50:30 -- its log: ok [Info] Test-proof endpoint registered at /test-proof/unit-tests (local only). | [Info] SPB316 url=http://localhost:8234/ key=21110623253299386 registered=true
+21:50:30 -- the endpoint the third action registered: 200 with the password, 404 without: ok [[200,"{\"serverTime\":1798494630209,\"tests\":[{\"name\":\"UnitTesting.TEST_WithSingleAssertion\",\"result\":null,\"lastRun\":null,\"message\":null,\"lastStep\":null},{\"name\":\"UnitTesting.UT_WithErrorHandling\",\"result\":nul"],[404,""]]
+21:50:36 closed: closing: throwaway-11.17.1, Studio Pro pid 14628 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.17.1 (Studio Pro pid 14628); lock present: False
+21:50:38 checkout, branches, remote and the app's own database are as found (d0a84b6f); Studio Pro's built files are its own to rewrite
+21:50:38 DONE, all passed
