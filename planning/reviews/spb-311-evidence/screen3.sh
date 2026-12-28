@@ -1,0 +1,2 @@
+cd C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/plugins/mendix-agentic
+for i in 1 2 3; do date -u; node --test test/convert-ui-search.test.mjs test/nested-sign-in.test.mjs test/sign-in-box.test.mjs test/uia-hung.test.mjs > C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/screen-run$i.txt 2>&1; grep -E "✖|﹣|^ℹ (pass|fail|skipped)" C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/310/screen-run$i.txt; done

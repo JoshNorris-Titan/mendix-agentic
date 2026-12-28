@@ -39,3 +39,8 @@
 10 caught   catch: hook's own failure says nothing ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
 11 caught   main: no limit from process start ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
 12 caught   main: who not passed ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+13 caught   main: refusal not logged (readEvent) ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
+17 caught   settle: returned ignored ✖ settling: with several writes under way each is waited for, whichever lands first, count
+24 caught   after-tool: inTime guard gone ✖ after a write: nothing holds the hook past its time, and what it had no time to ask clea
+31 caught   lock not read again ✖ which app answers a read: a lock file being written is read again, one that can't be rea
+34 caught   refused.log takes reads ✖ the hook as Claude Code runs it: another app is refused and logged, in a folder inside t
