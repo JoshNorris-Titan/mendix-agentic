@@ -147,6 +147,6 @@ if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLTo
     const file = hands ? ticket && recordFile(cfg, ticket) : sessionFile(cfg);
     if (file) (step === "before" ? before : after)(cfg.checkout, file);
     // none removed, or not all, is no fault of this start: it is said, and the next one looks again. Not awaited: it loads this file, which would wait for itself
-    if (step === "after") import("./old-copies.mjs").then((m) => m.removeOldCopies(cfg)).catch((e) => console.error(`note: the old copies of action files (session-starts, session-set-aside) stay, for ${String(e.message).split("\n")[0]}. The start isn't affected; put that right or remove it, and the next start removes them`));
+    if (step === "after") import("./old-copies.mjs").then((m) => m.removeOldCopies(cfg)).catch((e) => console.error(`note: the old copies of action files (session-starts, session-set-aside) stay, for ${String(e.message).split("\n")[0]}. The start isn't affected, and nothing kept is lost`));
   } catch (e) { if (hands) console.error(`warn: what this start does to the action files isn't recorded (${String(e.message).split("\n")[0]}); any it writes are committed whole and named`); process.exit(1); }
 }

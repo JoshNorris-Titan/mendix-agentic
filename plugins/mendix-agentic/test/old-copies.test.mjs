@@ -39,7 +39,7 @@ test("copies kept over 90 days ago go from both folders, second versions too; ne
 });
 
 test("a ticket that isn't finished keeps what was copied since it started, however old, and what its record names", () => {
-  const run = (w, o, ended = 100) => w.put(path.join(w.state, "tickets/T-1-run.json"), JSON.stringify({ ticket: "T-1", outcome: o, endedAt: ago(ended).toISOString() }), ended), current = (w, days) => w.put(w.cfg.currentTicketFile, "T-1", days);
+  const run = (w, o, ended = 100, more = {}) => w.put(path.join(w.state, "tickets/T-1-run.json"), JSON.stringify({ ticket: "T-1", outcome: o, endedAt: ago(ended).toISOString(), ...more }), ended), gates = (w, merge) => w.put(path.join(w.state, "tickets/T-1-gates.json"), JSON.stringify({ merge }), 95), current = (w, days) => w.put(w.cfg.currentTicketFile, "T-1", days);
   const commit = (w, sha) => w.put(path.join(w.state, "tickets/T-1-commit.json"), JSON.stringify({ sha }), 100), head = (w) => w.g("rev-parse", "HEAD").trim(), onRemote = (w) => w.g("update-ref", "refs/remotes/origin/ticket/T-1", "HEAD");
   const parked = (w) => w.put(path.join(w.state, "tickets/T-1-parked.json"), JSON.stringify({ ticket: "T-1", parkedAt: ago(100).toISOString() }), 100);
   const cases = {
@@ -53,12 +53,23 @@ test("a ticket that isn't finished keeps what was copied since it started, howev
     "no run, its commit on the remote": [(w) => { w.ticket("T-1", 120); commit(w, head(w)); onRemote(w); }, false],
     "no run, its commit not pushed": [(w) => { w.ticket("T-1", 120); commit(w, head(w)); }, true],
     "its commit pushed, then parked": [(w) => { w.ticket("T-1", 120); commit(w, head(w)); onRemote(w); parked(w); }, true],
+    "its run is done, then parked by park.mjs": [(w) => { w.ticket("T-1", 120); run(w, "done: x", 105); parked(w); }, true],
+    "parked, then its run was picked up and is done": [(w) => { w.ticket("T-1", 120); run(w, "done: x", 95); parked(w); }, false],
+    "its run is done, its merge parked": [(w) => { w.ticket("T-1", 120); run(w, "done: x"); gates(w, "parked: merge conflict"); }, true],
+    "its run is done, and merged": [(w) => { w.ticket("T-1", 120); run(w, "done: x"); gates(w, "merged 0123456789"); }, false],
+    "its commit pushed, its merge parked": [(w) => { w.ticket("T-1", 120); commit(w, head(w)); onRemote(w); gates(w, "parked: x"); }, true],
+    "its run was done and is picked up again": [(w) => { w.ticket("T-1", 120); run(w, "done: x", 100, { phases: [{ start: ago(119).toISOString() }, { start: ago(1).toISOString() }] }); }, true],
+    "its phases ended before it was done": [(w) => { w.ticket("T-1", 120); run(w, "done: x", 100, { phases: [{ start: ago(119).toISOString() }], waits: [{ start: ago(110).toISOString() }] }); }, false],
+    "its file and its name differ in case": [(w) => { w.ticket("T-1", 120, { ticket: "t-1" }); w.put(w.cfg.currentTicketFile, "T-2", 1); }, true],
+    "started in the future, by a clock that was ahead": [(w) => w.ticket("T-1", -400), true],
     "started after the copy was made": [(w) => { w.ticket("T-1", 100); current(w, 100); }, false],
   };
   for (const [name, [did, kept]] of Object.entries(cases)) { const w = workspace(), f = w.copy("session-set-aside", JS("A"), 110); did(w); w.clean(); assert.equal(fs.existsSync(f), kept, name); }
   const w = workspace(), named = w.copy("session-starts", JS("A"), 300), other = w.copy("session-starts", JS("B"), 300); w.ticket("T-1", 5);
   w.put(path.join(w.state, "tickets/T-1-starts.json"), JSON.stringify({ version: 1, open: null, files: { [JS("A")]: { from: "x", left: "y", lost: [], kept: named } } }));
   w.clean(); assert.deepEqual([fs.existsSync(named), fs.existsSync(other)], [true, false]);
+  // started over: the earlier try's record, moved aside, still names it
+  fs.renameSync(path.join(w.state, "tickets/T-1-starts.json"), path.join(w.state, "tickets/T-1-starts.json.earlier-1")); w.clean(); assert.ok(fs.existsSync(named));
 });
 
 test("a copy a start still open goes by stays, and so does one of a file with an uncommitted change; what can't be read keeps them all", () => {
@@ -67,7 +78,8 @@ test("a copy a start still open goes by stays, and so does one of a file with an
   assert.deepEqual(w.clean(), []);
   w.put(record, JSON.stringify({ version: 1, files: {}, open: null })); assert.deepEqual(w.clean(), [`session-starts/${JS("A")}`]); w.g("checkout", "-q", "--", JS("B"));
   for (const f of [record, path.join(w.state, "tickets/T-1.json"), path.join(w.state, "tickets/T-1-starts.json")]) { w.ticket("T-1", 1); w.put(f, "{ half"); assert.throws(w.clean, (e) => e.message.includes(f)); assert.ok(fs.existsSync(b), f); fs.rmSync(f); }
-  w.ticket("T-1", 1, {}, 1); w.put(path.join(w.state, "tickets/T-1-gates.json"), "{ half"); assert.doesNotThrow(w.clean, "a file that says nothing about this"); fs.rmSync(path.join(w.state, "tickets"), { recursive: true }); w.copy("session-starts", JS("B"), 300);
+  for (const text of ["{}", "null", "[]", ""]) { const f = w.put(path.join(w.state, "tickets/T-1.json"), text); assert.throws(w.clean, (e) => e.message.includes(f), text); assert.ok(fs.existsSync(b)); }
+  w.ticket("T-1", 1); const g = w.put(path.join(w.state, "tickets/T-1-gates.json"), "{ half"); assert.throws(w.clean, (e) => e.message.includes(g)); fs.rmSync(path.join(w.state, "tickets/T-1.json"));   // with no ticket, its other files say nothing
   assert.deepEqual(w.clean(), [`session-starts/${JS("B")}`]);
 });
 
@@ -101,8 +113,17 @@ test("start-record.mjs does it after a start in a session, and a start is on rec
   const w = workspace(), old = w.copy("session-set-aside", JS("A"), 300), run = (step) => spawnSync(process.execPath, ["--no-warnings", path.join(SCRIPTS, "start-record.mjs"), step], { encoding: "utf8", env: { ...process.env, MENDIX_WORKSPACE: w.ws, MENDIX_AUTONOMOUS_RUN: "" } });
   let r = run("before"); assert.equal(r.status, 0, r.stderr); assert.ok(fs.existsSync(old)); r = run("after"); assert.deepEqual([r.status, r.stdout, r.stderr], [0, "", ""]); assert.equal(fs.existsSync(old), false);
   const kept = w.copy("session-set-aside", JS("A"), 300); w.put(path.join(w.state, "tickets/T-1.json"), "{ half"); run("before"); r = run("after"); assert.deepEqual([r.status, r.stdout], [0, ""]); assert.ok(fs.existsSync(kept));
-  assert.match(r.stderr, /^note: the old copies [^\n]* stay, for [^\n]*T-1\.json can't be read [^\n]*\n$/);
+  assert.match(r.stderr, /^note: the old copies [^\n]* stay, for [^\n]*T-1\.json can't be read [^\n]*\n$/); assert.doesNotMatch(r.stderr, /remove it/);
   assert.equal(JSON.parse(fs.readFileSync(path.join(w.state, "session-starts.json"), "utf8")).open, null);
+});
+
+test("a record another start is writing meanwhile is left to that start, without a word", () => {
+  const w = workspace(), record = path.join(w.state, "session-starts.json"), copy = w.copy("session-starts", JS("A"), 300), theirs = JSON.stringify({ version: 1, files: {}, open: { files: {}, from: {}, kept: {} } });
+  w.put(record, JSON.stringify({ version: 1, open: null, files: { [JS("A")]: { from: "x", left: "y", lost: [], kept: copy } } }));
+  // the folder is listed between the read of the record and its write: the other start comes then
+  const real = fs.readdirSync; let once = false; fs.readdirSync = (d, ...a) => { if (!once && path.resolve(String(d)) === path.resolve(w.state)) { once = true; fs.writeFileSync(record, theirs); } return real(d, ...a); };
+  try { assert.deepEqual(w.clean(), []); } finally { fs.readdirSync = real; }
+  assert.ok(once); assert.equal(fs.readFileSync(record, "utf8"), theirs); assert.ok(fs.existsSync(copy));
 });
 
 test("run-app.ps1 passes that note on, once, and still counts the start as recorded", { skip: process.platform !== "win32" }, () => {
