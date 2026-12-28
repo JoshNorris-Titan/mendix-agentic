@@ -1,0 +1,456 @@
+ 133s try 1: guard 6.0 s, vc_push 6.6 s, timed out: no
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Push succeeded.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at 28123d353f, level with the checkout; Studio Pro note: MISSING. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 133s try 1: Studio Pro said "Push succeeded."; on the server: YES (main cb75a648 -> 28123d35; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:04:31 pre-receive ran: args , pid 53402, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53369       1 ?        16:04:14 /ucrt64/bin/git-upload-pack
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53394   53232 ?        16:04:24 /usr/bin/sleep
+  josh52   53404   53402 ?        16:04:31 ps -f 
+  josh52   53401       1 ?        16:04:30 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53402       1 ?        16:04:31 sh hooks/pre-receive 
+  josh52   53388   53228 ?        16:04:22 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+cb75a6480de3677e07ee439b6a15201bc77fc375 28123d353f3c54cf0f1d886e2ebae6c45b05b568 refs/heads/main
+
+ 157s try 2: guard 18.2 s, vc_push 4.6 s, timed out: no
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Push succeeded.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at 5d25f20fb0, level with the checkout; Studio Pro note: MISSING. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 157s try 2: Studio Pro said "Push succeeded."; on the server: YES (main 28123d35 -> 5d25f20f; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:04:56 pre-receive ran: args , pid 53455, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53448   53447 ?        16:04:50 /usr/bin/sleep
+  josh52   53452   53232 ?        16:04:55 /usr/bin/sleep
+  josh52   53447       1 ?        16:04:50 /usr/bin/sh
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53454       1 ?        16:04:55 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53455       1 ?        16:04:55 sh hooks/pre-receive 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53450   53228 ?        16:04:53 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   53457   53455 ?        16:04:56 ps -f 
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+28123d353f3c54cf0f1d886e2ebae6c45b05b568 5d25f20fb06cffeac5dc3f96fce069a312827d31 refs/heads/main
+
+ 179s try 3: guard 16.7 s, vc_push 4.2 s, timed out: no
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Push succeeded.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at 981595b5ae, level with the checkout; Studio Pro note: MISSING. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 179s try 3: Studio Pro said "Push succeeded."; on the server: YES (main 5d25f20f -> 981595b5; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:05:18 pre-receive ran: args , pid 53496, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53494   53232 ?        16:05:15 /usr/bin/sleep
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53485   53484 ?        16:05:07 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53492   53228 ?        16:05:13 /usr/bin/sleep
+  josh52   53498   53496 ?        16:05:18 ps -f 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53495       1 ?        16:05:17 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53484       1 ?        16:05:07 /usr/bin/sh
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53496       1 ?        16:05:17 sh hooks/pre-receive 
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+5d25f20fb06cffeac5dc3f96fce069a312827d31 981595b5ae1f49eebac9223f2631da67bcbbe7c7 refs/heads/main
+
+ 191s try 4: guard 6.7 s, vc_push 4.3 s, timed out: no
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Push succeeded.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at 6ecd4035ba, level with the checkout; Studio Pro note: MISSING. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 191s try 4: Studio Pro said "Push succeeded."; on the server: YES (main 981595b5 -> 6ecd4035; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:05:30 pre-receive ran: args , pid 53520, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53516       1 ?        16:05:29 /usr/bin/sh
+  josh52   53507   53232 ?        16:05:25 /usr/bin/sleep
+  josh52   53520       1 ?        16:05:30 sh hooks/pre-receive 
+  josh52   53518       1 ?        16:05:29 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53517   53516 ?        16:05:29 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53503   53228 ?        16:05:23 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   53522   53520 ?        16:05:30 ps -f 
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+981595b5ae1f49eebac9223f2631da67bcbbe7c7 6ecd4035bae3a2714c4c599d8be589870eb46d81 refs/heads/main
+
+ 226s spb-327 commit 5: guard 19.8 s, vc_commit 13.2 s, timed out: no, commit made: 25c32c75
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 25c32c75ed on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 274s try 5: guard 9.8 s, vc_push 30.0 s, timed out: YES
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: pushed: the server's main is at 25c32c75ed, level with the checkout; Studio Pro note: MISSING. Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 274s try 5: Studio Pro said "execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)"; on the server: YES (main 6ecd4035 -> 25c32c75; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:06:19 pre-receive ran: args , pid 53662, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53636   53228 ?        16:06:13 /usr/bin/sleep
+  josh52   53662       1 ?        16:06:19 sh hooks/pre-receive 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53626   53592 ?        16:06:10 /usr/bin/sleep
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52   53637       1 ?        16:06:13 /usr/bin/sh
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53638   53637 ?        16:06:13 /usr/bin/sleep
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53592       1 ?        16:05:57 /usr/bin/bash
+  josh52   53660       1 ?        16:06:19 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53664   53662 ?        16:06:19 ps -f 
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+6ecd4035bae3a2714c4c599d8be589870eb46d81 25c32c75ed8fb642c051f1913230ccba793d93d7 refs/heads/main
+16:06:21 pre-receive ran: args , pid 53670, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53670       1 ?        16:06:21 sh hooks/pre-receive 
+  josh52   53668       1 ?        16:06:20 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53636   53228 ?        16:06:13 /usr/bin/sleep
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52   53637       1 ?        16:06:13 /usr/bin/sh
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53672       1 ?        16:06:21 /ucrt64/bin/git-receive-pack
+  josh52   53638   53637 ?        16:06:13 /usr/bin/sleep
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53669   53592 ?        16:06:20 /usr/bin/sleep
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53592       1 ?        16:05:57 /usr/bin/bash
+  josh52   53673   53670 ?        16:06:21 ps -f 
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+76d246fe431706fe6732715c5eb2d280ad01e475 b9cd04be639f59980f713c20605000b4831fc302 refs/notes/mx_metadata
+
+ 302s spb-327 commit 6: guard 15.2 s, vc_commit 11.7 s, timed out: no, commit made: ec531300
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed ec53130086 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 350s try 6: guard 7.2 s, vc_push 30.0 s, timed out: YES
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Error invoking tool 'vc_push': Request did not receive a response within the configured timeout.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at ec53130086, level with the checkout; Studio Pro note: yes. Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 350s try 6: Studio Pro said "Error invoking tool 'vc_push': Request did not receive a response within the configured timeout."; on the server: YES (main 25c32c75 -> ec531300; notes 76d246fe -> 76d246fe); the hook ran: YES
+16:07:33 pre-receive ran: args , pid 53832, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53800       1 ?        16:07:20 /usr/bin/bash
+  josh52   53832       1 ?        16:07:33 sh hooks/pre-receive 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53834   53832 ?        16:07:33 ps -f 
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53830       1 ?        16:07:32 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+25c32c75ed8fb642c051f1913230ccba793d93d7 ec53130086a61b8d027d54db040e1596de1fdc2d refs/heads/main
+16:07:34 pre-receive ran: args , pid 53838, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53800       1 ?        16:07:20 /usr/bin/bash
+  josh52   53836       1 ?        16:07:34 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53838       1 ?        16:07:34 sh hooks/pre-receive 
+  josh52   53840   53838 ?        16:07:34 ps -f 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+76d246fe431706fe6732715c5eb2d280ad01e475 db9f85b958055b228fc4f1274e78a23255350199 refs/notes/mx_metadata
+
+ 354s control, git.exe push of the same kind: exit 1: remote: refused by the pre-receive hook        
+To C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git
+ ! [remote rejected] main -> main (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+      on the server: no; the hook's log: 16:04:31 pre-receive ran: args , pid 53402, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53369       1 ?        16:04:14 /ucrt64/bin/git-upload-pack
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53394   53232 ?        16:04:24 /usr/bin/sleep
+  josh52   53404   53402 ?        16:04:31 ps -f 
+  josh52   53401       1 ?        16:04:30 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53402       1 ?        16:04:31 sh hooks/pre-receive 
+  josh52   53388   53228 ?        16:04:22 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+cb75a6480de3677e07ee439b6a15201bc77fc375 28123d353f3c54cf0f1d886e2ebae6c45b05b568 refs/heads/main
+16:04:56 pre-receive ran: args , pid 53455, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53448   53447 ?        16:04:50 /usr/bin/sleep
+  josh52   53452   53232 ?        16:04:55 /usr/bin/sleep
+  josh52   53447       1 ?        16:04:50 /usr/bin/sh
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53454       1 ?        16:04:55 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53455       1 ?        16:04:55 sh hooks/pre-receive 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53450   53228 ?        16:04:53 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   53457   53455 ?        16:04:56 ps -f 
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+28123d353f3c54cf0f1d886e2ebae6c45b05b568 5d25f20fb06cffeac5dc3f96fce069a312827d31 refs/heads/main
+16:05:18 pre-receive ran: args , pid 53496, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53494   53232 ?        16:05:15 /usr/bin/sleep
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53485   53484 ?        16:05:07 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53492   53228 ?        16:05:13 /usr/bin/sleep
+  josh52   53498   53496 ?        16:05:18 ps -f 
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53495       1 ?        16:05:17 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53484       1 ?        16:05:07 /usr/bin/sh
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53496       1 ?        16:05:17 sh hooks/pre-receive 
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+5d25f20fb06cffeac5dc3f96fce069a312827d31 981595b5ae1f49eebac9223f2631da67bcbbe7c7 refs/heads/main
+16:05:30 pre-receive ran: args , pid 53520, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53516       1 ?        16:05:29 /usr/bin/sh
+  josh52   53507   53232 ?        16:05:25 /usr/bin/sleep
+  josh52   53520       1 ?        16:05:30 sh hooks/pre-receive 
+  josh52   53518       1 ?        16:05:29 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   52479   52477 ?        15:57:44 /c/Program Files/nodejs/node
+  josh52   53517   53516 ?        16:05:29 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53232       1 ?        16:02:52 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53503   53228 ?        16:05:23 /usr/bin/sleep
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52   52477       1 ?        15:57:39 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   53522   53520 ?        16:05:30 ps -f 
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+981595b5ae1f49eebac9223f2631da67bcbbe7c7 6ecd4035bae3a2714c4c599d8be589870eb46d81 refs/heads/main
+16:06:19 pre-receive ran: args , pid 53662, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53636   53228 ?        16:06:13 /usr/bin/sleep
+  josh52   53662       1 ?        16:06:19 sh hooks/pre-receive 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53626   53592 ?        16:06:10 /usr/bin/sleep
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52   53637       1 ?        16:06:13 /usr/bin/sh
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53638   53637 ?        16:06:13 /usr/bin/sleep
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53592       1 ?        16:05:57 /usr/bin/bash
+  josh52   53660       1 ?        16:06:19 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53664   53662 ?        16:06:19 ps -f 
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+6ecd4035bae3a2714c4c599d8be589870eb46d81 25c32c75ed8fb642c051f1913230ccba793d93d7 refs/heads/main
+16:06:21 pre-receive ran: args , pid 53670, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53670       1 ?        16:06:21 sh hooks/pre-receive 
+  josh52   53668       1 ?        16:06:20 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53636   53228 ?        16:06:13 /usr/bin/sleep
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52   53637       1 ?        16:06:13 /usr/bin/sh
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53672       1 ?        16:06:21 /ucrt64/bin/git-receive-pack
+  josh52   53638   53637 ?        16:06:13 /usr/bin/sleep
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53669   53592 ?        16:06:20 /usr/bin/sleep
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53592       1 ?        16:05:57 /usr/bin/bash
+  josh52   53673   53670 ?        16:06:21 ps -f 
+  josh52   53228       1 ?        16:02:51 /usr/bin/bash
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+76d246fe431706fe6732715c5eb2d280ad01e475 b9cd04be639f59980f713c20605000b4831fc302 refs/notes/mx_metadata
+16:07:33 pre-receive ran: args , pid 53832, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53800       1 ?        16:07:20 /usr/bin/bash
+  josh52   53832       1 ?        16:07:33 sh hooks/pre-receive 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53834   53832 ?        16:07:33 ps -f 
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   53830       1 ?        16:07:32 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+25c32c75ed8fb642c051f1913230ccba793d93d7 ec53130086a61b8d027d54db040e1596de1fdc2d refs/heads/main
+16:07:34 pre-receive ran: args , pid 53838, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53800       1 ?        16:07:20 /usr/bin/bash
+  josh52   53836       1 ?        16:07:34 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git 
+  josh52   53838       1 ?        16:07:34 sh hooks/pre-receive 
+  josh52   53840   53838 ?        16:07:34 ps -f 
+  josh52   11493   11477 ?        12:08:19 /c/Program Files/nodejs/node
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash
+  josh52   53593   53587 ?        16:05:57 /usr/bin/sleep
+  josh52    9910    9856 ?        11:57:02 /c/Program Files/nodejs/node
+  josh52   53587       1 ?        16:05:56 /usr/bin/bash
+  josh52   53133   53130 ?        16:02:20 /c/Program Files/nodejs/node
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash
+  josh52   53130       1 ?        16:02:20 /usr/bin/bash
+  josh52   52542   52541 ?        15:58:31 /c/Program Files/nodejs/node
+76d246fe431706fe6732715c5eb2d280ad01e475 db9f85b958055b228fc4f1274e78a23255350199 refs/notes/mx_metadata
+16:08:13 pre-receive ran: args , pid 53982, parent 1
+     UID     PID    PPID  TTY        STIME COMMAND
+  josh52   53951   53911 ?        16:08:08 "C:\Program Files\nodejs\node.exe" --test --test-concurrency=2 java-helpers-docs.test.mjs portal-changes-docs.test.mjs scheduled-events-docs.test.mjs setup-model-service.test.mjs starter-workspace.test.mjs whole-app-check-docs.test.mjs 
+  josh52   53977       1 ?        16:08:12 "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git cs.test.mjs sq 
+  josh52   11493   11477 ?        12:08:19 "C:\Program Files\nodejs\node.exe" C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/lane.mjs screen SPB-328 -- bash C:/Users/josh52/AppData/Local/Temp/claude/s/747057212815/scratchpad/commits/live/run.sh ocs.test. 
+  josh52   11477       1 ?        12:08:10 /usr/bin/bash -c (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 )) && \builtin printf . >> "$__CLAUDE_MARK_PATH" && IFS= \builtin read -r -d '' __claude_bytes && [[ $__claude_bytes == [0-9][0-9][0-9][0-9][0-9] ]] && LC_ALL=C IFS= \builtin read -r -N "$__claude_bytes" __claude_line && \builtin printf . >> "$__CLAUDE_MARK_PATH" || { \builtin echo 'This command did not run. The shell stopped waiting. Run it again.'; \builtin exit 126; }; SECONDS=0; eval "\builtin unset -v __CLAUDE_MARK_PATH __claude_bytes __claude_line; $__claude_line" 
+  josh52    9910    9856 ?        11:57:02 "C:\Program Files\nodejs\node.exe" C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/lane.mjs screen SPB-317 -- node C:/Users/josh52/AppData/Local/Temp/claude/s/747057212815/scratchpad/pages/live.mjs 11.15.0 11.16.1 11.12.6 n read� 
+  josh52   53979       1 ?        16:08:13 /usr/bin/bash -c source /c/Users/josh52/.claude/shell-snapshots/snapshot-bash-xfhubpirvsio.sh 2>/dev/null || true && export TEMP='C:\Users\josh52\AppData\Local\Temp' TMP='C:\Users\josh52\AppData\Local\Temp' && \builtin shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && _cc_keep=/c/Users/josh52/AppData && { \builtin read -r __claude_sid </proc/$$/sid && \builtin echo $__claude_sid >| /c/Users/josh52/.claude/session-env/e9a5cda7-370d-4443-89d3-222b4626ece8/git-bash-eb86; \builtin unset -v __claude_sid || true; } 2>/dev/null && { eval 'for i in $(seq 16); do grep -q "^ℹ fail" /tmp/all2.txt && break; sleep 10; done; grep -E "^✖|^ℹ (tests|pass|fail)" /tmp/all2.txt; grep -c "^✔" /tmp/all2.txt; grep -vE "^ +josh52|UID  " C:/Users/josh52/AppData/Local/Temp/claude/s/747057212815/scratchpad/commits/live/run.txt | tail -20 | cut -c1-900' < /dev/null; } && { case ${PWD-} in /?|/?/*|//*) false;; esac && pwd -PW 2>/dev/null >| /c/Users/josh52/AppData/Local/Temp/claude-eb86-cwd || pwd -P >| /c/Users/josh52/AppData/Local/Temp/claude-eb86-cwd; } 
+  josh52   53863   53862 ?        16:07:40 sleep 60 
+  josh52   53133   53130 ?        16:02:20 "C:\Program Files\nodejs\node.exe" live.mjs 11.17.0 only327 ots/snapshot� 
+  josh52   53982       1 ?        16:08:13 sh hooks/pre-receive 
+  josh52   53911       1 ?        16:07:54 /usr/bin/bash -c (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 )) && \builtin printf . >> "$__CLAUDE_MARK_PATH" && IFS= \builtin read -r -d '' __claude_bytes && [[ $__claude_bytes == [0-9][0-9][0-9][0-9][0-9] ]] && LC_ALL=C IFS= \builtin read -r -N "$__claude_bytes" __claude_line && \builtin printf . >> "$__CLAUDE_MARK_PATH" || { \builtin echo 'This command did not run. The shell stopped waiting. Run it again.'; \builtin exit 126; }; SECONDS=0; eval "\builtin unset -v __CLAUDE_MARK_PATH __claude_bytes __claude_line; $__claude_line" 
+  josh52   52541       1 ?        15:58:31 /usr/bin/bash -c source /c/Users/josh52/.claude/shell-snapshots/snapshot-bash-xfhubpirvsio.sh 2>/dev/null || true && export TEMP='C:\Users\josh52\AppData\Local\Temp' TMP='C:\Users\josh52\AppData\Local\Temp' && \builtin shopt -u extglob failglob 2>/dev/null || true && { \builtin unalias -- 'which'; \builtin unset -f -- 'which'; } >/dev/null 2>&1 || true && { \builtin unalias -- 'unsetenv'; \builtin unset -f -- 'unsetenv'; } >/dev/null 2>&1 || true && _cc_keep=/c/Users/josh52/AppData && { \builtin read -r __claude_sid </proc/$$/sid && \builtin echo $__claude_sid >| /c/Users/josh52/.claude/session-env/e9a5cda7-370d-4443-89d3-222b4626ece8/git-bash-a35d; \builtin unset -v __claude_sid || true; } 2>/dev/null && { eval 'cd plugins/mendix-agentic; node --test --test-concurrency=3 test/save-question.test.mjs test/direct-vc.test.mjs test/vc-connection.test.mjs test/combine-short.test.mjs test/set-aside.test.mjs test/convert-ui-search.test.mjs test/merge-unsaved.test.mjs test/guard-vc.test.mjs test/after-sign-in.test.mjs test/nested-sign-in.test.mjs test/commit-check.test.mjs test/connection-owner.test.mjs test/hooks.test.mjs test/settings.test.mjs test/private-constants.test.mjs test/instruction-texts.test.mjs test/run-question.test.mjs test/close-save.test.mjs test/commit-window-left-open.test.mjs test/ignore-lines.test.mjs test/decline-sign-in.test.mjs test/setup-approval.test.mjs test/restructure-apply.test.mjs > /tmp/all2.txt 2>&1' < /dev/null; } && { case ${PWD-} in /?|/?/*|//*) false;; esac && pwd -PW 2>/dev/null >| /c/Users/josh52/AppData/Local/Temp/claude-a35d-cwd || pwd -P >| /c/Users/josh52/AppData/Local/Temp/claude-a35d-cwd; } 
+  josh52    9856       1 ?        11:56:54 /usr/bin/bash -c (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] >= 404 )) && \builtin printf . >> "$__CLAUDE_MARK_PATH" && IFS= \builtin read -r -d '' __claude_bytes && [[ $__claude_bytes == [0-9][0-9][0-9][0-9][0-9] ]] && LC_ALL=C IFS= \builtin read -r -N "$__claude_bytes" __claude_line && \builtin printf . >> "$__CLAUDE_MARK_PATH" || { \builtin echo 'This command did not run. The shell stopped waiting. Run it again.'; \builtin exit 126; }; SECONDS=0; eval "\builtin unset -v __CLAUDE_MARK_PATH __claude_bytes __claude_line; $__claude_line" 
+  josh52   53985   53982 ?        16:08:13 ps -f 
+  josh52   53130       1 ?        16:02:20 bash C:/Users/josh52/AppData/Local/Temp/claude/s/747057212815/scratchpad/commits/live/run.sh 
+  josh52   52542   52541 ?        15:58:31 "C:\Program Files\nodejs\node.exe" --test --test-concurrency=3 test/save-question.test.mjs test/direct-vc.test.mjs test/vc-connection.test.mjs test/combine-short.test.mjs test/set-aside.test.mjs test/convert-ui-search.test.mjs test/merge-unsaved.test.mjs test/guard-vc.test.mjs test/after-sign-in.test.mjs test/nested-sign-in.test.mjs test/commit-check.test.mjs test/connection-owner.test.mjs test/hooks.test.mjs test/settings.test.mjs test/private-constants.test.mjs test/instruction-texts.test.mjs test/run-question.test.mjs test/close-save.test.mjs test/commit-window-left-open.test.mjs test/ignore-lines.test.mjs test/decline-sign-in.test.mjs test/setup-approval.test.mjs test/restructure-apply.test.mjs ull ! 
+ec53130086a61b8d027d54db040e1596de1fdc2d 2abc3db12968089eed53cac425b78b8fe1efd319 refs/heads/main
+
+ 354s git processes meanwhile:
+16:04:20 pid 16884 parent 9988 : "C:\Program Files\Git\ucrt64\bin\git-upload-pack.exe" C:\Users\josh52\AppData\Local\Temp\after-sign-in-v7nRqx\server.git
+16:04:20 pid 4432 parent 15016 node: git -C C:\Users\josh52\AppData\Local\Temp\combine-short-RIIUHE\ws\main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote origin refs/heads/main
+16:04:20 pid 8572 parent 21332 node: git -C C:\Users\josh52\AppData\Local\Temp\combine-short-u5HkEI\ws\main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote origin refs/heads/main
+16:04:20 pid 2380 parent 7180 node: git -C C:\Users\josh52\AppData\Local\Temp\combine-short-aH1OSo\ws\main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote origin refs/heads/T-1
+16:04:20 pid 13340 parent 8476 studiopro: "C:\Program Files\Git\cmd\git.exe" rev-list --left-right --count HEAD...@{u}
+16:04:20 pid 15232 parent 5656 node: 
+16:04:20 pid 13600 parent 13340 : git.exe rev-list --left-right --count HEAD...@{u}
+16:04:20 pid 5868 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false push -q -u origin main
+16:04:20 pid 17768 parent 15308 node: 
+16:04:20 pid 4760 parent 4868 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main status --porcelain -z --no-renames --untracked-files=all
+16:04:21 pid 3768 parent 4936 sh: "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\AppData\Local\Temp\combine-short-02Zb80\server.git
+16:04:21 pid 18008 parent 5868 git: git pack-objects --revs --stdout --thin --delta-base-offset --quiet
+16:04:21 pid 10860 parent 4868 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main hash-object -- C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main\mprcontents\a.mxunit
+16:04:21 pid 3372 parent 3132 node: git -C C:\Users\josh52\Mendix\throwaway-11.17.0 -c http.lowSpeedLimit=1 -c http.lowSpeedTime=20 -c maintenance.auto=false -c gc.auto=0 fetch -q origin
+16:04:21 pid 15888 parent 3768 git-receive-pack: git rev-list --objects --stdin --not --exclude-hidden=receive --all --quiet --alternate-refs
+16:04:21 pid 19248 parent 6424 : "C:\Program Files\Git\ucrt64\bin\git-upload-pack.exe" C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git
+16:04:21 pid 13496 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false config credential.helper ""
+16:04:21 pid 8940 parent 5656 node: 
+16:04:21 pid 11372 parent 15308 node: git -C C:\Users\josh52\Mendix\throwaway-11.17.0 rev-list --count @{u}..HEAD
+16:04:21 pid 17024 parent 5656 node: 
+16:04:21 pid 17172 parent 2484 : 
+16:04:21 pid 15668 parent 4868 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main status --porcelain -z --no-renames --untracked-files=all
+16:04:21 pid 16404 parent 4868 node: 
+16:04:22 pid 4644 parent 14492 node: git -C C:\Users\josh52\AppData\Local\Temp\combine-short-02Zb80\ws\main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote origin refs/heads/T-1
+16:04:22 pid 21780 parent 4644 git: git remote-http origin http://127.0.0.1:55756/x.git
+16:04:22 pid 13168 parent 8476 studiopro: "C:\Program Files\Git\cmd\git.exe" --no-optional-locks status -u --porcelain
+16:04:22 pid 21012 parent 13168 git: git.exe --no-optional-locks status -u --porcelain
+16:04:22 pid 3460 parent 3428 node: git -C C:\Users\josh52\AppData\Local\Temp\combine-short-02Zb80\ws\main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=60 ls-remote origin refs/heads/T-1
+16:04:22 pid 4560 parent 8476 studiopro: "C:\Program Files\Git\cmd\git.exe" rev-parse --abbrev-ref --symbolic-full-name @{u}
+16:04:22 pid 19448 parent 4560 git: git.exe rev-parse --abbrev-ref --symbolic-full-name @{u}
+16:04:22 pid 7300 parent 3460 git: git remote-http origin http://127.0.0.1:55756/x.git
+16:04:22 pid 324 parent 8476 studiopro: "C:\Program Files\Git\cmd\git.exe" rev-list --left-right --count HEAD...@{u}
+16:04:22 pid 7364 parent 324 : 
+16:04:23 pid 6160 parent 5656 node: 
+16:04:23 pid 9644 parent 16224 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main rev-parse -q --verify refs/heads/main
+16:04:23 pid 19508 parent 16224 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main status --porcelain --untracked-files=all
+16:04:23 pid 16880 parent 16224 node: 
+16:04:23 pid 20408 parent 16224 node: 
+16:04:23 pid 20848 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false clone -q C:\Users\josh52\AppData\Local\Temp\combine-short-KZj5BL\server.git C:\Users\josh52\AppData\Local\Temp\combine-short-KZj5BL\ws\main
+16:04:23 pid 12228 parent 5656 node: 
+16:04:23 pid 8168 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false commit -qm one
+16:04:24 pid 21624 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false push -q -u origin main
+16:04:24 pid 5396 parent 18028 sh: "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\AppData\Local\Temp\combine-short-KZj5BL\server.git
+16:04:24 pid 13096 parent 5396 git-receive-pack: 
+16:04:24 pid 13360 parent 15308 node: 
+16:04:24 pid 13324 parent 5656 node: 
+16:04:24 pid 22236 parent 13324 : 
+16:04:24 pid 9740 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false push -q
+16:04:24 pid 10804 parent 4640 sh: "C:\Program Files\Git\ucrt64\bin\git-receive-pack.exe" C:\Users\josh52\AppData\Local\Temp\combine-short-KZj5BL\server.git
+16:04:24 pid 4600 parent 10804 git-receive-pack: 
+16:04:24 pid 18652 parent 10804 : 
+16:04:25 pid 20392 parent 16224 node: 
+16:04:25 pid 19788 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false rev-parse --short=10 HEAD
+16:04:25 pid 532 parent 5656 node: git -c user.name=t -c user.email=t@example.com -c core.autocrlf=false ls-remote origin refs/heads/main
+16:04:25 pid 17532 parent 16224 node: git -C C:\Users\josh52\AppData\Local\Temp\up-test-dZnjSp\main hash-object -- C:\Users\josh52\AppData\Local\Temp\up-tes
+ 355s hooks taken away again: none left

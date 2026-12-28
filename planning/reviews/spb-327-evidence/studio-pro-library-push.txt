@@ -1,0 +1,18 @@
+libgit2 push 0 
+  local e148c2a remote e148c2a; hook runs: 0
+libgit2 push 0 
+  local a15375b remote a15375b; hook runs: 0
+libgit2 push 0 
+  local 1a80bc2 remote 1a80bc2; hook runs: 0
+libgit2 push 0 
+  local 38d464e remote 38d464e; hook runs: 0
+libgit2 push 0 
+  local 7320f57 remote 7320f57; hook runs: 0
+== git.exe, same hook
+ ! [remote rejected] main -> main (pre-receive hook declined)
+  remote 7320f57, local 72e835b
+pre-receive ran, parent 1
+7320f57a9c31c866b04bbb736e6194ea3ce53edc 72e835b9f1c2792aae679075ab57fd38191794f6 refs/heads/main
+== libgit2 with main.lock on the remote
+libgit2 push 0 
+  remote 7320f57, local 72e835b

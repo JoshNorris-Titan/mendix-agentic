@@ -1,0 +1,434 @@
+2026-12-28 16:04:20.1937 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_22441459>: Git process completed successfully. 
+2026-12-28 16:04:20.3631 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26751722>: Git process completed successfully. 
+2026-12-28 16:04:20.5380 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_21242356>: Git process completed successfully. 
+2026-12-28 16:04:22.4670 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_20715332>: Git process completed successfully. 
+2026-12-28 16:04:22.6718 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_27011533>: Git process completed successfully. 
+2026-12-28 16:04:22.8614 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_34437606>: Git process completed successfully. 
+2026-12-28 16:04:27.2366 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_37186811>: Git process completed successfully. 
+2026-12-28 16:04:28.1889 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_13278510>: Git process completed successfully. 
+2026-12-28 16:04:28.2053 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_65006523>: Git process completed successfully. 
+2026-12-28 16:04:28.4815 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_37739993>: Git process completed successfully. 
+2026-12-28 16:04:28.5205 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_14052217>: Git process completed successfully. 
+2026-12-28 16:04:28.6823 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_19179249>: Git process completed successfully. 
+2026-12-28 16:04:28.8356 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_30518703>: Git process completed successfully. 
+2026-12-28 16:04:29.0430 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_15209855>: Git process completed successfully. 
+2026-12-28 16:04:29.2556 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_31012716>: Git process completed successfully. 
+2026-12-28 16:04:30.3581 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49373727>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:04:31.4925 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49373727>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:04:31.6764 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49373727>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:04:31.6764 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49373727>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:04:31.7139 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49373727>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:04:30
+2026-12-28 16:04:32.0527 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_59035785>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:04:32.2788 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_22596742>: Git process completed successfully. 
+2026-12-28 16:04:32.5901 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_49851233>: Git process completed successfully. 
+2026-12-28 16:04:32.6732 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_59035785>: Git process completed successfully. 
+2026-12-28 16:04:32.8157 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_59310340>: Git process completed successfully. 
+2026-12-28 16:04:32.8475 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_22740526>: Git process completed successfully. 
+2026-12-28 16:04:33.0374 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_31296364>: Git process completed successfully. 
+2026-12-28 16:04:34.4705 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_40412655>: Git process completed successfully. 
+2026-12-28 16:04:34.9446 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_40776070>: Git process completed successfully. 
+2026-12-28 16:04:35.0958 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_4312348>: Git process completed successfully. 
+2026-12-28 16:04:36.6319 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_30204070>: Git process completed successfully. 
+2026-12-28 16:04:36.9375 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_10426323>: Git process completed successfully. 
+2026-12-28 16:04:37.0347 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_11920277>: Git process completed successfully. 
+2026-12-28 16:04:53.1168 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_30581129>: Git process completed successfully. 
+2026-12-28 16:04:53.8644 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_4220705>: Git process completed successfully. 
+2026-12-28 16:04:53.9028 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_4756040>: Git process completed successfully. 
+2026-12-28 16:04:54.0501 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26595066>: Git process completed successfully. 
+2026-12-28 16:04:54.0967 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_19585769>: Git process completed successfully. 
+2026-12-28 16:04:54.2737 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_9833695>: Git process completed successfully. 
+2026-12-28 16:04:54.4120 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_9691712>: Git process completed successfully. 
+2026-12-28 16:04:54.5695 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_60188589>: Git process completed successfully. 
+2026-12-28 16:04:54.6758 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_62743139>: Git process completed successfully. 
+2026-12-28 16:04:55.5290 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26081119>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:04:56.1037 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26081119>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:04:56.1773 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26081119>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:04:56.1773 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26081119>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:04:56.1773 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_26081119>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:04:55
+2026-12-28 16:04:56.4564 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_15704586>: Git process completed successfully. 
+2026-12-28 16:04:56.5970 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_5294132>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:04:56.6439 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_46949891>: Git process completed successfully. 
+2026-12-28 16:04:56.7728 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_57845598>: Git process completed successfully. 
+2026-12-28 16:04:56.7984 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_5294132>: Git process completed successfully. 
+2026-12-28 16:04:56.9092 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_15433713>: Git process completed successfully. 
+2026-12-28 16:04:57.0049 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_60914041>: Git process completed successfully. 
+2026-12-28 16:04:58.6554 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_13403225>: Git process completed successfully. 
+2026-12-28 16:04:58.8891 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_17818919>: Git process completed successfully. 
+2026-12-28 16:04:59.0069 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:04 PM_28999876>: Git process completed successfully. 
+2026-12-28 16:05:00.8455 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_39394701>: Git process completed successfully. 
+2026-12-28 16:05:00.9667 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_40987306>: Git process completed successfully. 
+2026-12-28 16:05:01.0837 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_16345719>: Git process completed successfully. 
+2026-12-28 16:05:15.4965 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_42030934>: Git process completed successfully. 
+2026-12-28 16:05:16.3306 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_50468823>: Git process completed successfully. 
+2026-12-28 16:05:16.3460 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_41103966>: Git process completed successfully. 
+2026-12-28 16:05:16.5072 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_63637641>: Git process completed successfully. 
+2026-12-28 16:05:16.5072 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_7523999>: Git process completed successfully. 
+2026-12-28 16:05:16.6309 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_37988667>: Git process completed successfully. 
+2026-12-28 16:05:16.7429 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_33226053>: Git process completed successfully. 
+2026-12-28 16:05:16.8607 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_60929476>: Git process completed successfully. 
+2026-12-28 16:05:16.9716 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57600506>: Git process completed successfully. 
+2026-12-28 16:05:17.6778 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57448353>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:05:18.1074 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57448353>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:05:18.2743 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57448353>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:05:18.2743 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57448353>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:05:18.2743 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57448353>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:05:17
+2026-12-28 16:05:18.5033 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_24673548>: Git process completed successfully. 
+2026-12-28 16:05:18.6160 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_1123973>: Git process completed successfully. 
+2026-12-28 16:05:18.7249 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_64395995>: Git process completed successfully. 
+2026-12-28 16:05:18.7249 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25945593>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:05:18.8885 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25945593>: Git process completed successfully. 
+2026-12-28 16:05:18.9792 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_52409012>: Git process completed successfully. 
+2026-12-28 16:05:19.0874 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_33257332>: Git process completed successfully. 
+2026-12-28 16:05:20.6749 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_45795899>: Git process completed successfully. 
+2026-12-28 16:05:20.8420 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_38376972>: Git process completed successfully. 
+2026-12-28 16:05:20.9497 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_13102069>: Git process completed successfully. 
+2026-12-28 16:05:22.6935 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_22850181>: Git process completed successfully. 
+2026-12-28 16:05:27.4359 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_53775687>: Git process completed successfully. 
+2026-12-28 16:05:28.3312 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_61726679>: Git process completed successfully. 
+2026-12-28 16:05:28.3312 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_18162263>: Git process completed successfully. 
+2026-12-28 16:05:28.4577 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_7231087>: Git process completed successfully. 
+2026-12-28 16:05:28.5031 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_32276587>: Git process completed successfully. 
+2026-12-28 16:05:28.5675 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_38443149>: Git process completed successfully. 
+2026-12-28 16:05:28.6808 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_63330755>: Git process completed successfully. 
+2026-12-28 16:05:28.7977 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_37970862>: Git process completed successfully. 
+2026-12-28 16:05:28.9314 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_34521224>: Git process completed successfully. 
+2026-12-28 16:05:29.7099 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25419887>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:05:30.2456 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25419887>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:05:30.2867 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25419887>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:05:30.2867 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25419887>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:05:30.2867 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25419887>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:05:29
+2026-12-28 16:05:30.5248 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_40031704>: Git process completed successfully. 
+2026-12-28 16:05:30.6474 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_19218046>: Git process completed successfully. 
+2026-12-28 16:05:30.7599 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_47385430>: Git process completed successfully. 
+2026-12-28 16:05:30.7814 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_31012535>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:05:30.9246 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_31012535>: Git process completed successfully. 
+2026-12-28 16:05:31.0246 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_12716487>: Git process completed successfully. 
+2026-12-28 16:05:31.1192 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_37508252>: Git process completed successfully. 
+2026-12-28 16:05:32.6755 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_27604511>: Git process completed successfully. 
+2026-12-28 16:05:32.8788 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_41289881>: Git process completed successfully. 
+2026-12-28 16:05:32.9913 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_3483545>: Git process completed successfully. 
+2026-12-28 16:05:34.6941 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_3797700>: Git process completed successfully. 
+2026-12-28 16:05:35.0968 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_6302031>: Git process completed successfully. 
+2026-12-28 16:05:35.2058 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_48879588>: Git process completed successfully. 
+2026-12-28 16:05:52.0257 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_31674871>: Git process completed successfully. 
+2026-12-28 16:05:52.8335 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_36849266>: Git process completed successfully. 
+2026-12-28 16:05:52.8958 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_42265390>: Git process completed successfully. 
+2026-12-28 16:05:53.1146 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_40946036>: Git process completed successfully. 
+2026-12-28 16:05:53.2074 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_37906835>: Git process completed successfully. 
+2026-12-28 16:05:53.4300 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_41909025>: Git process completed successfully. 
+2026-12-28 16:05:53.4430 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_53381955>: Git process completed successfully. 
+2026-12-28 16:05:53.6672 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_4556138>: Git process completed successfully. 
+2026-12-28 16:05:53.8562 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_61593141>: Git process completed successfully. 
+2026-12-28 16:05:54.0163 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_10127533>: Git process completed successfully. 
+2026-12-28 16:05:54.1757 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_62878524>: Git process completed successfully. 
+2026-12-28 16:05:54.3409 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_5195612>: Git process completed successfully. 
+2026-12-28 16:05:55.2767 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_47867934>: Git process completed successfully. 
+2026-12-28 16:05:55.7025 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_9407073>: Git process completed successfully. 
+2026-12-28 16:05:55.9302 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_25702517>: Git process completed successfully. 
+2026-12-28 16:05:56.1035 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_58467519>: Git process completed successfully. 
+2026-12-28 16:05:56.2911 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_40463651>: Git process completed successfully. 
+2026-12-28 16:05:56.5534 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_40658195>: Git process completed successfully. 
+2026-12-28 16:05:56.7793 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_13431008>: Git process completed successfully. 
+2026-12-28 16:05:57.2796 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_1893376>: Git process completed successfully. 
+2026-12-28 16:05:57.5924 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_52597795>: Git process completed successfully. 
+2026-12-28 16:05:57.6691 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_14252690>: Git process completed successfully. 
+2026-12-28 16:05:58.0122 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_1208740>: Git process completed successfully. 
+2026-12-28 16:05:58.0245 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_45129786>: Git process completed successfully. 
+2026-12-28 16:05:58.2221 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_57691816>: Git process completed successfully. 
+2026-12-28 16:05:58.2557 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_6624306>: Git process completed successfully. 
+2026-12-28 16:05:58.4037 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_15662312>: Git process completed successfully. 
+2026-12-28 16:05:58.6147 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_56657374>: Git process completed successfully. 
+2026-12-28 16:05:58.7855 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_4928287>: Git process completed successfully. 
+2026-12-28 16:05:58.9809 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_3666019>: Git process completed successfully. 
+2026-12-28 16:05:59.9540 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_46853971>: Git process completed successfully. 
+2026-12-28 16:05:59.9578 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_13336423>: Git process completed successfully. 
+2026-12-28 16:06:00.1848 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:05 PM_49612164>: Git process completed successfully. 
+2026-12-28 16:06:00.4547 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_37055284>: Git process completed successfully. 
+2026-12-28 16:06:00.6488 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_34289605>: Git process completed successfully. 
+2026-12-28 16:06:00.6488 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_13031616>: Git process completed successfully. 
+2026-12-28 16:06:00.9207 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_46052373>: Git process completed successfully. 
+2026-12-28 16:06:01.1495 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_54235756>: Git process completed successfully. 
+2026-12-28 16:06:01.3440 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_45367621>: Git process completed successfully. 
+2026-12-28 16:06:01.5663 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_39339239>: Git process completed successfully. 
+2026-12-28 16:06:01.9842 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_11480433>: Git process completed successfully. 
+2026-12-28 16:06:02.2477 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_43206168>: Git process completed successfully. 
+2026-12-28 16:06:02.2926 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_44692841>: Git process completed successfully. 
+2026-12-28 16:06:02.4207 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_66003371>: Git process completed successfully. 
+2026-12-28 16:06:02.5825 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41809458>: Git process completed successfully. 
+2026-12-28 16:06:02.7705 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_26691923>: Git process completed successfully. 
+2026-12-28 16:06:02.7705 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_48113219>: Git process completed successfully. 
+2026-12-28 16:06:03.0354 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_65315888>: Git process completed successfully. 
+2026-12-28 16:06:03.0354 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_35868279>: Git process completed successfully. 
+2026-12-28 16:06:03.2086 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_1429513>: Git process completed successfully. 
+2026-12-28 16:06:03.2086 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_33547140>: Git process completed successfully. 
+2026-12-28 16:06:03.4089 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_35093257>: Git process completed successfully. 
+2026-12-28 16:06:03.4099 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_20091457>: Git process completed successfully. 
+2026-12-28 16:06:04.3530 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_17619362>: Git process completed successfully. 
+2026-12-28 16:06:04.6456 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_33342979>: Git process completed successfully. 
+2026-12-28 16:06:04.9103 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_13469393>: Git process completed successfully. 
+2026-12-28 16:06:05.2708 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_27422307>: Git process completed successfully. 
+2026-12-28 16:06:05.6360 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_21580806>: Git process completed successfully. 
+2026-12-28 16:06:05.8499 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_31329391>: Git process completed successfully. 
+2026-12-28 16:06:06.2208 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_57049406>: Git process completed successfully. 
+2026-12-28 16:06:07.4162 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_43820045>: Git process completed successfully. 
+2026-12-28 16:06:08.2934 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_62821773>: Git process completed successfully. 
+2026-12-28 16:06:09.0528 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_1039269>: Git process completed successfully. 
+2026-12-28 16:06:09.3523 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_9892113>: Git process completed successfully. 
+2026-12-28 16:06:09.4189 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_63395436>: Git process completed successfully. 
+2026-12-28 16:06:09.7138 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41916388>: Git process completed successfully. 
+2026-12-28 16:06:10.2493 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18435848>: Git process completed successfully. 
+2026-12-28 16:06:11.3887 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_64877549>: Git process completed successfully. 
+2026-12-28 16:06:11.4901 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_15148290>: Git process completed successfully. 
+2026-12-28 16:06:11.9554 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_32185952>: Git process completed successfully. 
+2026-12-28 16:06:12.2287 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_2186180>: Git process completed successfully. 
+2026-12-28 16:06:12.2910 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_2400755>: Git process completed successfully. 
+2026-12-28 16:06:13.2998 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_2513039>: Git process completed successfully. 
+2026-12-28 16:06:14.2842 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_5769285>: Git process completed successfully. 
+2026-12-28 16:06:15.1990 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_33091541>: Git process completed successfully. 
+2026-12-28 16:06:16.1605 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_20130595>: Git process completed successfully. 
+2026-12-28 16:06:16.9431 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_63201214>: Git process completed successfully. 
+2026-12-28 16:06:17.0738 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_64045320>: Git process completed successfully. 
+2026-12-28 16:06:17.1811 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_46916364>: Git process completed successfully. 
+2026-12-28 16:06:17.2536 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_31964435>: Git process completed successfully. 
+2026-12-28 16:06:17.4296 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_42491464>: Git process completed successfully. 
+2026-12-28 16:06:17.5984 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41193544>: Git process completed successfully. 
+2026-12-28 16:06:17.7779 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18362923>: Git process completed successfully. 
+2026-12-28 16:06:18.1979 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18397285>: Git process completed successfully. 
+2026-12-28 16:06:18.8573 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7321284>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:06:19.1338 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_63759219>: Git process completed successfully. 
+2026-12-28 16:06:19.6633 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7321284>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:06:19.9826 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7321284>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:06:19.9826 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7321284>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:06:19.9893 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7321284>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:06:18.
+2026-12-28 16:06:20.2772 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18069872>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:06:20.3012 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_37078031>: Git process completed successfully. 
+2026-12-28 16:06:20.4903 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_4706373>: Git process completed successfully. 
+2026-12-28 16:06:20.7582 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_62933386>: Git process completed successfully. 
+2026-12-28 16:06:23.1968 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18069872>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:06:23.1968 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18069872>: 2> ! [remote rejected] refs/notes/mx_metadata -> refs/notes/mx_metadata (pre-receive hook declined)
+2026-12-28 16:06:23.1968 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18069872>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:06:23.1968 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_50147345>: Git process completed successfully. 
+2026-12-28 16:06:23.1968 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18069872>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/notes/mx_metadata:refs/notes/mx_metadata. process ou
+2026-12-28 16:06:23.3344 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_1521080>: Git process completed successfully. 
+2026-12-28 16:06:23.3563 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_38970877>: Git process completed successfully. 
+2026-12-28 16:06:23.5515 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_44111320>: Git process completed successfully. 
+2026-12-28 16:06:23.5515 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_6762838>: Git process completed successfully. 
+2026-12-28 16:06:23.5515 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_17855667>: Git process completed successfully. 
+2026-12-28 16:06:24.3703 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_4159864>: Git process completed successfully. 
+2026-12-28 16:06:24.3890 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_64384993>: Git process completed successfully. 
+2026-12-28 16:06:24.5590 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_8785090>: Git process completed successfully. 
+2026-12-28 16:06:24.6147 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_27746962>: Git process completed successfully. 
+2026-12-28 16:06:24.7577 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_48399000>: Git process completed successfully. 
+2026-12-28 16:06:24.8847 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_33269113>: Git process completed successfully. 
+2026-12-28 16:06:25.0260 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_1313399>: Git process completed successfully. 
+2026-12-28 16:06:25.1306 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_14196374>: Git process completed successfully. 
+2026-12-28 16:06:25.2417 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_60686492>: Git process completed successfully. 
+2026-12-28 16:06:25.3321 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_53441037>: Git process completed successfully. 
+2026-12-28 16:06:25.3549 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_11075162>: Git process completed successfully. 
+2026-12-28 16:06:25.4660 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_10199322>: Git process completed successfully. 
+2026-12-28 16:06:25.5219 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_12469515>: Git process completed successfully. 
+2026-12-28 16:06:25.6470 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_66877992>: Git process completed successfully. 
+2026-12-28 16:06:25.7498 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_24972064>: Git process completed successfully. 
+2026-12-28 16:06:25.7579 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41020407>: Git process completed successfully. 
+2026-12-28 16:06:25.8722 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_4794427>: Git process completed successfully. 
+2026-12-28 16:06:25.9913 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_6286228>: Git process completed successfully. 
+2026-12-28 16:06:26.0827 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_48082903>: Git process completed successfully. 
+2026-12-28 16:06:26.1811 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_49617098>: Git process completed successfully. 
+2026-12-28 16:06:26.3169 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_29609724>: Git process completed successfully. 
+2026-12-28 16:06:27.3289 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_53375649>: Git process completed successfully. 
+2026-12-28 16:06:27.4764 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_17449479>: Git process completed successfully. 
+2026-12-28 16:06:27.5834 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_25751546>: Git process completed successfully. 
+2026-12-28 16:06:28.3053 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_4389971>: Git process completed successfully. 
+2026-12-28 16:06:29.3046 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_60200301>: Git process completed successfully. 
+2026-12-28 16:06:30.2931 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_978275>: Git process completed successfully. 
+2026-12-28 16:06:31.3445 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_28369987>: Git process completed successfully. 
+2026-12-28 16:06:32.2938 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_17423275>: Git process completed successfully. 
+2026-12-28 16:06:33.2929 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_35512938>: Git process completed successfully. 
+2026-12-28 16:06:34.2879 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_23242265>: Git process completed successfully. 
+2026-12-28 16:06:35.2958 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_2937048>: Git process completed successfully. 
+2026-12-28 16:06:36.3594 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18065546>: Git process completed successfully. 
+2026-12-28 16:06:37.3004 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_54138803>: Git process completed successfully. 
+2026-12-28 16:06:38.2974 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_26521421>: Git process completed successfully. 
+2026-12-28 16:06:39.3054 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_30923728>: Git process completed successfully. 
+2026-12-28 16:06:40.2928 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_24372896>: Git process completed successfully. 
+2026-12-28 16:06:41.3057 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_35725366>: Git process completed successfully. 
+2026-12-28 16:06:42.3222 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_29402673>: Git process completed successfully. 
+2026-12-28 16:06:43.3039 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_47371163>: Git process completed successfully. 
+2026-12-28 16:06:44.3371 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_31586461>: Git process completed successfully. 
+2026-12-28 16:06:45.4774 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_43592165>: Git process completed successfully. 
+2026-12-28 16:06:46.3172 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_56213236>: Git process completed successfully. 
+2026-12-28 16:06:47.4457 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_19571113>: Git process completed successfully. 
+2026-12-28 16:06:48.3238 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_30691378>: Git process completed successfully. 
+2026-12-28 16:06:49.4041 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_17634734>: Git process completed successfully. 
+2026-12-28 16:06:50.3718 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41645253>: Git process completed successfully. 
+2026-12-28 16:06:51.3033 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_66861674>: Git process completed successfully. 
+2026-12-28 16:06:52.3613 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_59940365>: Git process completed successfully. 
+2026-12-28 16:06:53.3455 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_60548994>: Git process completed successfully. 
+2026-12-28 16:06:54.4667 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_11090390>: Git process completed successfully. 
+2026-12-28 16:06:55.3820 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_53185870>: Git process completed successfully. 
+2026-12-28 16:06:55.7116 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_60764913>: Git process completed successfully. 
+2026-12-28 16:06:56.0869 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_30349650>: Git process completed successfully. 
+2026-12-28 16:06:56.9855 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_45415826>: Git process completed successfully. 
+2026-12-28 16:06:57.0880 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_65995231>: Git process completed successfully. 
+2026-12-28 16:06:57.6565 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_34813522>: Git process completed successfully. 
+2026-12-28 16:06:58.1940 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_57269941>: Git process completed successfully. 
+2026-12-28 16:06:58.6099 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_2959190>: Git process completed successfully. 
+2026-12-28 16:06:59.2751 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_37011929>: Git process completed successfully. 
+2026-12-28 16:06:59.4086 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_18707653>: Git process completed successfully. 
+2026-12-28 16:06:59.5223 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_7768473>: Git process completed successfully. 
+2026-12-28 16:07:00.0207 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:06 PM_41457277>: Git process completed successfully. 
+2026-12-28 16:07:00.5833 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_5651032>: Git process completed successfully. 
+2026-12-28 16:07:01.3958 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_29662220>: Git process completed successfully. 
+2026-12-28 16:07:01.7792 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22549368>: Git process completed successfully. 
+2026-12-28 16:07:01.9585 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_41962011>: Git process completed successfully. 
+2026-12-28 16:07:02.3588 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_10456493>: Git process completed successfully. 
+2026-12-28 16:07:02.4135 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_54898036>: Git process completed successfully. 
+2026-12-28 16:07:03.4174 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_48539199>: Git process completed successfully. 
+2026-12-28 16:07:04.1714 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_9879987>: Git process completed successfully. 
+2026-12-28 16:07:04.4325 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_65808318>: Git process completed successfully. 
+2026-12-28 16:07:04.4784 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_65459496>: Git process completed successfully. 
+2026-12-28 16:07:05.4904 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_19277218>: Git process completed successfully. 
+2026-12-28 16:07:06.3658 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22168418>: Git process completed successfully. 
+2026-12-28 16:07:07.4906 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_38904364>: Git process completed successfully. 
+2026-12-28 16:07:08.4423 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_54484736>: Git process completed successfully. 
+2026-12-28 16:07:09.4300 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_36553474>: Git process completed successfully. 
+2026-12-28 16:07:10.3863 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_53417807>: Git process completed successfully. 
+2026-12-28 16:07:10.9657 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_32887146>: Git process completed successfully. 
+2026-12-28 16:07:11.4899 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_5612540>: Git process completed successfully. 
+2026-12-28 16:07:11.6151 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22652255>: Git process completed successfully. 
+2026-12-28 16:07:11.8615 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_36459813>: Git process completed successfully. 
+2026-12-28 16:07:12.0347 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_5695469>: Git process completed successfully. 
+2026-12-28 16:07:12.2027 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_63626935>: Git process completed successfully. 
+2026-12-28 16:07:12.3809 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_28545934>: Git process completed successfully. 
+2026-12-28 16:07:12.3809 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_20593283>: Git process completed successfully. 
+2026-12-28 16:07:12.5257 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_39287889>: Git process completed successfully. 
+2026-12-28 16:07:12.6635 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_34972961>: Git process completed successfully. 
+2026-12-28 16:07:12.8352 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_15218163>: Git process completed successfully. 
+2026-12-28 16:07:13.3847 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22525726>: Git process completed successfully. 
+2026-12-28 16:07:14.1931 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_66015913>: Git process completed successfully. 
+2026-12-28 16:07:14.1931 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_16986055>: Git process completed successfully. 
+2026-12-28 16:07:14.4490 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_15086070>: Git process completed successfully. 
+2026-12-28 16:07:14.4712 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_49266283>: Git process completed successfully. 
+2026-12-28 16:07:14.5069 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_43717533>: Git process completed successfully. 
+2026-12-28 16:07:14.6186 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_33768972>: Git process completed successfully. 
+2026-12-28 16:07:14.6533 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_2417269>: Git process completed successfully. 
+2026-12-28 16:07:14.8497 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_43392335>: Git process completed successfully. 
+2026-12-28 16:07:15.2816 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_27575595>: Git process completed successfully. 
+2026-12-28 16:07:15.5456 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_482057>: Git process completed successfully. 
+2026-12-28 16:07:15.6203 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_19436063>: Git process completed successfully. 
+2026-12-28 16:07:15.7403 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_62185449>: Git process completed successfully. 
+2026-12-28 16:07:15.9407 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_35968203>: Git process completed successfully. 
+2026-12-28 16:07:16.1801 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_9386671>: Git process completed successfully. 
+2026-12-28 16:07:16.5101 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_26774915>: Git process completed successfully. 
+2026-12-28 16:07:16.5205 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_2921109>: Git process completed successfully. 
+2026-12-28 16:07:16.5751 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_24071741>: Git process completed successfully. 
+2026-12-28 16:07:16.7920 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_41278845>: Git process completed successfully. 
+2026-12-28 16:07:16.8890 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_6756756>: Git process completed successfully. 
+2026-12-28 16:07:17.0254 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_23370855>: Git process completed successfully. 
+2026-12-28 16:07:17.1024 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_28985540>: Git process completed successfully. 
+2026-12-28 16:07:17.4717 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_38275044>: Git process completed successfully. 
+2026-12-28 16:07:17.8659 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_62050387>: Git process completed successfully. 
+2026-12-28 16:07:18.0714 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_18545217>: Git process completed successfully. 
+2026-12-28 16:07:18.2493 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_43522865>: Git process completed successfully. 
+2026-12-28 16:07:18.3960 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_36234469>: Git process completed successfully. 
+2026-12-28 16:07:18.4605 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_44413987>: Git process completed successfully. 
+2026-12-28 16:07:18.9787 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_23720343>: Git process completed successfully. 
+2026-12-28 16:07:19.0238 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_25150999>: Git process completed successfully. 
+2026-12-28 16:07:19.1927 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_23253517>: Git process completed successfully. 
+2026-12-28 16:07:19.4323 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_54884473>: Git process completed successfully. 
+2026-12-28 16:07:19.4570 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_46913797>: Git process completed successfully. 
+2026-12-28 16:07:19.6703 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_59618546>: Git process completed successfully. 
+2026-12-28 16:07:19.6924 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_44166660>: Git process completed successfully. 
+2026-12-28 16:07:19.8530 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_12082175>: Git process completed successfully. 
+2026-12-28 16:07:20.0205 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_15096827>: Git process completed successfully. 
+2026-12-28 16:07:20.1460 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_1333754>: Git process completed successfully. 
+2026-12-28 16:07:20.2781 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_37836538>: Git process completed successfully. 
+2026-12-28 16:07:20.4525 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_5764751>: Git process completed successfully. 
+2026-12-28 16:07:20.4994 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_49075196>: Git process completed successfully. 
+2026-12-28 16:07:20.6001 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_32960070>: Git process completed successfully. 
+2026-12-28 16:07:20.6595 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22467072>: Git process completed successfully. 
+2026-12-28 16:07:20.8146 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_16317935>: Git process completed successfully. 
+2026-12-28 16:07:20.8509 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_12571142>: Git process completed successfully. 
+2026-12-28 16:07:21.2557 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_12548541>: Git process completed successfully. 
+2026-12-28 16:07:21.4891 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_3458077>: Git process completed successfully. 
+2026-12-28 16:07:21.7024 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_4246800>: Git process completed successfully. 
+2026-12-28 16:07:21.8476 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_62767907>: Git process completed successfully. 
+2026-12-28 16:07:22.2821 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_18045976>: Git process completed successfully. 
+2026-12-28 16:07:22.3496 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_33175394>: Git process completed successfully. 
+2026-12-28 16:07:23.4126 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_22562354>: Git process completed successfully. 
+2026-12-28 16:07:23.5741 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_12852684>: Git process completed successfully. 
+2026-12-28 16:07:23.9979 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_38399388>: Git process completed successfully. 
+2026-12-28 16:07:24.1811 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_56015061>: Git process completed successfully. 
+2026-12-28 16:07:24.3723 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50328504>: Git process completed successfully. 
+2026-12-28 16:07:25.4060 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50240473>: Git process completed successfully. 
+2026-12-28 16:07:25.8559 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_45816240>: Git process completed successfully. 
+2026-12-28 16:07:26.2931 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_46229540>: Git process completed successfully. 
+2026-12-28 16:07:26.6014 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_47687597>: Git process completed successfully. 
+2026-12-28 16:07:26.6014 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_58030642>: Git process completed successfully. 
+2026-12-28 16:07:27.3809 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_40763033>: Git process completed successfully. 
+2026-12-28 16:07:28.3688 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_41277295>: Git process completed successfully. 
+2026-12-28 16:07:29.3540 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_56190888>: Git process completed successfully. 
+2026-12-28 16:07:30.4211 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_18923038>: Git process completed successfully. 
+2026-12-28 16:07:30.5832 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_43327217>: Git process completed successfully. 
+2026-12-28 16:07:30.7555 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_25714597>: Git process completed successfully. 
+2026-12-28 16:07:30.9556 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_25086560>: Git process completed successfully. 
+2026-12-28 16:07:31.1811 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_53885168>: Git process completed successfully. 
+2026-12-28 16:07:31.4990 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_11897196>: Git process completed successfully. 
+2026-12-28 16:07:31.5279 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_65769789>: Git process completed successfully. 
+2026-12-28 16:07:31.7557 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_52534174>: Git process completed successfully. 
+2026-12-28 16:07:32.3572 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_9474374>: Git process completed successfully. 
+2026-12-28 16:07:32.7464 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50468063>: Git process started. command used: push --quiet origin refs/heads/main:refs/heads/main process output:
+2026-12-28 16:07:33.3558 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_6321402>: Git process completed successfully. 
+2026-12-28 16:07:33.4673 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50468063>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:07:33.5274 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50468063>: 2> ! [remote rejected] main -> main (pre-receive hook declined)
+2026-12-28 16:07:33.5274 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50468063>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:07:33.5274 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_50468063>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/heads/main:refs/heads/main. process output: 16:07:32
+2026-12-28 16:07:33.8315 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_21061707>: Git process started. command used: push --quiet origin refs/notes/mx_metadata:refs/notes/mx_metadata process output:
+2026-12-28 16:07:33.9866 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_61042215>: Git process completed successfully. 
+2026-12-28 16:07:34.8537 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_21061707>: 2>remote: refused by the pre-receive hook        
+2026-12-28 16:07:34.9677 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_21061707>: 2> ! [remote rejected] refs/notes/mx_metadata -> refs/notes/mx_metadata (pre-receive hook declined)
+2026-12-28 16:07:34.9677 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_21061707>: 2>error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.17.0-remote.git'
+2026-12-28 16:07:34.9762 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_58357094>: Git process completed successfully. 
+2026-12-28 16:07:34.9762 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_49102950>: Git process completed successfully. 
+2026-12-28 16:07:34.9762 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_21061707>: Git process failed with code 1. command used: 	push 	--quiet 	origin 	refs/notes/mx_metadata:refs/notes/mx_metadata. process ou
+2026-12-28 16:07:35.1454 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_9695759>: Git process completed successfully. 
+2026-12-28 16:07:35.1458 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_55595343>: Git process completed successfully. 
+2026-12-28 16:07:35.2819 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_54570425>: Git process completed successfully. 
+2026-12-28 16:07:35.5117 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_14699417>: Git process completed successfully. 
+2026-12-28 16:07:36.2477 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_40461597>: Git process completed successfully. 
+2026-12-28 16:07:36.4532 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_23629932>: Git process completed successfully. 
+2026-12-28 16:07:37.2865 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_52238349>: Git process completed successfully. 
+2026-12-28 16:07:37.3341 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_14179391>: Git process completed successfully. 
+2026-12-28 16:07:37.4327 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_32422695>: Git process completed successfully. 
+2026-12-28 16:07:38.4122 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_8549173>: Git process completed successfully. 
+2026-12-28 16:07:39.3106 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_46599442>: Git process completed successfully. 
+2026-12-28 16:07:40.2905 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_9206544>: Git process completed successfully. 
+2026-12-28 16:07:41.3401 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_65663207>: Git process completed successfully. 
+2026-12-28 16:07:42.3211 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_25184827>: Git process completed successfully. 
+2026-12-28 16:07:43.4274 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_59271365>: Git process completed successfully. 
+2026-12-28 16:07:44.3063 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_41148004>: Git process completed successfully. 
+2026-12-28 16:07:45.5168 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_52441442>: Git process completed successfully. 
+2026-12-28 16:07:46.3230 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_44406824>: Git process completed successfully. 
+2026-12-28 16:07:47.3092 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_12729508>: Git process completed successfully. 
+2026-12-28 16:07:48.3559 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_33611415>: Git process completed successfully. 
+2026-12-28 16:07:49.5246 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_35206944>: Git process completed successfully. 
+2026-12-28 16:07:50.3963 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_14368429>: Git process completed successfully. 
+2026-12-28 16:07:51.3208 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_14031261>: Git process completed successfully. 
+2026-12-28 16:07:52.5580 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_4253400>: Git process completed successfully. 
+2026-12-28 16:07:53.4690 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_56239761>: Git process completed successfully. 
+2026-12-28 16:07:54.3834 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_20340344>: Git process completed successfully. 
+2026-12-28 16:07:55.4464 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_52999073>: Git process completed successfully. 
+2026-12-28 16:07:56.3932 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_60578137>: Git process completed successfully. 
+2026-12-28 16:07:57.4326 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_11935525>: Git process completed successfully. 
+2026-12-28 16:07:58.4660 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_10585914>: Git process completed successfully. 
+2026-12-28 16:07:59.3445 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:07 PM_38556065>: Git process completed successfully. 
+2026-12-28 16:08:00.3976 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_44384073>: Git process completed successfully. 
+2026-12-28 16:08:01.3998 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_12069708>: Git process completed successfully. 
+2026-12-28 16:08:02.4413 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_14477219>: Git process completed successfully. 
+2026-12-28 16:08:03.4367 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_17186187>: Git process completed successfully. 
+2026-12-28 16:08:04.5083 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_28637399>: Git process completed successfully. 
+2026-12-28 16:08:05.4141 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_25178230>: Git process completed successfully. 
+2026-12-28 16:08:06.3707 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_59080035>: Git process completed successfully. 
+2026-12-28 16:08:07.4648 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_35599441>: Git process completed successfully. 
+2026-12-28 16:08:08.5586 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_25750837>: Git process completed successfully. 
+2026-12-28 16:08:09.5417 TRACE Mendix.Modeler.VersionControl.Git.GitProcessRunner <10:08 PM_8576787>: Git process completed successfully. 
