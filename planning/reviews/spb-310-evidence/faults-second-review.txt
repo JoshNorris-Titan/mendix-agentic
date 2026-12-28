@@ -1,0 +1,16 @@
+g-pathspec-drop *** NOT CAUGHT pass 9 fail 0 57s 
+g-sequencer *** NOT CAUGHT pass 9 fail 0 59s 
+g-lost-off CAUGHT pass 7 fail 2 67s 
+g-from-off CAUGHT pass 7 fail 2 60s 
+g-left-off *** NOT CAUGHT pass 9 fail 0 58s 
+g-handsoff CAUGHT pass 8 fail 1 52s 
+c-long-off *** NOT CAUGHT pass undefined fail undefined 280s 
+sh-sweep-living CAUGHT pass 1 fail 1 7s 
+sh-sweep-all CAUGHT pass 1 fail 1 7s 
+sh-nototal CAUGHT pass 1 fail 1 13s 
+sh-5s-each CAUGHT pass 1 fail 1 31s 
+sh-tmp-left CAUGHT pass 0 fail 2 7s 
+sh-read-no-retry CAUGHT pass 1 fail 1 6s 
+sv-off CAUGHT pass 15 fail 1 51s 
+sv-other-project CAUGHT pass 15 fail 1 50s 
+up-offer-off *** NOT CAUGHT pass undefined fail undefined 280s 
