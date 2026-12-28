@@ -55,8 +55,8 @@ ${more}`, ["-Mpr", "MPR", "-StateDir", "STATE", ...args]);
 const MENUS = ["File > Save All*", "Version Control > Commit*"], SAVE = "Question: Save and continue";
 const is = (r, status, did, said, state) => { assert.equal(r.status, status, r.stdout + r.stderr); assert.deepEqual(r.did, did); assert.match(r.said, said); assert.deepEqual(r.state && [r.state.saved, r.state.nothingToSave], state); assert.ok(!(r.secs >= 110), `${r.secs} s`); };
 
-test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words name what -ForCommit clears", { skip }, (t) => {
-  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already; .*still count an open document as unsaved.*-ForCommit clears/, [false, true]);
+test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words say it can't tell which document, and give the command that can (SPB-315)", { skip }, (t) => {
+  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already, .*still count an open document as unsaved.* Which one can't be told from here; this names it and clears it: powershell -NoProfile -File "[^"]+save-app\.ps1" -Mpr "[^"]+\.mpr" -ForCommit\)\. Name it/, [false, true]);
   assert.doesNotMatch(r.said, /nothing to save|nothing (was )?unsaved/);
   const file = "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)"; is(save(t, { args: [], file }), 0, ["File > Save All*"], /^saved: .* by File > Save All$/, [true, false]);
   is(save(t, { args: [], file: "throw 'File > Save All* not found'" }), 2, ["File > Save All*", "KEY", "KEY"], /nothing was unsaved, or the save didn't go through/, [false, false]);
@@ -102,6 +102,13 @@ test("only a greyed-out Save All had nothing to save; any other failure is said 
 
 test("a session without a desktop at Save All is exit 1, and no commit is opened", { skip }, (t) => {
   const r = save(t, { file: "throw 'DISCONNECTED: x'" }); assert.equal(r.status, 1, r.stdout); assert.deepEqual(r.did, ["File > Save All*"]); assert.match(r.stderr, /^NOT SAVED: DISCONNECTED: x/); assert.equal(r.state, null);
+});
+
+test("a Crash Report box open before the save is named and left: someone may be typing in it (SPB-306)", { skip }, (t) => {
+  for (const args of [["-ForCommit"], []]) {
+    const r = run(t, "save-app.ps1", "function Get-MprStudioPro($m) { Get-Process -Id $PID }\nfunction Assert-DesktopConnected { }\nfunction Invoke-Menu { throw 'stop here' }\nfunction Assert-Front { throw 'stop here' }\n$script:wins = @('Crash Report')", ["-Mpr", "MPR", ...args], "\nfunction Get-CloseWindows { [pscustomobject]@{ Handle = 5; Title = 'Crash Report' } }\nfunction Send-CloseRequest { Say 'CLOSED' }\n");
+    assert.deepEqual(r.did, []); assert.match(r.stdout, /Crash Report box is open and was left as it is/, r.stderr); assert.notEqual(r.status, 0);
+  }
 });
 
 test("a dialog open at the start: not even Save All is pressed; and a Studio Pro that isn't responding is waited for 10 s, not 300", { skip }, (t) => {

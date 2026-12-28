@@ -63,7 +63,9 @@ current record is `reference/tested-limits.md`.
   kicked off and left) the budget is two retries, then the document is parked and the run goes
   on: `reference/unattended-run.md`.
 - **A timeout is not a failure.** A write that times out can still land. Re-read the document
-  and classify what happened; never re-send blindly.
+  and classify what happened; never re-send blindly. When one after another times out, look for `WebView2 process failed`
+  in `%LOCALAPPDATA%\Mendix\log\<version>\log.txt`: only closing Studio Pro and opening it again helps
+  (what was seen: `reference/tested-limits.md`).
 - **Format microflows** after structural edits with the `mendix-microflow-format` skill where the
   connection has the `ped_*` tools. Where it has `lisp_run_script` (11.17.0 on), Studio Pro lays microflows out: never set positions; call the flow's `layout` method instead
   (`reference/studio-pro-11.17.md`).
@@ -89,7 +91,8 @@ current record is `reference/tested-limits.md`.
   unsaved edits too), falls back to Ctrl+S if that menu route fails or Save All is greyed out, and confirms the `.mpr`
   changed. If a dialog is open or the save isn't confirmed, name it in your report and carry
   on; never ask Josh to save. Each attempt is recorded, so the note doesn't repeat for the same writes.
-  Save All greyed out means it has nothing it can save. A document a model-service script changed while it was open in a tab
+  Save All greyed out means it has nothing it can save; the answer then gives the `-ForCommit` command, since which document
+  Studio Pro still counts as unsaved can't be told without it (SPB-315). A document a model-service script changed while it was open in a tab
   is on disk, but Studio Pro still counts it as unsaved and asks before a commit, a run or closing. `save-app.ps1 ... -ForCommit`
   clears that just before a commit (it opens Studio Pro's Commit, answers Save and continue, and cancels the commit; SPB-301).
   `NOT SAVED: DISCONNECTED` (Remote Desktop closed or dropped) or `LOCKED` is different: nothing was confirmed on disk and

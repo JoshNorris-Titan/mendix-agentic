@@ -98,7 +98,8 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
     commit, and windows that couldn't be looked at (look at Studio Pro before the next step). A step that failed can so end as "committed and pushed" (nothing to run), and one that
     "succeeded" can end as `REFUSED`, which says what is true, what isn't and what couldn't be told. Do what it says; when
     it says to read git log and tell Josh, run no commit or push first.
-  - "NOT-COMBINED": the commit is here; nothing was combined or pushed. Run `pull`, then `push`.
+  - "NOT-COMBINED": the commit is here; nothing was combined or pushed. Run `pull`, then `push`. (When Studio Pro makes the commit
+    and never begins the rebase, the step first tries its Pull by itself, after 20 s; SPB-312.)
   - "UNSAVED": Studio Pro asked to save changes first and was answered Cancel; the step (commit, combine, push or
     pull) didn't go ahead, and what was already done is said. Run the save command it gives, then what it says after it (the step again, or a push when the commit is already made).
   - "a lock file stops git (<file>)": another git is at work in the checkout, or one was stopped. Nothing is deleted for
@@ -131,9 +132,13 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   still open: Josh presses Cancel there. On 11.17.0, 11.17.1 and 11.18.0, where the commit and push go through
   Studio Pro's connection, `vc.mjs` looks for the box first (read-only, never clicking it): a box already
   showing is refused with "answer Studio Pro's sign-in box first", sending nothing; tell Josh. A box the
-  commit itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: the commit times out,
-  the refusal names the box, and the commit may still land once he answers it, so never run it again. If the commit was made, only the push is missing:
-  once he has signed in, run `push`, never commit twice.
+  commit or push itself raises (the first one for this Windows user and Studio Pro version) can't be seen beforehand: it is cancelled
+  within seconds (while another agent holds the mouse and keyboard lock, only once that is free), nothing entered, and the step then ends by itself. The answer names it: tell Josh to sign in once. If the step
+  timed out all the same it may still land, so never run it again. If the commit was made, only the push is missing: once he has
+  signed in, run `push`, never commit twice. (A box isn't cancelled when the look for one before the step failed, since it may be
+  a person's own; nor, for your own `vc_commit` or `vc_push`, when Claude Code asked for permission first, and then it waits for
+  Josh. Known limit: after your own call was interrupted, or blocked by
+  another hook or a deny rule, a box that comes up is still cancelled for up to 40 s, a person's own too.)
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own
