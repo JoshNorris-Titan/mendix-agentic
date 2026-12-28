@@ -2,7 +2,7 @@
 id: SPB-326
 title: prove-version leaves an app that another run opened alone
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ Found during SPB-300. `putBackLeft` in `planning/tools/prove-version` closes and
 - [ ] A test covers an app another run has open
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** It only affects our own test tool when two runs overlap. Don't run two `prove-version` runs at once. **Trigger to reopen:** we need to.

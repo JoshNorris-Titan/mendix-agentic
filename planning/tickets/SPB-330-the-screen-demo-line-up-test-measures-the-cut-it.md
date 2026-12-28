@@ -2,7 +2,7 @@
 id: SPB-330
 title: The screen-demo line-up test measures the cut itself
 type: chore
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ From SPB-311. The line-up test in screen-demo-live compares a recording with a f
 - [ ] 
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** The test passed in all three busy full runs of 2026-12-28. **Trigger to reopen:** it fails again.

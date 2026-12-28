@@ -2,7 +2,7 @@
 id: SPB-321
 title: "revive.mjs doesn't take a Studio Pro whose web page crashed for one that works"
 type: bug
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ Found by reading during SPB-306, not reproduced. After "WebView2 process failed"
 - [ ] If it does, it says so and restarts that Studio Pro when nothing is unsaved
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** Found by reading the code, never seen to happen. **Trigger to reopen:** `revive.mjs` leaves a Studio Pro with dead editors running.

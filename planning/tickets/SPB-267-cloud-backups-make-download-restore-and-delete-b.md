@@ -25,6 +25,7 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 - [x] Restoring Production data into another environment warns that real data goes with it
 - [x] A downloaded backup lands outside every repository
 - [ ] Proven on Titan Time Development at a time Josh agrees
+- [ ] After the suite restores Production's data into another environment, a deploy there asks first and says why (from SPB-285; the yes as SPB-298 has it)
 - [ ] Ships as a plugin release with tests against a local stand-in, a changelog entry and updated docs
 
 ## Notes

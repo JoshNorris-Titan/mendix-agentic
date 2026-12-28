@@ -2,7 +2,7 @@
 id: SPB-319
 title: Check what relies on deleting documents and reading the app log on 11.16
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -24,3 +24,5 @@ Found by SPB-308. On 11.16.0 and 11.16.1 `ped_delete_document` answers "Session 
 - [ ] Each that fails there has a way round, or says plainly that it can't
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** It only matters on 11.16.0 and 11.16.1. **Trigger to reopen:** a project moves to one of those.

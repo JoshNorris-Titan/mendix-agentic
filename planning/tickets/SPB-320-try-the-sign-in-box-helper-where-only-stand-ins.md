@@ -2,7 +2,7 @@
 id: SPB-320
 title: Try the Sign In box helper where only stand-ins were used
 type: spike
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -25,3 +25,5 @@ Left by SPB-306. Untried: Claude Code's own permission prompt before a vc_commit
 - [ ] close-app.ps1 leaves a Crash Report box that holds typed text, or it is decided that it needn't
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** Mostly rare sign-in cases, and part of it needs Josh there. **Trigger to reopen:** a Sign In or Crash Report box holds up a real run.

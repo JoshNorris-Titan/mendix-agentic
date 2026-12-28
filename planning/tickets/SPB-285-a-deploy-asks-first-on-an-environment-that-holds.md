@@ -2,7 +2,7 @@
 id: SPB-285
 title: "A deploy asks first on an environment that holds Production's data"
 type: bug
-status: blocked
+status: cancelled
 priority: P2
 epic: SPB-263
 estimate: 
@@ -26,3 +26,5 @@ Found while building SPB-268 (2026-12-23), not checked by the main session. clou
 ## Notes
 
 - The code and its tests are in 3.4.0 (`lib/portal-deploy.mjs`, `realData`), but only the backups part records that an environment was given Production's data. Until SPB-267 is released it never asks, and the 3.4.0 texts say so.
+
+**Cancelled 2026-12-28 by Josh.** The code and its tests are done and shipped in 3.4.0. It starts working when the backups part ships, so the one check left is now a criterion on SPB-267. How the yes is given follows SPB-298, not a typed code.

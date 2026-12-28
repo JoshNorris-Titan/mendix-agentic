@@ -2,7 +2,7 @@
 id: SPB-331
 title: The Crash Report box closing, checked on a real one
 type: task
-status: backlog
+status: cancelled
 priority: P3
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ From SPB-306. The suite's open and close scripts close Studio Pro's Crash Report
 - [ ] 
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** It can't be done until a real Crash Report box happens to appear. **Trigger to reopen:** one does, on a test app.
