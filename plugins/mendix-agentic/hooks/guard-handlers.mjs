@@ -19,9 +19,8 @@
 import fs from "node:fs";
 import { connectionPort, readEvent, reply, loadProject, projectDir, stateDir } from "./lib.mjs";
 import { beginDecline, endDecline, goDecline } from "../lib/decline-sign-in.mjs";
-import { checkBefore, directRoute, errorsBefore, noteFile, stepOf } from "../lib/direct-vc.mjs";
+import { checkBefore, directRoute, errorsBefore, lookAgain, noteFile, stepOf } from "../lib/direct-vc.mjs";
 import { latestWords } from "../lib/vc-words.mjs";
-import { findSignInBox } from "../lib/sign-in-box.mjs";
 import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
 
 const out = (decision, reason, context) =>
@@ -58,15 +57,17 @@ if (!name) {
     // ends it (end-decline.mjs). Known limit: after an interruption, and when another PreToolUse hook or a deny rule blocks this call
     // (they run beside this one, and nothing is told of it), it goes on for what is left of 40 s (the connection's own limit is 30 s)
     // and would cancel a box a person opens in that time.
-    let r, box = null; const run = `${noteFile(dir, name)}.decline`;
+    let r; const run = `${noteFile(dir, name)}.decline`;
     try { stateDir(dir); beginDecline(project.mprPath, run, { alone: true, waits: true, seconds: 40 }); } catch {}
-    try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said, signIn: (mpr) => (box = findSignInBox(mpr)) }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
-    // last, with what is left of this hook's 90 s: does the app have an error? (SPB-300)
+    try { r = checkBefore({ handler: name, payload: input.payload || {}, project, said }); } catch (e) { r = { ok: false, reason: `the check before the ${step} failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
+    // then, with what is left of this hook's 120 s: does the app have an error? (SPB-300). And last, since that can take a minute, a
+    // look at what is open now: a Sign In box that came up meanwhile is a person's, and never the helper's to cancel
     if (r.ok && step === "commit") {
       let why; try { why = await errorsBefore({ root: dir, project, port: connectionPort(dir) || project.mcpPort, ms: Math.max(5000, 70_000 - (Date.now() - started)) }); } catch (e) { why = `the check for errors failed (${String(e.message || e).split(/\r?\n/)[0]})`; }
       if (why) r = { ok: false, reason: why };
+      else try { r = lookAgain(r, { handler: name, project }); } catch (e) { r = { ok: false, reason: `the look before the commit failed (${String(e.message || e).split(/\r?\n/)[0]})` }; }
     }
-    if (r.ok && box?.state === "absent") goDecline(run); else endDecline(run);
+    if (r.ok && r.looked) goDecline(run); else endDecline(run);
     if (!r.ok) out("deny", `BLOCKED: ${r.reason}. Nothing was sent to Studio Pro.`);
     else {
       // what HEAD was, for after-vc.mjs to tell a commit made from one that wasn't

@@ -81,7 +81,7 @@ export function vc(s, step, message, opts) {
   if (/UNSAVED:/.test(r.out)) s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state"), "-ForCommit"]);
   const again = vcOnce(s, step, message, opts); return { ...again, out: `${again.out}\n(the first try did nothing: ${r.out.match(/REFUSED: [^\n]*/)?.[0]})` };
 }
-function vcOnce(s, step, message, opts) {
+export function vcOnce(s, step, message, opts) {
   const suite = s.vcSuite(opts), VC = path.join(suite, "skills/version-control/scripts/vc.mjs");
   const command = `cd "${s.ws}" && node "${VC}" ${step}${message ? ` -m "${message}"` : ""}`;
   const g = s.node(path.join(suite, "hooks/guard-vc.mjs"), [], { input: JSON.stringify({ hook_event_name: "PreToolUse", session_id: "prove-version", tool_name: "Bash", tool_input: { command }, cwd: s.ws }) });

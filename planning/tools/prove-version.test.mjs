@@ -177,7 +177,7 @@ test("a layout passes only with exactly one placeholder Main, and a refused type
 // ---- two apps at once (SPB-260, SPB-261): a stand-in session; what opens is what the suite's launcher was asked to open ----
 const REFUSED = (port) => ({ status: 1, out: `== c\n  REFUSE  port ${port} is already listening (pid 4, Windows' HTTP listener). Close what holds it first\nNot launching c (1 reason(s) above).` });
 const pair = (o = {}) => { const docs = { a: "", b: "" }, said = [];
-  return Object.assign(Object.create(Session.prototype), { faked: 0, version: "11.16.0", app: "a", port: 1, dir: "C:\\x\\a", ws: "C:\\ws", mpr: "C:\\x\\a\\Throwaway.mpr", entry: { modelPort: 1000 }, docs, said,
+  return Object.assign(Object.create(Session.prototype), { faked: 0, version: "11.14.0", app: "a", port: 1, dir: "C:\\x\\a", ws: "C:\\ws", mpr: "C:\\x\\a\\Throwaway.mpr", entry: { modelPort: 1000 }, docs, said,
     makeOthers() { return this.others; }, dropOthers() { said.push("dropped"); }, portNow: () => 301, heldOpen: (x) => x.app === "a-b",
     openAsProject(x) { said.push(`open ${x.app}`); return x.app === "a-b" ? { status: 0, out: "Open." } : REFUSED(x.port); }, whichApp: () => ({ status: 0, out: "== a\nPROVEN" }),
     async textIn(x) { const d = docs[x.app === "a" ? "a" : "b"]; return { model: d, connection: d }; }, close: (x) => { said.push(`close ${x ?? "a"}`); return `closed: ${x ?? "a"} (Studio Pro pid 5); lock present: False`; }, async connect() {}, async call() { return "MyFirstModule"; } }, o); };
@@ -186,7 +186,7 @@ const twoApps = async (t, s) => { t.mock.timers.enable({ apis: ["setTimeout"] })
 const results = (p) => Object.fromEntries(Object.entries(p.checks).map(([k, c]) => [k, c.result]));
 test("two apps: opened by the suite's launcher from a workspace each, a third on the first's port refused, then the fact is learnt", async (t) => {
   const s = pair(), p = await twoApps(t, s);
-  assert.deepEqual(results(p), { beside: "pass", own: "pass", taken: "pass", after: "pass", first: "pass" }, JSON.stringify(p.checks)); assert.deepEqual(p.facts, { sideBySide: true });
+  assert.deepEqual(results(p), { beside: "pass", own: "pass", taken: "pass", swapped: "not possible", after: "pass", first: "pass" }, JSON.stringify(p.checks)); assert.deepEqual(p.facts, { sideBySide: true });
   assert.deepEqual(s.said, ["open a-b", "open a-c", "close a-b", "open a-b", "close a", "dropped"]); assert.equal(s.third.port, s.port); assert.notEqual(s.second.port, s.port); assert.match(p.checks.taken.said, /port 1 is already listening/);
 });
 test("two apps: one on the other's port, by its text or by which-app, is the answer no", async (t) => {

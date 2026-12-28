@@ -9,7 +9,7 @@
 // It speaks plain MCP over HTTP (the suite's one client, lib/mcp-rpc.mjs): initialize, then one request. It does
 // nothing a Claude session could not do, and none of the starter's hooks run for calls made through it.
 import fs from "node:fs";
-import { connect, resultText } from "../../../lib/mcp-rpc.mjs";
+import { connect, resultText, versionControlCall } from "../../../lib/mcp-rpc.mjs";
 
 const [port, tool, argArg] = process.argv.slice(2);
 const argJson = argArg && argArg.startsWith("@") ? fs.readFileSync(argArg.slice(1), "utf8") : argArg;
@@ -17,6 +17,9 @@ if (!port || !tool) {
   console.error("usage: node mcp-call.mjs <port> tools | <tool> '<json arguments>'");
   process.exit(2);
 }
+
+const args = argJson ? JSON.parse(argJson) : {}, no = versionControlCall(tool, args);
+if (no) { console.error(no); process.exit(2); }
 
 const { rpc } = await connect(port, { client: "mendix-agentic" });
 
@@ -28,7 +31,7 @@ if (tool === "tools") {
   const started = Date.now();
   let res, text;
   try {
-    res = await rpc("tools/call", { name: tool, arguments: argJson ? JSON.parse(argJson) : {} });
+    res = await rpc("tools/call", { name: tool, arguments: args });
     text = resultText(res);
   } catch (e) { text = e.message; }
   console.log(`${!res ? "ERROR" : res.isError ? "TOOL ERROR" : "OK"} (${Date.now() - started} ms)\n${text}`);

@@ -67,8 +67,8 @@ The starter's rule: secrets never live in the model, in a run configuration or i
    snippet or a test's literals.
 5. **Private values present** (SPB-125): `node "${CLAUDE_PLUGIN_ROOT}/lib/private-constants.mjs"` in the
    workspace. Exit 1 names each private constant in the active run configuration with no value on this
-   machine: a **blocker** where the commit goes through Studio Pro's Commit window, since Studio Pro counts it an error (CE7159) and its Commit window
-   refuses, though `mx check` shows 0; on 11.15.0 to 11.18.0, whose commit goes over the connection and
-   through over it, report it as a warning. Quote its lines (they name constants, never values); Josh enters the values in Studio Pro, then
+   machine. Studio Pro counts that as an error (CE7159), though `mx check` shows 0. It is a **blocker** where the commit goes
+   through Studio Pro's Commit window (every version before 11.15.0), which the suite then stops. On 11.15.0 to 11.18.0 the
+   commit goes over the connection, which commits over it: report it as a warning there. Quote its lines (they name constants, never values); Josh enters the values in Studio Pro, then
    closes and reopens it (Studio Pro stores them only at close). "note:" lines are reported, not blockers.
    Exit 2 (couldn't check) is reported as "can't tell", with the reason.

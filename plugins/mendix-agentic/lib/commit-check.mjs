@@ -11,11 +11,14 @@
 //              asks for itself
 //     constants  how many private constants without a value here Studio Pro counts as errors (CE7159). Only this computer
 //              lacks them and the commit doesn't carry them, so they aren't counted: private-constants.mjs names them
+//     other    another app's Studio Pro answers on the port (lib/connection-owner.mjs), with why: its list says nothing of this app
 //   appErrorsWithin(root, ms) → the same, for a hook with little time: asked in a process of its own, which goes on after ms;
 //     { state: "unknown", running: true } then, and asking again is quick once it has ended
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { whoServes } from "./connection-owner.mjs";
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 import { results } from "./lisp.mjs";
@@ -46,9 +49,12 @@ export function parseList(kind, text) {
   return count ? { errors, count, constants } : { clean: true, constants };
 }
 
-export async function appErrors({ root, project, port = project?.mcpPort, tries = 40, every = 3000 }) {
+export async function appErrors({ root, project, port = project?.mcpPort, tries = 40, every = 3000, owner = whoServes }) {
   const kind = fact(project?.studioProVersion, "errorCheck"), unknown = (why) => ({ state: "unknown", errors: [], count: 0, why });
   if (!QUESTION[kind]) return unknown(`Studio Pro ${project?.studioProVersion ?? "(no version)"} has no list of errors for the whole app over its connection`);
+  const who = owner(port, project.mprPath);
+  if (who.is === "other") return { ...unknown(who.text), state: "other" };
+  if (who.is !== "own") return unknown(`the connection isn't proven to be this app's: ${who.why}`);
   let rpc = null;
   const ask = async (name, args) => { rpc ??= (await connect(port, { timeoutMs: 40000, client: "mendix-agentic-commit-check" })).rpc; return resultText(await rpc("tools/call", { name, arguments: args })); };
   const stateDir = path.join(root, ".claude", "state");
@@ -82,14 +88,20 @@ export function appErrorsWithin(root, ms, port = null) {
   });
 }
 
+// What a check that outlasted its asker came to, for the next one who asks (lib/direct-vc.mjs errorsBefore): { asked, ended, state, why }
+export const checkFile = (root) => path.join(root, ".claude", "state", "commit-check.json");
+export const readCheck = (root) => { try { return JSON.parse(fs.readFileSync(checkFile(root), "utf8")); } catch { return null; } };
+export const noteCheck = (root, v) => { try { fs.mkdirSync(path.dirname(checkFile(root)), { recursive: true }); fs.writeFileSync(checkFile(root), JSON.stringify(v)); } catch {} };
+
 // "2 errors: ...; ...", for a refusal
-export const named = (r, n = 5) => `${r.count} error${r.count === 1 ? "" : "s"}${r.saved ? " (found by mx check in the saved app)" : ""}: ${r.errors.slice(0, n).map((e) => e.replace(/\s+/g, " ").slice(0, 240)).join("; ")}${r.count > Math.min(n, r.errors.length) ? `; and ${r.count - Math.min(n, r.errors.length)} more` : ""}`;
+export const named = (r, n = 5) => `${r.count} error${r.count === 1 ? "" : "s"}${r.saved ? " (found by mx check in the saved app)" : ""}: ${r.errors.slice(0, n).map((e) => e.replace(/\s+/g, " ").replace(/\.\s*$/, "").slice(0, 240)).join("; ")}${r.count > Math.min(n, r.errors.length) ? `; and ${r.count - Math.min(n, r.errors.length)} more` : ""}`;
 
 if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
   const { readSettings } = await import("./settings.mjs");
   const root = process.argv[2], project = readSettings(root);
   let r; try { r = !project || project.error ? { state: "unknown", errors: [], count: 0, why: `no readable settings in ${root}` } : await appErrors({ root, project, port: Number(process.argv[3]) || project.mcpPort }); }
   catch (e) { r = { state: "unknown", errors: [], count: 0, why: `the check for errors failed: ${String(e.message ?? e).split("\n")[0]}` }; }
+  if (r.state === "unknown") noteCheck(root, { ...readCheck(root), ended: Date.now(), why: r.why });
   // the one who asked may have gone
   process.stdout.on("error", () => process.exit(0));
   process.stdout.write(JSON.stringify(r), () => process.exit(0));

@@ -6,8 +6,10 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { appErrors, named, parseList } from "../lib/commit-check.mjs";
+import { appErrors as asked, named, parseList } from "../lib/commit-check.mjs";
 
+// the stand-in is no Studio Pro; whose it is has its own tests
+const appErrors = (o) => asked({ owner: () => ({ is: "own", pid: 1 }), ...o });
 const WRONG = "Listing problems 1-1 (out of 1). Check ID: 1\n'MyFirstModule.SUB_Number_Double' (Microflows$Microflow):\n- [error] Undefined variable 'NoSuchVariable'. (at locations: End event)";
 const PRIVATE = "Listing problems 1-1 (out of 1). Check ID: 2\nProject-level 'Settings$ProjectSettings':\n- [error] The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword' (at locations: Configuration 'Default')";
 

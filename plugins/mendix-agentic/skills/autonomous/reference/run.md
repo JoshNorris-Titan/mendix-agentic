@@ -96,7 +96,8 @@ and notes for the ticket.
   reviewed"): have a fresh reviewer check the files it names, then record the result again. (Studio Pro adds
   ignore lines to `.gitignore` as its Commit window opens. They are cut off again when the file ignored `*.mpr.lock` and
   `*.mpr.bak` before and nothing else was added; when it is named all the same, they can be Studio Pro's own. A commit through
-  Studio Pro's window adds them again and takes them along: name them in the summary. When that commit is refused, they go again.) It is also red when a window it opened is
+  Studio Pro's window adds them again and takes them along: name them in the summary. When that commit is refused, they go again
+  once it is certain that no commit is coming; the refusal says so when they stay.) It is also red when a window it opened is
   still open: close it with Cancel, never Commit, and run the same command again. When the save couldn't be made, the result is
   green with a note: carry on, and if `commit.mjs` then says the review passed on other files, record the review and QA again.
 - **Studio Pro steps with no connection tool** (layouts, security, settings, Java actions,

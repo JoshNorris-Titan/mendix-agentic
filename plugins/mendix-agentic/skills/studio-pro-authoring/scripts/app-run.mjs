@@ -32,11 +32,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument } from "./lib/mcp.mjs";
+import { mprPath } from "./lib/app-identity.mjs";
+import { whoServes } from "../../../lib/connection-owner.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["status", "restart"]);
 const root = findWorkspace();
 const project = readProject(root);
 function stop(code, msg) { console.log(msg); process.exit(code); }
+// Another app's Studio Pro on the port (lib/connection-owner.mjs) is refused: it would run, stop or report that app.
 // Without that handler the app is run through Studio Pro's Run menu instead.
 const RUN_APP_PS1 = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "autonomous", "scripts", "run-app.ps1");
 // What runs the app instead, from settings already read: run-app.ps1 needs the hands-off mode's settings
@@ -98,6 +101,9 @@ try {
 } catch (e) {
   stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`);
 }
+
+const served = checkout ? whoServes(port, mprPath(checkout, project.mpr)) : { is: "unknown" };
+if (served.is === "other") stop(2, `ANOTHER APP: ${served.text}. Nothing was run or stopped.`);
 
 // Studio Pro 11.12.x's connection has no execute_handler (so no mendix_app handler): say so in one line.
 // 11.17's connection reads the model through lisp_run_script instead of ped_read_document.

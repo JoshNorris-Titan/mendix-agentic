@@ -30,3 +30,8 @@ export async function connect(port, { timeoutMs = 120000, client = "mendix-agent
 
 // A tool result's text: every content item's text (or the item as JSON), one per line.
 export const resultText = (res) => (res?.content ?? []).map((c) => c.text ?? JSON.stringify(c)).join("\n");
+
+// The raw callers (mcp-call.mjs) know a port, not an app, and check nothing: a commit or push over them could be another app's, or go
+// over errors. → why not, or "" (SPB-300)
+export const versionControlCall = (tool, args) => (/^execute_handler$/i.test(String(tool)) && /^\s*vc_/i.test(String(args?.name ?? ""))
+  ? "REFUSED: a commit or push goes through vc.mjs (version-control) or commit.mjs (a hands-off run), which check whose Studio Pro answers and the app's errors first. Nothing was sent" : "");

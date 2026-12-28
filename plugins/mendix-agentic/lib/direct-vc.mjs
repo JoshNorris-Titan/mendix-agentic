@@ -21,7 +21,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout } from "./settings.mjs";
-import { cancelQuestion, provenVersion } from "./vc-connection.mjs";
+import { boxedBefore, cancelQuestion, LATE_MS, provenVersion, whenLockFree } from "./vc-connection.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { asksFor, branchNamedFor } from "./vc-words.mjs";
 import { trackedChanges } from "./after-sign-in.mjs";
@@ -29,7 +29,7 @@ import { askServer, fetchProblem } from "./net-git.mjs";
 import { STRAYS } from "../skills/studio-pro-authoring/scripts/workspace-doctor.mjs";
 import { findForbidden, outwardRules } from "../hooks/outward.mjs";
 import { checkPrivateConstants } from "./private-constants.mjs";
-import { appErrorsWithin, named } from "./commit-check.mjs";
+import { appErrorsWithin, checkFile, named, noteCheck, readCheck } from "./commit-check.mjs";
 
 export const STEP = { vc_commit: "commit", vc_push: "push" };
 // the commit or push step a handler name is, or null (own names only: "constructor" is no step)
@@ -114,33 +114,50 @@ export function checkBefore({ handler, payload = {}, project, said = null, signI
   const box = signIn(project.mprPath);
   if (box.state === "present") return no(signInMessage(step));
   if (box.state !== "absent") notes.push(`couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${step}`);
-  return { ok: true, head: tryGit("rev-parse", "HEAD"), branch, notes, windows: box.windows ?? null };
+  return { ok: true, head: tryGit("rev-parse", "HEAD"), branch, notes, windows: box.windows ?? null, looked: box.state === "absent" };
 }
 
 // Before a vc_commit that passed checkBefore: the reason not to send it over the app's errors, or null (SPB-300).
-// ms: how long the hook can wait. The check goes on without it, so the next try finds it done.
+// ms: how long the hook can wait. The check goes on without it, so the next try finds it done; when that one runs out of time too, or
+// the check that went on couldn't tell, the way out is named instead of asking for a third.
+const ASKED_MS = 10 * 60_000;
 export async function errorsBefore({ root, project, port = project.mcpPort, ms = 40_000, ask = appErrorsWithin }) {
-  const r = await ask(root, ms, port);
+  const start = Date.now(), old = readCheck(root), again = old && start - old.asked >= 0 && start - old.asked < ASKED_MS ? old : null;
+  const r = await ask(root, ms, port), why = readCheck(root)?.why ?? r.why;
+  if (r.running && !again) noteCheck(root, { asked: start });
+  else if (!r.running) try { fs.rmSync(checkFile(root), { force: true }); } catch {}
   if (r.state === "clean") return null;
+  if (r.state === "other") return `${r.why}. Nothing was committed`;
   if (r.state === "errors") return `the app has ${named(r)}. A commit over Studio Pro's connection goes through over errors, so the suite stops it here. Put them right (check-all.mjs, mx-check.mjs), then commit again`;
-  if (r.running) return "the app is still being checked for errors, which takes a minute or two after Studio Pro has opened. The check goes on: call vc_commit again in a minute";
-  return `whether the app has errors couldn't be told (${r.why}), and a commit over Studio Pro's connection would go through over them. Commit with version-control instead (node <suite>/skills/version-control/scripts/vc.mjs commit -m "<message>"): it goes through Studio Pro's Commit window, which asks for itself`;
+  if (r.running && !again) return "the app is still being checked for errors, which takes a minute or two after Studio Pro has opened. The check goes on: call vc_commit again in a minute";
+  return `whether the app has errors couldn't be told (${r.running ? why : r.why}), and a commit over Studio Pro's connection would go through over them. Commit with version-control instead (node <suite>/skills/version-control/scripts/vc.mjs commit -m "<message>"): it goes through Studio Pro's Commit window, which asks for itself`;
+}
+
+// After the check for errors, which can take a minute: the windows open now and where the branch is, right before the step is sent,
+// and a Sign In box that came up meanwhile. checkBefore's answer in, the same shape out
+export function lookAgain(r, { handler, project, signIn = findSignInBox }) {
+  const step = STEP[handler], box = signIn(project.mprPath), { tryGit } = gitIn(project.checkoutDir);
+  if (box.state === "present") return { ok: false, reason: signInMessage(step) };
+  const branch = tryGit("rev-parse", "--abbrev-ref", "HEAD");
+  if (branch !== r.branch) return { ok: false, reason: `the checkout was on ${r.branch} when the checks began and is on ${branch ?? "no branch"} now` };
+  return { ...r, head: tryGit("rev-parse", "HEAD"), windows: box.windows ?? null, looked: box.state === "absent" };
 }
 
 // ---- what holds a step that ran out of time (SPB-305) ----
 const SP_COMMIT = fileURLToPath(new URL("../skills/autonomous/scripts/sp-commit.ps1", import.meta.url));
 // The box Studio Pro shows for a push that didn't go ("... could not be sent to the remote repository"): closed, and what it
 // said returned; "" when there is none, or none could be looked for
+export const UNSENT_MS = 60_000, SERVER_MS = 40_000;
 export function closeNotSent(mpr) {
-  const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", SP_COMMIT, "-Mpr", mpr, "-Unsent"], { encoding: "utf8", timeout: 60_000, windowsHide: true });
+  const r = whenLockFree(() => spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", SP_COMMIT, "-Mpr", mpr, "-Unsent"], { encoding: "utf8", timeout: UNSENT_MS, windowsHide: true }));
   return r.status === 0 ? String(r.stdout ?? "").replace(/\s+/g, " ").trim() : "";
 }
 // { signIn: true } | { said, over } | null. said: the box by its words; over: it is answered and the step went no further.
-// was: the windows open before the step; a question from before it isn't this step's, so it is only named
+// was: the windows open before the step, null when not known; a question or box from before it isn't this step's, so it is only named
 function heldBy({ step, mpr, was, signIn, question, notSent }) {
   const look = signIn(mpr), open = look.windows ?? [];
   if (look.state === "present") return { signIn: true, said: "Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it" };
-  if (step === "push" && open.some((w) => w === "Error" || w === "Warning")) { const said = notSent(mpr); if (said) return { said, over: !/ still open /.test(said) }; }
+  if (step === "push" && !boxedBefore(was) && open.some((w) => w === "Error" || w === "Warning")) { const said = notSent(mpr); if (said) return { said, over: !/ still open /.test(said) }; }
   if (open.includes("Question")) {
     if (!was || was.includes("Question")) return { said: "Studio Pro has a question open, which may be what holds it: Josh answers it there" };
     const said = question(mpr, step);
@@ -148,7 +165,7 @@ function heldBy({ step, mpr, was, signIn, question, notSent }) {
     return { said: said || "Studio Pro asks a question, which holds it: Josh answers it there" };
   }
   const boxes = open.filter((w) => w === "Error" || w === "Warning");
-  return boxes.length ? { said: `Studio Pro has a box open (${boxes.join(", ")}), which may be what holds it: read it there` } : null;
+  return boxes.length ? { said: `Studio Pro has a box open (${boxes.join(", ")})${was && boxedBefore(was) ? ", as it had before this step" : ", which may be what holds it"}: read it there` } : null;
 }
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
@@ -163,13 +180,15 @@ function onServer(checkout, tryGit, branch, sha) {
 // After Studio Pro answered (or the call failed). before: HEAD as checkBefore saw it, or null.
 // → { ok, text }: text tells Claude what happened, from git, never from Studio Pro's words alone.
 // A commit that ran out of time is looked for in git for lateMs, and on the server (SPB-305). was: the windows open before it.
-export function checkAfter({ handler, project, answer = "", failed = false, before = null, was = null, lateMs = 15_000, signIn = findSignInBox, question = cancelQuestion, notSent = closeNotSent }) {
+export function checkAfter({ handler, project, answer = "", failed = false, before = null, was = null, lateMs = LATE_MS, signIn = findSignInBox, question = cancelQuestion, notSent = closeNotSent }) {
   const step = STEP[handler];
   const { tryGit } = gitIn(project.checkoutDir);
   let head = tryGit("rev-parse", "HEAD");
   const branch = tryGit("rev-parse", "--abbrev-ref", "HEAD");
   const said = String(answer).trim();
-  const late = /timed out|timeout|aborted|did not receive a response/i.test(said), unsure = failed || late;
+  // a refusal in Studio Pro's own words ("There are no changes to commit.") is over; one with none, or a connection that broke, may not be
+  const late = /timed out|timeout|aborted|did not receive a response/i.test(said), unsure = late || (failed && (!said || /ECONN|EPIPE|socket|network|fetch failed|terminated|disconnected|connection (was )?(closed|lost)|interrupt/i.test(said)));
+  const inWords = failed && !unsure ? `ended with "${said.slice(0, 300)}"` : "didn't answer in time";
   let held = null;
   if (step === "commit" && unsure) {
     const landed = () => !!before && (head = tryGit("rev-parse", "HEAD")) !== before;
@@ -179,9 +198,9 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
   const note = head ? !!tryGit("notes", "--ref=mx_metadata", "show", head) : false;
   if (step === "commit") {
     const made = !!head && !!before && head !== before;
-    if (made && unsure) {
+    if (made && (unsure || failed)) {
       const s = onServer(project.checkoutDir, tryGit, branch, head), at = head.slice(0, 10);
-      return { ok: s === "has", text: `Studio Pro's commit didn't answer in time, but it landed: ${at} on ${branch}; Studio Pro note: ${note ? "yes" : "MISSING"}. ${s === "has" ? "The server has it too: nothing is left to do" : s === "lacks" ? "It is NOT on the server yet: push it now (vc_push)" : "Whether the server has it couldn't be told, since it couldn't be asked: vc_push says when there is nothing to push"}. Never commit it again.` };
+      return { ok: s === "has", text: `Studio Pro's commit ${inWords}, but it landed: ${at} on ${branch}; Studio Pro note: ${note ? "yes" : "MISSING"}. ${s === "has" ? "The server has it too: nothing is left to do" : s === "lacks" ? "It is NOT on the server yet: push it now (vc_push)" : "Whether the server has it couldn't be told, since it couldn't be asked: vc_push says when there is nothing to push"}. Never commit it again.` };
     }
     if (made) return { ok: true, text: `committed ${head.slice(0, 10)} on ${branch}; Studio Pro note: ${note ? "yes" : "MISSING"}. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended.` };
     const none = before ? `there is NO new commit: ${branch} is still at ${before.slice(0, 10)}, here and so on the server` : `${branch} is at ${head ? head.slice(0, 10) : "?"}, and where it was before isn't known`;
@@ -192,12 +211,12 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
   }
   // the branch the push goes to on the server (its upstream), not one of the same local name
   const up = upstreamOf(tryGit) ?? { remote: "origin", branch };
-  const asked = askServer(project.checkoutDir, up.branch, { remote: up.remote, tries: 1, timeoutMs: 40_000, quietSec: 20 }), remote = asked.tip;
+  const asked = askServer(project.checkoutDir, up.branch, { remote: up.remote, tries: 1, timeoutMs: SERVER_MS, quietSec: 20 }), remote = asked.tip;
   if (!asked.known) return { ok: false, text: `the server couldn't be asked whether it has ${head ? head.slice(0, 10) : "the commit"}, so whether the push landed couldn't be told. Never commit it again; when the server answers, push again: that says when there is nothing to push. Studio Pro answered: ${said || "nothing"}` };
   if (remote && remote === head) {
     // the commit can be there and Studio Pro still show its "could not be sent" box (seen on 11.17.0, its note's push refused): left
     // open it would hold the next step
-    const box = unsure ? heldBy({ step, mpr: project.mprPath, was, signIn, question, notSent }) : null;
+    const box = unsure || failed ? heldBy({ step, mpr: project.mprPath, was, signIn, question, notSent }) : null;
     return { ok: true, text: `pushed: the server's ${up.branch} is at ${head.slice(0, 10)}, level with the checkout; Studio Pro note: ${note ? "yes" : "MISSING"}.${!box ? "" : box.over ? " Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push." : ` ${box.said}.`}` };
   }
   held = unsure ? heldBy({ step, mpr: project.mprPath, was, signIn, question, notSent }) : null;

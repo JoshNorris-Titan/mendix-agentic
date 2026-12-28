@@ -3,8 +3,9 @@
 # backup files before (else leaving them out would make those two part of the ticket). Seen on 11.12.2 to 11.18.0, and in the
 # history of three apps; any other line leaves the file alone, and gate-result.mjs then names it.
 # Dot-sourced by save-app.ps1 and sp-commit.ps1. vc.mjs, whose Commit window is sp-merge.ps1's, runs it (SPB-305):
-# powershell -File ignore-lines.ps1 -IgnoreMpr <the .mpr> -IgnoreWas <what .gitignore was, base64>
-param([string]$IgnoreMpr, [string]$IgnoreWas)   # not $Mpr: dot-sourced, this would empty the caller's
+# powershell -File ignore-lines.ps1 -IgnoreMpr <the .mpr> -IgnoreFrom <a folder with the files "was", what .gitignore was, and "said",
+# how the commit ended>. It cuts them off only when those words prove that no commit is coming (Test-NoCommitComing).
+param([string]$IgnoreMpr, [string]$IgnoreFrom)   # not $Mpr: dot-sourced, this would empty the caller's
 # uses the caller's $ignore (the file) and $app (the .mpr's name)
 function Undo-IgnoreLines([byte[]]$was) {
   $theirs = "/$app.bak", "/$app.lock", '/maia/attachments/', '/*.launch', '/.classpath', '/.project', '/.svn/', '.DS_Store', '/modeler-merge-marker',
@@ -27,14 +28,27 @@ function Undo-IgnoreLinesOf([string]$mprPath, [byte[]]$was) {
   $ignore = Join-Path (Split-Path -Parent $mprPath) '.gitignore'; $app = Split-Path -Leaf $mprPath
   Undo-IgnoreLines $was
 }
-# around a commit through the window: what .gitignore and HEAD were, and, no commit made since, the lines cut off. Neither throws
+# Do these words, how a commit through the window ended, prove that none was made and none is coming? Only the suite's own of a
+# commit it stopped before or instead of its button. A wait that ran out, a window still open, a Sign In box (Studio Pro can carry on
+# after it, SPB-243) and any words not known here prove nothing: a commit under way would take .gitignore without the lines
+function Test-NoCommitComing([string]$said) {
+  if ($said -match 'still open|didn''t finish|may still|is unknown|sign in') { return $false }
+  $said -match 'was cancelled before its button was pressed|\bERRORS: |Answered No; nothing was committed|\bUNSAVED: '
+}
+# around a commit through the window: what .gitignore and HEAD were, and, no commit made since and none coming by $said, the lines
+# cut off. $busy: a look that says whether a window of a commit is open. Neither throws. $true when lines Studio Pro added stay
 function Get-IgnoreBefore([string]$mprPath) {
   $was = $null; try { $was = [IO.File]::ReadAllBytes((Join-Path (Split-Path -Parent $mprPath) '.gitignore')) } catch {}
   $head = try { "$(& git -C (Split-Path -Parent $mprPath) rev-parse HEAD 2>$null)" } catch { '' }
   if ($null -ne $was -and $head) { @{ Mpr = $mprPath; Was = $was; Head = $head } }
 }
-function Restore-IgnoreBefore($before) {
-  if (-not $before) { return }
-  try { if ("$(& git -C (Split-Path -Parent $before.Mpr) rev-parse HEAD 2>$null)" -eq $before.Head) { Undo-IgnoreLinesOf $before.Mpr $before.Was } } catch {}
+function Restore-IgnoreBefore($before, [string]$said, [scriptblock]$busy = { $false }) {
+  if (-not $before) { return $false }
+  try {
+    $dir = Split-Path -Parent $before.Mpr; $size = { (Get-Item -LiteralPath (Join-Path $dir '.gitignore') -Force).Length }
+    if ("$(& git -C $dir rev-parse HEAD 2>$null)" -ne $before.Head -or (& $size) -le $before.Was.Length) { return $false }
+    if ((Test-NoCommitComing $said) -and -not (& $busy)) { Undo-IgnoreLinesOf $before.Mpr $before.Was }
+    (& $size) -gt $before.Was.Length
+  } catch { $false }
 }
-if ($IgnoreMpr) { Undo-IgnoreLinesOf $IgnoreMpr ([Convert]::FromBase64String($IgnoreWas)) }
+if ($IgnoreMpr -and (Test-NoCommitComing ([IO.File]::ReadAllText((Join-Path $IgnoreFrom 'said'))))) { Undo-IgnoreLinesOf $IgnoreMpr ([IO.File]::ReadAllBytes((Join-Path $IgnoreFrom 'was'))) }

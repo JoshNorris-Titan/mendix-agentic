@@ -147,6 +147,10 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   gives the save command: run that, then commit again (SPB-305). A question that was open before your call is only named: Josh answers it.
 - **"could not be sent to the remote repository"**: Studio Pro made the commit and its push failed. The suite closes that box and says
   so. Never commit again: put right what it says, then push.
+- **"served by another Studio Pro"**: another app answers on this project's port. Before the check for errors and again right before each
+  commit and push, the suite proves that the Studio Pro on the port is the one that has this app open; when it is another, nothing is
+  sent, and what you read over the connection can be the other app's too. Tell Josh; put the ports right (`open-studio-pro`) before
+  going on. When it can't tell, it says so and uses Studio Pro's Commit window, which goes by the app's own lock file (SPB-300).
 - **An app with errors isn't committed through Studio Pro's Commit window** (SPB-050). When the app has errors,
   Studio Pro's Commit (seen on 11.15) asks "The project contains errors. Do you still want to commit?". Where
   `vc.mjs` uses that window (every version before 11.15.0, and on the others a commit that must combine or an app whose errors couldn't be told), it answers **No** (before the window or after its button), nothing
@@ -157,7 +161,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   `git log`. **On 11.15.0 to 11.18.0** the commit goes through Studio Pro's connection (`vc_commit`) and no
   window, and Studio Pro commits over errors there without a word (seen on each of them, SPB-300). So the suite checks the whole app
   itself first, for `vc.mjs` and for your own `vc_commit`: errors refuse, nothing is sent, and the first few are named. When it says the
-  app is still being checked (a minute or two after opening), call again in a minute. When it can't tell, `vc.mjs` uses the Commit
+  app is still being checked (a minute or two after opening), call again in a minute; if it still is then, the refusal names `vc.mjs` instead. When it can't tell, `vc.mjs` uses the Commit
   window, which asks; your own call is denied and names `vc.mjs`. Errors Studio Pro counts that `mx check`
   doesn't include private constant values with nothing entered (a copy, a new machine): the next point.
 - **Private constants with no value are named before a commit** (SPB-125). A constant set as Private in the

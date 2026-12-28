@@ -14,6 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { issuePass, untouched } from "../lib/vc-pass.mjs";
 import { removeTemp } from "./temp-helpers.mjs";
+import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 
 const PLUGIN = path.join(import.meta.dirname, ".."), SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
 const skip = process.platform !== "win32";
@@ -177,7 +178,7 @@ const COMBINED = "git commit -qam $Message; git rebase -q origin/main; ", PUSH =
 // silent: the body breaks the remote ("first": it is broken from the start; an address: it is that one from the start), put back at the end; look: false when the windows can't be looked at. In a body,
 // Open 'X' leaves a window open. look "later": only the first look (before the step) fails. setup: more state; message: the
 // commit's. limit: vc.mjs is stopped after so many ms.
-async function vcRun(t, body, { step = "commit", older, mine, level, clean, stale, silent, look = true, was = [], limit = 400000, message = "T-1: mine", setup, closed = false, late = 0 } = {}) {
+async function vcRun(t, body, { step = "commit", older, mine, level, clean, stale, silent, look = true, was = [], limit = 400000, message = "T-1: mine", setup, closed = false, late = 0, owners } = {}) {
   const step0 = step.split(" ")[0], root = fs.mkdtempSync(path.join(os.tmpdir(), "combine-short-")), plugin = path.join(root, "plugin"), ws = path.join(root, "ws"), co = path.join(ws, "main"), passes = path.join(root, "pass"), wins = path.join(root, "windows.txt");
   t.after(() => removeTemp(root));
   for (const f of ["lib", "hooks", "skills", "rules", "lint"]) fs.cpSync(path.join(PLUGIN, f), path.join(plugin, f), { recursive: true });
@@ -198,6 +199,8 @@ async function vcRun(t, body, { step = "commit", older, mine, level, clean, stal
   for (const f of ["App.mpr"]) fs.utimesSync(path.join(co, f), new Date(Date.now() - 3600e3), new Date(Date.now() - 3600e3));
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "T", checkoutDir: "main", mpr: "App.mpr", studioProVersion: "11.12.6" }));
   if (setup) await setup(g.bind(null, co), co, root);
+  // owners: whose Studio Pro answers on the port, a word each time it is asked (fixtures/stand-in-owner.mjs)
+  if (owners) { standInOwner(path.join(plugin, "lib")); fs.writeFileSync(path.join(root, "owners"), owners); }
   // late: every question to the server answered only after so many seconds
   if (late) g(co, "config", "remote.origin.uploadpack", `sleep ${late}; git-upload-pack`);
   // a process whose name holds "studiopro" for the open check, and which no suite script would take for Studio Pro
@@ -210,7 +213,7 @@ async function vcRun(t, body, { step = "commit", older, mine, level, clean, stal
     process.env.MENDIX_VC_PASS_DIR = passes;
     try { issuePass(step0, step.split(" ")[1] ?? null, "rebase", ws); } finally { delete process.env.MENDIX_VC_PASS_DIR; }
     // not spawnSync: a listener in this process has to accept while vc.mjs runs
-    const t0 = Date.now(), c = spawn("node", [path.join(plugin, "skills/version-control/scripts/vc.mjs"), ...step.split(" "), ...(step === "commit" ? ["-m", message] : [])], { cwd: ws, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, MENDIX_VC_PASS_DIR: passes } });
+    const t0 = Date.now(), c = spawn("node", [path.join(plugin, "skills/version-control/scripts/vc.mjs"), ...step.split(" "), ...(step === "commit" ? ["-m", message] : [])], { cwd: ws, stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, MENDIX_VC_PASS_DIR: passes, ...(owners ? { MX_TEST_OWNERS: path.join(root, "owners") } : {}) } });
     let stdout = "", stderr = "", stopped = false; c.stdout.on("data", (d) => (stdout += d)); c.stderr.on("data", (d) => (stderr += d));
     const lim = setTimeout(() => { stopped = true; try { execFileSync("taskkill", ["/PID", String(c.pid), "/T", "/F"], { stdio: "ignore" }); } catch { /* ended */ } }, limit);
     const status = await new Promise((ok) => c.on("close", ok)); clearTimeout(lim);
@@ -386,22 +389,54 @@ test("vc.mjs: the ignore lines Studio Pro adds as its Commit window opens go whe
   const mine = await vcRun(t, add("/mine/`n") + no, { level: true, setup: had }); assert.equal(ig(mine), `${OLD}/mine/\n`, "a line that isn't Studio Pro's stays");
   const box = "Studio Pro asked before committing: 'Your local changes have been committed successfully, but they could not be sent to the remote repository.'; it was NOT answered and is still open in Studio Pro";
   const n = await vcRun(t, "git commit -qam $Message; " + FAILS(box.replace(/'/g, "''")), { level: true, setup: (g, co, root) => w(path.join(root, "plugin/skills/autonomous/scripts"), "sp-commit.ps1", "param($Mpr, [switch]$Unsent)\nif ($Unsent -and $Mpr -like '*App.mpr') { 'Studio Pro made the commit, but its push didn''t go (it said: could not be sent)' }\n") });
+  // the same box open since before the step is another step's: left alone
+  const older = await vcRun(t, "git commit -qam $Message; " + FAILS(box.replace(/'/g, "''")), { level: true, was: ["Warning"], setup: (g, co, root) => w(path.join(root, "plugin/skills/autonomous/scripts"), "sp-commit.ps1", "param($Mpr, [switch]$Unsent)\nSet-Content -LiteralPath (Join-Path (Split-Path $Mpr) '../pressed') 1\n'closed it'\n") });
+  assert.equal(fs.existsSync(path.join(older.co, "../pressed")), false); assert.doesNotMatch(older.out, /closed it/);
   assert.equal(n.status, 1); assert.match(n.stderr, /made the commit, but its push didn't go/); assert.doesNotMatch(n.stderr, /still open/i); assert.ok(n.stderr.includes(`Your changes ARE committed locally (${n.head}) but not pushed`), n.stderr);
 });
 
-// SPB-300
+// SPB-305: a commit that may still be under way takes .gitignore as it is
+test("vc.mjs: the ignore lines stay while a commit can still come, and that is said; a long .gitignore is put back too", { skip }, async (t) => {
+  const OLD = "/deployment/\n*.mpr.lock\n*.mpr.bak\n", ig = (r) => fs.readFileSync(path.join(r.co, ".gitignore"), "utf8"), had = (text) => (g, co) => { w(co, ".gitignore", text); g("add", ".gitignore"); g("commit", "-qm", "ig"); g("push", "-q"); };
+  const ADD = "[IO.File]::AppendAllText((Join-Path (Get-Location) '.gitignore'), \"/.svn/`n\"); ", LEFT = /note: Studio Pro added lines to \.gitignore for its Commit window, and they were left there/;
+  for (const [end, more] of [[FAILS("Studio Pro's commit didn't finish within 3 minutes (Committing still open)"), {}], [FAILS("No Commit window within 90 s"), {}], ["'committed and pushed'", {}], [FAILS("ERRORS: x"), { look: false }], ["Open 'Committing'; " + FAILS("ERRORS: x"), {}]]) {
+    const r = await vcRun(t, ADD + end, { level: true, setup: had(OLD), ...more }); assert.equal(r.status, 1, r.out); assert.equal(ig(r), `${OLD}/.svn/\n`, end); assert.match(r.stdout, LEFT, end);
+  }
+  const long = OLD + "/some/long/folder/name/to/ignore/x.txt\n".repeat(900), r = await vcRun(t, ADD + FAILS("ERRORS: x"), { level: true, setup: had(long) }); assert.equal(ig(r), long); assert.doesNotMatch(r.stdout, LEFT);
+});
+
+// SPB-300. A connection that commits and pushes for real in the checkout; answer: its list of errors, believed when clean
+async function overConnection(t, { answer = '("No problems found")', body = "throw 'the window was used'", ...o } = {}) {
+  const sent = []; let co, g;
+  const { studioProNow } = await import("../lib/error-check.mjs"), srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end(); const n = m.params?.name, port = srv.address().port, state = path.join(co, "../.claude/state");
+    fs.mkdirSync(state, { recursive: true }); fs.writeFileSync(path.join(state, "last-check.json"), JSON.stringify({ [studioProNow({ mprPath: path.join(co, "App.mpr"), mcpPort: port }, port)]: { steady: true, seenAt: Date.now() } }));
+    let done = "";
+    if (n === "execute_handler") { const a = m.params.arguments; sent.push(a.name); if (a.name === "vc_commit") { g("add", "-A"); g("commit", "-qm", a.payload.message); done = "Committed successfully."; } else { g("push", "-q", "origin", "main"); done = "Push succeeded."; } }
+    const text = done || (n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer);
+    r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
+  const r = await vcRun(t, body, { level: true, owners: "own", ...o, setup: (git, dir) => { g = git; co = dir; const f = path.join(dir, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
+  return { ...r, sent };
+}
 test("vc.mjs over the connection: an app with errors is refused before anything is sent; not known goes through the window, which asks", { skip }, async (t) => {
-  const go = async (answer, body) => {
-    const sent = [], srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end(); const n = m.params?.name; if (n === "execute_handler") sent.push(m.params.arguments.name);
-      const text = n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer;
-      r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
-    await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
-    const r = await vcRun(t, body, { level: true, setup: (g, co) => { const f = path.join(co, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
-    return { ...r, sent };
-  };
-  const bad = await go('(problems (M.A Microflows$Microflow (error "Undefined variable" (End))) :check 4 :page (1 1 1))', "throw 'the window was used'");
-  assert.equal(bad.status, 1); assert.match(bad.stderr, /REFUSED: the app has 1 error: Undefined variable\. Nothing was committed/); assert.equal(bad.head, bad.before); assert.deepEqual(bad.sent, []);
-  const odd = await go("(what?)", "git commit -qam $Message; git push -q; 'committed and pushed'"); assert.equal(odd.status, 0, odd.out); assert.match(odd.stdout, /couldn't be told .*Commit window, which asks for itself/); assert.deepEqual(odd.sent, []);
+  const bad = await overConnection(t, { answer: '(problems (M.A Microflows$Microflow (error "Undefined variable." (End))) :check 4 :page (1 1 1))' });
+  assert.equal(bad.status, 1); assert.match(bad.stderr, /REFUSED: the app has 1 error: Undefined variable\. Nothing was committed/, "one full stop"); assert.equal(bad.head, bad.before); assert.deepEqual(bad.sent, []);
+  const odd = await overConnection(t, { answer: "(what?)", body: "git commit -qam $Message; git push -q; 'committed and pushed'" }); assert.equal(odd.status, 0, odd.out); assert.match(odd.stdout, /couldn't be told .*Commit window, which asks for itself/); assert.deepEqual(odd.sent, []);
+});
+
+test("vc.mjs: whose Studio Pro answers is proven before the check for errors, the commit and the push; another's gets nothing, one not proven gives way to the window", { skip }, async (t) => {
+  const good = await overConnection(t); assert.equal(good.status, 0, good.out); assert.deepEqual(good.sent, ["vc_commit", "vc_push"]); assert.equal(good.head, good.server);
+  // asked as it opens, before the errors, before the commit, before the push
+  for (const [owners, sent] of [["other", []], ["own,other", []], ["own,own,other", []], ["own,own,own,other", ["vc_commit"]]]) {
+    const r = await overConnection(t, { owners }); assert.equal(r.status, 1, r.out); assert.match(r.stderr, /served by another Studio Pro \(pid 9\)/, owners); assert.deepEqual(r.sent, sent, owners); assert.notEqual(r.head, r.server === r.head ? "" : r.server);
+    if (sent.length) assert.match(r.stderr, /Your changes ARE committed locally \(\w+\) but not pushed/); else { assert.equal(r.head, r.before, owners); assert.match(r.stderr, /Nothing was committed/, owners); }
+  }
+  const WINDOW = "if ($Step -eq 'commit') { git commit -qam $Message }; git push -q origin main 2>$null; 'the window did it'";
+  for (const [owners, sent] of [["unknown", []], ["own,unknown", []], ["own,own,unknown", []], ["own,own,own,unknown", ["vc_commit"]]]) {
+    const r = await overConnection(t, { owners, body: WINDOW }); assert.equal(r.status, 0, r.out); assert.deepEqual(r.sent, sent, owners); assert.match(r.stdout, /the window did it/); assert.equal(r.head, r.server);
+  }
+  const O = { step: "push", older: true, clean: true }, push = await overConnection(t, { ...O, owners: "own,other" }); assert.equal(push.status, 1); assert.deepEqual(push.sent, []); assert.match(push.stderr, /another Studio Pro/);
+  const pull = await overConnection(t, { step: "pull", level: false, owners: "other" }); assert.equal(pull.status, 1); assert.deepEqual(pull.sent, []); assert.match(pull.stderr, /another Studio Pro.*Nothing was committed and the pull didn't run/);
 });
 
 test("our fetch starts no clean-up; one stopped after its work was done counts as done", { skip }, async (t) => {

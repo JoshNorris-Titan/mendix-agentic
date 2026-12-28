@@ -42,6 +42,8 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   in 30 s, and no commit. The suite answers it Cancel and says how to save; after that the commit went through (SPB-305).
 - **A push the server turns down** (11.15.0, 11.17.0, 11.17.1) gets no answer in 30 s either: Studio Pro shows "Your changes could not be sent to the remote
   repository". The suite closes that box and says the commit is here only (SPB-305). Once the server took it, the same push went through.
+- **Two Studio Pros can swap a port**, and the connection doesn't say whose app it is: a commit over it would be the other app's. So a script of
+  the suite's proves before each that the process on the port is the one in the app's `.mpr.lock` (`lib/connection-owner.mjs`, SPB-300).
 - **How long it takes on a real app** (a copy of Ameristar Orion X on 11.15.0, 2026-12-27, Sign In boxes declined meanwhile): 8 commits after the first took 10.7 to
   20.2 s, their pushes 4.3 to 19.2 s, 1 or 20 microflows changed alike. The very first commit from the new clone took just over 30 s (the line-ending reset,
   below): it landed, and its push had to be sent again. Through the suite's own hooks, 6 more took 10.9 to 23.3 s and their pushes 4.3

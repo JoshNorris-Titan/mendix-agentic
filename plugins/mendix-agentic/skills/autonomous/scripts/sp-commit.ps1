@@ -4,7 +4,8 @@
 # -Unsent commits nothing: after a push over the connection that got no answer, it closes the box Studio Pro shows for a push
 # that didn't go and prints what it said; without such a box it prints nothing and leaves everything as it is.
 # With -Mpr it is vc.mjs's and hooks/after-vc.mjs's (SPB-305), for a workspace with no autonomous block.
-# When no commit was made, the ignore lines Studio Pro added to .gitignore for its Commit window go again (ignore-lines.ps1).
+# When no commit was made and none can be coming, the ignore lines Studio Pro added to .gitignore for its Commit window go again
+# (ignore-lines.ps1); else they stay, and the failure says so.
 # Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>" | [-App <app> | -Mpr <the .mpr>] -Unsent
 param([string]$App, [Parameter(Mandatory, ParameterSetName = 'Commit')][string]$Message, [Parameter(Mandatory, ParameterSetName = 'Unsent')][switch]$Unsent, [Parameter(ParameterSetName = 'Unsent')][string]$Mpr)
 . (Join-Path $PSScriptRoot 'ui.ps1')
@@ -97,5 +98,10 @@ do {
 } until (-not $open -or (Get-Date) -gt $until)
 if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($(@($open | ForEach-Object { Read-Uia $_ Name }) -join ', ') still open)" }
 'committed and pushed through Studio Pro'
-} finally { Restore-IgnoreBefore $ignoreBefore }
+} catch {
+  $said = "$($_.Exception.Message)"
+  $busy = { try { [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name) -in 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Sign In', 'Question', 'Warning', 'Error' }) } catch { $true } }
+  if (Restore-IgnoreBefore $ignoreBefore $said $busy) { throw "$said. Studio Pro added lines to .gitignore for its Commit window, and they were left there: it isn't certain that no commit is coming, or something else is in them" }
+  throw
+}
 } finally { Exit-UiInputLock }   # release the input lock however the script ends
