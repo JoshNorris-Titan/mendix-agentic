@@ -158,3 +158,13 @@ SPB-316 to SPB-328, from the "Tickets to file" lines above (316 starter Java act
 
 - `main`, `release` and the tag `mendix-agentic--v3.7.0` are at 0996f261. Closed: 300, 304 to 310, 312, 314, 315, each with its evidence in its Notes. Filed: SPB-329 (lost ledger entries), 330 (line-up test), 331 (a real Crash Report box), 332 (page tests in every full run). The six worktrees and branches are removed.
 - **Open: SPB-311 #1.** Three full runs in a row on 0996f261 with another job beside them are running: scratchpad `full37c/summary.txt`. All pass: write the evidence, tick, close. A failure: look at it, fix or say so.
+
+## 2026-12-28: leftovers deleted (Josh's yes)
+
+Looked at each first: no unsaved or unpushed work, none open, all six branches fully in main. Deleted:
+- In `C:\Users\josh52\Mendix`: `throwaway-11.17.1-before-262`, `throwaway-11.17.1-remote.git-before-262`, `talon-1118-proof`, `talon-1118-proof-remote.git`, `ameristar-1115-proof`, `ameristar-1115-proof-remote.git`.
+- The empty folder `.claude\worktrees\agent-a8b1916abde17d2e6`.
+- Branches `release-portal-3.4.0`, `spb-281-hooks`, `spb-281-safer-yes`, `spb-288-portal-small`, `worktree-agent-a287a0a17a49f4272`, `worktree-agent-ab98973cb60a6b03f`.
+- Mendix CLI 0.9.0-beta (`%LOCALAPPDATA%\mendix-cli`). Its entry on the user's PATH is still there and points at nothing.
+
+SPB-311, three full runs: run 1 1989 pass, 0 fail, 7 skipped (08:02 to 09:31, 0996f261). Run 2 started 09:31.
