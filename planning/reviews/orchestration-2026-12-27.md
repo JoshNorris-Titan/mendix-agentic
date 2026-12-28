@@ -112,3 +112,4 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 - Page guard ticket needs: the after-write hook's matcher, `page-guard revert`, and an extra full page read before each such write.
 - Ten combine runs: 5 of 5 so far passed.
 - SPB-312 #1 met: ten combine runs in a row passed on 11.18.0, none needing the rescue (`spb-312-evidence/ten-runs-11.18.0.txt`).
+- SPB-300/305 review: **1 high** (the suite's own scripts commit and push through whichever Studio Pro answers the port; older hole on 11.17+, new on 11.15/11.16), 6 medium, 6 low (probes in scratchpad `review-300/`). Fix round 1 sent: the agent merges main into its branch first, then fixes. Needs a second fresh review. **Don't release without the high one closed.**
