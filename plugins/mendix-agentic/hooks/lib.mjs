@@ -12,6 +12,7 @@ import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
 import { readShared, writeShared } from "../lib/shared-file.mjs";
 import { handlerKind } from "../lib/handlers.mjs";
+import { accountHome, connectionPort, folderKeys, norm } from "../lib/connection-port.mjs";
 export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
@@ -116,8 +117,16 @@ export function liveWrites(dir, ledger) {
 // 3.4.0 for a call Josh was asked about and allowed, takes one back.
 const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
 
+// Only calls the ledger holds are asked about, so answer() leaves the others out (a read refused in a loop would push a
+// refused write out of the last 2,000). Kept bounded: two hooks cutting it at the same moment can lose a line, and a
+// refused write then owes a check it doesn't need.
 export function recordRefused(dir, toolUseId) {
-  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `${toolUseId}\n`); } catch {}
+  if (toolUseId) try { appendLine(refusedFile(dir), toolUseId, 200000, 2000); } catch {}
+}
+function appendLine(file, line, maxBytes, keep) {
+  let size = 0; try { size = fs.statSync(file).size; } catch {}
+  if (size > maxBytes) fs.writeFileSync(file, fs.readFileSync(file, "utf8").split("\n").filter(Boolean).slice(-keep).join("\n") + "\n");
+  fs.appendFileSync(file, `${line}\n`);
 }
 
 function loadRefused(dir) {
@@ -132,31 +141,62 @@ function loadRefused(dir) {
   return set;
 }
 
-// The port this workspace's Studio Pro connection really uses: the "mendix" server's URL, by
-// Claude Code's precedence: local scope (~/.claude.json, this project's entry), then the
-// project's .mcp.json, then user scope (~/.claude.json). null when none defines it.
-// ~/.claude.json lives in CLAUDE_CONFIG_DIR when that is set (one folder per account).
-export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "") {
-  const portOf = (servers) => {
-    const url = servers && servers.mendix && servers.mendix.url;
-    try { return url ? Number(new URL(url).port) || null : null; } catch { return null; }
-  };
-  let user = null;
-  try { user = JSON.parse(fs.readFileSync(path.join(home, ".claude.json"), "utf8")); } catch {}
-  if (user && user.projects) {
-    const want = path.resolve(dir).replace(/\\/g, "/").toLowerCase();
-    for (const [k, v] of Object.entries(user.projects)) {
-      if (path.resolve(k).replace(/\\/g, "/").toLowerCase() === want) {
-        const p = portOf(v && v.mcpServers);
-        if (p) return p;
-      }
+// When a write call really went out: pre-write.mjs notes it once its checks let the call go (the ledger's `at` is from before
+// them, and they can take a minute), and after-tool.mjs when it returned. By tool_use_id, one line each, appended so parallel
+// hooks can't lose each other's lines. lib/mpr-settle.mjs reads it.
+const sentFile = (dir) => path.join(dir, ".claude", "state", "sent.log");
+const sentLines = (dir) => { try { return fs.readFileSync(sentFile(dir), "utf8").split("\n").filter(Boolean); } catch { return []; } };
+export function recordSent(dir, id, now = Date.now()) {
+  if (!id) return;
+  try { appendLine(sentFile(dir), `${id}\t${now}`, 50000, 200); } catch {}
+}
+export function recordReturned(dir, id, now = Date.now()) {
+  if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
+}
+// Map of id → { sent, returned }; returned is null while it is out
+export function loadSent(dir) {
+  const m = new Map();
+  for (const l of sentLines(dir)) { const [id, t] = l.split("\t"), had = m.get(id); m.set(id, had ? { ...had, returned: Number(t) } : { sent: Number(t), returned: null }); }
+  return m;
+}
+
+// The port this workspace's Studio Pro connection really uses, or null when nothing sets it
+export { connectionPort };
+
+// Connections of this session to a Studio Pro under another name than "mendix" (SPB-309): the suite's hooks watch the tools
+// of the server of that name only (MCP_PREFIX, hooks.json), so a write through "mendix-studio-pro" gets no restore point, no
+// which-app check and no error check. From the same three places as connectionPort. A server here is one on this machine whose
+// address (or, started as a program, whose command) ends in /mcp, and that uses this app's port, has Mendix or Studio Pro
+// in its name, or says it is Studio Pro when it is asked. One switched off for this project is left out, and one that says it is
+// something else. → [{ name, port, from, sure }]; sure: false when only its name says so. `ask(port)` → the name the server
+// gives itself, or null; seam for the tests.
+export async function unwatchedConnections(dir, project, { home = accountHome(), ask = askServer } = {}) {
+  const read = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(...f), "utf8")); } catch { return null; } };
+  const user = read(home, ".claude.json"), projects = Object.entries(user?.projects ?? {});
+  const entry = folderKeys(dir).map((d) => projects.find(([k]) => norm(k) === d)?.[1]).find(Boolean);
+  const off = new Set([entry, read(dir, ".claude", "settings.json"), read(dir, ".claude", "settings.local.json"), read(home, "settings.json")]
+    .flatMap((s) => [s?.disabledMcpServers, s?.disabledMcpjsonServers]).filter(Array.isArray).flat());
+  const own = new Set([project?.mcpPort, connectionPort(dir, home)].filter(Boolean)), found = new Map();
+  for (const [from, servers] of [["~/.claude.json, this project's part", entry?.mcpServers], [".mcp.json", read(dir, ".mcp.json")?.mcpServers], ["~/.claude.json", user?.mcpServers]]) {
+    for (const [name, server] of Object.entries(servers && typeof servers === "object" ? servers : {})) {
+      const port = Number(JSON.stringify(server ?? "").match(/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):(\d+)\/mcp\b/i)?.[1]);
+      if (name !== "mendix" && port && !off.has(name) && !found.has(name)) found.set(name, { name, port, from });
     }
   }
+  const NAMED = /mendix|studio[-_ ]?pro/i, all = await Promise.all([...found.values()].map(async (s) => {
+    if (own.has(s.port)) return { ...s, sure: true };
+    const says = await ask(s.port);
+    if (says ? !NAMED.test(says) : !NAMED.test(s.name)) return null;
+    return { ...s, sure: /studio[-_ ]?pro/i.test(says ?? "") };
+  }));
+  return all.filter(Boolean);
+}
+// at most 1.5 s: session start waits for it
+async function askServer(port) {
   try {
-    const p = portOf(JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8")).mcpServers);
-    if (p) return p;
-  } catch {}
-  return user ? portOf(user.mcpServers) : null;
+    const { connect } = await import("../lib/mcp-rpc.mjs");
+    return (await Promise.race([connect(port, { timeoutMs: 1500, client: "mendix-agentic-hook" }), new Promise((r) => setTimeout(r, 1500, null).unref())]))?.init?.serverInfo?.name ?? null;
+  } catch { return null; }
 }
 
 export function saveLedger(dir, ledger) {
@@ -338,12 +378,17 @@ export function reply(obj) {
   if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
 }
 
+// Is this call one before-write.mjs puts in the ledger? One that can't be read counts as one.
+function inLedger({ tool_name: tool, tool_input: input }) {
+  try { return !!(documentsWritten(String(tool || ""), input).length || projectLevelWrites(String(tool || ""), input).length); } catch { return true; }
+}
+
 // A pre-write part's answer ({ decision?, reason?, context?, show?, waiting? }) as the hook's reply. A deny is recorded
 // as refused, so the write owes no error check. `show` is put before Josh; `waiting` (for his yes) keeps the deny out of
 // the failure log.
 export function answer(dir, event, d) {
   if (!d) return;
-  if (d.decision === "deny") recordRefused(dir, event.tool_use_id);
+  if (d.decision === "deny" && inLedger(event)) recordRefused(dir, event.tool_use_id);
   const out = { hookEventName: "PreToolUse" };
   if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
   if (d.context) out.additionalContext = d.context;

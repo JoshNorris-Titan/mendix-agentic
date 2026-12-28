@@ -92,7 +92,7 @@ and notes for the ticket.
   change, then record the review again, then QA. With Studio Pro open, `gate-result.mjs code-reviewer green` first runs
   `save-app.ps1 -ForCommit` (Studio Pro's Commit window opens and is cancelled), so that a later start, close or commit has
   nothing left to save, which would change the app's file. **Give that command a time limit of 300 s** (never under 240): stopped half
-  way it can leave the Commit window open. It comes back red when that save wrote a file besides the `.mpr` ("saved only now, not
+  way it can leave the Commit window open. It comes back red when that save wrote a file besides the `.mpr`, or changed something only the `.mpr` holds, such as the folder a document is in ("saved only now, not
   reviewed"): have a fresh reviewer check the files it names, then record the result again. (Studio Pro adds
   ignore lines to `.gitignore` as its Commit window opens. They are cut off again when the file ignored `*.mpr.lock` and
   `*.mpr.bak` before and nothing else was added; when it is named all the same, they can be Studio Pro's own. A commit through
