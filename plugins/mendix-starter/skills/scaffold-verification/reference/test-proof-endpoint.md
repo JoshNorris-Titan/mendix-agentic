@@ -20,13 +20,13 @@ discovered**.
 
 A Java request handler, not a published REST service: published REST services cannot be created
 over the 11.15 connection (`Rest$PublishedRestService` is an unknown document type there), the
-handler itself is a file Claude writes (only its one-line register action is Josh's, Sitting A6),
+handler itself is a file Claude writes (only its one-line register action needs a definition in the model),
 and Java can check the caller's real network address, which a microflow cannot.
 
 | Piece | Where | Notes |
 |---|---|---|
 | `TestProofHandler.java` | `<checkout>\javasource\core\impl\` (our own file) | Template `../templates/java/TestProofHandler.java`. Ran on Ameristar Orion X (11.15.0): 17 of 17 tests proven, 200 with the password, 404 without. |
-| `Core.JA_TestProof_Register` | Java action, Core → `995. Unit Tests`; no parameters; returns Boolean | Definition by Josh (Sitting A6); user code from `../templates/java/JA_TestProof_Register.java`. |
+| `Core.JA_TestProof_Register` | Java action, Core → `995. Unit Tests`; no parameters; returns Boolean | Made by Claude where the connection has `compile_java`, otherwise definition by Josh (Sitting A6); user code from `../templates/java/JA_TestProof_Register.java`. |
 | The call | `Core.ASU_Core_OnStartup`, after the Unit Testing start-up | Inside a decision on `@Core.CONST_IsTestEnv`; Custom error handler → Critical on `Core.Startup` → continue. |
 
 **`GET <app>/test-proof/unit-tests`**, header `X-Test-Proof-Password: <the remote API password>`.
@@ -64,18 +64,21 @@ messages, nothing from the app's own data.
 
 ## Setting it up
 
+Where the connection has `compile_java`, steps 1 and 2 and the code in step 4 were done with the other two Java actions
+(`../../scaffold-core-module/reference/java-helpers.md`); check they are there, then steps 3 to 5.
+
 1. Write `TestProofHandler.java` to `javasource\core\impl\` with Claude Code's file tools.
    This needs nothing from Josh.
-2. The Java action definition is Josh's **Sitting A6**: Core → `995. Unit Tests`, name
-   `JA_TestProof_Register`, no parameters, returns Boolean. The connection refuses Java action
-   create and update (11.15.0). Claude detects it with `ped_read_document`; until then steps 3
-   and 4 are "parked: Sitting A6".
+2. The Java action definition: Core → `995. Unit Tests`, name
+   `JA_TestProof_Register`, no parameters, returns Boolean. Where the page above leaves it to Josh (no `compile_java`, or that create
+   was refused), it is his **Sitting A6**; until it is detected, steps 3 and 4 are "parked: Sitting A6".
 3. Add the call to `Core.ASU_Core_OnStartup`, after the Unit Testing start-up (decision on the
    switch, Custom handler, Critical, continue).
-4. Build the app (the suite's `studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`) so Studio
+4. Build the app (the suite's `studio-pro-authoring/scripts/app-run.mjs --mcp-port <p> --restart`; `run-app.ps1` where the
+   connection has no `execute_handler`, as that page's step 2 gives it) so Studio
    Pro generates the action's file; paste the user code between its `BEGIN USER CODE` /
    `END USER CODE` markers; build again with `--wait unittests`.
-5. Check: `run-unit-tests.mjs` prints a `TESTS` line, not `PROOF NOT AVAILABLE`, and the
+5. Check: `run-unit-tests.mjs` prints a `TESTS` line, not `NOT AVAILABLE` after `PROOF`, and the
    endpoint answers 404 without the password header. (`/app-logs/app.log` was empty over the
    connection on 11.15.0, so the `Test-proof endpoint registered` line may not be readable.)
 
