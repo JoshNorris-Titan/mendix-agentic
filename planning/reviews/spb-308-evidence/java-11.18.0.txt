@@ -69,3 +69,18 @@ Compilation successful.
 02:04:14 -- checks: ok The app contains: 0 errors. 
 02:04:14 -- start-up flow: ok Core.ASU_Proof
 02:04:19 the end: $Url != empty and startsWith($Url, 'http') and $Key != empty and length($Key) > 5 and $Registered
+02:05:16 app-run : exit 0  isn't a failure, so watching the build
+RUN       sent (try 1)
+SAVED: Studio Pro asked to save Microflow 'Core.ASU_Proof' before it ran the app; answered Save and continue
+BUILD     fresh files under deployment/ (38 s after run)
+RUNNING   after 48 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8235/login.html -> 200
+URL=http://localhost:8235/
+02:05:16 -- the log: ok [Info] Test-proof endpoint registered at /test-proof/unit-tests (local only).
+02:05:16 -- GET test-proof/unit-tests: ok 404 
+02:05:16 -- GET nothing-here/x: ok 404 
+02:05:16 -- stop: ok App stopped successfully.
+02:05:22 closed: closing: throwaway-11.18.0, Studio Pro pid 13776 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 13776); lock present: False
+02:05:24 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite
