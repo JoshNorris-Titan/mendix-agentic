@@ -100,7 +100,8 @@ export function lost(from, to) {
 export function longPaths(mpr, to) {
   const max = pathLimits(to), folder = path.dirname(mpr), over = [];
   if (folder.length > max.folder) over.push(`the app's folder path is ${folder.length} characters, and ${max.mendix ? `Studio Pro ${to} takes ${max.folder} for an app in version control, because git can't work with a longer one` : `Windows takes ${max.folder}`}`);
-  if (mpr.length > max.mpr) over.push(`the path of its .mpr is ${mpr.length} characters, and ${to} allows a new app ${max.mpr}: this app isn't new, so it may still open, but over that opening or merging an app can fail`);
+  if (mpr.length > max.mpr && !max.mendix) { if (!over.length) over.push(`the path of its .mpr is ${mpr.length} characters, and Windows takes ${max.mpr}`); }
+  else if (mpr.length > max.mpr) over.push(`the path of its .mpr is ${mpr.length} characters, and ${to} allows a new app ${max.mpr}: this app isn't new, so it may still open, but over that opening or merging an app can fail`);
   return over.length ? `${over.join("; ")}. Before the upgrade, move the app to a shorter folder and set "checkout" in .claude/mendix-project.json to where it is then. It is now in ${folder}` : null;
 }
 

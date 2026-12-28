@@ -12,10 +12,15 @@
 //   - a file from which the start dropped code that somebody had put outside the USER CODE and EXTRA CODE marks (a Marketplace
 //     module's default value, say), or a comment: committing it would lose that
 //   - one with any other change in it, one with something staged, one that is gone, and one the last commit doesn't have
-// Both commands refuse without a branch, or in the middle of a merge, rebase, cherry-pick or revert; commit refuses on another branch.
+// One comment is no reason to leave a file out: the documentation right above a JavaScript action's function. Studio Pro replaces
+// it by the model's, and its own old text there and a line somebody wrote look the same. So the file is committed, and each
+// line of it that is gone is named, except the @param and @returns ones, which are always Studio Pro's.
+// A file git calls the same as the committed one (only its line ends were written anew, with core.autocrlf) isn't a change.
+// Both commands refuse without a branch, in the middle of a merge, rebase, cherry-pick, revert or bisect, and for an app in a folder
+// inside its checkout; commit refuses on another branch.
 // A change to the model since `look` stops it: whoever made it may have changed an action, and its file then belongs to that.
 //
-// Exit: 0 done, or nothing to do; 1 some files were left out; 2 refused or failed.
+// Exit: 0 done, or nothing to do; 1 some files were left out, or a git hook put more in the commit; 2 refused or failed.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,15 +37,16 @@ function workspace() {
   const p = readProject(root); if (!p.checkoutDir || !p.mprPath) throw new Stop(p.problems?.[0] ?? "no app is named in .claude/mendix-project.json");
   const dir = p.checkoutDir, top = (() => { try { return git(dir, ["rev-parse", "--show-toplevel"]).trim(); } catch { return null; } })(), real = (x) => fs.realpathSync.native(x).toLowerCase();
   if (!top || real(top) !== real(dir)) throw new Stop("the checkout isn't its own git repository");
-  const state = path.join(root, ".claude", "state");
-  return { dir, version: p.studioProVersion, mpr: path.relative(dir, p.mprPath).replaceAll("\\", "/"), note: path.join(state, "generated-files.json"), record: path.join(state, "generated-files-start.json") };
+  const state = path.join(root, ".claude", "state"), mpr = path.relative(dir, p.mprPath).replaceAll("\\", "/");
+  if (mpr.includes("/")) throw new Stop(`the app is in a folder inside its checkout (${path.posix.dirname(mpr)}), and this only handles an app at the top of it. Commit the generated files the usual way`);
+  return { dir, version: p.studioProVersion, mpr, note: path.join(state, "generated-files.json"), record: path.join(state, "generated-files-start.json") };
 }
 const head = (ws) => git(ws.dir, ["rev-parse", "HEAD"]).trim();
 // every changed file, new ones too, by its path in the checkout
 const dirty = (ws) => git(ws.dir, ["status", "--porcelain", "-z", "--no-renames", "--untracked-files=all"]).split("\0").filter(Boolean).map((l) => l.slice(3));
 // the branch, or a refusal: a commit without one, or in the middle of something, would end up in that or be lost
 function onBranch(ws) {
-  const DOING = { MERGE_HEAD: "merge", "rebase-merge": "rebase", "rebase-apply": "rebase", CHERRY_PICK_HEAD: "cherry-pick", REVERT_HEAD: "revert" }, names = Object.keys(DOING);
+  const DOING = { MERGE_HEAD: "merge", "rebase-merge": "rebase", "rebase-apply": "rebase", CHERRY_PICK_HEAD: "cherry-pick", REVERT_HEAD: "revert", sequencer: "series of cherry-picks or reverts", BISECT_LOG: "bisect" }, names = Object.keys(DOING);
   const at = git(ws.dir, ["rev-parse", ...names.flatMap((n) => ["--git-path", n])]).trim().split(/\r?\n/), i = at.findIndex((p) => fs.existsSync(path.resolve(ws.dir, p)));
   if (i >= 0) throw new Stop(`a ${DOING[names[i]]} is under way in the checkout. Finish it or cancel it first, then run look`);
   try { return git(ws.dir, ["symbolic-ref", "-q", "--short", "HEAD"]).trim(); } catch { throw new Stop("the checkout isn't on a branch, so a commit here could get lost. Switch to the branch first, then run look"); }
@@ -75,29 +81,38 @@ function commit(ws) {
   const { rec, why } = readRecord(ws.record); if (!rec) throw new Stop(`${why}: run look again`);
   const blobs = committed(ws.dir), files = [], left = [], names = [...new Set([...changedFiles(ws.dir), ...all.filter((x) => ACTION.test(x))])];
   const staged = new Set(git(ws.dir, ["diff", "--cached", "--no-renames", "--name-only", "-z"]).split("\0")), was = blobTexts(ws.dir, names.filter((f) => blobs.has(f)).map((f) => blobs.get(f)));
+  const there = names.filter((f) => blobs.has(f) && fs.existsSync(path.join(ws.dir, f)) && !/\n/.test(f));
+  const ids = there.length ? git(ws.dir, ["hash-object", "--stdin-paths"], { input: `${there.join("\n")}\n` }).trim().split("\n") : [], id = new Map(there.map((f, i) => [f, ids[i]])), docs = [];
   for (const f of names) {
     const r = rec.files[f], now = hash(ws.dir, f);
     if (!blobs.has(f)) left.push([f, "the last commit doesn't have it"]);
     else if (now === "gone") left.push([f, "it is gone"]);
     else if (staged.has(f)) left.push([f, "something in it is staged (git add), and this commit would lose that: commit it or take it out of the staging first"]);
+    else if (id.get(f) === blobs.get(f)) continue;   // as git stores it, it is the committed one
     else if (!r) continue;   // git called it different before the start already (line ends), and the start left it alone
     else if (!r.from || r.from !== blobs.get(f) || r.left !== now) left.push([f, "its hand-written code was changed since look, or git called it different before the start already"]);
     else {
       const lost = gone(ws, f, r.lost), code = lost.filter((l) => !COMMENT.test(l)), only = onlyRewritten(f, was.get(blobs.get(f)), fs.readFileSync(path.join(ws.dir, f), "utf8"));
       if (code.length) left.push([f, `the start dropped this from outside the marks: ${code.join(" | ")}. Between the USER CODE or EXTRA CODE marks Studio Pro keeps it`]);
-      else if (only) files.push(f);
+      else if (only) { files.push(f); docs.push(...lost.filter((l) => /^\/?\*/.test(l) && !/^(\/\*)?\*+ ?@(param|returns)\b/.test(l)).map((l) => `  ${f}: ${l}`)); }
       else left.push([f, `more changed in it than a start is known to change, so it can be somebody's edit${lost.length ? `; it no longer has: ${lost.slice(0, 3).join(" | ")}${lost.length > 3 ? " | ..." : ""}` : ""}. Look at it with git diff`]);
     }
   }
-  const others = all.filter((f) => !ACTION.test(f));
+  const others = all.filter((f) => !ACTION.test(f)); let more = [];
   if (files.length) {
     git(ws.dir, ["commit", "-q", "--only", "-m", `Generated action files, as Studio Pro ${ws.version ?? ""} writes them`.replace("  ", " "), "--pathspec-from-file=-", "--pathspec-file-nul"], { input: files.join("\0") });
-    say(`COMMITTED ${files.length} generated file(s) as ${head(ws).slice(0, 8)}, on this machine, not pushed. Nothing else is in it.\n${named(files)}`);
+    // a git hook can add to a commit, or change a file in it
+    const has = committed(ws.dir), inIt = git(ws.dir, ["diff-tree", "--root", "-r", "--no-commit-id", "--no-renames", "--name-only", "-z", "HEAD"]).split("\0").filter(Boolean);
+    more = inIt.filter((f) => !files.includes(f) || has.get(f) !== id.get(f)); const missing = files.filter((f) => !inIt.includes(f));
+    say(`COMMITTED ${files.length - missing.length} generated file(s) as ${head(ws).slice(0, 8)}, on this machine, not pushed.${more.length || missing.length ? "" : " Nothing else is in it."}\n${named(files.filter((f) => !missing.includes(f)))}`);
+    if (more.length) say(`ALSO     a git hook of this checkout put ${more.length} file(s) in that commit, or changed them there: ${more.slice(0, 5).join(", ")}${more.length > 5 ? ", ..." : ""}. Look at it with git show`);
+    if (missing.length) say(`MISSING  a git hook kept ${missing.length} file(s) out of that commit: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? ", ..." : ""}`);
+    if (docs.length) say(`GONE     ${docs.length} comment line(s) above an action's function, replaced by the model's documentation. Studio Pro's own old text and a line somebody wrote look the same here; one worth keeping goes into the action's documentation in Studio Pro (git show HEAD~1:<file> has the old text)\n${docs.join("\n")}`);
   } else if (!left.length) say("NOTHING  no action file was written anew: they are up to date, or this Studio Pro had started the app before. To be sure, close it, open it again, and run look before the start");
   if (left.length) say(`LEFT     ${left.length} file(s), changed and not committed\n${left.map(([f, w]) => `  ${f}: ${w}`).join("\n")}`);
   if (others.length) say(`KNOW     ${others.length} other changed file(s) aren't in the commit: ${others.slice(0, 5).join(", ")}${others.length > 5 ? ", ..." : ""}`);
   forget(ws);
-  return left.length ? 1 : 0;
+  return left.length || more.length ? 1 : 0;
 }
 
 const COMMANDS = { look, commit };

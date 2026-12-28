@@ -140,7 +140,7 @@ export const warningsFor = (version) => { const r = release(version); return r &
 // Mendix states none: 259 is Windows' own limit for a path (SPB-310).
 export function pathLimits(version) {
   const [major, minor] = (release(version) ?? "0.0.0").split(".").map(Number);
-  return major > 11 || (major === 11 && minor >= 18) ? { folder: 177, mpr: 210, mendix: true } : { folder: 259, mpr: Infinity, mendix: false };
+  return major > 11 || (major === 11 && minor >= 18) ? { folder: 177, mpr: 210, mendix: true } : { folder: 259, mpr: 259, mendix: false };
 }
 
 // "11.12.6", "11.12.6.12345" and "11.12.6+sha" are 11.12.6; "11.12", "Mendix 11.12.6" and nothing are no version

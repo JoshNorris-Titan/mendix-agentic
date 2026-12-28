@@ -75,11 +75,33 @@ test("another branch, none, or a merge, rebase, cherry-pick or revert under way:
   a.g("checkout", "-q", "main"); a.g("checkout", "-q", "--detach"); no("commit", /isn't on a branch/); a.g("checkout", "-q", "main");
   const git = (f) => path.join(a.dir, ".git", f), begun = { MERGE_HEAD: "merge", CHERRY_PICK_HEAD: "cherry-pick", REVERT_HEAD: "revert" };
   for (const [f, what] of Object.entries(begun)) { fs.writeFileSync(git(f), `${a.g("rev-parse", "HEAD")}\n`); no("commit", new RegExp(`a ${what} is under way in the checkout\\. Finish it or cancel it first`)); fs.rmSync(git(f)); }
-  fs.mkdirSync(git("rebase-merge")); no("commit", /a rebase is under way/); fs.rmdirSync(git("rebase-merge"));
+  for (const [d, re] of [["rebase-merge", /a rebase is under way/], ["sequencer", /a series of cherry-picks or reverts is under way/]]) { fs.mkdirSync(git(d)); no("commit", re); fs.rmdirSync(git(d)); }
+  a.g("bisect", "start"); no("commit", /a bisect is under way/); a.g("bisect", "reset");
   const c = a.run("commit"); assert.equal(c.code, 0, c.out); assert.deepEqual(a.last().slice(1), [JS("One")], "and then it goes on");
   a.g("checkout", "-q", "--detach"); no("look", /isn't on a branch/); a.g("checkout", "-q", "main");
   // a real one: two branches that clash
   a.g("checkout", "-q", "other"); a.put("notes.txt", "theirs\n"); a.g("commit", "-qam", "theirs"); a.g("checkout", "-q", "main"); a.put("notes.txt", "ours\n"); a.g("commit", "-qam", "ours"); assert.throws(() => a.g("merge", "other")); no("look", /a merge is under way/);
+});
+test("the documentation above an action's function: committed as the model has it, and every line that is gone is named", () => {
+  const a = app(), doc = (n, ls, t) => a.put(JS(n), t.replace(/(export )?(async )?function/, (m) => `/**\n${ls.map((l) => ` * ${l}\n`).join("")} */\n${m}`));
+  doc("One", ["Never from a loop: the bank blocks us", "Pays.", "@param {string} unit - in km", "@returns {Promise.<void>}"], old("One")); a.g("commit", "-qam", "docs"); a.run("look");
+  doc("One", ["Pays.", "@param {string} unit", "@returns {Promise.<void>}"], anew("One")); a.start(["Two"]);
+  const c = a.run("commit"); assert.equal(c.code, 0, c.out); assert.deepEqual(a.last().slice(1), [JS("One"), JS("Two")]);
+  assert.match(c.out, /^GONE     1 comment line\(s\)[^\n]*\n  javascriptsource\/tools\/actions\/One\.js: \* Never from a loop: the bank blocks us$/m); assert.doesNotMatch(c.out, /@param/);
+});
+test("line ends alone aren't a change; an app in a folder of its checkout is refused; a git hook's additions are named; a refused commit can be done again", () => {
+  const a = app(); a.start(["One"]); a.g("commit", "-qam", "up to date"); a.g("config", "core.autocrlf", "true"); a.g("rm", "-rq", "--cached", "."); a.g("reset", "-q", "--hard"); a.run("look");
+  assert.match(fs.readFileSync(path.join(a.dir, JS("One")), "utf8"), /\r\n/); a.start(["One"]);
+  let c = a.run("commit"); assert.equal(c.code, 0, c.out); assert.match(c.out, /^NOTHING/); assert.equal(a.commits(), 2);
+  a.g("reset", "-q", "--hard"); a.run("look"); a.start(["One", "Two"]); c = a.run("commit"); assert.match(c.out, /COMMITTED 1 generated/); assert.deepEqual(a.last().slice(1), [JS("Two")]);
+
+  const s = app(); s.put("app/App.mpr", "m"); fs.writeFileSync(path.join(s.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "main", mpr: "app/App.mpr", studioProVersion: "11.17.0", mcpPort: 7999 }));
+  c = s.run("look"); assert.equal(c.code, 2); assert.match(c.out, /the app is in a folder inside its checkout \(app\), and this only handles an app at the top/);
+
+  const h = app(), hook = path.join(h.dir, ".git", "hooks", "pre-commit"), sh = (x) => { fs.mkdirSync(path.dirname(hook), { recursive: true }); fs.writeFileSync(hook, `#!/bin/sh\n${x}\n`, { mode: 0o755 }); };
+  h.run("look"); h.start(["One"]); h.put("notes.txt", "mine\n"); sh("echo no: lint; exit 1"); c = h.run("commit"); assert.equal(c.code, 2, c.out); assert.equal(h.commits(), 1);
+  sh("git add notes.txt"); c = h.run("commit"); assert.equal(c.code, 1, c.out); assert.deepEqual(h.last().slice(1), [JS("One"), "notes.txt"]);
+  assert.match(c.out, /ALSO     a git hook of this checkout put 1 file\(s\) in that commit, or changed them there: notes\.txt/); assert.doesNotMatch(c.out, /Nothing else is in it/);
 });
 test("nothing is committed when it can't be told whose the files are: changes at look, a changed model, a new commit, no look", () => {
   const a = app(), nothing = (re, r) => { assert.equal(r.code, 2, r.out); assert.match(r.out, re); };

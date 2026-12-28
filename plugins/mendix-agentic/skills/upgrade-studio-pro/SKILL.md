@@ -76,5 +76,9 @@ after an upgrade, or when such files keep showing up in a project. `<gen>` is
    nothing else, on this machine. Tell Josh the count, and every `LEFT` line with its reason: code or a comment outside the marks
    would be lost, something in it is staged, or it can be somebody's edit. He decides: move the code between the marks, commit it
    himself, or put the file back once Studio Pro is closed.
+   Give him the `GONE` lines too: lines of the documentation above a JavaScript action's function, which Studio Pro replaced by the
+   model's. Those files are committed, because its own old text and a line somebody wrote there look the same (`@param` and
+   `@returns` lines aren't named). One worth keeping goes into the action's documentation in Studio Pro. `ALSO`: a git hook put more in
+   the commit; say what. An app in a folder inside its checkout isn't handled, and it says so.
 
 What was tested: `../studio-pro-authoring/reference/tested-limits.md`, *Moving an app to a newer Studio Pro*.

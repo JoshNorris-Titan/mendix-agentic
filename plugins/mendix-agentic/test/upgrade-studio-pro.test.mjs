@@ -55,6 +55,7 @@ test("paths too long for the new version are said before the upgrade, never a re
   assert.equal(said("11.18.0", 177), ""); assert.match(said("11.18.0", 178), /folder path is 178 characters, and Studio Pro 11\.18\.0 takes 177.*Before the upgrade, move the app to a shorter folder.*to where it is then\. It is now in C:/);
   assert.match(said("11.19.0", 178), /takes 177/, "newer ones too"); assert.equal(said("11.17.1", 178), "", "Windows' limit is 259"); assert.match(said("11.17.1", 260), /260 characters, and Windows takes 259\./);
   const name = (n) => `${"a".repeat(n - 151 - 4)}.mpr`; assert.equal(said("11.18.0", 150, name(210)), ""); assert.match(said("11.18.0", 150, name(211)), /\.mpr is 211 characters, and 11\.18\.0 allows a new app 210: this app isn't new/); assert.equal(said("11.17.1", 150, name(211)), "");
+  assert.equal(said("11.17.1", 150, name(259)), ""); assert.match(said("11.17.1", 150, name(260)), /^the path of its \.mpr is 260 characters, and Windows takes 259\. Before/, "the folder alone is short enough");
 });
 const clash = (f) => C.judge({ from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6", ...f }).know.find((x) => /writes|write /.test(x) && /branch/.test(x)) ?? "";
 test("what the move does to other branches is said, for either model format (SPB-258)", (t) => {
@@ -368,7 +369,7 @@ test("opened waits for the file Studio Pro writes some seconds after loading", a
   const r = rig(t, "works"); r.run("convert"); fs.writeFileSync(path.join(r.main, "App.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
   const p = spawn(process.execPath, [SCRIPT, "opened"], { cwd: r.d, env: r.env }); let out = ""; p.stdout.on("data", (x) => (out += x));
   setTimeout(() => fs.writeFileSync(path.join(r.main, "sbom.json"), "{}"), 5000);
-  const code = await new Promise((ok) => p.once("exit", ok)); assert.equal(code, 0, out); assert.match(out, /committed 1 file/); assert.equal(r.git("status", "--porcelain"), "");
+  const code = await new Promise((ok) => p.once("exit", ok)); assert.equal(code, 0, out); assert.match(out, /committed 1 file/); assert.match(out, /^OFFER    the first run .*If Josh wants them.*generated-files\.mjs look before that run, commit after it/m); assert.equal(r.git("status", "--porcelain"), "");
 });
 test("what a cut-off way back set aside is said at once, even when back then stops", (t) => {
   const r = rig(t, "works"); r.run("convert"); fs.writeFileSync(r.stateFile, JSON.stringify({ ...r.state(), leaving: true })); fs.writeFileSync(path.join(r.main, "work.txt"), "x");
