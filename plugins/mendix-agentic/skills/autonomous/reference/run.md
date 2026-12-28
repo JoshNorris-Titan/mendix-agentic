@@ -51,7 +51,7 @@ and notes for the ticket.
 - **Action files Studio Pro rewrote by itself.** Starting the app can make Studio Pro write the generated Java and
   JavaScript action files again (`javasource/*/actions/`, `javascriptsource/*/actions/`; Marketplace modules, mostly), with
   the hand-written code in them the same. `run-app.ps1` and `app-run.mjs` note what each start did, and `commit.mjs` goes
-  by that: a file that was as committed, that a start changed and nobody has changed since is left out, a copy kept, and
+  by that: a file that was as committed, that a start changed only in the ways Studio Pro is known to by itself, and nobody has changed since, is left out, a copy kept, and
   named (`SET ASIDE <n> generated file(s)`). Nothing has to be decided about them: never park, ask or review over them, and never put them back
   yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). So start the app only with those
   two scripts, let the start end by itself (give the command at least 10 minutes; one that is killed isn't on record), and
@@ -65,7 +65,8 @@ and notes for the ticket.
   it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
   is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.
   Files that a start in a session Josh drove had rewritten don't stop a new ticket or a merge: `start.mjs` and `merge.mjs` put them back
-  (or, with Studio Pro open, `start.mjs` leaves them and notes that they aren't the ticket's) and name them. That is only for files with nothing staged, in which nothing changed but what Studio Pro is known to
+  (or, with Studio Pro open, `start.mjs` leaves them and the ticket's commit leaves them out; on MPR v1, where no commit can, it asks you to close
+  Studio Pro first) and name them. That is only for files with nothing staged, in which nothing changed but what Studio Pro is known to
   change by itself. Any other change still stops both.
 - **The plan file is frozen once Phase A ends.** The approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
@@ -211,9 +212,9 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 1. Read the ticket. Investigate read-only, as `mendix-agentic:solution-architect` says (the live model
    over the connection; security too when accounts, roles or access are involved).
 2. Write `work/plans/<TICKET>.md` from the suite's plan template, as `solution-architect` says. Under
-   **What Josh approved** put the summary: bug or feature, then what changes for the people using the
+   **Summary and acceptance criteria** put the summary: bug or feature, then what changes for the people using the
    app, in plain words with no technical terms, and the acceptance criteria (both by the
-   `project-manager` rules). Josh approves the summary, criteria and plan together on one page. A run
+   `project-manager` rules). The summary, criteria and plan are up for approval together on one page. A run
    makes no Project Manager's or Designer's page: where the change
    alters what a user sees, say what the changed part will look like under **Requirements**.
 3. For a risk-surface plan, run the `mendix-agentic:plan-critic` agent on the plan file and put

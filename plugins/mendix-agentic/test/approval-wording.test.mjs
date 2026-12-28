@@ -33,6 +33,10 @@ test("the run's log, its record, the next session's prompt and the server's log 
   for (const f of ["skills/autonomous/scripts/approvals.mjs", "skills/autonomous/reference/run.md"]) assert.doesNotMatch(read(f), /Josh's approval(, recorded| is pinned)|what Josh approved, so/);
   assert.match(code[0], /was approved on the review page.*who pressed Approve isn't known/); assert.match(code[0], /rec\.approvedBy = null/); assert.match(code[1], /APPROVED \$\{ticket\} \$\{gate\}, by whom isn't known/);
 });
+test("the plan's headings and the page made of them claim no approval by anyone", () => {
+  assert.doesNotMatch(read("skills/solution-architect/templates/plan.md"), /Josh approved|approved page/); assert.doesNotMatch(read("skills/autonomous/reference/run.md"), /What Josh approved|Josh approves the summary/);
+  for (const f of ["skills/solution-architect/SKILL.md", "skills/qa-tester/SKILL.md", "skills/code-reviewer/SKILL.md", "agents/model-reviewer.md", "workflows/model-review.js"]) assert.match(read(f), /Summary and\s+acceptance criteria/, f);
+});
 test("the note for a version with no row and --unproven say the same: refused, unless it is an onboarding's proof run", () => {
   assert.match(unprovenNote("11.99.0"), /a hands-off run is refused unless it is an onboarding's proof run \(--unproven\)/);
   assert.match(read("skills/autonomous/scripts/run.mjs"), /REFUSED: Studio Pro .*--unproven for an onboarding's proof runs/);

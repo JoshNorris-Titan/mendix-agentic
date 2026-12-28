@@ -3,6 +3,7 @@
 // Generated action files that a start in a session Josh drove rewrote, and nobody changed since, don't count (set-aside.mjs
 // sessionWrote, SPB-307): put back, copies kept, once nothing is left that refuses, or, while Studio Pro has the app open, left as they are and
 // on the ticket's record, so that its commit leaves them out (put back under an open Studio Pro, its next start would fail).
+// With an app whose model can't be read for changes (MPR v1) a commit leaves nothing out, so there it refuses while it is open.
 // park.mjs resets to it. With --branch it also creates ticket/<ticket> there and pushes it, so a Studio Pro opened
 // afterwards is on that branch and sees it (an unpushed branch shows as "(, , Git)"). Studio Pro must be
 // closed for that. A checkout still on an earlier ticket's branch goes back to main first, brought up to date with the
@@ -35,6 +36,9 @@ const clean = () => {
   try { putBack(wrote.at, wrote.files); } catch (e) { undoSide(ticket, side); console.error(`REFUSED: ${e.message}`); process.exit(1); }
   console.log(`put back ${wrote.files.length} generated file(s) an earlier start of the app rewrote, not the ticket's; the rewritten ones are kept in ${wrote.at.copies}\n${named(wrote.files)}`);
 };
+if (wrote && open && !process.argv.includes("--branch") && !fs.existsSync(path.join(cfg.checkout, "mprcontents"))) {
+  console.error(`REFUSED: ${cfg.checkout} has ${wrote.files.length} generated file(s) an earlier start of the app rewrote. The ticket's commit would take them along, since this app's whole model is in one file (MPR v1). Close Studio Pro and run this again: it then puts them back\n${named(wrote.files)}`); process.exit(1);
+}
 let side = [];
 if (process.argv.includes("--branch")) {
   if (open) {
@@ -72,6 +76,6 @@ for (const f of old) try { fs.renameSync(path.join(dir, f), path.join(dir, `${f}
 if (old.length) console.log(`an earlier try's files moved aside: ${old.map((f) => `${f}.earlier-${stamp}`).join(", ")}`);
 if (wrote && open && !process.argv.includes("--branch")) {
   writeWhole(recordFile(cfg, ticket), { version: 1, files: wrote.entries, open: null });
-  console.log(`${wrote.files.length} generated file(s) an earlier start of the app rewrote stay as they are while Studio Pro is open; they aren't the ticket's, and its commit goes by that\n${named(wrote.files)}`);
+  console.log(`${wrote.files.length} generated file(s) an earlier start of the app rewrote stay as they are while Studio Pro is open; the ticket's commit leaves them out, unless one of them or its action is changed before that\n${named(wrote.files)}`);
 }
 console.log(`started ${ticket}: restore point ${state.restore.slice(0, 10)} on ${state.branch}`);

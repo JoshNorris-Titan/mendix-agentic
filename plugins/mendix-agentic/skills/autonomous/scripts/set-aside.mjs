@@ -2,16 +2,17 @@
 // (SPB-299). The first start of an app in a newly opened Studio Pro writes its generated Java and JavaScript action files
 // again where the committed ones are out of date (Marketplace modules, mostly): the hand-written code stays, the text
 // around it changes. In a hands-off run nobody asked for that, and its commit takes the whole checkout.
-// Nothing in such a file says who wrote it, so its text is never judged: start-record.mjs notes what each start changed.
+// Nothing in such a file says who wrote it: start-record.mjs notes what each start changed. Its text can only add a reason to
+// commit it, never one to leave it out.
 // A file is put back only when all of this holds:
 //   - it was as in the last commit when a start changed it, and it is still exactly what that start left
 //   - that start left the hand-written code as it was, and the file there: one it removed may belong to an action that was
 //     renamed, moved or deleted, and stays removed
-//   - the ticket didn't change its action in the model (against the commit the ticket started from), and the file takes and gives
-//     what the committed one does: where it doesn't, the model was changed in a commit of its own and the file belongs with it
-//     (generated-text.mjs actionChanged, SPB-307)
+//   - the ticket didn't change its action in the model (against the commit the ticket started from)
+//   - all that changed in it is what Studio Pro is known to change by itself (generated-text.mjs, SPB-307): anything more may
+//     belong with a change to the model that was committed on its own, or be somebody's edit
 // Every other changed action file is committed whole, and named with the reason: nobody recorded the start (or the record
-// is damaged), it was changed before or after the start, its action was changed, or the model can't be read (MPR v1). Text
+// is damaged), it was changed before or after the start or in another way than Studio Pro does by itself, its action was changed, or the model can't be read (MPR v1). Text
 // outside the marks that a start dropped from a file committed whole is gone from the commit too, so it is named, also when
 // that start left the file just as the last commit has it and nothing of it shows as changed any more.
 // Every file put back is copied first to <state>/tickets/<ticket>-set-aside/, by its own path (a second, different
@@ -28,15 +29,14 @@
 //     an edit made since looks the same as what it wrote
 //   - a session Josh drives: he picks what he commits and may want the new files in; his commit takes what he sees changed
 // start.mjs and merge.mjs only need a checkout with nothing of anybody's in it. For them the starts in Josh's sessions are on
-// record too, and sessionWrote and putBack below put back a file only on those terms and two more, since a person is at work there:
-// nothing of it is staged, and all that changed in it is what Studio Pro is known to change (generated-text.mjs onlyRewritten), so
-// that an edit made while the app started, also in a file Studio Pro didn't write, stops them. So does anything else (SPB-307).
+// record too, and sessionWrote and putBack below put back a file only on those terms and one more, since a person is at work there:
+// nothing of it is staged. An edit made while the app started, also in a file Studio Pro didn't write, stops them. So does anything else (SPB-307).
 // Usage: node set-aside.mjs     in a hands-off run: names the files its commit will leave out, and the rest; changes nothing
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeSet } from "../../pre-commit-check/scripts/change-set.mjs";
-import { actionChanged, onlyRewritten } from "./generated-text.mjs";
+import { onlyRewritten } from "./generated-text.mjs";
 import { ACTION, blobTexts, changedFiles, committed, cutShort, git, hash, keepCopy, newFiles, readRecord, recordFile, sessionFile, writeWhole } from "./start-record.mjs";
 
 const UNIT = { JavaActions$JavaAction: "javasource", JavaScriptActions$JavaScriptAction: "javascriptsource" };
@@ -58,8 +58,7 @@ export async function rewritten({ checkout, record, base, copies }) {
   const changed = [...changedFiles(checkout), ...newFiles(checkout)];
   for (const f of changed) now.set(f, hash(checkout, f));
   const made = changed.filter((f) => startsOwn(known[f], blobs.get(f), now.get(f))), was = blobTexts(checkout, made.map((f) => blobs.get(f)));
-  // for a change to the model, whichever commit has it
-  const owed = made.filter((f) => actionChanged(f, was.get(blobs.get(f)), fs.readFileSync(path.join(checkout, f), "utf8"))), removed = changed.filter((f) => known[f] && known[f].left === "gone" && now.get(f) === "gone");
+  const owed = made.filter((f) => !onlyRewritten(f, was.get(blobs.get(f)), fs.readFileSync(path.join(checkout, f), "utf8"), { mayDrop: true })), removed = changed.filter((f) => known[f] && known[f].left === "gone" && now.get(f) === "gone");
   const whole = [], add = (reason, files) => files.length && whole.push({ why: reason, files });
   add(rec ? "no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way" : why, changed.filter((f) => !known[f]));
   add("a start wrote them, and the ticket changed them before or after it", changed.filter((f) => known[f] && !made.includes(f) && !removed.includes(f)));
@@ -71,7 +70,7 @@ export async function rewritten({ checkout, record, base, copies }) {
     const actions = units.filter((u) => UNIT[u.type]).map((u) => [UNIT[u.type], u.module?.toLowerCase(), u.name.toLowerCase()]);
     files = made.filter((f) => { const [, dir, mod, name] = f.toLowerCase().match(ACTION); return !actions.some(([d, m, n]) => d === dir && n === name && (!m || m === mod)); });
     add("a start wrote them for an action the ticket changed in the model", made.filter((f) => !files.includes(f)));
-    add("a start wrote them, and what their action takes or gives isn't as in the last commit: a change to the model needs them", files.filter((f) => owed.includes(f)));
+    add("a start wrote them, but more changed in them than Studio Pro changes by itself: a change to the model may need that, or somebody edited them meanwhile", files.filter((f) => owed.includes(f)));
     files = aside = files.filter((f) => !owed.includes(f));
   } catch (e) { files = []; add(`a start wrote them by itself, but whether the ticket changed their actions can't be told (${String(e.message).split("\n")[0]})`, made); }
   // what is still missing from each. `export { Name };` isn't when the function is exported where it is written, as Studio Pro

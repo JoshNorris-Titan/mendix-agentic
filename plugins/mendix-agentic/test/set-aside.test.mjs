@@ -130,9 +130,10 @@ test("start after start: still nobody's but the starts'; with an edit in between
   recorded(a, () => writes(a)); recorded(a, () => other(a)); recorded(a, () => {}); assert.equal((await rewritten(a)).files.length, 6);
   const b = app(); recorded(b, () => writes(b)); b.put(JS("Near"), `${b.get(JS("Near"))}\r\n`); recorded(b, () => other(b)); assert.deepEqual(whys(await rewritten(b)), [[BOTH, [JS("Near")]]]);
   const c = app(); recorded(c, () => writes(c, "return 42;")); assert.deepEqual(whys(await rewritten(c)), [[BOTH, [JS("Mine")]]]);
-  // what the text looks like doesn't matter: another layout, documentation, a header of an older generator, an annotation gone
+  // another layout doesn't matter; what Studio Pro wasn't seen to change by itself does: documentation, an annotation gone, another header
   const e = app(); e.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String a" }).replace("Studio Pro", "Modeler").replace("public class", "@Deprecated\npublic class")); e.g("commit", "-qam", "older");
-  recorded(e, () => e.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String a" }).replace("(IContext context, java.lang.String a)", "(\n\t\tIContext context,\n\t\tjava.lang.String _a\n\t)").replace("public class", "/**\n * Documented.\n */\npublic class"))); assert.deepEqual((await rewritten(e)).files, [JV("Check")]);
+  recorded(e, () => e.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String a" }).replace("(IContext context, java.lang.String a)", "(\n\t\tIContext context,\n\t\tjava.lang.String _a\n\t)").replace("public class", "/**\n * Documented.\n */\npublic class"))); assert.deepEqual((await rewritten(e)).files, []); assert.match(whys(await rewritten(e))[0][0], /more changed in them than Studio Pro changes by itself/);
+  const h = app(); h.put(JV("Check"), h.get(JV("Check")).replace(/\r?\n/g, "\r\n").replace("(IContext context)", "(\r\n\t\tIContext context\r\n\t)")); h.g("commit", "-qam", "layout"); recorded(h, () => h.put(JV("Check"), java("Check", "return true;"))); assert.deepEqual((await rewritten(h)).files, [JV("Check")]);
   // the last commit has moved on since: not judged by the old one
   const d = app(); recorded(d, () => writes(d)); const was = d.get(JS("Near")); d.put(JS("Near"), oldJs("Near", "return 7;")); d.g("add", JS("Near")); d.g("commit", "-qm", "x"); d.put(JS("Near"), was); assert.ok(!(await rewritten(d)).files.includes(JS("Near")));
 });
@@ -207,9 +208,9 @@ test("a Java action the ticket gave a parameter stays, though its code is the sa
 });
 
 test("core.autocrlf=true, and names with spaces and other letters", async () => {
-  const a = app(); a.g("config", "core.autocrlf", "true"); const odd = JS("Gr\u00fc\u00dfe a b [c]", "m\u00f6d ule"); a.put(odd, oldJs("A", "return 1;")); a.g("add", "-A"); a.g("commit", "-q", "-m", "odd");
-  recorded(a, () => { writes(a); a.put(odd, newJs("A", "return 1;")); }); a.put(JS("Mine"), newJs("Mine", "return 42;")); const r = await setAside(a);
-  assert.equal(r.files.length, 6); assert.ok(r.files.includes(odd)); assert.ok(r.lines[0].includes("Gr\u00fc\u00dfe a b [c].js")); assert.deepEqual(a.changed(), [JS("Mine")]); assert.ok(fs.existsSync(path.join(a.copies, odd)));
+  const a = app(); a.g("config", "core.autocrlf", "true"); const odd = JS("Gr\u00fc\u00dfe", "m\u00f6d ule [c]"); a.put(odd, oldJs("Gr\u00fc\u00dfe", "return 1;")); a.g("add", "-A"); a.g("commit", "-q", "-m", "odd");
+  recorded(a, () => { writes(a); a.put(odd, newJs("Gr\u00fc\u00dfe", "return 1;")); }); a.put(JS("Mine"), newJs("Mine", "return 42;")); const r = await setAside(a);
+  assert.equal(r.files.length, 6); assert.ok(r.files.includes(odd)); assert.ok(r.lines[0].includes("m\u00f6d ule [c]/actions: Gr\u00fc\u00dfe.js")); assert.deepEqual(a.changed(), [JS("Mine")]); assert.ok(fs.existsSync(path.join(a.copies, odd)));
 });
 
 test("a file git shows as changed whatever is in the checkout is committed whole, and named", async () => {
@@ -567,6 +568,7 @@ test("a person's own change still stops start.mjs, and nothing is put back: to s
     "staged before the start": (a) => { const t = a.get(JS("Near")); a.put(JS("Near"), newJs("Near", "return 9;")); a.g("add", JS("Near")); a.put(JS("Near"), t); mine(a); },
     "an import added during the start": (a) => mine(a, () => { writes(a); a.put(JS("Near"), newJs("Near", "return 1;", { imports: 'import { x } from "./x";\n' })); }), "a comment during the start, in a file it didn't write": (a) => mine(a, () => { writes(a); a.put(JS("Near"), `// why\n${oldJs("Near", "return 1;")}`); }),
     "a model change committed alone": (a) => { a.unit(JAVA, { $Type: "JavaActions$JavaAction", Name: "Check", Documentation: "one more parameter" }); a.g("add", "-A"); a.g("commit", "-qm", "model only"); mine(a, () => { writes(a); a.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String extra" })); }); },
+    "code put in a comment during the start": (a) => mine(a, () => { writes(a); a.put(JS("Near"), newJs("Near", "return 1;").replace("\t// BEGIN USER", "\t/*\r\n\t// BEGIN USER").replace("\t// END USER CODE", "\t// END USER CODE\r\n\t*/")); }),
     "another file": (a) => { mine(a); a.put("theme/x.scss", "a"); }, "a new action": (a) => { mine(a); a.put(JS("New"), newJs("New", "return 1;")); }, "the model": (a) => { mine(a); a.unit(DEFINED, { $Type: "JavaScriptActions$JavaScriptAction", Name: "Defined", Documentation: "more" }); },
     "a file the start removed": (a) => mine(a, () => { writes(a); fs.rmSync(path.join(a.dir, JS("Far"))); }), "no record": (a) => writes(a), "a start that was killed": (a) => { starting(a.checkout, a.session); writes(a); } };
   const says = (name, said) => {
@@ -611,5 +613,18 @@ test("start.mjs --branch puts nothing back when something else refuses: main ahe
 test("a run commits what a model change committed alone asks for, and names it; the rest is left out as before", async () => {
   const a = app(); a.unit(JAVA, { $Type: "JavaActions$JavaAction", Name: "Check", Documentation: "one more parameter" }); a.g("add", "-A"); a.g("commit", "-qm", "model only"); a.base = a.g("rev-parse", "HEAD");
   recorded(a, () => { writes(a); a.put(JV("Check"), java("Check", "return true;", { args: ", java.lang.String extra" })); }); const r = await setAside(a);
-  assert.equal(r.files.length, 5); assert.ok(!r.files.includes(JV("Check"))); assert.match(r.lines.join("\n"), /committed whole: a start wrote them, and what their action takes or gives isn't as in the last commit.*\n.*Check\.java/); assert.match(a.get(JV("Check")), /extra/); assert.ok(!(await rewritten(a)).aside.includes(JV("Check")), "and it counts for the review");
+  assert.equal(r.files.length, 5); assert.ok(!r.files.includes(JV("Check"))); assert.match(r.lines.join("\n"), /committed whole: a start wrote them, but more changed in them than Studio Pro changes by itself.*\n.*Check\.java/); assert.match(a.get(JV("Check")), /extra/); assert.ok(!(await rewritten(a)).aside.includes(JV("Check")), "and it counts for the review");
+});
+
+test("a run names and commits a file a model change committed alone needs, also where the constructor looks the same", async () => {
+  const obj = (type) => java("Check", "return true;", { args: ", IMendixObject _page" }).replace("\tpublic Check", `\tprivate final ${type} Page;\n\n\tpublic Check`);
+  const a = app(); a.put(JV("Check"), obj("system.proxies.FileDocument")); a.g("commit", "-qam", "had"); a.unit(JAVA, { $Type: "JavaActions$JavaAction", Name: "Check", Documentation: "Page is an Invoice" }); a.g("add", "-A"); a.g("commit", "-qm", "model only"); a.base = a.g("rev-parse", "HEAD");
+  recorded(a, () => { writes(a); a.put(JV("Check"), obj("tools.proxies.Invoice")); }); const r = await setAside(a);
+  assert.ok(!r.files.includes(JV("Check"))); assert.equal(r.files.length, 5); assert.match(r.lines.join("\n"), /committed whole: a start wrote them, but more changed.*\n.*Check\.java/); assert.match(a.get(JV("Check")), /tools\.proxies\.Invoice/);
+});
+
+test("start.mjs on MPR v1 with Studio Pro open refuses, since the ticket's commit would take the files; closed, it puts them back", WIN, () => {
+  const a = onMain({ v2: false }); ignoreLock(a); mine(a); const was = a.changed(); a.locked(); let r = a.script("start.mjs", "T-2");
+  assert.equal(r.status, 1, r.out); assert.match(r.stderr, /REFUSED: .*MPR v1.*Close Studio Pro and run this again/); assert.deepEqual(a.changed(), was); assert.equal(fs.existsSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-2.json")), false);
+  fs.rmSync(path.join(a.dir, "App.mpr.lock")); r = a.script("start.mjs", "T-2"); assert.equal(r.status, 0, r.out); assert.deepEqual(a.changed(), []);
 });
