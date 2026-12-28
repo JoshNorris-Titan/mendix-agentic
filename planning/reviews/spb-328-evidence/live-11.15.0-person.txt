@@ -1,0 +1,68 @@
+  83s 11.15.0 opened in 82 s
+ 108s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 108s --- a person's own unsaved edit beside a suite change
+ 122s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 132s ui edit:{RIGHT}{RIGHT}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 147s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 157s ui edit:{DEL}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 172s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 182s ui edit:{DOWN}{DOWN}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 197s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 206s ui edit:{DEL}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 220s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 229s ui edit:{RIGHT}{RIGHT}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 229s a person's edit made it unsaved: false; git: clean
+ 230s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798501276599,"pid":1596,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 283s a person's edit and a suite change: guard 39.4 s, vc_commit 9.3 s, timed out: no, commit made: 401ac076
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 1596) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next.
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 401ac076e0 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 283s denied: false; git before: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit; after: clean
+ 287s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 287s still unsaved there: false
+ 310s then save-app.ps1 -ForCommit exit 0: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr
+ 310s git: clean
+ 318s after that save: guard 4.9 s, vc_commit 2.9 s, timed out: no, commit made: NO
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Nothing to commit - the working copy is clean.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: no commit was made (main is still at 401ac076e0). Studio Pro answered: Nothing to commit - the working copy is clean. Put right what it says, then commit again. Studio Pro's Sign In box came up and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 318s --- a person's own unsaved edit alone
+ 332s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 340s ui edit:{RIGHT}{RIGHT}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 347s ui edit:{DEL}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
