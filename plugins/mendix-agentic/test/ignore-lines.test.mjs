@@ -56,4 +56,8 @@ function Wait-Dialog { if ($env:PLAY -eq 'none') { return $null }; Set-Content '
   const open = go("Warning", "Committing"); assert.equal(open.lines, OLD + ADDED); assert.match(open.err, /ERRORS: .*added lines to \.gitignore .*were left there/);
   const none = go("none"); assert.equal(none.lines, OLD + ADDED); assert.match(none.err, /No Commit window within 90 s.*added lines to \.gitignore/);
   assert.equal(g("rev-list", "--count", "HEAD").trim(), "1");
+  // there was none at all: the one Studio Pro makes stays, and that is said
+  g("rm", "-q", "--cached", ".gitignore"); g("commit", "-qm", "none"); fs.rmSync(ig);
+  const made = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(dir, "sp-commit.ps1"), "-Message", "m"], { encoding: "utf8", env: { ...process.env, PLAY: "Warning", PLAY_LEFT: "" } });
+  assert.match(made.stderr.replace(/\s+/g, " "), /ERRORS: .*made a \.gitignore for its Commit window \(there was none\), and it was left there/); assert.ok(fs.existsSync(ig));
 });

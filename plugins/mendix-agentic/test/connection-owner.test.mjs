@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
+import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 import { fileURLToPath } from "node:url";
-import { whoServes } from "../lib/connection-owner.mjs";
+import { BY_HAND, whoServes } from "../lib/connection-owner.mjs";
 import { versionControlCall } from "../lib/mcp-rpc.mjs";
 import { open } from "../lib/vc-connection.mjs";
 const PLUGIN = fileURLToPath(new URL("..", import.meta.url));
@@ -41,6 +42,26 @@ test("the raw callers refuse a commit or push: they know a port, not an app", ()
   for (const f of ["skills/autonomous/scripts/mcp-call.mjs", "skills/studio-pro-authoring/scripts/mcp-call.mjs"]) for (const name of ["vc_commit", " VC_push"]) {
     const r = spawnSync("node", [path.join(PLUGIN, f), "9", "execute_handler", JSON.stringify({ name })], { encoding: "utf8" }); assert.notEqual(r.status, 0); assert.match(r.stdout + r.stderr, /REFUSED: a commit or push goes through vc\.mjs/, f);
   }
+});
+
+test("whoServes: out of its time is not known, and another app's words say what is left besides closing it", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "owner-")), mpr = path.join(dir, "App.mpr"); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: 10 }));
+  const o = { alive: () => true, name: () => "studiopro.exe", title: () => "" }; assert.equal(whoServes(7800, mpr, { ...o, ms: 0, table: () => assert.fail("asked") }).is, "unknown");
+  assert.equal(whoServes(7800, mpr, { ...o, ms: 50, table: () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 80); return { 10: [7800] }; } }).is, "unknown"); assert.match(BY_HAND, /this app's own Studio Pro/);
+});
+
+test("app-run.mjs on another app's port: refused, nothing run or asked", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "app-run-")), copy = path.join(root, "suite"), ws = path.join(root, "ws"), asked = []; t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 }));
+  for (const d of ["lib", "hooks", "skills", ".claude-plugin"]) fs.cpSync(path.join(PLUGIN, d), path.join(copy, d), { recursive: true }); standInOwner(path.join(copy, "lib"));
+  const srv = (await import("node:http")).createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); asked.push(m.params?.name ?? m.method); if (m.id === undefined) return r.writeHead(202).end(); r.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "tools/list" ? { tools: [{ name: "execute_handler" }] } : { content: [{ type: "text", text: "{}" }] } })); }); });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
+  fs.mkdirSync(path.join(ws, ".claude"), { recursive: true }); fs.mkdirSync(path.join(ws, "main")); fs.writeFileSync(path.join(ws, "main/App.mpr"), ""); fs.writeFileSync(path.join(ws, "owners"), "other");
+  fs.writeFileSync(path.join(ws, ".claude/mendix-project.json"), JSON.stringify({ name: "D", checkout: "main", mpr: "App.mpr", mcpPort: srv.address().port, allowRunApp: true }));
+  for (const args of [[], ["--restart"], ["--status"]]) {
+    const c = spawn(process.execPath, [path.join(copy, "skills/studio-pro-authoring/scripts/app-run.mjs"), ...args], { cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws, MX_TEST_OWNERS: path.join(ws, "owners") } }); let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d));
+    const code = await new Promise((ok) => c.on("close", ok)); assert.equal(code, 2, out); assert.match(out, /^ANOTHER APP: port 1 is served by another Studio Pro \(pid 9\)\. Nothing was run or stopped\./);
+  }
+  assert.deepEqual([...new Set(asked)], ["initialize", "notifications/initialized"]);
 });
 
 test("app-run.mjs stops at another app's Studio Pro before it asks it for anything but its tools", () => {

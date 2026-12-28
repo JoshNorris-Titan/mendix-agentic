@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { whoServes } from "./connection-owner.mjs";
+import { BY_HAND, whoServes } from "./connection-owner.mjs";
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 import { results } from "./lisp.mjs";
@@ -49,11 +49,11 @@ export function parseList(kind, text) {
   return count ? { errors, count, constants } : { clean: true, constants };
 }
 
-export async function appErrors({ root, project, port = project?.mcpPort, tries = 40, every = 3000, owner = whoServes }) {
+export async function appErrors({ root, project, port = project?.mcpPort, tries = 40, every = 3000, owner = whoServes, counts = cleanCounts }) {
   const kind = fact(project?.studioProVersion, "errorCheck"), unknown = (why) => ({ state: "unknown", errors: [], count: 0, why });
   if (!QUESTION[kind]) return unknown(`Studio Pro ${project?.studioProVersion ?? "(no version)"} has no list of errors for the whole app over its connection`);
   const who = owner(port, project.mprPath);
-  if (who.is === "other") return { ...unknown(who.text), state: "other" };
+  if (who.is === "other") return { ...unknown(`${who.text}. ${BY_HAND}`), state: "other" };
   if (who.is !== "own") return unknown(`the connection isn't proven to be this app's: ${who.why}`);
   let rpc = null;
   const ask = async (name, args) => { rpc ??= (await connect(port, { timeoutMs: 40000, client: "mendix-agentic-commit-check" })).rpc; return resultText(await rpc("tools/call", { name, arguments: args })); };
@@ -67,7 +67,7 @@ export async function appErrors({ root, project, port = project?.mcpPort, tries 
     if (r.errors && !seen) { seen = true; await pause(every); continue; }
     if (r.errors) return { state: "errors", ...r };
     // a name that is no document's: any error mx check finds in the app counts
-    const c = await cleanCounts({ root, stateDir, project, studioPro: studioProNow(project, port), kind, ask, docs: [{ name: "(whole app)" }], everything: true });
+    const c = await counts({ root, stateDir, project, studioPro: studioProNow(project, port), kind, ask, docs: [{ name: "(whole app)" }], everything: true });
     if (c.again) { last = "the app was changed each time it was checked"; continue; }
     if (c.errors) return { state: "errors", errors: c.errors, count: c.errors.length, constants: r.constants ?? 0, saved: true };
     if (c.ok) return { state: "clean", errors: [], count: 0, constants: r.constants ?? 0 };

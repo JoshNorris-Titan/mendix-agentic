@@ -27,15 +27,20 @@ test("parseList: both forms; a private constant without a value isn't an error o
   assert.match(named(s), /^3 errors: Bad "x"; and 2 more$/);
 });
 
-async function at(t, answer, state, version = "11.15.0") {
+async function at(t, answer, state, version = "11.15.0", more = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "commit-check-")), asked = [];
   const srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end();
     if (m.method === "tools/call") asked.push(m.params); r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { content: [{ type: "text", text: typeof answer === "function" ? answer(asked.length) : answer }] } })); }); });
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); fs.rmSync(root, { recursive: true, force: true }); });
   if (state) { fs.mkdirSync(path.join(root, ".claude/state"), { recursive: true }); fs.writeFileSync(path.join(root, ".claude/state/last-check.json"), JSON.stringify({ unknown: { seenAt: Date.now(), ...state } })); }
   const project = { studioProVersion: version, mcpPort: srv.address().port, mprPath: path.join(root, "App.mpr") };
-  return { asked, r: await appErrors({ root, project, every: 10 }) };
+  return { asked, r: await appErrors({ root, project, every: 10, ...more }) };
 }
+test("appErrors: errors only mx check sees, in the saved app, refuse too", async (t) => {
+  const go = async (counts) => { const { r } = await at(t, "No errors found.", null, "11.15.0", { counts }); return [r.state, r.count, r.saved]; };
+  assert.deepEqual(await go(async () => ({ errors: ["CE0117 in M.A", "CE0001"] })), ["errors", 2, true]); assert.deepEqual(await go(async () => ({ ok: true })), ["clean", 0, undefined]);
+  let n = 0; assert.deepEqual(await go(async () => (n++ ? { errors: ["late"] } : { again: true })), ["errors", 1, true]); assert.deepEqual((await go(async () => ({ why: "x" })))[0], "unknown");
+});
 test("appErrors: errors twice are errors, one that went is not; clean counts only when it can be believed", async (t) => {
   const bad = await at(t, WRONG); assert.equal(bad.r.state, "errors"); assert.deepEqual(bad.asked[0], { name: "ped_check_errors", arguments: { filters: { severities: ["error"] } } }); assert.equal(bad.asked.length, 2);
   assert.equal((await at(t, (n) => (n === 1 ? WRONG : "No errors found."), { steady: true })).r.state, "clean");

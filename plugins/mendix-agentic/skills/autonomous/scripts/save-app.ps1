@@ -47,7 +47,7 @@ function Save-Attempt([bool]$nothing) { if ($StateDir) { try { @{ at = $attempt;
 $ignore = Join-Path (Split-Path -Parent $Mpr) '.gitignore'; $app = Split-Path -Leaf $Mpr
 . (Join-Path $PSScriptRoot 'ignore-lines.ps1')
 if ($ForCommit) {
-  $wasIgnore = $null; try { $wasIgnore = [IO.File]::ReadAllBytes($ignore) } catch {}   # not $x = try: that makes an empty file $null
+  $madeIgnore = -not (Test-Path -LiteralPath $ignore); $wasIgnore = $null; try { $wasIgnore = [IO.File]::ReadAllBytes($ignore) } catch {}   # not $x = try: that makes an empty file $null
   $UiaHungWaitSec = 10   # a search waits this long at most for a Studio Pro that isn't responding, not 300 s
   $open = @(Get-Dialogs $p | ForEach-Object { (Read-Uia $_ Name) })
   if ($open.Count) { throw "Studio Pro has a dialog open ($($open -join ', ')); close it, then save again" }
@@ -71,6 +71,7 @@ if ($ForCommit) {
           else { "nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in $Mpr" }
   if ($asked.Note -and $asked.State -ne 'unknown') { $what = "$what. $($asked.Note)" }
   if ($failed) { $what = "$failed. $($what.Substring(0, 1).ToUpper())$($what.Substring(1))" }
+  if ($madeIgnore -and (Test-Path -LiteralPath $ignore)) { $what = "$what. Studio Pro made a .gitignore for its Commit window (there was none), and it was left there" }
   if ($asked.State -ne 'unknown' -and -not $asked.Left -and -not $failed) { $what; exit 0 }
   "not confirmed: $what$(if ($asked.Left) { ". LOOK AT STUDIO PRO: $($asked.Left); $(if ($asked.Left -like 'Studio Pro is *ing something*') { 'let it finish' } else { 'close it with Cancel, never Commit' })" })"; exit 2
 }

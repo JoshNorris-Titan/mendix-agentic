@@ -14,7 +14,8 @@
 //   push() }. otherApp: null, or why nothing may go over it: another app's Studio Pro answers there. The callers refuse with it.
 //   Who serves the port is asked again right before each commit and push (lib/connection-owner.mjs, SPB-300); nothing is sent then:
 //   { ok: false, otherApp: true, text } refuse; { ok: false, unproven: true, text } use Studio Pro's window, which goes by the lock.
-//   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way. A timeout, or a connection that broke, is
+//   commit/push → { ok: true, text } or { ok: false, text }: Studio Pro's own words either way, or that it was never reached. Anything
+//   else is no answer (lib/vc-answer.mjs: a timeout, a connection that broke, words not known to be a refusal):
 //   { ok: false, timedOut: true, before }: the step may still have landed, so callers check git before saying anything.
 //   before: the names of the windows open before the step, null when they couldn't be looked at.
 //   Before each, Studio Pro's version-control sign-in box is looked for (lib/sign-in-box.mjs, read-only, by `mpr`):
@@ -23,16 +24,18 @@
 //   (lib/decline-sign-in.mjs, SPB-306), and a step that then failed carries signIn: true and says so. A step that times out is looked again, and
 //   carries signIn: true and the box named in its text when the box is what held it. When Studio Pro's question about
 //   unsaved documents held it, one that wasn't there before the step, it is answered Cancel and the step is
-//   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301).
+//   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301). Known limit: a person's
+//   own such question, opened while the step ran, can't be told from the step's and is answered Cancel too: nothing of theirs is lost,
+//   and they press their button again.
 import { spawnSync } from "node:child_process";
-import { whoServes } from "./connection-owner.mjs";
+import { BY_HAND, whoServes } from "./connection-owner.mjs";
 import { fileURLToPath } from "node:url";
 import { declined, startDecline } from "./decline-sign-in.mjs";
 import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
+import { answerKind } from "./vc-answer.mjs";
 
-const OK = { vc_commit: /Committed successfully/i, vc_push: /Push succeeded/i };
 // a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
 export const provenVersion = (version) => fact(version, "directCommit") === true;
 
@@ -66,7 +69,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   if (!names.includes("vc_commit") || !names.includes("vc_push")) return null;
   const first = owner(port, mpr);
   if (first.is === "unknown") { warn(`note: Studio Pro's connection isn't used: it isn't proven to be this app's (${first.why})`); return null; }
-  const otherApp = first.is === "other" ? first.text : null;
+  const otherApp = first.is === "other" ? `${first.text}. ${BY_HAND}` : null;
 
   const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
@@ -78,7 +81,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     else boxes.go();   // a look that failed can't tell a box of the step's from one a person has open, so then none is cancelled
     // the last thing before it is sent
     const who = owner(port, mpr);
-    if (who.is !== "own") { await boxes.end(); return who.is === "other" ? { ok: false, otherApp: true, text: `${who.text}. The ${STEP[name]} wasn't sent` } : { ok: false, unproven: true, text: `the connection isn't proven to be this app's any more (${who.why}), so the ${STEP[name]} wasn't sent over it` }; }
+    if (who.is !== "own") { await boxes.end(); return who.is === "other" ? { ok: false, otherApp: true, text: `${who.text}. ${BY_HAND}. The ${STEP[name]} wasn't sent` } : { ok: false, unproven: true, text: `the connection isn't proven to be this app's any more (${who.why}), so the ${STEP[name]} wasn't sent over it` }; }
     let r = await send(name, payload); const n = await boxes.end();
     if (r.timedOut) r.before = box.windows ?? null;
     if (n && r.ok) warn(`note: ${declined(n)}`);
@@ -96,15 +99,13 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   async function send(name, payload) {
     try {
       const res = await c.rpc("tools/call", { name: "execute_handler", arguments: { name, payload } });
-      const text = resultText(res).trim();
-      const ok = !res.isError && OK[name].test(text);
-      // Studio Pro's own 30 s limit on the call comes as an error answer too (11.17.0), and only these words of it: a push
-      // whose network timed out did fail, and says so in its own words
-      return !ok && res.isError && /Request did not receive a response within the configured timeout/i.test(text) ? { ok, timedOut: true, text } : { ok, text };
+      const text = resultText(res).trim(), kind = answerKind(name, text, { failed: !!res?.isError });
+      return kind === "ok" ? { ok: true, text } : kind === "late" ? { ok: false, timedOut: true, text: text || "it gave no words" } : { ok: false, text };
     } catch (e) {
-      // a connection that broke after the step was sent may have carried it: no answer, as a time-out is. Never reached, it didn't
-      const msg = String(e.message || e), broke = /fetch failed|terminated|ECONNRESET|EPIPE|socket/i.test(msg) && !/ECONNREFUSED/.test(`${e.cause?.code} ${msg}`);
-      return { ok: false, timedOut: broke || /timed out|timeout|aborted/i.test(msg), text: broke ? `the connection broke before it answered (${msg})` : msg };
+      // no answer of Studio Pro's came through: one that was never reached got nothing, any other may have it
+      const msg = String(e.message || e);
+      if (/ECONNREFUSED/.test(`${e.cause?.code} ${msg}`)) return { ok: false, text: `Studio Pro's connection was never reached (${e.cause?.code ?? msg}), so nothing was sent` };
+      return { ok: false, timedOut: true, text: /timed out|timeout|aborted/i.test(msg) ? msg : `the connection broke before it answered (${msg})` };
     }
   }
   async function readVc(file) {

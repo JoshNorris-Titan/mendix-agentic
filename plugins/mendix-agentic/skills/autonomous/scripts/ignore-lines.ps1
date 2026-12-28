@@ -36,16 +36,19 @@ function Test-NoCommitComing([string]$said) {
   $said -match 'was cancelled before its button was pressed|\bERRORS: |Answered No; nothing was committed|\bUNSAVED: '
 }
 # around a commit through the window: what .gitignore and HEAD were, and, no commit made since and none coming by $said, the lines
-# cut off. $busy: a look that says whether a window of a commit is open. Neither throws. $true when lines Studio Pro added stay
+# cut off. $busy: a look that says whether a window of a commit is open. Neither throws. $true when lines Studio Pro added stay; a file
+# it made where there was none stays too, since what it held of its own can't be told from a person's
 function Get-IgnoreBefore([string]$mprPath) {
   $was = $null; try { $was = [IO.File]::ReadAllBytes((Join-Path (Split-Path -Parent $mprPath) '.gitignore')) } catch {}
   $head = try { "$(& git -C (Split-Path -Parent $mprPath) rev-parse HEAD 2>$null)" } catch { '' }
-  if ($null -ne $was -and $head) { @{ Mpr = $mprPath; Was = $was; Head = $head } }
+  if ($head) { @{ Mpr = $mprPath; Was = $was; Head = $head } }
 }
 function Restore-IgnoreBefore($before, [string]$said, [scriptblock]$busy = { $false }) {
   if (-not $before) { return $false }
   try {
-    $dir = Split-Path -Parent $before.Mpr; $size = { (Get-Item -LiteralPath (Join-Path $dir '.gitignore') -Force).Length }
+    $dir = Split-Path -Parent $before.Mpr
+    if ($null -eq $before.Was) { return (Test-Path -LiteralPath (Join-Path $dir '.gitignore')) -and "$(& git -C $dir rev-parse HEAD 2>$null)" -eq $before.Head }
+    $size = { (Get-Item -LiteralPath (Join-Path $dir '.gitignore') -Force).Length }
     if ("$(& git -C $dir rev-parse HEAD 2>$null)" -ne $before.Head -or (& $size) -le $before.Was.Length) { return $false }
     if ((Test-NoCommitComing $said) -and -not (& $busy)) { Undo-IgnoreLinesOf $before.Mpr $before.Was }
     (& $size) -gt $before.Was.Length

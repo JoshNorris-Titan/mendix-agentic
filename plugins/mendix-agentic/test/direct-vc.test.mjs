@@ -9,8 +9,10 @@ import os from "node:os";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { checkBefore, checkAfter, directRoute, errorsBefore, lookAgain, SERVER_MS, UNSENT_MS } from "../lib/direct-vc.mjs";
+import { checkBefore, checkAfter, directRoute, errorsBefore, FETCH_MS, GUARD, GUARD_OVER, lookAgain, SERVER_MS, UNSENT_MS } from "../lib/direct-vc.mjs";
 import { LATE_MS, LOCK_MS, QUESTION_MS } from "../lib/vc-connection.mjs";
+import { PROBE_MS } from "../lib/sign-in-box.mjs";
+import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 import { studioProNow } from "../lib/error-check.mjs";
 import { readSettings } from "../lib/settings.mjs";
 import { listed, versionsWith } from "../lib/studio-pro-versions.mjs";
@@ -233,10 +235,11 @@ test("guard-handlers reads Josh's latest message for a branch he names", () => {
 });
 
 test("the Sign In helper is let go only when the look for a box worked, and a permission prompt or a denial ends it (SPB-306)", { skip: process.platform !== "win32" && "Windows only" }, () => {
-  const w = setup(), state = path.join(w.ws, ".claude", "state"), its = () => fs.readdirSync(state).filter((f) => /^direct-vc-vc_push\.json\.decline\./.test(f));
+  const w = setup(), copy = path.join(w.ws, "suite"), owners = path.join(w.ws, "owners"), state = path.join(w.ws, ".claude", "state"), its = () => fs.readdirSync(state).filter((f) => /^direct-vc-vc_push\.json\.decline\./.test(f));
   try {
     fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: 0 })); git(w.app, "commit", "-q", "--allow-empty", "-m", "mine");   // no Studio Pro to look at: the look fails
-    const r = run("guard-handlers.mjs", call("vc_push"), w.env); assert.notEqual(r.permissionDecision, "deny", r.permissionDecisionReason); assert.match(r.additionalContext, /couldn't look for Studio Pro's sign-in box/); assert.deepEqual(its(), []);
+    for (const d of ["hooks", "lib", "skills", ".claude-plugin"]) fs.cpSync(path.join(HOOKS, "..", d), path.join(copy, d), { recursive: true }); standInOwner(path.join(copy, "lib")); fs.writeFileSync(owners, "own");
+    const r = JSON.parse(spawnSync(process.execPath, [path.join(copy, "hooks/guard-handlers.mjs")], { input: JSON.stringify(call("vc_push")), encoding: "utf8", env: { ...process.env, ...w.env, MX_TEST_OWNERS: owners } }).stdout).hookSpecificOutput; assert.notEqual(r.permissionDecision, "deny", r.permissionDecisionReason); assert.match(r.additionalContext, /couldn't look for Studio Pro's sign-in box/); assert.deepEqual(its(), []);
     for (const ev of ["PermissionRequest", "PermissionDenied"]) {
       for (const f of ["1a2b3c4d", "1a2b3c4d.go"]) fs.writeFileSync(path.join(state, `direct-vc-vc_push.json.decline.${f}`), "");
       assert.equal(run("end-decline.mjs", { ...call("vc_push"), hook_event_name: ev }, w.env), null); assert.deepEqual(its(), [], ev);
@@ -250,7 +253,7 @@ test("a call that passed lets the Sign In helper go, and after-vc ends it and sa
   try {
     // the real hooks, with a look for a box that finds none: no Studio Pro here
     for (const d of ["hooks", "lib", "skills", ".claude-plugin"]) fs.cpSync(path.join(HOOKS, "..", d), path.join(copy, d), { recursive: true });
-    const look = path.join(copy, "lib", "sign-in-box.mjs"), text = fs.readFileSync(look, "utf8"), changed = text.replace(/export function findSignInBox\([^\n]*\n/, (l) => `${l}  return { state: "absent", detail: "none", windows: [] };\n`); assert.notEqual(changed, text); fs.writeFileSync(look, changed);
+    const look = path.join(copy, "lib", "sign-in-box.mjs"), text = fs.readFileSync(look, "utf8"), changed = text.replace(/export function findSignInBox\([^\n]*\n/, (l) => `${l}  return { state: "absent", detail: "none", windows: [] };\n`); assert.notEqual(changed, text); fs.writeFileSync(look, changed); standInOwner(path.join(copy, "lib")); fs.writeFileSync(path.join(w.ws, "owners"), "own"); w.env.MX_TEST_OWNERS = path.join(w.ws, "owners");
     fs.writeFileSync(path.join(w.app, "Demo.mpr.lock"), JSON.stringify({ ProcessId: 0 })); git(w.app, "commit", "-q", "--allow-empty", "-m", "mine");
     const hook = (f, ev) => { const r = spawnSync(process.execPath, [path.join(copy, "hooks", f)], { input: JSON.stringify(ev), encoding: "utf8", env: { ...process.env, ...w.env } }); return JSON.parse(r.stdout).hookSpecificOutput; };
     const r = hook("guard-handlers.mjs", call("vc_push")); assert.notEqual(r.permissionDecision, "deny", r.permissionDecisionReason);
@@ -373,10 +376,37 @@ test("the guard's order: errors deny and leave no Sign In helper; the windows an
   } finally { w.done(); }
   // the branch moving on is seen too, and a changed branch refuses
   const v = setup(), was = checkBefore({ handler: "vc_push", project: v.project(), signIn: absent });
-  try { assert.equal(was.ok, false); const r = { ok: true, branch: "main", head: "old", notes: [] }, o = { handler: "vc_commit", project: v.project(), signIn: () => ({ state: "absent", windows: ["X"] }) };
+  try { assert.equal(was.ok, false); const r = { ok: true, branch: "main", head: "old", notes: [] }, o = { handler: "vc_commit", project: v.project(), signIn: () => ({ state: "absent", windows: ["X"] }), owner: () => ({ is: "own" }) };
     const now = lookAgain(r, o); assert.deepEqual([now.head, now.windows, now.looked], [git(v.app, "rev-parse", "HEAD"), ["X"], true]); assert.equal(lookAgain(r, { ...o, signIn: () => ({ state: "failed" }) }).looked, false);
     assert.match(lookAgain({ ...r, branch: "other" }, o).reason, /was on other when the checks began and is on main now/);
   } finally { v.done(); }
+});
+
+test("Claude's own commit and push are proven this app's as the last thing: another app's, or one not known, is refused with the way out", { skip: process.platform !== "win32" && "Windows only" }, async () => {
+  const w = setup();
+  try {
+    await w.studio(CLEAN); const p = played(w, [[]]), f = path.join(w.ws, "owners"); standInOwner(path.join(p.copy, "lib")); w.env.MX_TEST_OWNERS = f;
+    const ask = (owners, name) => { fs.writeFileSync(f, owners); return p.hook("guard-handlers.mjs", call(name, name === "vc_commit" ? { message: "TT-1: x" } : {})); };
+    fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed"); git(w.app, "commit", "-q", "--allow-empty", "-m", "mine");
+    // for a commit it is asked before the errors and again after them: here it changed hands in between
+    for (const [name, first, way] of [["vc_push", "", /vc\.mjs push\)/], ["vc_commit", "own,", /vc\.mjs commit -m/]]) {
+      const other = ask(`${first}other`, name); assert.equal(other.permissionDecision, "deny"); assert.match(other.permissionDecisionReason, /another Studio Pro \(pid 9\)\. Without closing anything, Josh can still commit and push by hand/); assert.deepEqual(p.helpers().filter((x) => x.includes(name)), [], name);
+      const odd = ask(`${first}unknown`, name); assert.equal(odd.permissionDecision, "deny"); assert.match(odd.permissionDecisionReason, /isn't proven to be this app's \(a test\)/); assert.match(odd.permissionDecisionReason, way); assert.deepEqual(p.helpers().filter((x) => x.includes(name)), [], name);
+      assert.equal(ask("own", name).permissionDecision, undefined, name);
+    }
+  } finally { w.done(); }
+  // on the port it is given, with what time is left
+  const v = setup(); try { let got; lookAgain({ ok: true, branch: "main", notes: [] }, { handler: "vc_push", project: v.project(), port: 77, until: Date.now() + 4999, signIn: (m, o) => { assert.ok(Number.isInteger(o.timeoutMs)); return absent(); }, owner: (...a) => { got = a; return { is: "own" }; } }); assert.equal(got[0], 77); assert.ok(got[2].ms <= 5000); } finally { v.done(); }
+});
+
+test("the guard's checks share one deadline: past it nothing more is started, and it is a no that says to call again", () => {
+  const w = setup();
+  try {
+    fs.writeFileSync(path.join(w.app, "Demo.mpr"), "changed"); let looked = 0; const p = { handler: "vc_commit", payload: { message: "TT-1: x" }, project: w.project(), signIn: (m, o) => { looked++; assert.ok(o.timeoutMs <= PROBE_MS); return absent(); } };
+    const slow = (ms) => () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); return { checked: false, reason: "x" }; };
+    const no = checkBefore({ ...p, until: Date.now() + 2500, privates: slow(3000) }); assert.equal(no.ok, false); assert.match(no.reason, /took longer than they may.*call vc_commit again/); assert.equal(looked, 0);
+    assert.equal(checkBefore({ ...p, until: Date.now() + 60_000, privates: slow(0) }).ok, true); assert.equal(looked, 1);
+  } finally { w.done(); }
 });
 
 test("the guard checks the errors on the port the session uses, not the settings' one", async () => {
@@ -389,11 +419,14 @@ test("the guard checks the errors on the port the session uses, not the settings
 });
 
 test("each hook's waits fit in its time limit, with room", () => {
-  const h = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks, limits = (ev, f) => h[ev].flatMap((x) => x.hooks).filter((x) => x.command.includes(f)).map((x) => x.timeout * 1000), LOOK = 30_000;
-  const commit = LOOK + QUESTION_MS + LOCK_MS + LATE_MS + 15_000, push = SERVER_MS + LOOK + UNSENT_MS + QUESTION_MS + 2 * LOCK_MS;
+  const h = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks, limits = (ev, f) => h[ev].flatMap((x) => x.hooks).filter((x) => x.command.includes(f)).map((x) => x.timeout * 1000);
+  const commit = PROBE_MS + QUESTION_MS + LOCK_MS + LATE_MS + 15_000 + FETCH_MS, push = SERVER_MS + FETCH_MS + PROBE_MS + UNSENT_MS + QUESTION_MS + 2 * LOCK_MS;
   for (const ev of ["PostToolUse", "PostToolUseFailure"]) { const [n] = limits(ev, "after-vc.mjs"); assert.ok(n >= commit + 15_000 && n >= push + 15_000, `${ev}: ${n} for ${commit} and ${push}`); }
-  // the guard: its checks and the errors end by 70 s (5 s for the errors at least), then one look
-  const src = fs.readFileSync(path.join(HOOKS, "guard-handlers.mjs"), "utf8"), [, least, by] = src.match(/ms: Math\.max\((\d+), ([\d_]+) - \(Date\.now\(\) - started\)\)/); assert.ok(limits("PreToolUse", "guard-handlers.mjs")[0] >= Number(by.replace("_", "")) + Number(least) + LOOK + 10_000);
+  // the guard: one clock. A check that goes past the checks' end is a refusal, then nothing more runs; the errors get 5 s at least; the
+  // last look ends by `all`, but for one short command of Windows' (8 s)
+  const src = fs.readFileSync(path.join(HOOKS, "guard-handlers.mjs"), "utf8"), [n] = limits("PreToolUse", "guard-handlers.mjs");
+  assert.match(src, /until: started \+ GUARD\.checks/); assert.match(src, /Math\.max\(GUARD\.errorsLeast, GUARD\.checks - \(Date\.now\(\) - started\)\)/); assert.match(src, /until: started \+ GUARD\.all/);
+  assert.ok(n >= GUARD.checks + GUARD_OVER + 10_000, "a check past its end"); assert.ok(GUARD.all >= GUARD.checks + GUARD.errorsLeast + PROBE_MS / 2, "time for the last look"); assert.ok(n >= GUARD.all + 8_000 + 5_000, "the last look");
 });
 
 test("a refusal in Studio Pro's own words is no time-out; no words, or a connection that broke, can still land", () => {
@@ -401,9 +434,15 @@ test("a refusal in Studio Pro's own words is no time-out; no words, or a connect
   try {
     const project = w.project(), before = git(w.app, "rev-parse", "HEAD"), p = { handler: "vc_commit", project, failed: true, before, was: [], signIn: absent, lateMs: 1200 }, t0 = Date.now();
     const no = checkAfter({ ...p, lateMs: 20000, answer: "Error invoking tool 'vc_commit': There are no changes to commit." }).text; assert.match(no, /^no commit was made .*There are no changes to commit/); assert.doesNotMatch(no, /in time|may still land|Never commit again/); assert.ok(Date.now() - t0 < 10000, "not waited for");
-    for (const answer of ["", "fetch failed", "read ECONNRESET", "Request timed out"]) assert.match(checkAfter({ ...p, answer }).text, /didn't answer in time.*may still land/, answer);
+    for (const answer of ["", "fetch failed", "read ECONNRESET", "Request timed out", "Unexpected end of JSON input", "Streamable HTTP error: 502"]) { const t = checkAfter({ ...p, answer }).text; assert.match(t, /(didn't answer in time|ended with "[^"]+", which isn't an answer of Studio Pro's).*may still land.*Never commit again/, answer); assert.doesNotMatch(t, /commit again\.$/); }
+    const never = checkAfter({ ...p, lateMs: 20000, answer: "connect ECONNREFUSED 127.0.0.1:7800" }).text; assert.match(never, /never reached Studio Pro .*nothing was sent, so none is coming.*then commit again/); assert.doesNotMatch(never, /may still land/);
+    // where the branch was isn't known: stopped is said, and nothing about landing
+    const stopped = checkAfter({ ...p, before: null, answer: "Request timed out", signIn: () => ({ state: "absent", windows: ["Question"] }), question: () => "UNSAVED: Studio Pro has unsaved changes. It was answered Cancel, so the commit didn't go ahead" }).text; assert.match(stopped, /was stopped, so none is coming; .*check git log first.*answered Cancel/); assert.doesNotMatch(stopped, /may still land/);
     git(w.app, "commit", "-q", "--allow-empty", "-m", "x"); assert.match(checkAfter({ ...p, answer: "The push hook said no." }).text, /commit ended with "The push hook said no\.", but it landed/);
     assert.match(checkAfter({ ...p, handler: "vc_push", answer: "Push failed: rejected" }).text, /^NOT pushed: the server's main .*Studio Pro answered: Push failed: rejected/);
+    assert.match(checkAfter({ ...p, handler: "vc_push", answer: "Push failed: Connection timed out" }).text, /^NOT pushed: /); assert.match(checkAfter({ ...p, handler: "vc_push", answer: "connect ECONNREFUSED 127.0.0.1:7800" }).text, /^NOT pushed: the push never reached Studio Pro/);
+    // pushed, and a colleague's commit on top of it at once
+    git(w.app, "push", "-q"); w.other(); const top = checkAfter({ ...p, failed: false, handler: "vc_push", answer: "Push succeeded." }); assert.equal(top.ok, true, top.text); assert.match(top.text, /^pushed: the server's main has [0-9a-f]{10}, with newer work on top/);
   } finally { w.done(); }
 });
 

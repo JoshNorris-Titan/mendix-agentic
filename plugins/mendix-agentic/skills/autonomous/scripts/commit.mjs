@@ -7,7 +7,7 @@
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
-//   - committing through Studio Pro's window (--via studio-pro on 11.12 and 11.15): a private constant with no value on
+//   - committing through Studio Pro's window (--via studio-pro up to 11.14): a private constant with no value on
 //     this machine in the active run configuration (lib/private-constants.mjs, SPB-125), an error Studio Pro's commit
 //     refuses that mx check misses (over the connection, from 11.15.0, the commit goes through over it: a note)
 //   - committing over the connection: another app's Studio Pro answers on this project's port (lib/connection-owner.mjs, SPB-300)

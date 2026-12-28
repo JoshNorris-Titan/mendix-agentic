@@ -15,17 +15,23 @@ const running = (pid) => { try { process.kill(pid, 0); return true; } catch (e) 
 // a Studio Pro's window title says which app it has open; "" when it can't be read
 const titleOf = (pid) => String(spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", `(Get-Process -Id ${Number(pid)}).MainWindowTitle`], { encoding: "utf8", timeout: 10000, windowsHide: true }).stdout ?? "").trim();
 
-export function whoServes(port, mpr, { table = () => mcpPorts(undefined, 25000), listener = portOwner, name = processName, alive = running, title = titleOf } = {}) {
+// what is left when another app has the port, besides closing it: this app's own windows don't go by a port. The suite's scripts don't
+// press that by themselves, since what was read over the connection may be the other app's
+export const BY_HAND = "Without closing anything, Josh can still commit and push by hand in this app's own Studio Pro, whose Commit window doesn't go by the port";
+// ms: how long it may take in all, for a hook. Out of time is unknown
+export function whoServes(port, mpr, { ms = 60_000, table, listener, name = processName, alive = running, title = titleOf } = {}) {
+  const until = Date.now() + ms, limit = (n) => Math.max(1000, Math.min(n, until - Date.now())), out = () => Date.now() >= until;
+  table ??= () => mcpPorts(undefined, limit(25000)); listener ??= (p) => portOwner(p, undefined, limit(8000));
   const unknown = (why) => ({ is: "unknown", why });
   if (!port || !mpr) return unknown("the connection's port or the app's file isn't known");
   const lock = `${path.basename(mpr)}.lock`, own = fs.existsSync(`${mpr}.lock`) ? lockOwner(path.dirname(mpr), path.basename(mpr)) : null;
   if (!own || !alive(own)) return unknown(`${lock} names no running Studio Pro`);
-  const ports = table(); if (!ports) return unknown("Windows didn't say in time who serves the port");
+  const ports = out() ? null : table(); if (!ports || out()) return unknown("Windows didn't say in time who serves the port");
   let serving = Object.keys(ports).filter((pid) => ports[pid].includes(port)).map(Number);
   if (!serving.length) serving = [listener(port)].filter(Boolean);   // one that listens by itself, not through Windows' own table
   if (serving.length === 1 && serving[0] === own) return { is: "own", pid: own };
   const others = serving.filter((pid) => pid !== own), other = others.find((pid) => /^studiopro(\.exe)?$/i.test(name(pid) || ""));
   if (!other) return unknown(others.length ? `port ${port} is served by pid ${others.join(", ")}, which isn't known to be a Studio Pro` : `nothing is seen to serve port ${port}`);
-  const app = title(other);
+  const app = out() ? "" : title(other);
   return { is: "other", pid: other, text: `port ${port} is served by another Studio Pro (pid ${other}${app ? `, "${app}"` : ""}), not by the one that has ${path.basename(mpr)} open (pid ${own})${serving.includes(own) ? ", which is on that port too" : ""}. Close both, then open this app with the open-studio-pro skill, which refuses a port that is taken (the other app isn't yours to close unless you opened it: tell Josh)` };
 }

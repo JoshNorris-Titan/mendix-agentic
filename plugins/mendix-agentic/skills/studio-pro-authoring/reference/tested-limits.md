@@ -43,11 +43,12 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
 - **A push the server turns down** (11.15.0, 11.17.0, 11.17.1) gets no answer in 30 s either: Studio Pro shows "Your changes could not be sent to the remote
   repository". The suite closes that box and says the commit is here only (SPB-305). Once the server took it, the same push went through.
 - **Two Studio Pros can swap a port**, and the connection doesn't say whose app it is: a commit over it would be the other app's. So a script of
-  the suite's proves before each that the process on the port is the one in the app's `.mpr.lock` (`lib/connection-owner.mjs`, SPB-300).
+  the suite's proves before each that the process on the port is the one in the app's `.mpr.lock` (`lib/connection-owner.mjs`, SPB-300), and so does the guard before
+  Claude's own `vc_commit` or `vc_push`.
 - **How long it takes on a real app** (a copy of Ameristar Orion X on 11.15.0, 2026-12-27, Sign In boxes declined meanwhile): 8 commits after the first took 10.7 to
   20.2 s, their pushes 4.3 to 19.2 s, 1 or 20 microflows changed alike. The very first commit from the new clone took just over 30 s (the line-ending reset,
   below): it landed, and its push had to be sent again. Through the suite's own hooks, 6 more took 10.9 to 23.3 s and their pushes 4.3
-  to 10.5 s; the check for errors before each took the guard 3.7 to 19.4 s, which Studio Pro's 30 s doesn't include.
+  to 10.5 s; the check for errors before each took the guard 3.7 to 43.5 s, which Studio Pro's 30 s doesn't include.
 - **Side by side** was shown in two ways. 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049): either app closed, and the port setting changed
   under a running Studio Pro. On all 16 (2026-12-25): the suite's own launcher opened a second test app, and refused a third that names the first's port, with both
   still answering as themselves; then either was closed with the other still answering (`version-runs/<version>.md`, or its `-screen.md`).

@@ -101,7 +101,7 @@ if ($open) { throw "Studio Pro's commit didn't finish within 3 minutes ($(@($ope
 } catch {
   $said = "$($_.Exception.Message)"
   $busy = { try { [bool](@(Get-Dialogs $p) | Where-Object { (Read-Uia $_ Name) -in 'Prepare commit', 'Commit', 'Committing', 'Pushing', 'Sign In', 'Question', 'Warning', 'Error' }) } catch { $true } }
-  if (Restore-IgnoreBefore $ignoreBefore $said $busy) { throw "$said. Studio Pro added lines to .gitignore for its Commit window, and they were left there: it isn't certain that no commit is coming, or something else is in them" }
+  if (Restore-IgnoreBefore $ignoreBefore $said $busy) { if ($null -eq $ignoreBefore.Was) { throw "$said. Studio Pro made a .gitignore for its Commit window (there was none), and it was left there" }; throw "$said. Studio Pro added lines to .gitignore for its Commit window, and they were left there: it isn't certain that no commit is coming, or something else is in them" }
   throw
 }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

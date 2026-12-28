@@ -6,6 +6,7 @@ export function standInOwner(lib) {
   fs.renameSync(path.join(lib, "connection-owner.mjs"), path.join(lib, "connection-owner-real.mjs"));
   fs.writeFileSync(path.join(lib, "connection-owner.mjs"), `import fs from "node:fs";
 import { whoServes as real } from "./connection-owner-real.mjs";
+export { BY_HAND } from "./connection-owner-real.mjs";
 export function whoServes(...a) {
   const f = process.env.MX_TEST_OWNERS; if (!f) return real(...a);
   const [is, ...rest] = fs.readFileSync(f, "utf8").split(","); if (rest.length) fs.writeFileSync(f, rest.join(","));

@@ -292,7 +292,7 @@ test("on the 11.17 route (noteOnly) missing values are notes and nothing is refu
     assert.equal(r.refuse, false); assert.equal(r.missing.length, 2);
     assert.ok(r.lines.every((l) => /^note:/.test(l)), r.lines.join("\n"));
     assert.doesNotMatch(r.lines.join("\n"), /refuses the commit/, "it goes ahead here");
-    assert.match(r.lines[0], /not refused on this route: Studio Pro's commit over its connection \(vc_commit\) goes ahead over these/);
+    assert.match(r.lines[0], /a commit over Studio Pro's connection \(vc_commit\) isn't stopped by these: .*Commit window instead, that one stops at them/);
     assert.match(r.lines.join("\n"), /note: - Core\.CONST_TestAccountPassword: no value is stored/);
   } finally { f.done(); }
 });
@@ -405,7 +405,7 @@ test("direct-vc: a vc_commit, which asks nothing, gets the constants as notes, n
     const r = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(r.ok, true, r.reason);
     const said = r.notes.join("\n");
-    assert.match(said, /not refused on this route: Studio Pro's commit over its connection \(vc_commit\) goes ahead over these/);
+    assert.match(said, /a commit over Studio Pro's connection \(vc_commit\) isn't stopped by these: .*Commit window instead, that one stops at them/);
     assert.match(said, /PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
     assert.match(said, /Core\.CONST_TestAccountPassword: no value is stored/);
     assert.match(said, /How to fix/);
@@ -417,7 +417,7 @@ test("direct-vc: a vc_commit, which asks nothing, gets the constants as notes, n
     const unsure = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(unsure.ok, true, unsure.reason);
     assert.ok(unsure.notes.some((n) => /disagree on the active run configuration/.test(n)), unsure.notes.join("; "));
-    assert.ok(!unsure.notes.some((n) => /not refused on this route/.test(n)), "nothing missing for sure, so no route note");
+    assert.ok(!unsure.notes.some((n) => /isn't stopped by these/.test(n)), "nothing missing for sure, so no route note");
     let called = false;
     fs.writeFileSync(path.join(app, "x.txt"), "x"); git(app, "add", "-A"); git(app, "commit", "-q", "-m", "local");
     const push = checkBefore({ handler: "vc_push", payload: {}, project, signIn: absent, privates: () => { called = true; return { checked: true, missing: [{ constant: "A.B", why: "none" }], lines: ["x"] }; } });
@@ -512,7 +512,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.14 (Studio
     setVersion("11.17.0");
     makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
     const n = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
-    assert.match(n.stdout, /note: not refused on this route/, n.stdout + n.stderr);
+    assert.match(n.stdout, /note: a commit over Studio Pro's connection/, n.stdout + n.stderr);
     assert.match(n.stdout, /note: - Core\.CONST_TestAccountPassword: no value is stored/);
     assert.doesNotMatch(n.stderr, /REFUSED: PRIVATE CONSTANTS/);
     assert.equal(g("rev-parse", "HEAD"), before);
@@ -523,7 +523,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.14 (Studio
   } finally { f.done(); }
 });
 
-test("the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 90 s", () => {
+test("the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 120 s", () => {
   assert.ok(LOOK_TIMEOUT_MS <= 10000);
   const hooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
   const guard = JSON.stringify(hooks).match(/guard-handlers[^}]*?"timeout":\s*(\d+)/);

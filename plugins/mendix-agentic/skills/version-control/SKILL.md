@@ -145,12 +145,18 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own
   `vc_commit` the call times out behind the same question; the suite then answers it Cancel itself, says no commit is coming, and
   gives the save command: run that, then commit again (SPB-305). A question that was open before your call is only named: Josh answers it.
+  Known limit: a question like it that a person opens by hand while your call is running can't be told from the call's own, and is answered
+  Cancel too; nothing is lost, and they press their button again.
 - **"could not be sent to the remote repository"**: Studio Pro made the commit and its push failed. The suite closes that box and says
   so. Never commit again: put right what it says, then push.
 - **"served by another Studio Pro"**: another app answers on this project's port. Before the check for errors and again right before each
   commit and push, the suite proves that the Studio Pro on the port is the one that has this app open; when it is another, nothing is
   sent, and what you read over the connection can be the other app's too. Tell Josh; put the ports right (`open-studio-pro`) before
-  going on. When it can't tell, it says so and uses Studio Pro's Commit window, which goes by the app's own lock file (SPB-300).
+  going on. Nothing has to be closed for a commit by hand: Josh can press Commit and Push in this app's own Studio Pro, whose window
+  doesn't go by the port. When it can't tell, `vc.mjs` says so and uses that window itself, and your own `vc_commit` or `vc_push` is
+  refused and points to `vc.mjs` (SPB-300).
+- **No answer isn't a refusal.** Only Studio Pro's own words that it didn't go end a commit or push. A time-out, a connection that broke or
+  an answer nobody knows means it may still land: read what the suite says git shows, and never commit again.
 - **An app with errors isn't committed through Studio Pro's Commit window** (SPB-050). When the app has errors,
   Studio Pro's Commit (seen on 11.15) asks "The project contains errors. Do you still want to commit?". Where
   `vc.mjs` uses that window (every version before 11.15.0, and on the others a commit that must combine or an app whose errors couldn't be told), it answers **No** (before the window or after its button), nothing

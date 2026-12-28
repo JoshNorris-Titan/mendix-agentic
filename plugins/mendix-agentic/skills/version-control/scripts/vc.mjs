@@ -115,6 +115,7 @@ const notSent = (r, was) => { if (boxedBefore(was) || !r.failed || !(NOT_SENT.te
 function windowCommit(was0, ...args) {
   const file = path.join(checkout, ".gitignore"), at = tryGit("rev-parse", "HEAD"), read = () => { try { return fs.readFileSync(file); } catch { return null; } }, was = read();
   const r = notSent(sp("-Step", "commit", ...args), was0), now = read();
+  if (!was && now && at && tryGit("rev-parse", "HEAD") === at) console.log("note: Studio Pro made a .gitignore for its Commit window (there was none), and it was left there");
   if (was && now && now.length > was.length && at && tryGit("rev-parse", "HEAD") === at) {
     const open = r.failed ? windowsOpen() : null, calm = !!open && !open.some((n) => /^(Prepare commit|Commit|Committing|Pushing|Sign In|Question|Warning|Error)$/i.test(n));
     if (calm) {

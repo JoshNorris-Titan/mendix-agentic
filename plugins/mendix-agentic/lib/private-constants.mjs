@@ -111,7 +111,7 @@ export function readStored(version, mpr, { file = SETTINGS_SQLITE() } = {}) {
 
 // The spelling of the .mpr's path the Studio Pro open on it was started with (its command line): { spelling, note }.
 // spelling null: none open, opened from inside Studio Pro (no path on its command line), or Windows didn't say in
-// time (then a note). At most 10 s, so a hook's own limit (guard-handlers.mjs, 90 s) is never near.
+// time (then a note). At most 10 s, so a hook's own limit (guard-handlers.mjs, 120 s) is never near.
 export const LOOK_TIMEOUT_MS = 10000;
 export function openSpellingInfo(mpr) {
   if (process.platform !== "win32") return { spelling: null, note: null };
@@ -238,7 +238,7 @@ export function describe(result, { version, mpr } = {}) {
 }
 
 // Where Studio Pro's commit over its connection (vc_commit) goes: the gaps are notes and the commit goes ahead.
-export const NOTE_ONLY = "note: not refused on this route: Studio Pro's commit over its connection (vc_commit) goes ahead over these, and they aren't in what is committed, only missing on this computer:";
+export const NOTE_ONLY = "note: a commit over Studio Pro's connection (vc_commit) isn't stopped by these: they aren't in what is committed, only missing on this computer. Should it go through Studio Pro's Commit window instead, that one stops at them:";
 const asNotes = (lines) => [NOTE_ONLY, ...lines.map((l) => (/^note:/.test(l) ? l : `note: ${l.trim().replace(/ and refuses the commit with "the app has errors"/, "")}`))];
 
 // One call for the callers (vc.mjs, lib/direct-vc.mjs, commit.mjs; synchronous, so a hook can use it):

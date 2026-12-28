@@ -386,6 +386,7 @@ test("vc.mjs: the ignore lines Studio Pro adds as its Commit window opens go whe
   const OLD = "/deployment/\n*.mpr.lock\n*.mpr.bak\n", ig = (r) => fs.readFileSync(path.join(r.co, ".gitignore"), "utf8"), had = (g, co) => { w(co, ".gitignore", OLD); g("add", ".gitignore"); g("commit", "-qm", "ig"); g("push", "-q"); };
   const add = (lines) => `[IO.File]::AppendAllText((Join-Path (Get-Location) '.gitignore'), "${lines}"); `, no = FAILS("ERRORS: the app has errors, so nothing was committed");
   const r = await vcRun(t, add("/.svn/`r`n/App.mpr.lock`r`n") + no, { level: true, setup: had }); assert.equal(r.status, 1); assert.equal(r.head, r.before); assert.equal(ig(r), OLD, r.out);
+  const none = await vcRun(t, add("/.svn/`r`n") + no, { level: true }); assert.match(none.stdout, /note: Studio Pro made a \.gitignore for its Commit window \(there was none\), and it was left there/); assert.equal(ig(none), "/.svn/\r\n");
   const mine = await vcRun(t, add("/mine/`n") + no, { level: true, setup: had }); assert.equal(ig(mine), `${OLD}/mine/\n`, "a line that isn't Studio Pro's stays");
   const box = "Studio Pro asked before committing: 'Your local changes have been committed successfully, but they could not be sent to the remote repository.'; it was NOT answered and is still open in Studio Pro";
   const n = await vcRun(t, "git commit -qam $Message; " + FAILS(box.replace(/'/g, "''")), { level: true, setup: (g, co, root) => w(path.join(root, "plugin/skills/autonomous/scripts"), "sp-commit.ps1", "param($Mpr, [switch]$Unsent)\nif ($Unsent -and $Mpr -like '*App.mpr') { 'Studio Pro made the commit, but its push didn''t go (it said: could not be sent)' }\n") });
@@ -406,12 +407,14 @@ test("vc.mjs: the ignore lines stay while a commit can still come, and that is s
 });
 
 // SPB-300. A connection that commits and pushes for real in the checkout; answer: its list of errors, believed when clean
-async function overConnection(t, { answer = '("No problems found")', body = "throw 'the window was used'", ...o } = {}) {
+async function overConnection(t, { answer = '("No problems found")', body = "throw 'the window was used'", how = null, ...o } = {}) {
   const sent = []; let co, g;
   const { studioProNow } = await import("../lib/error-check.mjs"), srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end(); const n = m.params?.name, port = srv.address().port, state = path.join(co, "../.claude/state");
     fs.mkdirSync(state, { recursive: true }); fs.writeFileSync(path.join(state, "last-check.json"), JSON.stringify({ [studioProNow({ mprPath: path.join(co, "App.mpr"), mcpPort: port }, port)]: { steady: true, seenAt: Date.now() } }));
     let done = "";
-    if (n === "execute_handler") { const a = m.params.arguments; sent.push(a.name); if (a.name === "vc_commit") { g("add", "-A"); g("commit", "-qm", a.payload.message); done = "Committed successfully."; } else { g("push", "-q", "origin", "main"); done = "Push succeeded."; } }
+    if (n === "execute_handler") { const a = m.params.arguments; sent.push(a.name); if (a.name === "vc_commit" && how) { const land = () => { g("add", "-A"); g("commit", "-qm", a.payload.message); }; if (how === "empty") { land(); return r.writeHead(200, { "Content-Type": "text/event-stream" }).end(); } if (how === "late") setTimeout(land, 4000);
+      return r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { isError: true, content: [{ type: "text", text: "Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout." }] } })); }
+    if (a.name === "vc_commit") { g("add", "-A"); g("commit", "-qm", a.payload.message); done = "Committed successfully."; } else { g("push", "-q", "origin", "main"); done = "Push succeeded."; } }
     const text = done || (n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer);
     r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
   srv.keepAliveTimeout = 60000; // node's own 5 s drops an idle one as the next call goes out, on a busy machine
@@ -423,6 +426,12 @@ test("vc.mjs over the connection: an app with errors is refused before anything 
   const bad = await overConnection(t, { answer: '(problems (M.A Microflows$Microflow (error "Undefined variable." (End))) :check 4 :page (1 1 1))' });
   assert.equal(bad.status, 1); assert.match(bad.stderr, /REFUSED: the app has 1 error: Undefined variable\. Nothing was committed/, "one full stop"); assert.equal(bad.head, bad.before); assert.deepEqual(bad.sent, []);
   const odd = await overConnection(t, { answer: "(what?)", body: "git commit -qam $Message; git push -q; 'committed and pushed'" }); assert.equal(odd.status, 0, odd.out); assert.match(odd.stdout, /couldn't be told .*Commit window, which asks for itself/); assert.deepEqual(odd.sent, []);
+});
+
+test("vc.mjs over the connection: a commit that lands after its time-out or under a cut-off answer is waited for, and never called refused; a pull's own commit stops at an error", { skip }, async (t) => {
+  for (const how of ["late", "empty"]) { const r = await overConnection(t, { how }); assert.equal(r.status, 1, r.out); assert.deepEqual(r.sent, ["vc_commit"]); assert.notEqual(r.head, r.before, how); assert.match(r.stderr, /Your changes ARE committed locally \(\w+\) but not pushed/, how); assert.doesNotMatch(r.out, /run the commit again|No commit yet/, how); }
+  const none = await overConnection(t, { how: "never" }); assert.equal(none.head, none.before); assert.match(none.stderr, /didn't finish.*No commit yet, but Studio Pro may still make it.*Never run the commit again/);
+  const pull = await overConnection(t, { step: "pull", level: false, answer: '(problems (M.A Microflows$Microflow (error "Undefined variable." (End))) :check 4 :page (1 1 1))' }); assert.equal(pull.status, 1); assert.match(pull.stderr, /the app has 1 error: Undefined variable\. Nothing was committed and the pull didn't run/); assert.deepEqual(pull.sent, []); assert.equal(pull.head, pull.before);
 });
 
 test("vc.mjs: whose Studio Pro answers is proven before the check for errors, the commit and the push; another's gets nothing, one not proven gives way to the window", { skip }, async (t) => {
