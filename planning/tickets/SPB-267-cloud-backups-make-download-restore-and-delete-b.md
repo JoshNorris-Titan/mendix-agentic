@@ -2,7 +2,7 @@
 id: SPB-267
 title: cloud-backups — make, download, restore and delete backups
 type: story
-status: blocked
+status: cancelled
 priority: P2
 epic: SPB-263
 estimate: M
@@ -51,3 +51,5 @@ cloud-deploy's backup step and any recovery need this. Restoring and emptying an
 - The trial needs Josh: the permission box can only be answered by him, in a Titan Time session started with `--plugin-dir` on this worktree (checked: it then loads 3.4.0 only). Steps: `planning/reviews/spb-267-proof.html`.
 
 **Blocked 2026-12-23: waits for Josh at the keyboard.** A real restore needs the yes he types; the code made for it ran out unused, and nothing was restored. Everything else is built, tested and reviewed, and is on branch `worktree-spb-267-cloud-backups` for version 3.5.0. Trial: make a new backup of Titan Time Development (it got build 2.6.77 since the last one), plan the restore, he types the words, check the app and its data, then a yes for each of the trial backups ("Trial", "Trial 2") and delete the downloaded file in `Mendix backups\Titan Time`.
+
+**Cancelled 2026-12-28 by Josh.** No live trial: assume it works, and file a bug if something turns up. The code isn't released yet; it ships with SPB-298, whose branch is built on it.

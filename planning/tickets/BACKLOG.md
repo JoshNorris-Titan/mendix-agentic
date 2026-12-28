@@ -3,7 +3,7 @@
 
 # Backlog
 
-_331 tickets, 20 open._
+_331 tickets, 18 open._
 
 ## Status
 
@@ -11,9 +11,8 @@ _331 tickets, 20 open._
 | --- | --- |
 | backlog | 15 |
 | in-progress | 3 |
-| blocked | 2 |
 | done | 263 |
-| cancelled | 48 |
+| cancelled | 50 |
 
 ## Now
 
@@ -22,13 +21,6 @@ _331 tickets, 20 open._
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 | [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
-
-## Blocked
-
-| ID | Title | Type | Status | P | Est |
-| --- | --- | --- | --- | --- | --- |
-| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
-| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
 
 ## Ready to pick up
 
@@ -159,7 +151,7 @@ _backlog · 14/20 done_
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
-| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | blocked | P2 | M |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | cancelled | P2 | M |
 | [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | done | P2 | M |
 | [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | done | P2 | M |
 | [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | done | P3 | M |
@@ -170,7 +162,7 @@ _backlog · 14/20 done_
 | [SPB-280](SPB-280-find-out-why-a-command-ran-without-josh-s-yes-in.md) | Find out why a command ran without Josh's yes in the permission box | spike | done | P1 | S |
 | [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | cancelled | P2 |  |
 | [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | done | P2 |  |
-| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | blocked | P2 | M |
+| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | cancelled | P2 | M |
 | [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | done | P3 | S |
 | [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | done | P3 | S |
 | [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | done | P3 | S |
@@ -686,6 +678,7 @@ _backlog · 14/20 done_
 | [SPB-264](SPB-264-try-every-read-action-with-a-real-token-on-titan.md) | Try every read action with a real token on Titan Time | spike | done | P2 | M |
 | [SPB-265](SPB-265-shared-portal-connection-and-the-portal-access-s.md) | Shared Portal connection and the portal-access skill | story | done | P2 | L |
 | [SPB-266](SPB-266-cloud-deploy-build-deploy-go-back-and-run-pipeli.md) | cloud-deploy — build, deploy, go back, and run pipelines | story | done | P2 | L |
+| [SPB-267](SPB-267-cloud-backups-make-download-restore-and-delete-b.md) | cloud-backups — make, download, restore and delete backups | story | cancelled | P2 | M |
 | [SPB-268](SPB-268-cloud-environment-settings-start-and-stop-scalin.md) | cloud-environment — settings, start and stop, scaling and webhooks | story | done | P2 | M |
 | [SPB-269](SPB-269-portal-project-team-permissions-and-creating-or.md) | portal-project — team, permissions, and creating or deleting a project | story | done | P2 | M |
 | [SPB-270](SPB-270-app-feedback-and-mendix-epics-and-stories.md) | App feedback and Mendix epics and stories | story | done | P3 | M |
@@ -704,6 +697,7 @@ _backlog · 14/20 done_
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | done | P3 |  |
 | [SPB-285](SPB-285-a-deploy-asks-first-on-an-environment-that-holds.md) | A deploy asks first on an environment that holds Production's data | bug | cancelled | P2 |  |
 | [SPB-286](SPB-286-reading-feedback-through-portal-mjs-hides-names.md) | Reading feedback through portal.mjs hides names and e-mail addresses | bug | done | P2 |  |
+| [SPB-287](SPB-287-try-for-real-what-was-only-tried-against-a-prete.md) | Try for real what was only tried against a pretend Mendix | task | cancelled | P2 | M |
 | [SPB-288](SPB-288-adding-someone-to-a-project-by-picking-from-josh.md) | Adding someone to a project by picking from Josh's other projects | spike | done | P3 | S |
 | [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | done | P3 | S |
 | [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | done | P3 | S |

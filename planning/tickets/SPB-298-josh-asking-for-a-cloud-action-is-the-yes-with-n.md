@@ -26,6 +26,7 @@ Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can
 - [ ] It works from your laptop and in the desktop app, not only in a terminal on the box.
 - [ ] If your request could mean two packages or environments, Claude asks, and a normal answer is enough.
 - [ ] Claude still can't deploy, restore or delete anything you didn't ask for, and a stray key press starts nothing.
+- [ ] The backups part (SPB-267, cancelled as a ticket) ships in the same release, and the changelog says it was tried only against a pretend Mendix
 
 ## Notes
 
@@ -34,3 +35,4 @@ Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can
 - 2026-12-23: not yet tried in a live session, from the laptop or in the desktop app.
 - 2026-12-23: two more fresh reviews (6 and 5 findings, all fixed in 8995ade3 and c50c9c48), main merged in at 6b954d1c. Every test on `c50c9c48`: suite 1626 pass, 1 fail, 7 skipped; starter and planning tools 115 pass. The failure, screen-demo-live's `the cut video lines up with the subtitles`, passes alone (video timing on a busy machine).
 - Known limit: a call-off Claude has read, in words the guard doesn't know, is Claude's to understand. An unread one always stops the change.
+- 2026-12-28: Josh dropped the trial restore (SPB-267) and SPB-287; the trial restore is no longer this ticket's first real use.
