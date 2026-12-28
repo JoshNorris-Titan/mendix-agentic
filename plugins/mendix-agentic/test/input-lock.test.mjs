@@ -342,6 +342,8 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "$tp = New-Object Diagnostics.ProcessStartInfo 'node'",
     allow: Array.of("try { $tproc.Kill() } catch {}"),
   },
+  // asks whether the process that left a temporary file is still there (signal 0), and stops nothing
+  "lib/shared-file.mjs": { kind: "not-studio-pro", proof: 'if (e.code === "ESRCH") try { fs.rmSync(', allow: Array.of("process.kill(Number(pid), 0)") },
   // SPB-294: taskkill on the git child it started itself, at that command's time limit
   "lib/net-git.mjs": { kind: "not-studio-pro", proof: 'const c = spawn("git", ["-C", cwd, ...args]', allow: Array.of('execFileSync("taskkill", ["/PID", String(c.pid), "/T", "/F"]') },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
