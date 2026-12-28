@@ -42,7 +42,7 @@ export function lockOwner(checkoutDir, mpr) {
   return null;
 }
 
-// netstat -ano output -> the PID listening on `port`, or null. Exported for tests.
+// netstat -ano output -> the PID listening on `port`, on IPv4 or IPv6 ("[::]:7796"), or null. Exported for tests.
 export function parseNetstat(text, port) {
   for (const line of String(text).split(/\r?\n/)) {
     const cols = line.trim().split(/\s+/);
@@ -116,7 +116,7 @@ export function portOwnerRead(port, run = execFileSync, timeoutMs = 8000) {
     if (pid) return { pid, netshTimedOut };
   } catch (e) { netshTimedOut = e?.code === "ETIMEDOUT" || e?.signal === "SIGTERM"; }
   try {
-    const pid = parseNetstat(run("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", timeout: 8000 }), port);
+    const pid = parseNetstat(run("netstat", ["-ano"], { encoding: "utf8", timeout: 8000 }), port);
     return { pid: pid && pid !== 4 ? pid : null, netshTimedOut }; // pid 4 is the HTTP listener, not a process we can name
   } catch {
     return { pid: null, netshTimedOut };

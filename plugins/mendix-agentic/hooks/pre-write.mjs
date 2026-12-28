@@ -9,7 +9,7 @@
 // before-write failing is logged on stderr and the others go on. The other two are checks: when one fails or crashes the
 // call is refused, with nothing written, and never put to Josh as a question (SPB-282).
 import path from "node:path";
-import { readEvent, projectDir, answer, isModelWrite, handlerWrites, unreadableSettings, MCP_PREFIX, SCRIPTS, SHELL_TOOLS } from "./lib.mjs";
+import { readEvent, projectDir, answer, recordSent, isModelWrite, handlerWrites, unreadableSettings, MCP_PREFIX, SCRIPTS, SHELL_TOOLS } from "./lib.mjs";
 
 const event = readEvent();
 const fail = (part, e) => process.stderr.write(`pre-write: ${part} failed (${String(e && e.message || e).split("\n")[0]})\n`);
@@ -57,7 +57,9 @@ try {
 try {
   const { preflight, processStartedAt } = await import("./model-preflight.mjs");
   // the deadline counts from this process's start, so the time the parts above took comes off it (SPB-096)
-  answer(dir, event, await preflight(event, { startedAt: processStartedAt() }));
+  const said = await preflight(event, { startedAt: processStartedAt() });
+  if (said?.decision !== "deny") recordSent(dir, event.tool_use_id);
+  answer(dir, event, said);
 } catch (e) {
   fail("model-preflight", e);
   answer(dir, event, refuse("the suite's pre-write check failed", e));

@@ -1,0 +1,223 @@
+✖ the plan's headings and the page made of them claim no approval by anyone (34.8826ms)
+✖ a block that moved, was put in a comment or gone, and a comment gone, moved or written twice, isn't Studio Pro's doing (56.9098ms)
+✖ what a model change asks for isn't Studio Pro's doing by itself, however it looks: another entity, an enumeration, a name's first letter, other values (3.0815ms)
+✖ a person's own change still stops start.mjs, and nothing is put back: to such a file, beside them, or made where no start is on record (85937.195ms)
+✖ a run names and commits a file a model change committed alone needs, also where the constructor looks the same (12111.472ms)
+✖ start.mjs on MPR v1 with Studio Pro open refuses, since the ticket's commit would take the files; closed, it puts them back (17621.0754ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118662.8147
+
+✖ failing tests:
+
+test at test\approval-wording.test.mjs:36:1
+✖ the plan's headings and the page made of them claim no approval by anyone (34.8826ms)
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /Josh approved|approved page/. Input:
+  
+  '# {{TICKET}} — {{TITLE}}\n' +
+    '\n' +
+    '**Status:** plan, awaiting approval · **Updated:** {{DATE}}\n' +
+    '\n' +
+    '## What Josh approved\n' +
+    '\n' +
+    '{{APPROVED_SUMMARY}}\n' +
+    '\n' +
+    '**Acceptance criteria** (unchanged from the approved page):\n' +
+    '\n' +
+    '- AC1:\n' +
+    '\n' +
+    'Project Manager page: {{PROJECT_MANAGER_PAGE_PATH | none: hands-off run}}\n' +
+    'Design page: {{DESIGN_PAGE_PATH | none: no screen changes | none: hands-off run}}\n' +
+    '\n' +
+    '## Requirements\n' +
+    '\n' +
+    'What has to be true when this is done, one line each, numbered so review and the summary can\n' +
+    'point at them.\n' +
+    '\n' +
+    '1.\n' +
+    '\n' +
+    '## Out of scope\n' +
+    '\n' +
+    '## Documents this touches\n' +
+    '\n' +
+    'One row per model document or file. Kind: microflow, page, domain model, security, constant,\n' +
+    'scheduled event, file, … Change: new / modified / deleted.\n' +
+    '\n' +
+    '| Document | Module | Kind | Change |\n' +
+    '|---|---|---|---|\n' +
+    '\n' +
+    "## Security changes for Josh's approval\n" +
+    '\n' +
+    'Every access rule change that gives more access (new rule, wider or removed XPath, more member or\n' +
+    'default rights, create or delete allowed, a role added), in plain words: who gains what, on which\n' +
+    `entity, Claude's step or Josh's Studio Pro step. "None" when nothing widens. Reductions go in\n` +
+    'Requirements, not here.\n' +
+    '\n' +
+    '## Approach\n' +
+    '\n' +
+    'A few sentences. For a bug: which known trap (`studio-pro-authoring` Traps table,\n' +
+    '`reference/tested-limits.md`) matches the symptom, or "known traps checked: none match"; then the one hypothesis, the specific evidence for it (quoted, not\n' +
+    'paraphrased), what would disprove it, and a confidence. If Josh has disagreed with an earlier\n' +
+    'hypothesis, say what his disagreement ruled out and how this one follows from it.\n' +
+    '\n' +
+    '## Decision log\n' +
+    '\n' +
+    'One entry per call that was genuinely open. A decision with no alternative is not a decision.\n' +
+    '\n' +
+    '- **Decision:**\n' +
+    '  **Why:**\n' +
+    '  **Alternatives:**\n' +
+    '  **Reversibility:**\n' +
+    '\n' +
+    "## How we'll know it worked\n" +
+    '\n' +
+    '- **Each criterion:** AC1 — how QA will check it (screen and role, test, or Josh); …\n' +
+    '- **Claude checks:** error check clean on every document above; …\n' +
+    '- **Claude runs:** unit tests …; the changed screens as …, beside the approved design;\n' +
+    '  for a theme change, the screens the style can reach (before and after pictures where the\n' +
+    '  project allows running the app)\n' +
+    '- **Temporary check:** none | what only the running app can show, and its own flow (and page), `ZZ_<TICKET>_…`:\n' +
+    '  nothing added to an existing page, flow or menu; deleted before anything is committed\n' +
+    '- **Needs Josh:** …\n' +
+    '- **Demo** (recorded in the local app during QA, or in the deployed environment once\n' +
+    '  deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge\n' +
+    '  case worth seeing; for a flow that opens or returns to a page at its end, **start screens:**\n' +
+    '  every screen that can start it, from the model (callers, buttons, menu items), each recorded\n' +
+    '  once | none: nothing a user sees changes\n' +
+    '\n' +
+    '## Review\n' +
+    '\n' +
+    '**Tier:** cosmetic | logic | risk surface — {{why; for cosmetic, what is touched, with no word that starts with logic or risk, such as "logical" or "at-risk" (QA)}}\n' +
+    '**Level:** 1–5 — {{why}}; at 4–5, the angles.\n' +
+    '**Plan critique:** not needed | done (findings below)\n' +
+    '\n' +
+    '## Segments\n' +
+    '\n' +
+    'Only for large changes: scope (documents owned), handoff prompt, dependencies, and whether the\n' +
+    'segments run in parallel or one after another.\n' +
+    '\n' +
+    '## Status\n' +
+    '\n' +
+    'Where the work stands, for a session that picks it up later: role reached, what is done, what\n' +
+    'is next, anything waiting on Josh. Updated by `/handoff` and by every role.\n'
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/approval-wording.test.mjs:37:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# {{TICKET}} — {{TITLE}}\n\n**Status:** plan, awaiting approval · **Updated:** {{DATE}}\n\n## What Josh approved\n\n{{APPROVED_SUMMARY}}\n\n**Acceptance criteria** (unchanged from the approved page):\n\n- AC1:\n\nProject Manager page: {{PROJECT_MANAGER_PAGE_PATH | none: hands-off run}}\nDesign page: {{DESIGN_PAGE_PATH | none: no screen changes | none: hands-off run}}\n\n## Requirements\n\nWhat has to be true when this is done, one line each, numbered so review and the summary can\npoint at them.\n\n1.\n\n## Out of scope\n\n## Documents this touches\n\nOne row per model document or file. Kind: microflow, page, domain model, security, constant,\nscheduled event, file, … Change: new / modified / deleted.\n\n| Document | Module | Kind | Change |\n|---|---|---|---|\n\n## Security changes for Josh\'s approval\n\nEvery access rule change that gives more access (new rule, wider or removed XPath, more member or\ndefault rights, create or delete allowed, a role added), in plain words: who gains what, on which\nentity, Claude\'s step or Josh\'s Studio Pro step. "None" when nothing widens. Reductions go in\nRequirements, not here.\n\n## Approach\n\nA few sentences. For a bug: which known trap (`studio-pro-authoring` Traps table,\n`reference/tested-limits.md`) matches the symptom, or "known traps checked: none match"; then the one hypothesis, the specific evidence for it (quoted, not\nparaphrased), what would disprove it, and a confidence. If Josh has disagreed with an earlier\nhypothesis, say what his disagreement ruled out and how this one follows from it.\n\n## Decision log\n\nOne entry per call that was genuinely open. A decision with no alternative is not a decision.\n\n- **Decision:**\n  **Why:**\n  **Alternatives:**\n  **Reversibility:**\n\n## How we\'ll know it worked\n\n- **Each criterion:** AC1 — how QA will check it (screen and role, test, or Josh); …\n- **Claude checks:** error check clean on every document above; …\n- **Claude runs:** unit tests …; the changed screens as …, beside the approved design;\n  for a theme change, the screens the style can reach (before and after pictures where the\n  project allows running the app)\n- **Temporary check:** none | what only the running app can show, and its own flow (and page), `ZZ_<TICKET>_…`:\n  nothing added to an existing page, flow or menu; deleted before anything is committed\n- **Needs Josh:** …\n- **Demo** (recorded in the local app during QA, or in the deployed environment once\n  deployed, as `screenDemo.target` says): the roles; the path through the feature; the one edge\n  case worth seeing; for a flow that opens or returns to a page at its end, **start screens:**\n  every screen that can start it, from the model (callers, buttons, menu items), each recorded\n  once | none: nothing a user sees changes\n\n## Review\n\n**Tier:** cosmetic | logic | risk surface — {{why; for cosmetic, what is touched, with no word that starts with logic or risk, such as "logical" or "at-risk" (QA)}}\n**Level:** 1–5 — {{why}}; at 4–5, the angles.\n**Plan critique:** not needed | done (findings below)\n\n## Segments\n\nOnly for large changes: scope (documents owned), handoff prompt, dependencies, and whether the\nsegments run in parallel or one after another.\n\n## Status\n\nWhere the work stands, for a session that picks it up later: role reached, what is done, what\nis next, anything waiting on Josh. Updated by `/handoff` and by every role.\n',
+    expected: /Josh approved|approved page/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at test\generated-text.test.mjs:25:1
+✖ a block that moved, was put in a comment or gone, and a comment gone, moved or written twice, isn't Studio Pro's doing (56.9098ms)
+  AssertionError [ERR_ASSERTION]: code in a comment
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/generated-text.test.mjs:31:85)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\generated-text.test.mjs:34:1
+✖ what a model change asks for isn't Studio Pro's doing by itself, however it looks: another entity, an enumeration, a name's first letter, other values (3.0815ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at no (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/generated-text.test.mjs:35:193)
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/generated-text.test.mjs:37:66)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:564:1
+✖ a person's own change still stops start.mjs, and nothing is put back: to such a file, beside them, or made where no start is on record (85937.195ms)
+  AssertionError [ERR_ASSERTION]: code put in a comment during the start
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/set-aside.test.mjs:581:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:619:1
+✖ a run names and commits a file a model change committed alone needs, also where the constructor looks the same (12111.472ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!r.files.includes(JV("Check")))
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/set-aside.test.mjs:623:10)
+      at async Test.run (node:internal/test_runner/test:1454:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at test\set-aside.test.mjs:626:1
+✖ start.mjs on MPR v1 with Studio Pro open refuses, since the ticket's commit would take the files; closed, it puts them back (17621.0754ms)
+  AssertionError [ERR_ASSERTION]: 6 generated file(s) an earlier start of the app rewrote stay as they are while Studio Pro is open; they aren't the ticket's, and its commit goes by that
+    javascriptsource/other/actions: Defined.js
+    javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+    javasource/tools/actions: Check.java
+  started T-2: restore point 36847ece1b on main
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s314/old2/plugins/mendix-agentic/test/set-aside.test.mjs:628:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

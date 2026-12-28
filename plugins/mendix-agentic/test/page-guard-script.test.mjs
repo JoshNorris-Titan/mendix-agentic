@@ -131,6 +131,8 @@ test("a script that changes pages: each kept before, compared after, put back; a
     // a script that touches no page reads none, before or after
     w.calls.length = 0; const mf = { script: "(update Microflows$Microflow M.ACT (remove (id \"1\")))" };
     assert.notEqual((await w.hook("pre-write.mjs", "lisp_run_script", mf, "t5")).permissionDecision, "deny");
+    // when it went out, for the wait on a slow write (lib/mpr-settle.mjs); the one refused above never did
+    const sent = fs.readFileSync(path.join(w.ws, ".claude", "state", "sent.log"), "utf8"); assert.match(sent, /^t5\t\d+$/m); assert.doesNotMatch(sent, /^t3\t/m);
     assert.deepEqual(await w.hook("after-page-write.mjs", "lisp_run_script", mf, "t5", "PostToolUse"), {});
     assert.deepEqual(w.calls, []);
   } finally { w.done(); }

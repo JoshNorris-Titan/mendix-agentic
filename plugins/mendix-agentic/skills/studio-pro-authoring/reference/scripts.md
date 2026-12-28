@@ -500,7 +500,9 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 
 Read-only. The first two also run by themselves before a session's first model write
 (`hooks/model-preflight.mjs`, run by `hooks/pre-write.mjs`, which also refuses a write when `.mcp.json` points at another port
-than `mcpPort`); run them by hand to see why a write was refused.
+than `mcpPort`); run them by hand to see why a write was refused. Which app answers is also checked on every
+connection call, reads included (`hooks/connection-app.mjs`; "it is this app" is kept a minute, or up to 10 where Windows is slow, so a port
+that changes hands is seen within that time; "isn't proven" is a note, asked again at the next call): "BLOCKED: this connection is another app" names the Studio Pro that serves the port and where this app's own answers.
 
 ```text
 node which-app.mjs           exit 0 proven, 1 another app, 2 not proven
@@ -580,7 +582,8 @@ The records come from `hooks/model-preflight.mjs` (before) and `hooks/after-page
 (`deployment/web/pages/*.js`), so it needs Josh's save and a run; it refuses a build older than the
 model unless `--allow-stale`. `check` exits 0 no change, 1 a change or a stale build, 2 when a
 written page could not be compared (no build before its first write, or no compiled page now):
-NOT COMPARED is never a pass. Ported from Titan Time's `check_role_visibility.py`.
+NOT COMPARED is never a pass. A page changed with `ped_update_document` has no record, so `check`
+doesn't see it: `snapshot` before the write, `compare` after the run. Ported from Titan Time's `check_role_visibility.py`.
 
 ## failures.mjs: what keeps failing in this project
 

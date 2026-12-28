@@ -265,6 +265,7 @@ foreach ($g in @(Stop-PortGuard $guard)) { if ($g -match 'put back') { $g } }
 $after = Get-VersionMcpPorts $version $owner.Id
 if ($null -eq $others -or $null -eq $after) { "note: Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
 foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "MOVED: $m" }
+Close-OpenCrashReport $owner.Id
 if (-not $ok) { Remove-TokenFiles; throw "Studio Pro is open but its MCP server on $($a.port) didn't answer with the app open. $((Get-McpFix $version $a.port) -join ' ')" }
 # side by side, the port answers: prove it is this Studio Pro's own, and that every other one of the version still serves
 # where it did (as the suite's launchers do; the listener table can take ~25 s to read, so only where another can be open)

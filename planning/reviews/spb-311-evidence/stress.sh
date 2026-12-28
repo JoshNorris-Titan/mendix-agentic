@@ -1,0 +1,2 @@
+# <shared-file.mjs> : 10 writers of one file at once, 150 writes each; how many failed
+d=$(mktemp -d); for i in 1 2 3 4 5 6 7 8 9 10; do node --input-type=module -e 'const {readShared,writeShared}=await import("file:///"+process.argv[1]); const f=process.argv[2]; for(let i=0;i<150;i++){try{readShared(f)}catch(e){if(e.code!=="ENOENT")throw e} writeShared(f,JSON.stringify({i,x:"y".repeat(20000)}))}' "$1" "$(cygpath -m $d)/l.json" 2>/dev/null & p="$p $!"; done; n=0; for q in $p; do wait $q || n=$((n+1)); done; echo "$1: $n of 10 failed"; rm -rf $d

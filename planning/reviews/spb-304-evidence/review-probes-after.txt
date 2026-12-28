@@ -1,0 +1,15 @@
+== p1
+A session1, nobody on port => note: Which app this Studio Pro connection answers for isn't proven: no Studio Pro serves port 7801. If what it returns doesn't look like Demo, stop and run scripts/which-app.m
+A session2, now ANOTHER app serves the port => deny: BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\Users\josh52\AppData\Local\Temp\claude\s\91562342493
+B tasklist timed out, another app serves => note: Which app this Studio Pro connection answers for isn't proven: Windows didn't say in time what program serves port 7801 (pid 41002). If what it returns doesn't look like 
+B next read, tasklist fine => deny: BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\Users\josh52\AppData\Local\Temp\claude\s\91562342493
+N table unreadable (other app serving) => note: Which app this Studio Pro connection answers for isn't proven: Windows didn't say in time who serves its port. If what it returns doesn't look like Demo, stop and run scr
+N other session, table readable => deny: BLOCKED: this connection is another app, not Demo. Port 7801 is served by Studio Pro pid 41002, which doesn't have C:\Users\josh52\AppData\Local\Temp\claude\s\91562342493
+C account1 (7801, own) => SILENT
+C account2 (7999, other app), cache shared => deny: BLOCKED: this connection is another app, not Demo. Port 7999 is served by Studio Pro pid 41002, which doesn't have C:\Users\josh52\AppData\Local\Temp\claude\s\91562342493
+C account2, no cache => deny: BLOCKED: this connection is another app, not Demo. Port 7999 is served by Studio Pro pid 41002, which doesn't have C:\Users\josh52\AppData\Local\Temp\claude\s\91562342493
+S settle ended after 20228 ms; second write (lands 12 s after sent) on disk: true
+== p2
+refusal ready after 22870 ms (hook limit 30000) deny
+== p3
+workspace, upper-case path: deny | own subfolder: deny

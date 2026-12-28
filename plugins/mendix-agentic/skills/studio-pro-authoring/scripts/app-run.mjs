@@ -245,9 +245,10 @@ if (!status.running) {
     if (r && r.appUrl) status.appUrl = r.appUrl;
     if (late && answered()) runAt = Date.now();
   }
-  // a hands-off run notes what this start does to the generated action files, before it and however it ends (SPB-299)
-  if (process.env.MENDIX_AUTONOMOUS_RUN && project.autonomous) {
-    const record = (step) => { const r = spawnSync(process.execPath, ["--no-warnings", resolve(dirname(RUN_APP_PS1), "start-record.mjs"), step], { cwd: root, encoding: "utf8" }); if (r.status !== 0) console.error((r.stderr || r.error?.message || "warn: this start isn't recorded").trim()); return r.status === 0; };
+  // what this start does to the generated action files is noted, before it and however it ends (start-record.mjs, SPB-299,
+  // SPB-307); only a hands-off run's commit goes by it, so only there is a failure worth a warning
+  if (project.autonomous) {
+    const record = (step) => { const r = spawnSync(process.execPath, ["--no-warnings", resolve(dirname(RUN_APP_PS1), "start-record.mjs"), step], { cwd: root, encoding: "utf8" }); if (r.status !== 0 && process.env.MENDIX_AUTONOMOUS_RUN) console.error((r.stderr || r.error?.message || "warn: this start isn't recorded").trim()); return r.status === 0; };
     if (record("before")) process.on("exit", () => record("after"));
   }
   await run();

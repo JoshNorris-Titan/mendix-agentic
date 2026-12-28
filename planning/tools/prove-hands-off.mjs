@@ -145,7 +145,7 @@ try {
     const u = readJson(lastTests); if (u?.expectRed && u.ran && u.failures > 0) at.redRun = u;
     if (Date.now() - looked > 15000) { beat(); looked = Date.now(); }
     if (Date.now() > by) ended ??= `the time limit, ${limit} minutes, was reached in ${out.match(/phase \w: started/g)?.at(-1)?.replace(": started", "") ?? "the start"}`;
-    if (!asked && /waiting for Josh to approve the plan/.test(out)) {
+    if (!asked && /waiting for (Josh to approve the plan|the plan to be approved)/.test(out)) {
       asked = true; const plan = fs.readFileSync(path.join(ws, "work/plans", `${ticket}.md`), "utf8");
       // a plan for something else is no plan for this ticket: a person would see that
       if (!plan.includes(FLOW.split(".")[1])) ended = `the plan it wrote doesn't mention ${FLOW}, so it wasn't approved`;

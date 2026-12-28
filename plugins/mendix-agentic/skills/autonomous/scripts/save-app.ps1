@@ -18,7 +18,8 @@
 # with no desktop (desktop-state.ps1) is a 1 that starts "NOT SAVED: DISCONNECTED" (or LOCKED, when the menu route failed and
 # only the key was left), and isn't recorded as an attempt, so the after-write note goes on naming those writes.
 # A Windows question that keeps the front (BLOCKED-BY-PROMPT, windows-prompt-core.ps1) is treated as LOCKED is.
-# Locked with Save All greyed out is a 2: Save All has nothing it can save.
+# Locked with Save All greyed out is a 2: Save All has nothing it can save. A plain save can't tell which document Studio Pro may
+# still count as unsaved, says so, and gives the -ForCommit command, which can (SPB-315).
 # -StateDir (the workspace's .claude/state): records the attempt in save-attempt.json, saved or not (nothingToSave: Save All
 # was greyed out, which lib/error-check.mjs takes as everything being on disk on 11.12.2), so the after-write
 # note stops repeating for the writes it covered; an unconfirmed save is reported, never handed to Josh.
@@ -27,6 +28,7 @@ param([Parameter(Mandatory = $true)][string]$Mpr, [string]$StateDir, [switch]$Fo
 $start = Get-Date
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'ui.ps1')
+. (Join-Path $PSScriptRoot 'close-save.ps1')   # the list of its windows only
 try {   # ui.ps1 took the input lock as it loaded; the finally at the end releases it
 Add-Type -AssemblyName System.Windows.Forms
 $p = Get-MprStudioPro $Mpr
@@ -35,6 +37,8 @@ function Stop-NoDesktop([string]$why) {
   [Console]::Error.WriteLine("NOT SAVED: $why. Until it is saved, any unsaved change is only in Studio Pro's memory: don't close Studio Pro or restart the machine, and don't build on files on disk as if they were current. Tell Josh"); exit 1
 }
 try { Assert-DesktopConnected $p } catch { Stop-NoDesktop $_.Exception.Message }
+# SPB-306: open before this save, so it may hold what a person is typing: named and left, never closed here
+if (@(Get-CloseWindows $p.Id | Where-Object { $_.Title -eq 'Crash Report' }).Count) { "Studio Pro's Crash Report box is open and was left as it is, since someone may be filling it in: once it isn't needed, close it there with the X in its corner, then save again" }
 $before = (Get-Item -LiteralPath $Mpr).LastWriteTimeUtc
 $attempt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
 $saved = $pressed = $false; $menuFailed = $null; $route = $null; $nothingToSave = $false
@@ -116,7 +120,8 @@ foreach ($try in 1, 2) {
 }
 $greyed = $menuFailed -like '* is disabled'
 Save-Attempt (-not $saved -and $greyed)
-$onDisk = 'A change made through the connection or the model service is on disk already; Studio Pro can still count an open document as unsaved and ask about it before a commit, which save-app.ps1 -ForCommit clears'
+# SPB-315: only the commit's own question names it, and a plain save doesn't raise that
+$onDisk = "A change made through the connection or the model service is on disk already, but Studio Pro may still count an open document as unsaved and ask about it before a commit. Which one can't be told from here; this names it and clears it: powershell -NoProfile -File `"$PSCommandPath`" -Mpr `"$Mpr`" -ForCommit"
 if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss')) by $route" }
 elseif ($nothingToSave) { "not confirmed: $Mpr wasn't saved because File > Save All is greyed out: it has nothing it can save ($noKey, so Ctrl+S wasn't tried as well). $onDisk. Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }
 else { "not confirmed: $Mpr didn't change after two saves by $route ($(if ($greyed) { "Save All has nothing it can save. $onDisk" } else { "nothing was unsaved, or the save didn't go through" })). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally

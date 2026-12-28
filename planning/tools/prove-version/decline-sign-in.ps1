@@ -15,6 +15,8 @@ while (-not (Test-Path -LiteralPath $Stop) -and (Get-Date) -lt $until -and -not 
   try {
     $wins = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" -tries 1)
     $wins += @(foreach ($w in @($wins)) { Find-Uia $w $Kids (Cond $AE::ControlTypeProperty $CT::Window) 'its dialogs' -tries 1 })
+    # and one opened inside another of its windows (SPB-242), such as Rebase
+    $wins += @(foreach ($w in @($wins)) { if ([long](Read-Uia $w NativeWindowHandle) -ne [long]$p.MainWindowHandle) { Get-InnerWindows $w -tries 1 } })
     $box = $wins | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
     if ($box) {
       $c = Find-Uia $box $Desc (New-Object Windows.Automation.AndCondition((Cond $AE::ControlTypeProperty $CT::Button), (Cond $AE::NameProperty 'Cancel'))) 'its Cancel' -First -tries 1

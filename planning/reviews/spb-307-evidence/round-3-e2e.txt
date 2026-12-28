@@ -1,0 +1,83 @@
+ENTITY set aside: false | in checkout: tools.proxies.Invoice | whole: SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-0iCyGw\kept
+  javascriptsou
+V1OPEN start 1 REFUSED: C:\Users\josh52\AppData\Local\Temp\mx-aside-uIvWBF\main has 6 generated file(s) an earlier start of the app rewrote. The ticket's commit would take them along, since this app's whole model is in one file (MPR v1). Close Studio Pro and run this again: it then puts them back
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+
+V1OPEN set-aside note: 6 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+
+HOOK 1 REFUSED: --branch starts from main: ticket/T-2 couldn't be pushed: nopush
+ changed 6
+LOCK 1 REFUSED: 6 of 6 generated file(s) Studio Pro rewrote couldn't be put back: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Mine.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java (fatal: Unable to create 'C:/Users/josh52/AppData/Local/Temp/mx-aside-sXDnSw/main/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, or the lock file may be stale)
+ changed 6 main
+AGAIN 0 put back 6 generated file(s) an earlier start of the app rewrote, not the ticket's; the rewritten ones are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-sXDnSw\.claude\state\autonomous\session-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+the checkout: on main at 3c79d0ee69
+started T-2: restore point 3c79d0ee69 on ticket/T-2
+Switched to a new branch 'ticket/T-2'
+
+WRAP 1 REFUSED: C:\Users\josh52\AppData\Local\Temp\mx-aside-WyU6tk\main has uncommitted changes:
+M javascriptsource/other/actions/Defined.js
+ M javascriptsource/tools/actions/Defined.js
+ M javascriptsource/tools/actions/Far.js
+ M javascriptsource/tools/actions/Mine.js
+ M javascriptsource/tools/actions/Near.js
+ M javasource/tools/actions/Check.java
+5 of these are generated files a start of the app rewrote, and wouldn't stop this by themselves:
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js
+  javasource/tools/actions: Check.java
+1 are action files that may be somebody's edit: Studio Pro rewrites such files as the app starts, but these are staged, or changed in another way than it does by itself, or no start on record left them as they are now. A change to the model may need them. Look at them, then commit them, or put them back with Studio Pro closed:
+  javascriptsource/tools/actions: Near.js
+ still commented out: true
+NOREMOTE clean 1 the checkout: on main at 548fd0a4db (it has no remote)
+Switched to a new branch 'ticket/T-3'
+fatal: 'origin' does not appear to be a git repository
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+REFUSED: pushing ticket/T-3 failed, so it was removed again: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\mx-asid
+OPENREC 6
+OPENREC2 NOT THE TICKET'S 5 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Near.js
+LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Near.js: * Near | async function Near(unit = "KILOMETER") { | const LIMIT = 5;
+    as it was before that start: C:\Users\josh52\AppData\Local\Temp\mx-aside-RtCrm6\.claude\state\autonomous\tickets\T-2-starts\javascriptsource\tools\actions\Near.js
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: async function Mine(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+
+PAGE 0 C:\Users\josh52\AppData\Local\Temp\mx-aside-Mhu8Sw\.claude\state\autonomous\served\T-1\plan.html
+
+FILES 
+✔ ZZ entity param, model committed alone (11883.6912ms)
+✔ ZZ v1 open (18499.8587ms)
+✔ ZZ halfway (31418.4311ms)
+✔ ZZ wrap edit through start.mjs (9601.6314ms)
+✔ ZZ remoteless (9936.1947ms)
+✔ ZZ user stash of kept: open then commit (17040.0141ms)
+✔ YY page heading (7779.735ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108568.7241

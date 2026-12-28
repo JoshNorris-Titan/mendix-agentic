@@ -109,7 +109,7 @@ test("every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Fini
   const ui = fs.readFileSync(path.join(SCRIPTS, "ui.ps1"), "utf8");
   const fc = s.slice(s.indexOf("function Finish-Combine"), s.indexOf("switch ($Step)"));
   assert.match(fc, /\$all = @\(Get-Dialogs \$p\)[\s\S]*'Sign In'/);
-  const pull = s.slice(s.indexOf("'pull' {"), s.indexOf("'merge' {"));
+  const pull = s.slice(s.indexOf("function Pull-Here"), s.indexOf("switch ($Step)"));
   assert.match(pull, /\$all = @\(Get-Dialogs \$p\)[\s\S]*'Sign In'/);
   const close = ui.slice(ui.indexOf("function Close-AfterSignIn"), ui.indexOf("function Get-SignInRefusal"));
   assert.match(close, /\$all = @\(Get-Dialogs \$p\)[\s\S]*\$w = @\(\$all \| Where-Object/);

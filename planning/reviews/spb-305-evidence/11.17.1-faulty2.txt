@@ -1,0 +1,15 @@
+faulty held not run the commit wasn't held here, it went through: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed f18f4ae171 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended."}} 
+
+faulty ignore not possible the suite commits over the connection on 11.17.1, which opens no window 
+
+faulty unsent pass Studio Pro: Error invoking tool 'vc_push': Request did not receive a response within the configured timeout.; {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: NOT pushed: Studio Pro made the commit, but its push didn't go (it said: Your changes could not be sent to the remote repository. Please see details to view the message from the server.). The commit 24aad011bf is here, only not on the server: never commit it again. Push again (vc_push)."}} (no window left open). Let in again: Studio Pro: Push succeeded.; {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: pushed: the server's main is at 24aad011bf, level with the checkout; Studio Pro note: yes."}} 
+
+faulty bare pass it committed 090b983ee0; Studio Pro said after 14.5 s: Committed successfully. (2 Sign In box(es) declined). Its list of errors: ("(problems (MyFirstModule.SUB_Number_Double Microflows$Microflow (error \"Undefined variable 'NoSuchVariable'.\" (\"End event\"))) :check 7 :page (1 1 1))") 
+
+faulty suite pass REFUSED: the app has 1 error: Undefined variable 'NoSuchVariable'.. Nothing was committed: put them right (check-all.mjs, mx-check.mjs), then run it again (16 s) 
+
+faulty claude pass {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: the app has 1 error: Undefined variable 'NoSuchVariable'.. A commit over Studio Pro's connection goes through over errors, so the suite stops it here. Put them right (check-all.mjs, mx-check.mjs), then commit again. Nothing was sent to Studio Pro."}} (10 s) 
+
+faulty constant pass it committed 6c3b3f522b; Studio Pro said after 11.3 s: Committed successfully. (2 Sign In box(es) declined). mx check: no error. Its list of errors: ("(problems (nil Settings$ProjectSettings (error \"The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword'\" (\"Configuration 'Default'\"))) :check 9 :page (1 1 1))") 
+
+undefined checkout, branches, remote and the app's own database are as found (d0a84b6f); Studio Pro's built files are its own to rewrite undefined

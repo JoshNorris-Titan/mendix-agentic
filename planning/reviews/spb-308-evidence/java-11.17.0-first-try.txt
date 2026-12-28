@@ -1,0 +1,121 @@
+23:20:50 Studio Pro 11.17.0: opened in 92 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+23:20:51 -- module Core: ok Created module Core
+23:20:51 -- constant Core.CONST_IsTestEnv: ok made
+23:20:51 -- describe JavaActions$JavaAction: ok ((constructor JavaActions$JavaAction (slot name :type string :doc "The name of the Java Action document. Must start with JA_. Use camelcasing for the rest of the name.") (optional-slot returnName :type (optional string) :default "ReturnValueName" :doc "This variable holds the return value of the Java Action. CRITICAL: include when returnType.type is not Void. CRITICAL: starts with an uppercase letter.") (optional-slot returnType :type (object-with (slot type :type (enum "Object" "List" "Enumeration" "Boolean" "Date and time" "Decimal" "Integer/Long" "String" "Void")) (optional-slot entity :type (optional (reference by-name DomainModels$Entity)) :doc "Only include when type is Object or List. Mutually exclusive with the typeParameter") (optional-slot enumeration :type (optional (reference by-name Enumerations$Enumeration)) :doc "Only include when type is Enumeration") (optional-slot typeParameter :type (optional string) :doc "This is the name of the typeParameter in the typeParameters list. CRITICAL: only include when type is Object or List. Mutually exclusive with the entity. CRITICAL: including a type parameter here means it must be created via the typeParameters argument.")) :default (:type "Void" :entity nil :enumeration nil :typeParameter nil)) (optional-slot documentation :type (optional string) :doc "Include a human readable description of the Java Action") (optional-slot typeParameters :type (optional (list-of string)) :doc "A list of type parameters, created by a list of names CRITICAL: can only contain letters, numbers, and underscores. CRITICAL: must start with an uppercase letter. CRITICAL: must be unique within the containing code action.") (optional-slot toolBoxInformation :type (optional (object-with (slot category :type string :doc "Which toolbox category to display this action in") (optional-slot caption :type (optional string) :doc "Caption that descripes the code action"))) :doc "Use to add this action to the microflow editors toolbox. Only include when requested by user.") :call (JavaAction name returnName? returnType? documentation? typeParameters? toolBoxInformation?) :doc "Java Action document: a Java method that can used as an action in microflows."))
+23:20:51 -- describe JavaActions$JavaActionParameter: ok ((constructor JavaActions$JavaActionParameter (slot name :type string :doc "The parameter name. CRITICAL: must be unique within the parameters of the Java Action. Critical: start with an uppercase letter.") (optional-slot type :type (optional (object-with (slot type :type (enum "Entity" "Microflow" "Object" "List" "Enumeration" "Boolean" "Date and time" "Decimal" "Integer/Long" "String" "String template" "Export mapping" "Import mapping")) (optional-slot entity :type (optional (reference by-name DomainModels$Entity)) :doc "Only include when type is Object or List. Mutually exclusive with the typeParameter") (optional-slot enumeration :type (optional (reference by-name Enumerations$Enumeration)) :doc "Only include when type is Enumeration") (optional-slot typeParameterId :type (optional string) :doc "This is the GUID $ID of the typeParameter in the typeParameters list. CRITICAL: Only include when type is Object or List. Mutually exclusive with the entity. CRITICAL: including a type parameter here means it must exist in the typeParameters of the Java Action.") (optional-slot grammar :type (optional (enum "Text" "Sql")) :default "Text" :doc "Only include when type is String template. Determines how the template editor highlights the content."))) :doc "The type of the parameter. CRITICAL: include an entity of typeParameter when type is Object or List. CRITICAL: include an enumeration when type is Enumeration") (optional-slot category :type (optional string) :doc "Use categories to group related parameters") (optional-slot description :type (optional string) :doc "Short human readable description") (optional-slot isRequired :type (optional boolean) :default true :doc "Set to false for an optional parameter") :call (JavaActionParameter name type? category? description? isRequired?) :doc "Parameter of a Java Action"))
+23:20:51 -- describe Microflows$JavaActionCallAction: ok ((element Microflows$JavaActionCallAction (optional-slot errorHandlingType :type (enum "Rollback" "Custom" "CustomWithoutRollBack" "Continue" "Abort") :default "Rollback") (optional-slot javaAction :type (optional (reference by-name JavaActions$JavaAction)) :default "") (optional-slot queueSettings :type (optional (element Queues$QueueSettings)) :default nil) (optional-slot parameterMappings :type (list-of (element Microflows$JavaActionParameterMapping)) :default ()) (optional-slot useReturnVariable :type boolean :default true) (optional-slot outputVariableName :type string :default "") :call (JavaActionCallAction errorHandlingType? javaAction? queueSettings? parameterMappings? useReturnVariable? outputVariableName?) :doc "Action that invokes a Java action.") (element Queues$QueueSettings (optional-slot queue :type (optional (reference by-name Queues$Queue)) :default "") (optional-slot retry :type (optional (element Queues$QueueRetry)) :default nil) :call (QueueSettings queue? retry?)) (element Microflows$JavaActionParameterMapping (optional-slot parameter :type (reference by-name JavaActions$JavaActionParameter) :default "" :doc "The Java action parameter to map to.") (optional-slot parameterValue :type (element Microflows$CodeActionParameterValue) :default (Microflows$BasicCodeActionParameterValue :argument "") :doc "The value to pass to this parameter.") :call (JavaActionParameterMapping parameter? parameterValue?) :doc "Parameter mapping for a Java action call.") (abstract Queues$QueueRetry :available-children ((Queues$QueueExponentialRetry "") (Queues$QueueFixedRetry ""))) (abstract Microflows$CodeActionParameterValue :available-children ((Microflows$CustomBlobDocumentCodeActionParameterValue "Custom action parameter value that references a custom blob document.") (Microflows$BasicCodeActionParameterValue "Expression-based custom action parameter value representing a basic/primitive value.") (Microflows$EntityTypeCodeActionParameterValue "Expression-based custom action parameter value that references an entity type.") (Microflows$MicroflowParameterValue "A code action parameter value that references a microflow.") (Microflows$ExportMappingParameterValue "Custom action parameter value that references an export mapping.") (Microflows$ImportMappingParameterValue "Custom action parameter value that references an import mapping.") (Microflows$StringTemplateParameterValue "Custom action parameter value that references a string template.") (Nanoflows$NanoflowParameterValue "")) :doc "Base class for representing the value passed as a custom action parameter."))
+23:20:52 -- create JA_GetApplicationRootUrl: ok Created Core.JA_GetApplicationRootUrl
+23:20:52 JA_GetApplicationRootUrl in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetApplicationRootUrl","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_GetApplicationRootUrl","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+23:20:52 -- create JA_GetObjectKey: ok Created Core.JA_GetObjectKey
+23:20:53 READ (read-result (JavaActions$JavaAction Core.JA_GetObjectKey :depth 3) (JavaAction (id "e7c7") "JA_GetObjectKey" "Starter step" false ((CodeActions$TypeParameter (id "17a1") "RecordType")) (CodeActions$StringType (id "e4fa")) "Result" nil ()))
+(element-shapes ((signature JavaActions$JavaAction (name documentation excluded actionTypeParameters actionReturnType actionDefaultReturnName modelerActionInfo actionParameters)) (signature CodeActions$TypeParameter (name)) (signature CodeActions$StringType ())))
+23:20:53 -- its parameter: ok (error "Error while processing model operations.\nDetails: {\n  \"errors\": [\n    {\n      \"code\": \"OPERATION_PROCESSING_ERROR\",\n      \"message\": \"Error while processing model operations: An element of type 'String' cannot be converted to a 'System.Guid'.\",\n      \"context\": {\n        \"additionalInfo\": {\n          \"exception\": \"InvalidOperationException\",\n          \"exceptionMessage\": \"An element of type 'String' cannot be converted to a 'System.Guid'.\",\n          \"stackTrace\": \"   at System.Text.Json.ThrowHelper.ThrowInvalidOperationException_NodeUnableToConvertElement(JsonValueKind valueKind, Type destinationType)\\r\\n   at System.Text.Json.Nodes.JsonValueOfElement.GetValue[TypeToConvert]()\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.SetPropertyValue(IStorageObject instance, ICachedProperty prop, JsonNode node, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 615\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.FillProperties(IDocumentObject instance, JsonObject elementJson, ICachedType cachedType, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 586\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass25_0.<CreateElement>b__0() in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 506\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(IUndoManagerProvider provider, Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 217\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.CreateElement(JsonObject elementJson, IStorageObject container, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass14_0.<PrepareNewElement>b__0(IStorageObject container) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 210\\r\\n   at Mendix.Modeler.WebEditors.Model.ModificationState.GetElementForInsertion(Guid elementId, IStorageObject container, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 688\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.SetPropertyValue(IStorageObject instance, ICachedProperty prop, JsonNode node, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 620\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.FillProperties(IDocumentObject instance, JsonObject elementJson, ICachedType cachedType, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 586\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass25_0.<CreateElement>b__0() in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 506\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(IUndoManagerProvider provider, Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 217\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.CreateElement(JsonObject elementJson, IStorageObject container, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass14_0.<PrepareNewElement>b__0(IStorageObject container) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 210\\r\\n   at Mendix.Modeler.WebEditors.Model.ModificationState.GetElementForInsertion(Guid elementId, IStorageObject container, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 688\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.SetPropertyValue(IStorageObject instance, ICachedProperty prop, JsonNode node, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 620\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.FillProperties(IDocumentObject instance, JsonObject elementJson, ICachedType cachedType, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 586\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass25_0.<CreateElement>b__0() in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 506\\r\\n   at Mendix.Modeler.Undo.UndoManager.JustDo(IUndoManagerProvider provider, Action action) in Mendix.Modeler.Undo\\\\UndoManager.cs:line 217\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.CreateElement(JsonObject elementJson, IStorageObject container, ModificationState state, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 552\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.<>c__DisplayClass14_0.<PrepareNewElement>b__0(IStorageObject container) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 210\\r\\n   at Mendix.Modeler.WebEditors.Model.ModificationState.GetElementForInsertion(Guid elementId, IStorageObject container, Nullable`1 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 688\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.InsertElement(InsertElement insertElement, ModificationState state, Int32 operationIndex) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 220\\r\\n   at Mendix.Modeler.WebEditors.Model.ModelModificationHandler.HandleModifications(IProject project, Guid contextId, ICollection`1 modifications, String transactionDescription) in Mendix.Modeler.WebEditors\\\\Model\\\\ModelModificationHandler.cs:line 157\"\n        }\n      }\n    }\n  ],\n  \"summary\": \"Error while processing model operations\"\n}")
+23:20:53 JA_GetObjectKey in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetObjectKey","actionTypeParameters":[{"$Type":"CodeActions$TypeParameter","name":"RecordType"}],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_GetObjectKey","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+23:20:53 -- create JA_TestProof_Register: ok Created Core.JA_TestProof_Register
+23:20:53 JA_TestProof_Register in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_TestProof_Register","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$BooleanType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_TestProof_Register","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+23:20:59 java files after the create: no folder
+23:21:13 -- compile_java, before any start: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\XSS_Sanitizer.java:15: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+2 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compile' (registered in build file 'build.gradle').
+> Compilation failed; see the compiler output below.
+  C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+  impo
+23:21:13 java files after that: no folder
+23:22:26 app-run : exit 0 WAITING   the connection's call ran out of time; that isn't a failure, so watching the build
+RUN       sent (try 1)
+BUILD     fresh files under deployment/ (60 s after run)
+RUNNING   after 60 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8233/login.html -> 200
+URL=http://localhost:8233/
+23:22:26 java files after a start: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+23:22:26 -- stop: ok App stopped successfully.
+23:22:34 -- user code of JA_GetApplicationRootUrl: ok 3 lines; fields: 
+23:22:34 -- user code of JA_GetObjectKey: ok 5 lines; fields: 
+23:22:34 -- user code of JA_TestProof_Register: ok 8 lines; fields: 
+23:22:38 -- compile_java, with the starter's code: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:29: error: cannot find symbol
+		if (this.Record == null) {
+		        ^
+  symbol: variable Record
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:32: error: cannot find symbol
+		return String.valueOf(this.Record.getId().toLong());
+		                          ^
+  symbol: variable Record
+2 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compile' (registered in build file 'build.gradle').
+> Compilation failed; see the compiler output below.
+  C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:29: error: cannot find symbol
+  		if (this.Record == null) {
+  		        ^
+    symbol: variable Record
+  C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\co
+23:22:41 -- a mistake in the code is reported: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetApplicationRootUrl.java:29: error: cannot find symbol
+		Strin url = com.mendix.core.Core.getConfiguration().getApplicationRootUrl();
+		^
+  symbol:   class Strin
+  location: class JA_GetApplicationRootUrl
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:29: error: cannot find symbol
+		if (this.Record == null) {
+		        ^
+  symbol: variable Record
+C:\Users\josh
+23:22:44 -- compile_java, put right: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:29: error: cannot find symbol
+		if (this.Record == null) {
+		        ^
+  symbol: variable Record
+C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:32: error: cannot find symbol
+		return String.valueOf(this.Record.getId().toLong());
+		                          ^
+  symbol: variable Record
+2 errors
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compile' (registered in build file 'build.gradle').
+> Compilation failed; see the compiler output below.
+  C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\core\actions\JA_GetObjectKey.java:29: error: cannot find symbol
+  		if (this.Record == null) {
+  		        ^
+    symbol: variable Record
+  C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\co
+23:22:48 -- the flow: ok built
+23:22:48 FLOW (read-result (Microflows$Microflow Core.ASU_Proof :depth 3) (Microflow (id "6c18") (DataTypes$BooleanType (id "1f71")) "ASU_Proof" "proof" false (MicroflowObjectCollection (id "fb76") ((StartEvent (id "9eb3") (-50 0) (20 20)) (ActionActivity (id "2602") (90 0) (120 60) (stub CreateObjectAction (id "11e3")) false "" true "Default" "") (ActionActivity (id "c865") (280 0) (120 60) (stub LogMessageAction (id "b2f3")) false "" true "Default" "") (EndEvent (id "c5f9") (420 0) (20 20) "true" ""))) ((SequenceFlow (id "4e9d") (id "9eb3") (id "2602") 1 3 (BezierCurve (id "f238") (15 0) (-30 0)) () false) (SequenceFlow (id "3bdb") (id "2602") (id "c865") 1 3 (BezierCurve (id "bb57") (30 0) (-30 0)) () false) (SequenceFlow (id "2186") (id "c865") (id "c5f9") 1 3 (BezierCurve (id "dc67") (30 0) (-15 0)) () false)) false "" false () nil nil true (Texts$Text (id "c231") ((Texts$Translation (id "8677") "en_US" ""))) "" "" ()))
+(element-shapes ((signature Microflows$Microflow (microflowReturnType name documentation excluded objectCollection flows markAsUsed returnVariableName applyEntityAccess allowedModuleRoles microflowActionInfo workflowActionInfo allowConcurrentExecution concurrencyErrorMessage concurrencyErrorMicroflow url urlSearchParameters)) (signature DataTypes$BooleanType ()) (signature Microflows$MicroflowObjectCollection (objects)) (signature Microflows$StartEvent (relativeMiddlePoint size)) (signature Microflows$ActionActivity (relativeMiddlePoint size action disabled caption autoGenerateCaption backgroundColor documentation)) (signature Microflows$EndEvent (relativeMiddlePoint size returnValue documentation)) (signature Microflows$SequenceFlow (origin destination originConnectionIndex destinationConnectionIndex line caseValues isErrorHandler)) (signature Microflows$BezierCurve (originControlVector destinationControlVector)) (signature Texts$Text (translations)) (signature Texts$Translation (languageCode text))))
+(elements-with-methods (Microflows$Microflow (layout :documentation 'Calculates the positions and sizes of the objects and the connection sides of the flows. Only call this method when a skill explicitly tells you to, because it depends on a feature that is not always enabled. Call it in its own update operation batch, after the changes to the objects and flows have been saved, because it lays out the saved microflow. Failures start with "LAYOUT FAILED:".')))
+23:22:48 -- the three calls, over the connection: FAIL lisp_run_script: ("error: unknown form 'ActionActivity'\n  at line 1, column 11\n  (let ((a (ActionActivity (JavaActionCallAction :javaAction \"Core.JA_GetApplicationRootUrl\" :outputVariableName \"Url\" :parameterMappings ())))) (update Microflows$Microflow Core.ASU_Proof (insert (into (id \"6c18\") objects) a) (delete (id \"3bdb\")) (insert (into (id \"6c18\") flows) (SequenceFlow (id \"2602\") (id a))) (insert (into (id \"6c18\") flows) (SequenceFlow (id a) (id \"c865\")))))\n            ^^^^^^^^^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+23:22:48 -- the log line's arguments: ok set
+23:23:11 -- checks: ok The app contains: 3 errors. [error] [CE0109] "Undefined variable 'Url'." at Log message activity 'Log message (info)'; [error] [CE0109] "Undefined variable 'Key'." at Log message activity 'Log message (info)'; [error] [CE0109] "Undefined variable 'Registered'." at Log message activity 'Log message (info)'
+23:23:11 -- start-up flow: ok Core.ASU_Proof
+23:23:21 app-run : exit 1 d model error(s). Check for errors and fix them before running, or ask the user to.
+MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (ERROR: Cannot run the app: the project has 3 unresolved model error(s). Check for errors and fix them before running, or ask the user to.). Run check-all or check-errors, fix them, then run again.
+23:23:21 -- stop: ok App stopped successfully.
+23:23:40 closed: closing: throwaway-11.17.0, Studio Pro pid 6224 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 6224 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open)
+discarded and closed: Studio Pro pid 6224
+23:23:45 checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

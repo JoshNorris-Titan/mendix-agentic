@@ -9,10 +9,11 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, recordReturned, MCP_PREFIX } = await import("./lib.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
+recordReturned(dir, event.tool_use_id);
 
 const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
@@ -20,6 +21,12 @@ const say = (text) =>
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
 const { studioProNow, believed, known, sawNumber, tooSoon, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
 const { connectionPort } = await import("./lib.mjs");
+// Every wait below comes off one time limit, counted from this process's start and 5 s under the hook's 30 s in hooks.json:
+// a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
+// MENDIX_AFTER_TOOL_TEST_MS: a shorter one, only under node's test runner.
+const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 25000 : 25000);
+const timeLeft = () => END - Date.now();
+const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("no time left")), Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
 const studioPro = studioProNow(project, port), held = [], asked = [], pause = (ms) => new Promise((r) => setTimeout(r, ms));
 let rpc = null, unasked = false; // unasked: it came too soon after a write, and couldn't be asked again
@@ -33,23 +40,25 @@ function believe(p) {
 async function inTime(text, name, args) {
   const ledger = loadLedger(dir), left = project && Object.keys({ ...ledger.pending, ...ledger.parked }).length ? tooSoon(state, studioPro, project) : 0;
   if (!left) return text;
+  // no time to ask again: not known, so it clears nothing
+  if (left + 1000 > timeLeft()) { unasked = true; return text; }
   await pause(left);
   try {
     const { connect, resultText } = await import("../lib/mcp-rpc.mjs");
-    rpc ??= (await connect(port, { timeoutMs: 10000, client: "mendix-agentic-hook" })).rpc;
-    const now = resultText(await rpc("tools/call", { name, arguments: args }));
+    rpc ??= (await within(connect(port, { timeoutMs: 10000, client: "mendix-agentic-hook" }), timeLeft())).rpc;
+    const now = resultText(await within(rpc("tools/call", { name, arguments: args }), Math.min(10000, timeLeft())));
     if (!/No (errors|problems) found/.test(now)) asked.push(`Asked again ${Math.ceil(left / 1000)} s later, once its checker had seen the last write, Studio Pro answers: ${now.slice(0, 1500)}`);
     return now;
   } catch { unasked = true; return text; }
 }
-// Finds out about the held ones (mx check, in a process of its own) and says what to do. This hook has 30 s in all.
+// Finds out about the held ones (mx check, in a process of its own) and says what to do, in the time that is left.
 async function heldNote(kind) {
   if (!held.length) return null;
   const look = () => held.map((p) => ({ n: p.name, b: judge(p) }));
   if (!studioPro.startsWith("unknown") && look().some(({ b }) => !b.errors && !b.ok)) {
     const was = known(state, studioPro);
     findOutInBackground(dir, port, kind);
-    for (const end = Date.now() + 20000; Date.now() < end;) { await pause(500); const k = known(state, studioPro); if ((k.steady && !was.steady) || (k.mx && k.mx.from !== was.mx?.from)) break; }
+    for (const end = Date.now() + Math.min(20000, timeLeft()); Date.now() < end;) { await pause(500); const k = known(state, studioPro); if ((k.steady && !was.steady) || (k.mx && k.mx.from !== was.mx?.from)) break; }
   }
   const now = look(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
   if (bad.length) says.push(`Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for ${bad.map(({ n }) => n).join(", ")}: ${some([...new Set(bad.flatMap(({ b }) => b.errors))])}. Fix them, then check again.`);
@@ -207,7 +216,7 @@ if (tool === "ped_check_errors") {
 }
 
 // A write tool.
-if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name, loadProject(dir)?.studioProVersion)) process.exit(0);
+if (tool === "execute_handler" && !handlerWrites(event.tool_input && event.tool_input.name)) process.exit(0);
 const parts = [...scriptNotes];
 // A create Studio Pro refused made nothing (SPB-058): 11.12 answers it with a success-shaped reply,
 // "Creating documents failed (1 of 1):\nERROR: 'Module.Doc': Document type 'Queues$Queue' cannot be created.", and a

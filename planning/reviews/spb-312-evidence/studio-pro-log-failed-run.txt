@@ -1,0 +1,25 @@
+Studio Pro 11.18.0's log.txt around the failed run (now log.0.txt; local time):
+   at Mendix.Modeler.ProServiceConnector.ProServiceConnector.GetStoryStatusesAsync(String projectId) in Mendix.Modeler.ProServiceConnector\ProServiceConnector.cs:line 144
+   at Mendix.Modeler.Sprintr.View.SprintrStoriesManager.GetStatusesAsync(String sprintrProjectId) in Mendix.Modeler.Sprintr.View\SprintrStoriesManager.cs:line 50
+2026-12-25 21:04:27.3902 ERROR Mendix.Modeler.Core.View.ExceptionHandling.ExceptionHandler An unhandled exception occurred.
+System.InvalidOperationException: Unable to perform either hidden or inactive command
+   at Mendix.Modeler.Core.Commands.FeatureCommand.AssertCanExecute() in Mendix.Modeler.Core\Commands\FeatureCommand.cs:line 108
+   at Mendix.Modeler.Core.Commands.FeatureCommand.Execute(IFeatureCommandContext context) in Mendix.Modeler.Core\Commands\FeatureCommand.cs:line 101
+   at Mendix.Modeler.ProjectHandling.View.Commands.VersionControl.VersionControlCommandProvider.<>c__DisplayClass55_0.<ThrottleExecute>b__3() in Mendix.Modeler.ProjectHandling.View\Commands\VersionControl\VersionControlCommandProvider.cs:line 323
+   at Mendix.Modeler.Controls.GuiThreadExecutor.<>c__DisplayClass5_0.<WrapActionWithRethrowHack>b__0() in Mendix.Modeler.Controls\GuiThreadExecutor.cs:line 47
+--- End of stack trace from previous location ---
+   at Mendix.Modeler.Controls.GuiThreadExecutor.Rethrow(Exception ex) in Mendix.Modeler.Controls\GuiThreadExecutor.cs:line 75
+   at Mendix.Modeler.Controls.GuiThreadExecutor.<>c__DisplayClass5_0.<WrapActionWithRethrowHack>b__0() in Mendix.Modeler.Controls\GuiThreadExecutor.cs:line 51
+   at System.Windows.Threading.DispatcherOperation.InvokeDelegateCore()
+   at System.Windows.Threading.DispatcherOperation.InvokeImpl()
+--- End of stack trace from previous location ---
+   at System.Windows.Threading.Dispatcher.InvokeImpl(DispatcherOperation operation, CancellationToken cancellationToken, TimeSpan timeout)
+   at System.Windows.Threading.Dispatcher.Invoke(Action callback)
+   at Mendix.Modeler.ProjectHandling.View.Commands.VersionControl.VersionControlCommandProvider.<>c__DisplayClass55_0.<ThrottleExecute>b__0() in Mendix.Modeler.ProjectHandling.View\Commands\VersionControl\VersionControlCommandProvider.cs:line 323
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+--- End of stack trace from previous location ---
+   at System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop(Thread threadPoolThread, ExecutionContext executionContext, ContextCallback callback, Object state)
+   at System.Threading.Tasks.Task.ExecuteWithThreadLocal(Task& currentTaskSlot, Thread threadPoolThread)
+2026-12-25 21:09:31.3273 INFO lambda_method28 The project database format is Version2
+2026-12-25 21:09:31.5808 WARN Mendix.WebComponent.MaiaAgent/main.LispModel Timed out while waiting for the error check
+2026-12-25 21:10:06.1504 INFO lambda_method28 The project database format is Version2

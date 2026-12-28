@@ -1,0 +1,20 @@
+21:14:37 memory free 7.8 GB; before: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 19084 11.18.0: HTTP://[::1]:7835:[::1]/MCP/ HTTP://127.0.0.1:7835:127.0.0.1/MCP/; pid 16328 11.12.9: HTTP://[::1]:7827:[::1]/MCP/ HTTP://127.0.0.1:7827:127.0.0.1/MCP/
+21:17:04 11.12.7 opened in 145 s on 7825; pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 19084 11.18.0: HTTP://[::1]:7835:[::1]/MCP/ HTTP://127.0.0.1:7835:127.0.0.1/MCP/; pid 16328 11.12.9: HTTP://[::1]:7827:[::1]/MCP/ HTTP://127.0.0.1:7827:127.0.0.1/MCP/; pid 20752 11.12.7: HTTP://[::1]:7825:[::1]/MCP/ HTTP://127.0.0.1:7825:127.0.0.1/MCP/
+21:17:04 starting node alone takes 99, 106, 102, 152, 142 ms here now
+21:17:07 the first app's own session, first read: 2304 ms: goes on, nothing said
+21:17:07   next read: 251 ms: goes on, nothing said
+21:17:07   next read: 274 ms: goes on, nothing said
+21:17:08   next read: 372 ms: goes on, nothing said
+21:17:08   next read: 228 ms: goes on, nothing said
+21:17:08   next read: 167 ms: goes on, nothing said
+21:17:09 == 11.12.9 opened by hand with port 7825 in its settings; 7.2 GB free
+21:17:13 STOPPED: Error: close-app: closing: throwaway-11.12.9, Studio Pro pid 16328 [Throwaway (Main line ('main'), private server, Git)]
+NOT closed: Studio Pro pid 16328 already shows another window (Error); answer it in Studio Pro first
+    at Session.close (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-304-wrong-app/planning/tools/prove-version/session.mjs:267:31)
+    at putBackLeft (file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-304-wrong-app/planning/tools/prove-version/turn.mjs:27:5)
+    at file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/planning/reviews/spb-304-evidence/two-apps.mjs:27:58
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+21:17:25 closed: closing: throwaway-11.12.7, Studio Pro pid 20752 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.12.7 (Studio Pro pid 20752); lock present: False
+21:17:30 checkout, branches, remote and the app's own database are as found (596fa54e); Studio Pro's built files are its own to rewrite
+21:17:32 after: pid 7184 11.12.6: HTTP://LOCALHOST:7782/MCP/; pid 19084 11.18.0: HTTP://[::1]:7835:[::1]/MCP/ HTTP://127.0.0.1:7835:127.0.0.1/MCP/; pid 16328 11.12.9: HTTP://[::1]:7827:[::1]/MCP/ HTTP://127.0.0.1:7827:127.0.0.1/MCP/; 8.5 GB free

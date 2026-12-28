@@ -30,7 +30,8 @@
 // for unsaved, though it is on disk, would be saved by the next start, close or commit, which changes the .mpr and makes the
 // review one of other files. That save is a help, never a condition: when it can't be made or settled, the result is green
 // with a note, and commit.mjs still refuses files that changed since. Two things make it red: a file other than the .mpr
-// changed (in an app with everything in its .mpr, that file): it was unsaved, so nobody reviewed it; or a window the save
+// changed, or something in the .mpr did that no other file shows, a document moved to another folder say (SPB-309; in an app
+// with everything in its .mpr, that file): it was unsaved, so nobody reviewed it; or a window the save
 // opened is still open. Up to 4 minutes in all.
 // mx: config.mjs's (lib/mx-path.mjs): MENDIX_MX when it is set, else the one in the project's Studio Pro install folder
 // (SPB-113). One that can't run makes QA red, saying why.
@@ -45,6 +46,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, currentTicket, planPath } from "./approvals.mjs";
 import { GATES, GATES_VERSION, GATE_NAMES } from "./gates-file.mjs";
+import { mprOnlyChanges } from "../../pre-commit-check/scripts/change-set.mjs";
 import { rewritten, ticketOf } from "./set-aside.mjs";
 import { readRecord, tiers, unitTestVerdict } from "./unit-gate.mjs";
 
@@ -151,7 +153,9 @@ if (cli) {
     // result's own fingerprint, so nothing falls between the two
     if (before) {
       const single = !fs.existsSync(path.join(cfg.checkout, "mprcontents")), mpr = path.basename(mprOf());
-      const late = changedBetween(before, fingerprint()).filter((f) => single || f !== mpr);
+      const saved = fingerprint(), changed = changedBetween(before, saved), late = changed.filter((f) => single || f !== mpr);
+      // the .mpr's own transaction number changes with every save; anything else in it that no file above shows is named
+      if (!single && changed.includes(mpr)) late.push(...await mprOnlyChanges({ checkoutDir: cfg.checkout, mpr, before, after: saved, changed }));
       if (late.length) { note = null; result = `red: saved only now, not reviewed: ${late.map((f) => f === ".gitignore" ? `${f} (Studio Pro adds its own lines to it when its Commit window opens; the known ones are taken back, so look at what is left)` : f).join(", ")}. Review ${late.length === 1 ? "it" : "them"} again, then record the result again${result.startsWith("red: ") ? `. Also: ${result.slice(5)}` : ""}`; }
     }
     if (own.length) console.log(`${own.length} generated file(s) Studio Pro rewrote by itself aren't part of this result`);

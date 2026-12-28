@@ -96,5 +96,6 @@ try {
   $after = Get-VersionMcpPorts $p.version $owner.Id
   if ($null -eq $others -or $null -eq $after) { "  NOTE  Windows' listener table couldn't be read, so whether the version's other Studio Pros kept their ports wasn't checked" }
   foreach ($m in @(Compare-VersionMcpPorts $others $after)) { "  MOVED  $m" }
-} finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch }
+# the Crash Report box is dealt with however this ends, a connection that doesn't answer included (SPB-306)
+} finally { $null = Stop-PortGuard $guard 0; Exit-VersionLaunch $launch; if ($owner) { Close-OpenCrashReport $owner.Id } }
 "Open. A session started before this connects when it searches for the mendix tools (ToolSearch `"mendix`"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp."

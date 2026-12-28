@@ -1,0 +1,5 @@
+final-sign-in-11.17.0.txt boxes 24 longest 1 s: 0.9 0.5 0.5 0.2 0.7 0.3 0.6 0.3 0.5 0.1 0.6 0.2 1 0.2 0.5 0.3 0.5 0.3 0.7 0.3 0.5 0.3 0.5 0.3
+final-sign-in-11.18.0.txt boxes 24 longest 1.1 s: 0.6 0.2 0.5 0.2 0.8 0.2 0.4 0.2 0.9 0.2 1.1 0.1 0.9 0.3 0.8 0.1 0.8 0.2 0.8 0.1 1 0.3 1 0.1
+live-sign-in-11.17.0-first.txt boxes 6 longest 11.2 s: 1.7 0.4 3 0.4 11.2 0.4
+live-sign-in-11.17.0.txt boxes 8 longest 18.6 s: 18.6 0.5 0.6 0.1 0.4 0.3 1.9 0.8
+live-sign-in-and-clash-11.18.0.txt boxes 14 longest 7 s: 1 0.5 0.7 0.7 0.8 0.7 7 0.5 5.5 0.4 2 0.7 0.5 0.2

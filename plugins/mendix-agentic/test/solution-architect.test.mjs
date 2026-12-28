@@ -70,7 +70,7 @@ test("the approved criteria go into the plan unchanged, and QA answers each one"
   assert.match(write, /\*\*the acceptance criteria, unchanged and in the\s+same order\*\*/);
   assert.match(write, /one that can't be met goes back to the\s+Project Manager's page/);
   const tpl = read("solution-architect", "templates", "plan.md");
-  const top = section(tpl, "## What Josh approved");
+  const top = section(tpl, "## Summary and acceptance criteria");
   assert.match(top, /^- AC1:/m);
   assert.match(top, /^Project Manager page: /m);
   assert.match(top, /^Design page: /m);
@@ -79,7 +79,7 @@ test("the approved criteria go into the plan unchanged, and QA answers each one"
   assert.match(read("qa-tester", "SKILL.md"), /^CRITERIA /m);
   // the reviewer is handed the criteria too, and older plans' heading still reads
   const reviewer = fs.readFileSync(path.join(SKILLS, "..", "agents", "model-reviewer.md"), "utf8");
-  assert.match(reviewer, /What Josh approved \(the summary and the acceptance criteria; "at Gate 1" in an\s+older plan\)/);
+  assert.match(reviewer, /Summary and acceptance criteria \("What Josh approved", or that "at Gate 1" in an\s+older plan\)/);
 });
 
 test("a screen question goes back to the Designer's page, a scope question to the Project Manager's", () => {

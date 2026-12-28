@@ -103,14 +103,16 @@ async function phase(name, prompt, first) {
 async function waitFor(gate, page) {
   const rec = { gate, start: now() };
   state.waits.push(rec); save();
-  say(`waiting for Josh to approve the ${page}: ${cfg.links?.review ?? reviewUrl}/${ticket}/${page}.html (on this machine ${reviewUrl}/${ticket}/${page}.html)`);
+  say(`waiting for the ${page} to be approved: ${cfg.links?.review ?? reviewUrl}/${ticket}/${page}.html (on this machine ${reviewUrl}/${ticket}/${page}.html)`);
   for (;;) {
-    if (checkGate(ticket, gate).ok) break;
+    const r = checkGate(ticket, gate);
+    if (r.ok) { rec.approvedAt = r.at; rec.approvedBy = null; break; } // by: not known
     if (fs.existsSync(path.join(served, "parked.html"))) finish("parked while waiting for an approval", 2);
     await new Promise((r) => setTimeout(r, pollMs));
   }
   rec.end = now(); save();
-  say(`the ${page} is approved`);
+  // nobody signs in to the page, so it never says who (serve.mjs)
+  say(`the ${page} was approved on the review page${rec.approvedAt ? ` at ${rec.approvedAt}` : ""}; who pressed Approve isn't known`);
 }
 
 if (!from) {
@@ -118,7 +120,7 @@ if (!from) {
   if (!fs.existsSync(path.join(served, "plan.html"))) finish("stopped: phase A ended without writing the plan page", 1);
 }
 await waitFor("developer", "plan");
-await phase("C", `Josh approved the plan for ${ticket} on the review page. Run Phase C of the mendix-agentic:autonomous skill: the Developer to the Release Manager.`, false);
+await phase("C", `The plan for ${ticket} is approved on the review page; who pressed Approve isn't known, so don't write that anyone in particular did. Run Phase C of the mendix-agentic:autonomous skill: the Developer to the Release Manager.`, false);
 
 // done means pushed: the remote's ticket branch is the checkout's commit, and the summary page is there
 const git = (...a) => { try { return execFileSync("git", ["-C", cfg.checkout, ...a], { encoding: "utf8" }).trim(); } catch { return ""; } };

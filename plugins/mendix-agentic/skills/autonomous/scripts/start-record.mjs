@@ -14,7 +14,10 @@
 // A start never changes the code between the marks, so where that changed too, somebody edited the file meanwhile and
 // `from` is null. An edit outside the marks made during a start can't be told from the start's own: don't edit then.
 // Written whole or not at all (a temporary file, renamed). A record that can't be read is moved aside, never guessed at.
-// Usage: node start-record.mjs before|after    does nothing outside a hands-off run; silent when it worked
+// In a session Josh drives, those two note their starts too, in <state>/session-starts.json (the same shape, no ticket), and
+// say nothing when that fails. No commit goes by that one: it only lets start.mjs and merge.mjs tell a file a start wrote
+// from an edit, together with what changed in it (set-aside.mjs sessionWrote; SPB-307). A start by hand in Studio Pro isn't on record anywhere.
+// Usage: node start-record.mjs before|after    silent when it worked
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
@@ -41,6 +44,13 @@ export const changedFiles = (checkout) => readFresh(checkout, ["diff", "--relati
 export const newFiles = (checkout) => readFresh(checkout, ["ls-files", "--others", "--exclude-standard", "-z"]);
 // a commit's action files: Map file -> blob
 export const committed = (checkout, rev = "HEAD") => new Map(list(git(checkout, ["ls-tree", "-r", "-z", rev, "--", "javasource", "javascriptsource"])).map((l) => l.match(/^\d+ blob ([0-9a-f]+)\t([\s\S]+)$/)).filter((m) => m && ACTION.test(m[2])).map((m) => [m[2], m[1]]));
+// blobs' texts: Map id -> text
+export function blobTexts(checkout, ids) {
+  const want = [...new Set(ids)], out = new Map(); if (!want.length) return out;
+  const b = Buffer.from(git(checkout, ["cat-file", "--batch"], { encoding: "latin1", input: `${want.join("\n")}\n` }), "latin1");
+  for (let at = 0, i = 0; i < want.length; i++) { const nl = b.indexOf(10, at), n = Number(b.toString("latin1", at, nl).split(" ")[2]); if (!Number.isInteger(n)) throw new Error(`git has no ${want[i]}`); out.set(want[i], b.toString("utf8", nl + 1, nl + 1 + n)); at = nl + n + 2; }
+  return out;
+}
 export const hash = (checkout, f) => { try { return createHash("sha256").update(fs.readFileSync(path.join(checkout, f))).digest("hex"); } catch (e) { if (e.code === "ENOENT") return "gone"; throw e; } };
 // every action file on disk -> its hash, by the name git has for it where the two differ only in case, or one file would be two
 function scan(checkout, blobs) {
@@ -68,6 +78,7 @@ export function dropped(was, now) {
 
 // ---- the record ----
 export const recordFile = (cfg, ticket) => path.join(path.dirname(cfg.currentTicketFile), "tickets", `${ticket}-starts.json`);
+export const sessionFile = (cfg) => path.join(path.dirname(cfg.currentTicketFile), "session-starts.json");
 const str = (x) => typeof x === "string", map = (x) => !!x && typeof x === "object" && !Array.isArray(x);
 const sound = (r) => map(r) && r.version === 1 && map(r.files) && (r.open === null || (map(r.open) && ["files", "from", "kept"].every((k) => map(r.open[k])))) &&
   (r.cut === undefined || (map(r.cut) && Object.values(r.cut).every((e) => map(e) && str(e.left) && Array.isArray(e.lost) && e.lost.every(str)))) &&
@@ -125,11 +136,12 @@ export function after(checkout, file) {
   writeWhole(file, { ...rec, open: null });
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase() && process.env.MENDIX_AUTONOMOUS_RUN) {
-  const step = process.argv[2];
+if (process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+  const step = process.argv[2], hands = !!process.env.MENDIX_AUTONOMOUS_RUN;
   try {
     if (!["before", "after"].includes(step)) throw new Error("usage: node start-record.mjs before|after");
     const { cfg, currentTicket } = await import("./approvals.mjs"), ticket = currentTicket();
-    if (ticket) (step === "before" ? before : after)(cfg.checkout, recordFile(cfg, ticket));
-  } catch (e) { console.error(`warn: what this start does to the action files isn't recorded (${String(e.message).split("\n")[0]}); any it writes are committed whole and named`); process.exit(1); }
+    const file = hands ? ticket && recordFile(cfg, ticket) : sessionFile(cfg);
+    if (file) (step === "before" ? before : after)(cfg.checkout, file);
+  } catch (e) { if (hands) console.error(`warn: what this start does to the action files isn't recorded (${String(e.message).split("\n")[0]}); any it writes are committed whole and named`); process.exit(1); }
 }

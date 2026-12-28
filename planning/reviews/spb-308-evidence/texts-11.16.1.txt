@@ -1,0 +1,22 @@
+00:11:11 Studio Pro 11.16.1: opened in 160 s; tools: compile_java, execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_delete_document, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+00:11:14 -- a copy of Account_Overview: ok made
+00:11:19 -- read /title: ok {"folderPath":"","results":[{"path":"/title","result":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","$stub":true},{"$Type":"Texts$Translation","$stub":true}]}}]}
+00:11:22 -- the title's text at its own path: ok SUCCESS: All operations have been performed successfully.
+00:11:24    1 value(s) differ: /title/translations/0/text: "Accounts" -> "Changed at its path"
+00:11:24 first text: /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0
+00:11:25 -- read /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content: ok {"folderPath":"","results":[{"path":"/layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content","result":{"$Type":"Pages$ClientTemplate","template":{"$Type":"Texts$Text","$stub":true},"fallback":{"$Type":"Texts$Text","$stub":true}}}]}
+00:11:27 -- a text's words at their own path: ok SUCCESS: All operations have been performed successfully.
+00:11:30    1 value(s) differ: /layoutCall/arguments/0/widgets/0/widgets/0/rows/0/columns/0/widgets/0/content/template/translations/0/text: "Account Overview" -> "Words at their path"
+00:11:31 -- a text added, its content a string: FAIL ped_update_document: ERROR: Update operation failed with errors (in format [<operation index>]<operationPath>: <output>):
+'[0]/layoutCall/arguments/0/widgets': Validation errors in form {path: message}: {"/content":"Expected an object, got string"}
+<system-reminder>No changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. If any such operations were attempted, check whether their effects persisted and revert them if necessary. CAREFULLY ANALYZE THE ERROR MESSAGES AND PLAN THE NEXT STEPS.</system-reminder>
+00:11:33    0 value(s) differ: 
+00:11:34 -- a text added, its content an element: ok SUCCESS: All operations have been performed successfully.
+00:11:37    20 value(s) differ: /layoutCall/arguments/0/widgets/2/$Type: undefined -> "Pages$DynamicText" ; /layoutCall/arguments/0/widgets/2/appearance/$Type: undefined -> "Pages$Appearance" ; /layoutCall/arguments/0/widgets/2/appearance/class: undefined -> "" ; /layoutCall/arguments/0/widgets/2/appearance/style: undefined -> "" ; /layoutCall/arguments/0/widgets/2/appearance/dynamicClasses: undefined -> ""
+00:11:37 it is at 2
+00:11:38 -- and removed: ok SUCCESS: All operations have been performed successfully.
+00:11:40    20 value(s) differ: /layoutCall/arguments/0/widgets/2/$Type: "Pages$DynamicText" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/$Type: "Pages$Appearance" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/class: "" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/style: "" -> undefined ; /layoutCall/arguments/0/widgets/2/appearance/dynamicClasses: "" -> undefined
+00:12:12 -- checks: ok The app contains: 0 errors. 
+00:12:33 closed: closing: throwaway-11.16.1, Studio Pro pid 12808 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.16.1 (Studio Pro pid 12808); lock present: False
+00:12:36 checkout, branches, remote and the app's own database are as found (3e2b6052); Studio Pro's built files are its own to rewrite

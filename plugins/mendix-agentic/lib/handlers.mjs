@@ -9,7 +9,6 @@
 //   model   changes documents it doesn't name one by one, so the whole app owes a check
 // Asked of the live connection with query_handlers (list) on 11.15.0, 11.17.0 and 11.18.0; ask again on a new version
 // (planning/tools/prove-version.mjs, reads/jobs, fails on a name that isn't here).
-import { LOOSE_HANDLERS, release } from "./studio-pro-versions.mjs";
 
 const KIND = {
   check_translation_status: "read", find_text_usages: "read", list_text_containers: "read", find_marketplace_modules: "read", "mcp_mendix-marketplace_component_getcomponentidsbycriteria": "read" /* 11.17: the same search */, search_mendix_knowledge_base: "read",
@@ -26,11 +25,6 @@ export function handlerKind(name) {
   // the Playwright browser's: browser_click, on 11.18 mcp_studio-pro-playwright_browser_click
   return /^(mcp_studio-pro-playwright_)?browser_[a-z_]+$/.test(k) ? "run" : /^vc_/.test(k) ? "vc" : null;
 }
-// Does this call change the app's files? On the versions proven before the list was made (LOOSE_HANDLERS) only a module
-// install counts, as it always did there.
-export function handlerWrites(name, version) {
-  const kind = handlerKind(name);
-  if (kind === "module") return true;
-  if (LOOSE_HANDLERS.has(release(version))) return false;
-  return kind === null || kind === "model";
-}
+// Does this call change the app's files? The same on every version (SPB-308: reset_translations on 11.15.0 and 11.17.0
+// changes documents, and a check of the whole app settles it there too).
+export const handlerWrites = (name) => [null, "model", "module"].includes(handlerKind(name));
