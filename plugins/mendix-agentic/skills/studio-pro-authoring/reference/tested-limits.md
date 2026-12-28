@@ -722,7 +722,7 @@ of the whole app (`ped_check_errors` with `{}`; `(check-errors)`) came back clea
 
 ### A full layout on 11.16.0 and 11.16.1
 
-**Claude can make one, change it and build pages on it; the scaffold protocol isn't needed there.** (`layout-11.16.0.txt`, `layout-11.16.1.txt`, `layout-11.16.1.png`; the script that did it, with every element written out: `layout.mjs`.)
+**Claude can make one, change it and build pages on it; the scaffold protocol isn't needed there.** (`layout-11.16.0.txt`, `layout-11.16.1.txt`, `layout-11.16.0.png`, `layout-11.16.1.png`; the script that did it, with every element written out: `layout.mjs`.)
 
 | What | Result |
 |---|---|
@@ -730,7 +730,7 @@ of the whole app (`ped_check_errors` with `{}`; `(check-errors)`) came back clea
 | Read it back | `ped_read_document` with `Pages$Layout` works (11.15.0 answers `No API registered`). |
 | Change it, `ped_update_document` | A region's class, a button added between two others, a caption, a button removed, a third placeholder, a `Spacing` design property: each done, still 0 errors, and the page on it unharmed. An option design property (`Size`) as a plain string is refused. |
 | A page on it | `ped_create_document` with `layoutCall`, an argument for each placeholder (`Module.Layout.TopbarEnd`, `Module.Layout.Main`): 0 errors; `pg_read_page` shows each placeholder as a slot, `pg_patch_page` writes the page. |
-| In the browser (11.16.1) | The running app shows the sidebar, its buttons, the menu, the top bar and both placeholders' content, with the changed class and caption. |
+| In the browser, both | The running app shows the sidebar, its buttons, the menu, the top bar and both placeholders' content, with the changed class and caption. |
 | Delete it | `ped_delete_document` answers `Error executing tool handler: Session 'mcp-server' not found` on both, with a page. Use `restructure.mjs`. |
 
 Not tried: snippets inside a layout, a phone or tablet layout, and the starter's own layouts.
