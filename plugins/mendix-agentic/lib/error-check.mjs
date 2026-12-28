@@ -79,14 +79,15 @@ export function onDisk(project, keepMs = 500) {
   const see = (f) => { try { const t = fs.statSync(f).mtimeMs; files++; sum += t; if (t <= now) { newest = Math.max(newest, t); if (now - t < 120000) times.push(t); } } catch {} };
   const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
-  return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
+  // from the end of the look, which takes seconds on a large app: from its start it was never kept there
+  return (looked[project.mprPath] = { at: Date.now(), newest, times, mark: `${files}:${sum}` });
 }
-// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent, returned }]. at: before the checks a write goes
+// The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent, returned, late }]. at: before the checks a write goes
 // through first, which can hold it for a minute. sent: when they let it go; null when that isn't known. returned: null while it
 // is out (SPB-323).
 function writesMade(stateDir) {
   const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir), sent = loadSent(dir), now = Date.now(); if (w.unread) return null;
-  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId), known = s?.sent >= x.at && s.sent <= now; return { id: x.toolUseId, at: x.at, sent: known ? s.sent : null, returned: known ? s.returned : null }; });
+  return liveWrites(dir, w).filter((x) => x && !x.failed && x.at <= now).map((x) => { const s = sent.get(x.toolUseId), known = s?.sent >= x.at && s.sent <= now; return { id: x.toolUseId, at: x.at, sent: known ? s.sent : null, returned: known ? s.returned : null, late: !!(known && s.late) }; });
 }
 // when the last write went out; now, when the record of them can't be read
 export const lastWrite = (stateDir) => { const all = stateDir ? writesMade(stateDir) : []; return all ? Math.max(0, ...all.map((x) => x.sent ?? x.at)) : Date.now(); };
@@ -94,14 +95,19 @@ export const lastWrite = (stateDir) => { const all = stateDir ? writesMade(state
 // them, those that went out after it, and those that were still on their way (not returned) when it was asked for. null when it
 // can't be told. All of it is bounded: without a time of its own a call counts as held for as long as those checks can take (after
 // that it never went out, or its time is no longer kept), and one whose return was never noted as on its way for CALL_MS and LATE_MS.
+// One that timed out can land for LATE_MS after that. One whose end no hook heard is looked up with `ended` (lib/call-end.mjs): one that
+// never went out holds nothing up, one that was declined or stopped is as if it timed out then.
 // own: the call that asked, whose writes and checks Studio Pro ran in their order.
+// Known limit: no hook says when Josh answers a permission prompt, so a write counts as on its way from before the prompt. One that
+// waits there longer than CALL_MS and LATE_MS doesn't hold a clean check up any more.
 export const HELD_MS = 90000; // pre-write.mjs's limit (hooks/hooks.json)
 export const CALL_MS = 30000; // the connection's own limit on a call, after which it can still land
 export const LATE_MS = 20000; // for how long after that (lib/mpr-settle.mjs)
-export function sentSince(stateDir, asked, own = null) {
-  const all = writesMade(stateDir), now = Date.now();
-  const open = (x) => (!x.sent ? now - x.at < HELD_MS : x.sent > asked || (x.returned ? x.returned > asked : now - x.sent < CALL_MS + LATE_MS));
-  return all && new Set(all.filter((x) => x.id && x.id !== own && open(x)).map((x) => x.id));
+export function sentSince(stateDir, asked, own = null, ended = () => new Map()) {
+  const all = writesMade(stateDir), now = Date.now(); if (!all) return null;
+  const open = (x) => (!x.sent ? now - x.at < HELD_MS : x.sent > asked || (x.returned ? x.returned + (x.late ? LATE_MS : 0) > asked : now - x.sent < CALL_MS + LATE_MS));
+  const out = all.filter((x) => x.id && x.id !== own && open(x)), ends = ended([...new Set(out.filter((x) => !x.returned).map((x) => x.id))]);
+  return new Set(out.filter((x) => { const e = ends.get(x.id); return x.returned || !e || (e.ran && e.at + LATE_MS > asked); }).map((x) => x.id));
 }
 // ms until a clean answer can be from after the last change (as sent, or on disk: some scripts write through the model
 // service, which isn't in the hooks' record). Only for a Studio Pro that is known, and keeps up.

@@ -107,7 +107,10 @@ node check-all.mjs --docs Core.ACT_Account_Create,Core.DS_Account_Rows,Main
   problem or warning: there every change in the first 5 minutes is compared. From then on Studio
   Pro's answer counts, asked at least 3 s after the last write (the script and the hook wait and ask
   again themselves). A write counts from when it was sent, not from before the checks a write goes through first, and a
-  clean answer to a check asked for before it was sent, or while it was still on its way, doesn't clear it. A clean answer `mx check` shows to be wrong starts this over, and a document
+  clean answer to a check asked for before it was sent, or while it was still on its way, doesn't clear it. A write
+  that timed out, was stopped or was declined at the permission prompt counts as on its way for 20 s after that (Claude Code
+  notes a decline and a stop in the same words), and one that never came back for 50 s; one a hook refused holds nothing
+  up. Known limit: a write that waits at a permission prompt for more than 50 s is no longer waited for. A clean answer `mx check` shows to be wrong starts this over, and a document
   with an error in the last `mx check` is always compared again. `access-rules.mjs check` does the
   same.
 - Where a write can wait for a save (11.12.2 to 11.12.4, 11.13.0, 11.14.0, or a version not in the suite's table), save first;

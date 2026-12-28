@@ -35,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
 import { readScript } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
+import { recordRefused } from "../lib/refused.mjs";
 
 // mode off: pass everything, before loading settings that a workspace without the mode doesn't have
 const here = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -340,5 +341,8 @@ function gateFor(tool, input) {
 function block(reason) {
   process.stderr.write(`Blocked by the autonomous mode: ${reason}\n`);
   if (asked) recordRefusal(here, asked, reason); // the project's failure log (SPB-193); never throws
+  // a write refused here never went out, so it owes no error check and holds none up (SPB-323)
+  const tool = String(asked?.tool_name ?? "").replace(/^mcp__mendix__/, "");
+  if (/^(ped_(create|update)_document|ped_create_module|pg_patch_page|execute_handler)$/.test(tool) || (tool === "lisp_run_script" && readScript(asked.tool_input?.script).writes)) recordRefused(here, asked.tool_use_id);
   process.exit(2);
 }

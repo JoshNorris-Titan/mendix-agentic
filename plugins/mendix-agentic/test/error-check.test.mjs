@@ -10,8 +10,8 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { agentsOf, wholeAppHow, askedFor, changeLedger, loadLedger, recordAsked, recordReturned, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
-import { errorsIn, known, lastWrite, learn, mxErrors, runNumber, studioProNow } from "../lib/error-check.mjs";
+import { agentsOf, wholeAppHow, askedFor, changeLedger, loadLedger, loadSent, recordAsked, recordReturned, recordSent, recordWrites, saveLedger } from "../hooks/lib.mjs";
+import { errorsIn, known, lastWrite, learn, mxErrors, onDisk, runNumber, studioProNow } from "../lib/error-check.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK_ALL = path.join(PLUGIN, "skills/studio-pro-authoring/scripts/check-all.mjs"), HOOKS = path.join(PLUGIN, "hooks");
@@ -310,12 +310,12 @@ test("two subagents that owe the same document are each held up once for it, the
     a.lastBlock = null; saveLedger(w.ws, a); assert.equal(onDiskNow(w).lastBlock, null);
   } finally { w.done(); }
 });
-test("a hook that names a document another subagent wrote meanwhile keeps both as owing it (SPB-329)", () => {
+test("a hook that names a document other subagents wrote meanwhile keeps all of them as owing it (SPB-329)", () => {
   const w = workspace(SCRIPT);
   try {
     recordWrites(w.ws, { tool_use_id: "a", agent_id: "A" }, [{ name: "Main.(new M)", type: MF, unnamed: true }]); const mine = loadLedger(w.ws), [k, p] = Object.entries(mine.pending)[0];
-    recordWrites(w.ws, { tool_use_id: "b", agent_id: "B" }, [{ name: "Main.X", type: MF }]); delete mine.pending[k]; mine.pending["main.x"] = { ...p, name: "Main.X" }; saveLedger(w.ws, mine);
-    assert.deepEqual(Object.keys(onDiskNow(w).pending), ["main.x"]); assert.deepEqual(agentsOf(onDiskNow(w).pending["main.x"]).sort(), ["A", "B"]);
+    for (const a of ["B", "C"]) recordWrites(w.ws, { tool_use_id: a, agent_id: a }, [{ name: "Main.X", type: MF }]); delete mine.pending[k]; mine.pending["main.x"] = { ...p, name: "Main.X" }; saveLedger(w.ws, mine);
+    assert.deepEqual(Object.keys(onDiskNow(w).pending), ["main.x"]); assert.deepEqual(agentsOf(onDiskNow(w).pending["main.x"]).sort(), ["A", "B", "C"]);
   } finally { w.done(); }
 });
 test("a damaged file beside the list owes one clean check of the whole app, not two; where there is no such check, what to do is said (SPB-329)", async () => {
@@ -366,6 +366,67 @@ test("a clean answer clears a write only when its check was asked for after the 
       await judged(60000, 1000, null, null); assert.ok(Date.now() - lastWrite(w.state) < 15000); await judged(60000, null, null, null); assert.ok(Date.now() - lastWrite(w.state) >= 60000);
     } finally { w.done(); }
   }
+});
+// a write h let go so long ago, and a clean check asked for so long ago; between: what happened to the write
+const checkAfter = async (w, v, { out = 15000, asked = 5000, id = "h", chk = "chk", between = () => {}, transcript_path } = {}) => {
+  for (const n of ["sent.log", "asked.log", "ledger.json", "refused.log"]) fs.rmSync(path.join(w.state, n), { force: true });
+  const now = Date.now(); recordWrites(w.ws, { tool_use_id: id, agent_id: "ag1" }, [{ name: N, type: MF }], now - out); recordSent(w.ws, id, now - out); await between(now);
+  recordAsked(w.ws, chk, now - asked);
+  await hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_use_id: chk, transcript_path, ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :document ${N})` } } : { tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: { documentNamePrefix: N } } }), tool_response: [{ type: "text", text: CLEAN(v) }] }, w);
+  return loadLedger(w.ws).pending["main.act_save"] ? "kept" : "cleared";
+};
+test("a write that timed out can still land: a clean check clears it only when asked for 20 s after that (SPB-323)", async () => {
+  for (const v of ["11.15.0", SCRIPT]) {
+    const w = workspace(v), back = (late, ago) => (now) => recordReturned(w.ws, "h", now - ago, late);
+    try {
+      learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+      assert.equal(await checkAfter(w, v, { between: back(true, 10000) }), "kept"); assert.equal(await checkAfter(w, v, { between: back(false, 10000) }), "cleared");
+      assert.equal(await checkAfter(w, v, { out: 40000, between: back(true, 30000) }), "cleared");
+      // the hook itself tells a time-out from another failure
+      for (const [error, late] of [["MCP error -32001: Request timed out", true], ["Unknown property 'timeout'", false]]) {
+        recordSent(w.ws, error, Date.now()); await hook("after-tool.mjs", { hook_event_name: "PostToolUseFailure", tool_use_id: error, tool_name: "mcp__mendix__ped_update_document", tool_input: {}, error }, w);
+        assert.equal(loadSent(w.ws).get(error).late, late, error);
+      }
+    } finally { w.done(); }
+  }
+});
+test("a write that a hook refused, was declined or failed as a handler doesn't hold the next clean check up for a minute (SPB-323)", async () => {
+  const v = "11.15.0", w = workspace(v), handler = { tool_use_id: "h", tool_name: "mcp__mendix__execute_handler", tool_input: { name: "generate_entity" } };
+  const write = { hook_event_name: "PreToolUse", tool_use_id: "h", tool_name: "mcp__mendix__ped_update_document", tool_input: { documentName: N, documentType: MF } };
+  const refused = async (name, ev, env = {}) => { const e = w.env; w.env = { ...e, ...env }; try { await run([path.join(HOOKS, name)], w, JSON.stringify(ev)); } finally { w.env = e; } return fs.existsSync(path.join(w.state, "refused.log")); };
+  try {
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true });
+    // two hooks that refuse without the write hook's knowledge
+    let was = false; const script = { ...write, tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(update ${MF} ${N} (set (id "a") :documentation "x"))` }, agent_type: "model-reviewer" };
+    await checkAfter(w, v, { between: async () => { was = await refused("guard-reviewers.mjs", script); } }); assert.ok(was, "guard-reviewers.mjs");
+    const settings = path.join(w.ws, ".claude", "mendix-project.json"), before = fs.readFileSync(settings, "utf8"); fs.writeFileSync(settings, JSON.stringify({ ...JSON.parse(before), autonomous: {} }));
+    fs.rmSync(path.join(w.state, "refused.log"), { force: true }); assert.ok(await refused("require-approval.mjs", write, { MENDIX_AUTONOMOUS_RUN: "1" }), "require-approval.mjs");
+    fs.rmSync(path.join(w.state, "refused.log")); assert.ok(!(await refused("require-approval.mjs", { ...write, tool_name: "Write", tool_input: { file_path: "work/plans/a.md", content: "x" } }, { MENDIX_AUTONOMOUS_RUN: "1" })), "not a model write"); fs.writeFileSync(settings, before);
+    // a handler that failed: hooks.json runs the after hook, which notes that it came back
+    const after = JSON.parse(fs.readFileSync(path.join(HOOKS, "hooks.json"), "utf8")).hooks.PostToolUseFailure.filter((g) => new RegExp(g.matcher).test(handler.tool_name) && g.hooks.some((x) => x.command.includes("after-tool.mjs"))); assert.equal(after.length, 1);
+    recordSent(w.ws, "h", Date.now() - 1000); await hook("after-tool.mjs", { ...handler, hook_event_name: "PostToolUseFailure", error: "failed" }, w); assert.ok(loadSent(w.ws).get("h").returned);
+    // what only Claude Code's own record of the session tells: the main session's, and a subagent's
+    const transcript = path.join(w.ws, "s1.jsonl"), sub = path.join(w.ws, "s1", "subagents", "agent-ag1.jsonl"); fs.mkdirSync(path.dirname(sub), { recursive: true });
+    const says = (file, content, ago, is_error = true) => (now) => { for (const x of [transcript, sub]) fs.writeFileSync(x, ""); fs.writeFileSync(file, `{ half\n${JSON.stringify({ type: "user", timestamp: new Date(now - ago).toISOString(), message: { role: "user", content: [{ type: "tool_result", tool_use_id: "h", is_error, content }] } })}\n`); };
+    const DECLINED = "The user doesn't want to proceed with this tool use. The tool use was rejected.", HOOK = "PreToolUse:mcp__mendix__ped_update_document hook error: BLOCKED: no", at = (o) => checkAfter(w, v, { transcript_path: transcript, out: 40000, ...o });
+    for (const file of [transcript, sub]) {
+      assert.equal(await at({ between: says(file, HOOK, 6000) }), "cleared", "refused by another hook");
+      assert.equal(await at({ between: says(file, [{ type: "text", text: "Permission for this action was denied by the Claude Code auto mode classifier." }], 6000) }), "cleared");
+      assert.equal(await at({ between: says(file, DECLINED, 30000) }), "cleared", "declined 25 s before the check");
+      assert.equal(await at({ between: says(file, DECLINED, 15000) }), "kept", "declined or stopped: it may have been running");
+      assert.equal(await at({ between: says(file, HOOK, 15000, false) }), "kept", "an answer that only quotes a refusal");
+    }
+    assert.equal(await at({ between: () => { for (const x of [transcript, sub]) fs.writeFileSync(x, ""); } }), "kept", "nothing known");
+  } finally { w.done(); }
+});
+test("a script that writes and then checks clears its own write (SPB-323)", async () => {
+  const w = workspace(SCRIPT);
+  try { learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); assert.equal(await checkAfter(w, SCRIPT, { chk: "h", out: 9000, asked: 10000 }), "cleared"); } finally { w.done(); }
+});
+test("a look at the saved app is kept from its end, not its start (SPB-323)", () => {
+  const w = workspace("11.15.0"), was = fs.statSync; let looks = 0, t = Date.now(); const clock = Date.now;
+  try { Date.now = () => t; fs.statSync = (...a) => { looks++; t += 2000; return was(...a); }; onDisk({ mprPath: w.mpr }); const n = looks; onDisk({ mprPath: w.mpr }); assert.equal(looks, n); }
+  finally { fs.statSync = was; Date.now = clock; w.done(); }
 });
 test("the hook before a check notes when it is asked for, and the one after it goes by that; a read is not noted (SPB-323)", async () => {
   const w = workspace("11.15.0"), before = (id, tool, tool_input) => run([path.join(HOOKS, "connection-app.mjs")], w, JSON.stringify({ hook_event_name: "PreToolUse", session_id: "s", tool_name: `mcp__mendix__${tool}`, tool_use_id: id, tool_input }));

@@ -9,11 +9,13 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, recordReturned, askedFor, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, agentsOf, docKey, summary, reply, recordReturned, askedFor, MCP_PREFIX } = await import("./lib.mjs");
+const { failuresIn } = await import("../lib/failures.mjs"), { endedCalls, transcriptsOf } = await import("../lib/call-end.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
-recordReturned(dir, event.tool_use_id);
+// one that timed out can still land
+recordReturned(dir, event.tool_use_id, Date.now(), failuresIn(event).some((f) => f.kind === "timeout"));
 
 const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
@@ -35,10 +37,11 @@ let rpc = null, unasked = false; // unasked: it came too soon after a write, and
 // that goes out in that wait only costs one more check.
 const askedAt = askedFor(dir, event.tool_use_id) ?? Date.now() - CALL_MS;
 const unsent = new Set(); // documents with a write that can be from after that (sentSince, SPB-323)
-let after; // the calls of those writes
+let after, writers = []; // the calls of those writes; the subagents that wrote what the list holds
 const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
+const writersOf = (l) => [...new Set([...Object.values(l.pending), ...Object.values(l.parked || {})].flatMap(agentsOf))];
 function believe(p) {
-  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id); // once: with many documents and a list that is held, each look waits
+  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id, (ids) => endedCalls(transcriptsOf(event.transcript_path, writers), ids)); // once: with many documents and a list that is held, each look waits
   if (!after || p.toolUseIds?.some((id) => after.has(id))) { unsent.add(p.name); return false; }
   const ok = !unasked && !!judge(p).ok;
   if (!ok) held.push(p);
@@ -146,6 +149,7 @@ if (tool === "lisp_run_script") {
         // :document is a prefix, and case-sensitive (a lower-case name answers "No problems found" for a document that
         // has errors, probe 2026-12-09): it covers the names that start with it exactly as written
         const doc = f.check.document || null;
+        writers = writersOf(ledger);
         for (const bucket of [ledger.pending, ledger.parked || {}]) {
           for (const [k, p] of Object.entries(bucket)) {
             if (later.has(k)) continue;
@@ -187,6 +191,7 @@ if (tool === "ped_check_errors") {
   const notes = [...asked];
   if (clean) {
     // A clean check clears what it covers, parked documents included.
+    writers = writersOf(ledger);
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
       if (Array.isArray(input.documents)) {
         // Studio Pro 11.12: an explicit list of documents. An empty list checks nothing (11.12.6 answers

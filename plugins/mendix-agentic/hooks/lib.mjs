@@ -13,6 +13,8 @@ import { fact } from "../lib/studio-pro-versions.mjs";
 import { readShared, withLock, writeShared } from "../lib/shared-file.mjs";
 import { handlerKind } from "../lib/handlers.mjs";
 import { accountHome, connectionPort, folderKeys, norm } from "../lib/connection-port.mjs";
+import { appendLine, loadRefused, recordRefused } from "../lib/refused.mjs";
+export { recordRefused };
 export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
@@ -146,35 +148,6 @@ export function liveWrites(dir, ledger) {
   return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }
 
-// Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by
-// tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A "-<id>" line, written up to
-// 3.4.0 for a call Josh was asked about and allowed, takes one back.
-const refusedFile = (dir) => path.join(dir, ".claude", "state", "refused.log");
-
-// Only calls the ledger holds are asked about, so answer() leaves the others out (a read refused in a loop would push a
-// refused write out of the last 2,000). Kept bounded: two hooks cutting it at the same moment can lose a line, and a
-// refused write then owes a check it doesn't need.
-export function recordRefused(dir, toolUseId) {
-  if (toolUseId) try { stateDir(dir); appendLine(refusedFile(dir), toolUseId, 200000, 2000); } catch {}
-}
-function appendLine(file, line, maxBytes, keep) {
-  let size = 0; try { size = fs.statSync(file).size; } catch {}
-  if (size > maxBytes) fs.writeFileSync(file, fs.readFileSync(file, "utf8").split("\n").filter(Boolean).slice(-keep).join("\n") + "\n");
-  fs.appendFileSync(file, `${line}\n`);
-}
-
-function loadRefused(dir) {
-  const set = new Set();
-  try {
-    for (const line of fs.readFileSync(refusedFile(dir), "utf8").split("\n").slice(-2000)) {
-      if (!line) continue;
-      if (line.startsWith("-")) set.delete(line.slice(1));
-      else set.add(line);
-    }
-  } catch {}
-  return set;
-}
-
 // When a write call really went out: pre-write.mjs notes it once its checks let the call go (the ledger's `at` is from before
 // them, and they can take a minute), and after-tool.mjs when it returned. By tool_use_id, one line each, appended so parallel
 // hooks can't lose each other's lines. lib/mpr-settle.mjs and lib/error-check.mjs read it.
@@ -184,8 +157,9 @@ export function recordSent(dir, id, now = Date.now()) {
   if (!id) return;
   try { appendLine(sentFile(dir), `${id}\t${now}`, 50000, 200); } catch {}
 }
-export function recordReturned(dir, id, now = Date.now()) {
-  if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}\n`); } catch {}
+// late: it timed out, so it can still land after this
+export function recordReturned(dir, id, now = Date.now(), late = false) {
+  if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}${late ? "\tlate" : ""}\n`); } catch {}
 }
 // When an error check was asked for, by tool_use_id: connection-app.mjs notes it just before the call goes out (asked.log). The
 // hook after it only knows when the answer came, which can be half a minute later. null: not noted.
@@ -196,10 +170,10 @@ export function askedFor(dir, id) {
   if (!id) return null;
   try { const at = Number(fs.readFileSync(askedFile(dir), "utf8").split("\n").findLast((l) => l.startsWith(`${id}\t`))?.split("\t")[1]); return at > 0 && at <= Date.now() ? at : null; } catch { return null; }
 }
-// Map of id → { sent, returned }; returned is null while it is out
+// Map of id → { sent, returned, late }; returned is null while it is out, late when it came back as timed out
 export function loadSent(dir) {
   const m = new Map();
-  for (const l of sentLines(dir)) { const [id, t] = l.split("\t"), had = m.get(id); m.set(id, had ? { ...had, returned: Number(t) } : { sent: Number(t), returned: null }); }
+  for (const l of sentLines(dir)) { const [id, t, late] = l.split("\t"), had = m.get(id); m.set(id, had ? { ...had, returned: Number(t), late: late === "late" } : { sent: Number(t), returned: null, late: false }); }
   return m;
 }
 
@@ -482,10 +456,12 @@ export function summary(dir, project) {
 }
 
 // Every hook answers through this. A deny also goes in the project's failure log (SPB-193): Claude Code runs no
-// after-call hook for a call that was refused.
+// after-call hook for a call that was refused. And, when it was a write, as refused: it owes no error check, and holds none up.
+let noted = false; // answer() has done that
 export function reply(obj) {
   process.stdout.write(JSON.stringify(obj));
   const h = obj && obj.hookSpecificOutput;
+  if (h && h.permissionDecision === "deny" && lastEvent && !noted && inLedger(lastEvent)) recordRefused(projectDir(lastEvent), lastEvent.tool_use_id);
   if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
 }
 
@@ -499,7 +475,7 @@ function inLedger({ tool_name: tool, tool_input: input }) {
 // the failure log.
 export function answer(dir, event, d) {
   if (!d) return;
-  if (d.decision === "deny" && inLedger(event)) recordRefused(dir, event.tool_use_id);
+  if (d.decision === "deny" && inLedger(event)) { recordRefused(dir, event.tool_use_id); noted = true; }
   const out = { hookEventName: "PreToolUse" };
   if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
   if (d.context) out.additionalContext = d.context;
