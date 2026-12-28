@@ -29,7 +29,7 @@ function settings(t) {
   fs.writeFileSync(path.join(dir, "dump-mpr"), `require("fs").writeFileSync(process.argv[process.argv.indexOf("--output-file") + 1], JSON.stringify({ configurations: [{ $Type: "Settings$Configuration", $ID: "new", name: "Tests" }] }));`);
   const row = () => { const d = new DatabaseSync(file, { readOnly: true }); try { return JSON.parse(d.prepare("select Settings from ModelerSettings").get().Settings); } finally { d.close(); } };
   const run = (script, ...args) => { const c = spawn(process.execPath, ["--no-warnings", script, ...args], { cwd: dir, env: { ...process.env, LOCALAPPDATA: dir, MENDIX_MX: process.execPath }, windowsHide: true }), from = Date.now(); let out = ""; c.stdout.on("data", (d) => (out += d)); c.stderr.on("data", (d) => (out += d)); return new Promise((r) => c.on("close", (code) => r({ code, out, ms: Date.now() - from }))); };
-  return { dir, file, mpr, row, run, writer, backups: () => { try { return fs.readdirSync(path.join(dir, "Mendix", "settings-backups")); } catch { return []; } } };
+  return { dir, file, mpr, row, run, writer, others, backups: () => { try { return fs.readdirSync(path.join(dir, "Mendix", "settings-backups")); } catch { return []; } } };
 }
 const scripts = {
   "set-mcp-port.mjs": (s) => [[path.join(AUTO, "set-mcp-port.mjs"), V, "7801"], (r) => assert.equal(r.McpServerPort, 7801)],
@@ -65,7 +65,7 @@ test("while another program is in the middle of a save, the file isn't touched, 
 
 for (const mode of ["delete", "wal"]) test(`the backup is made while others can write; what is written meanwhile stays and is in the backup (journal mode ${mode})`, async (t) => {
   const s = settings(t), old = process.env.LOCALAPPDATA, d = new DatabaseSync(s.file, { timeout: 0 }), write = fs.writeFileSync, prepare = DatabaseSync.prototype.prepare; let saves = 0, asked = 0;
-  t.after(() => { process.env.LOCALAPPDATA = old; fs.writeFileSync = write; DatabaseSync.prototype.prepare = prepare; try { d.close(); } catch { /* closed */ } });
+  t.after(() => { process.env.LOCALAPPDATA = old; fs.writeFileSync = write; DatabaseSync.prototype.prepare = prepare; }); s.others.push(d);
   d.exec(`PRAGMA journal_mode = ${mode}`); const { changeSettings } = await import(pathToFileURL(path.join(PLUGIN, "lib", "settings-db.mjs")).href);
   // the other program saves, without waiting, while the first backup is made
   const save = () => { if (saves++) return; const r = JSON.parse(d.prepare("select Settings from ModelerSettings").get().Settings); d.prepare("update ModelerSettings set Settings = ?").run(JSON.stringify({ ...r, Theme: "theirs" })); };
