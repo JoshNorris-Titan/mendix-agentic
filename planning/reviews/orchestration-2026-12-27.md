@@ -76,3 +76,9 @@ Then: a fresh no-context review of each branch, fixes, merge, whole test suite, 
 - Ten `clash` runs on 11.18.0 started 21:34, from the branch's worktree: `scratchpad/combine10/summary.txt`. Don't remove that worktree until they end.
 - Fragment changes: first bullet now "A commit whose rebase or merge never begins (seen once, on 11.18.0) is pulled and pushed through Studio Pro after 20 s, instead of a five-minute wait. One that only begins late is followed to its push. If the branch, commits or files changed meanwhile, nothing more is pulled or pushed, and it says what is where." Crash Report bullet adds "This also happens when the open itself fails."
 - Limits: the merge route is proven by test only; no real Crash Report box seen; after an interrupted or blocked call the helper can cancel a box for up to 40 s.
+
+## SPB-308: reported (c948cc1f, 438319b9, c93a6b6b); fresh review running
+
+- All five questions answered from runs. LOOSE_HANDLERS removed; Convert's refusal names the setting to turn off.
+- Final fragment: *Gets:* on 11.15.0 and 11.17.0 a translation job, or a job the suite doesn't know, now counts as a change to the app, as on every other version (restore point, whole-app check owed). When Studio Pro offers no Convert because the module is imported, the message says which setting to turn off. On 11.16 Claude makes and changes layouts itself; the scaffold page is for 11.12 to 11.15. Small changes to a page with a Data grid 2 go through `ped_update_document`, which keeps the grid's styling. *Must do:* nothing.
+- Tickets to file: starter still asks Josh for Java actions A4-A6 (Claude can, from 11.16); page guard doesn't watch `ped_update_document` on a page; setting a page title whole drops its other languages (11.15.0, 11.16.1); 11.16.0/11.16.1 `ped_delete_document` "Session 'mcp-server' not found", and app.log unreadable on 11.16.1: does any script rely on them; `screen-demo-live.test.mjs` waits on its lock with no visible limit.
