@@ -18,7 +18,8 @@
 //   returnType     a new microflow's return type: "object" ({ type, entity }) or "string"; null where it's a script
 //   position       a new microflow object's place: "relativeMiddlePoint" or "xy"; null where it's a script
 //   retrieveRange  the connection can set a retrieve's range
-//   directCommit   commit and push by calling Studio Pro (vc_commit, vc_push); else its window (sp-commit.ps1)
+//   directCommit   commit and push by calling Studio Pro (vc_commit, vc_push); else its window (sp-commit.ps1). It
+//                  commits over errors on every version that has it, so commit-check.mjs looks first (SPB-300)
 //   moduleUpdate   Studio Pro's Marketplace update that keeps a project's changes, driven by marketplace-update
 //   handsOff       a run with no person, from the plan to a pushed ticket branch
 export const VERSIONS = {
@@ -85,20 +86,20 @@ export const VERSIONS = {
   "11.15.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
-    directCommit: false, moduleUpdate: false, handsOff: true,
-    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; on 2026-12-25 the suite's own direct commit and push worked on the test app with its 4 Sign In boxes declined, but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either)), SPB-093 (side by side); hands-off on the test app (SPB-261, planning/reviews/version-runs/11.15.0-hands-off.md)",
+    directCommit: true, moduleUpdate: false, handsOff: true,
+    evidence: "SPB-015 (access rules), SPB-055 (saving, return type), SPB-069 (the direct commit: two tries on one day, each past the connection's 30 s limit behind a Sign In box nobody had answered; it landed once the box was cancelled; on 2026-12-27 it and Claude's own worked on the test app and on a copy of a real app, within the limit from its second commit on: SPB-300, planning/reviews/spb-300-evidence), SPB-093 (side by side); hands-off on the test app (SPB-261, planning/reviews/version-runs/11.15.0-hands-off.md)",
   },
   "11.16.0": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
-    directCommit: false, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.16.0.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
+    directCommit: true, moduleUpdate: null, handsOff: true,
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.0.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), and Claude's own (2026-12-27, SPB-300); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.0-hands-off.md (SPB-261); not tried yet: the Marketplace update",
   },
   "11.16.1": {
     connection: "documents", errorCheck: "filters", savesWrites: true, sideBySide: true, accessRules: "full",
     returnType: "string", position: "xy", retrieveRange: true,
-    directCommit: false, moduleUpdate: null, handsOff: true,
-    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), but stay off until it's known whether a commit that way goes through over errors, which the suite's route through the Commit window stops (SPB-300; not known on 11.17.0 to 11.18.0 either); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.1-hands-off.md (SPB-261); not tried yet: the Marketplace update",
+    directCommit: true, moduleUpdate: null, handsOff: true,
+    evidence: "SPB-259 (planning/reviews/version-runs/11.16.1.md and 11.16.1-screen.md); the suite's own direct commit and push worked here on the test app, its 4 Sign In boxes declined (2026-12-25), and Claude's own (2026-12-27, SPB-300); side by side (either app closed with the other still answering, a third on a taken port refused); hands-off: 11.16.1-hands-off.md (SPB-261); not tried yet: the Marketplace update",
   },
   "11.17.0": {
     connection: "script", errorCheck: "script", savesWrites: true, sideBySide: true, accessRules: "script",

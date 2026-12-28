@@ -7,9 +7,10 @@
 //   - the project allows no new end-to-end specs (tests.newEndToEnd: false) and the run added a spec file (*.test.* or
 //     *.spec.*; not a fixture, and not a moved spec) to its tests repo
 //   - the remote has no refs/notes/mx_metadata (Studio Pro can't merge or commit later without it)
-//   - committing through Studio Pro's window (--via studio-pro on 11.12 and 11.15): a private constant with no value on
+//   - committing through Studio Pro's window (--via studio-pro up to 11.14): a private constant with no value on
 //     this machine in the active run configuration (lib/private-constants.mjs, SPB-125), an error Studio Pro's commit
-//     refuses that mx check misses (on 11.17's commit over the connection, where that refusal is unproven: a note)
+//     refuses that mx check misses (over the connection, from 11.15.0, the commit goes through over it: a note)
+//   - committing over the connection: another app's Studio Pro answers on this project's port (lib/connection-owner.mjs, SPB-300)
 //   - there is nothing to commit, or the review or QA was recorded (gate-result.mjs) on files other than these
 //     (Studio Pro closed or settled first)
 // The generated action files Studio Pro rewrote by itself aren't the ticket's: once every check has passed they are put
@@ -20,10 +21,11 @@
 //                      proven in testing), then git commits and pushes from the command line (no Studio Pro note)
 //   --via studio-pro   Studio Pro must be open on ticket/<id>; waits until the .mpr has been still for 8 s, then
 //                      Studio Pro commits and pushes, which adds Studio Pro's note: through its connection's own
-//                      vc_commit and vc_push from 11.17 (lib/vc-connection.mjs, no window; it refuses first while
+//                      vc_commit and vc_push from 11.15.0 (lib/vc-connection.mjs, no window; it refuses first while
 //                      Studio Pro shows its version-control sign-in box, SPB-074: park, only Josh answers it; any
 //                      push that fails or times out after its commit parks too, SPB-085), else
-//                      sp-commit.ps1 presses its Commit and Push (11.12, 11.15)
+//                      sp-commit.ps1 presses its Commit and Push (11.12 to 11.14, a version the suite isn't proven on, and when it
+//                      isn't certain that this app's Studio Pro answers on the port)
 // The workspace picks one with autonomous.commitVia ("git", the default, or "studio-pro"); --via overrides it.
 // Once the app is pushed, the ticket's side repo (the project's own tests repo, side-repos.mjs) is
 // committed and pushed to its ticket/<id> too; a side push that fails is reported, not fatal, since the app is in.
@@ -35,7 +37,7 @@ import { fileURLToPath } from "node:url";
 import { cfg, checkGate, currentTicket, planPath } from "./approvals.mjs";
 import { settleMpr } from "../../../lib/mpr-settle.mjs";
 import { runMx } from "../../../lib/mx-path.mjs";
-import { open as openVc, provenVersion, pushRefusal } from "../../../lib/vc-connection.mjs";
+import { open as openVc, landsLate, provenVersion, pushClosing, pushRefusal } from "../../../lib/vc-connection.mjs";
 import { fingerprint } from "./gate-result.mjs";
 import { GATES, GATE_NAMES, notGreen } from "./gates-file.mjs";
 import { findForbidden, outwardRules } from "../../../hooks/outward.mjs";
@@ -106,8 +108,9 @@ if (viaStudioPro) {
   await settleMpr(path.join(cfg.checkout, mpr));
   // SPB-125: Studio Pro's commit refuses an app with a private constant that has no value in the active run
   // configuration (CE7159, which mx check doesn't see); name them first, so the run parks with the fix. Not on the git
-  // route, which commits without Studio Pro's check. On 11.17 the commit goes over the connection (vc_commit), where a
-  // refusal over errors is unproven: notes, and the commit goes ahead. A check that can't run is a note.
+  // route, which commits without Studio Pro's check. From 11.15.0 the commit goes over the connection (vc_commit), which goes
+  // through over errors (SPB-300; mx check above all else guards against those): notes, and the commit goes ahead. A check that
+  // can't run is a note.
   const pc = checkPrivateConstants({ mpr: path.join(cfg.checkout, mpr), version: project.studioProVersion, noteOnly: provenVersion(project.studioProVersion) });
   if (!pc.checked) console.log(`note: couldn't check the private constants (${pc.reason})`);
   else if (pc.refuse) refuse(`${pc.lines.join("\n")}\nNothing was committed or pushed; park for Josh (only he has the values).`);
@@ -131,10 +134,14 @@ const unpushed = () => {
 };
 // Studio Pro answers a push only once its box is closed: a push that didn't go shows an Error box, and the call times out.
 // That box is closed here, so that it is known to have failed and Studio Pro can be used and closed again
+// (one from before the push is left and named: lib/vc-connection.mjs pushClosing). Over a connection no longer proven this app's,
+// through Studio Pro's window
+const windowPush = () => ps(path.join(here, "sp-merge.ps1"), "-Step", "push", "-App", cfg.app);
 async function pushOver(conn) {
-  const p = await conn.push(); if (p.ok || p.signIn || !p.timedOut) return p;
-  let said = ""; try { said = ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Unsent"); } catch {}
-  return said ? { ok: false, text: `${said.replace(/\s+/g, " ")}${p.text.match(/; Studio Pro's Sign In box came up.*/)?.[0] ?? ""}` } : p;
+  const p = await pushClosing(conn, () => { try { return ps(path.join(here, "sp-commit.ps1"), "-App", cfg.app, "-Unsent"); } catch { return ""; } });
+  if (!p.unproven) return p;
+  console.log(`note: ${p.text}; pushing through Studio Pro's window`);
+  return { ok: true, text: windowPush() };
 }
 async function pushMade({ sha, lines }) {
   for (const line of lines) console.log(line);
@@ -144,7 +151,7 @@ async function pushMade({ sha, lines }) {
     else {
       const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
       if (conn) { const stop = pushRefusal(await pushOver(conn), sha.slice(0, 10)); if (stop) refuse(stop); }
-      else console.log(ps(path.join(here, "sp-merge.ps1"), "-Step", "push", "-App", cfg.app));
+      else console.log(windowPush());
     }
   } catch (e) { refuse(`the commit ${sha.slice(0, 10)}, made earlier, still isn't pushed: ${`${e.stderr || e.message}`.trim()}\nPark, which keeps the commit`); }
   finish("an earlier try's commit, pushed now: ");
@@ -197,10 +204,16 @@ process.on("uncaughtException", (e) => { let sha = ""; try { sha = committedNow(
   refuse(`${e.message.trim()}\n${sha ? `The commit ${sha} was made here, but it isn't known to be on the remote. ${AGAIN}` : "No commit was made"}`); });
 
 if (viaStudioPro) {
-  // the connection looks for Studio Pro's sign-in box (read-only) before its commit and push, by this .mpr (SPB-074)
+  // the connection proves whose Studio Pro answers (SPB-300) and looks for its sign-in box (read-only, SPB-074) before its commit
+  // and push, by this .mpr
   const conn = await openVc(project.mcpPort, { mpr: path.join(cfg.checkout, mpr) });
-  if (conn) {
-    const c = await conn.commit(`${ticket}: ${title}`), made = committedNow();
+  if (conn?.otherApp) refuse(`${conn.otherApp}. Nothing was committed or pushed; park`);
+  const c = conn ? await conn.commit(`${ticket}: ${title}`) : null;
+  if (c?.unproven) console.log(`note: ${c.text}; committing through Studio Pro's window`);
+  if (c && !c.unproven) {
+    // a commit past the connection's 30 s often lands just after it (the first one of a new clone); seen, it is noted and pushed
+    let made = committedNow(); if (!made && c.timedOut && !c.signIn) made = await landsLate(committedNow);
+    if (!made && c.otherApp) refuse(`${c.text}. Nothing was committed or pushed; park`);
     if (!made && c.signIn && !c.timedOut) refuse(`${c.text}. Nothing was committed or pushed; park (only Josh can sign in)`);
     if (!made) refuse(c.timedOut ? `Studio Pro's commit over its connection didn't finish (${c.text}); no commit yet, but Studio Pro may still make it once a box in it (a sign-in, say) is answered. Don't commit again; Josh checks Studio Pro` : `Studio Pro's commit over its connection made no commit: ${c.text}`);
     const p = await pushOver(conn);

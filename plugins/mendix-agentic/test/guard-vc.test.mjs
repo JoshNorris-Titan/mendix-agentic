@@ -475,7 +475,7 @@ test("a pull commits local changes locally first, with the same checks as a comm
   has("agentFiles(changed)", "agent files refused before committing");
   has("forbidden(saveMsg)", "the message held to outward.forbid");
   has("local changes saved before pull", "the message Josh chose");
-  has('sp("-Step", "commit", "-Message", saveMsg, "-Local")', "Studio Pro's Commit locally");
+  has('windowCommit(start.windows, "-Message", saveMsg, "-Local")', "Studio Pro's Commit locally");
   has("/NO-LOCAL:/.test(c.failed)", "no Commit locally: stop and tell Josh, nothing committed");
   // a local commit means both sides have work: the combine runs
   has("const both = mine0 > 0 || changed.length > 0;", "the local commit makes a combine");

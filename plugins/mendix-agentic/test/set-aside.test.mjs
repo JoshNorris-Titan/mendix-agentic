@@ -12,6 +12,8 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { removeTemp } from "./temp-helpers.mjs";
+import { pushClosing } from "../lib/vc-connection.mjs";
+import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
 const { named, rewritten, sessionWrote, setAside } = await import(pathToFileURL(path.join(SCRIPTS, "set-aside.mjs")).href);
@@ -237,6 +239,7 @@ test("an app whose folder isn't the top of its repository", async () => {
 // asks for the machine's lock, which another agent may hold while these tests run.
 let own; const suite = () => { if (own) return own; const to = fs.mkdtempSync(path.join(os.tmpdir(), "mx-aside-suite-")); made.push(to);
   for (const d of ["lib", "hooks", "skills"]) fs.cpSync(path.join(PLUGIN, d), path.join(to, d), { recursive: true });
+  standInOwner(path.join(to, "lib"));
   const f = path.join(to, "skills/autonomous/scripts/input-lock.ps1"), t = fs.readFileSync(f, "utf8"), was = "'Global\\agentic-input'"; assert.equal(t.split(was).length, 2);
   fs.writeFileSync(f, t.replace(was, `'Global\\agentic-input-test-aside-${process.pid}'`)); own = path.join(to, "skills", "autonomous", "scripts");
   // Studio Pro's commit window, played: ASIDE_SP is what happens to it
@@ -330,6 +333,23 @@ test("through Studio Pro's window: the commit leaves them out; one that fails sa
   assert.deepEqual(a.g("show", "--name-only", "--format=", "origin/ticket/T-1").split("\n").sort(), [JS("Mine"), `mprcontents/33/33/${FLOW}.mxunit`].sort());
 });
 
+// SPB-300: over the connection, on a stand-in that commits and pushes for real (fixtures/fake-vc-connection.mjs)
+test("over the connection: a commit that lands after its time-out is noted and pushed, once; another app's Studio Pro gets nothing; one not proven gives way to the window", WIN, async () => {
+  const go = async (owners, how = "ok") => {
+    const a = ticketRun(); a.green(); const log = path.join(a.ws, "sent.txt"), c = spawn(process.execPath, [path.join(PLUGIN, "test/fixtures/fake-vc-connection.mjs"), a.dir, log, how], { stdio: ["ignore", "pipe", "inherit"] });
+    try {
+      const port = Number(await new Promise((ok) => c.stdout.once("data", (d) => ok(String(d))))), f = path.join(a.ws, ".claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), mcpPort: port, studioProVersion: "11.15.0" }));
+      a.env.MX_TEST_OWNERS = path.join(a.ws, "owners"); fs.writeFileSync(a.env.MX_TEST_OWNERS, owners); a.env.ASIDE_SP = "ok";
+      const r = a.script("commit.mjs", "--via", "studio-pro"); return { ...r, a, sent: fs.existsSync(log) ? fs.readFileSync(log, "utf8").trim().split("\n") : [], made: count(a), noted: fs.existsSync(a.made) ? JSON.parse(fs.readFileSync(a.made, "utf8")).sha : undefined };
+    } finally { c.kill(); }
+  };
+  const late = await go("own", "late"); assert.equal(late.status, 0, late.out); assert.deepEqual([late.sent, late.made], [["vc_commit", "vc_push"], 1]); assert.equal(late.noted, late.a.g("rev-parse", "HEAD")); assert.equal(onRemote(late.a), late.noted);
+  for (const [owners, sent] of [["other", []], ["own,other", []]]) { const r = await go(owners); assert.equal(r.status, 1, r.out); assert.match(r.stderr, /REFUSED: .*another Studio Pro \(pid 9\)[^]*Nothing was committed or pushed; park/); assert.deepEqual([r.sent, r.made], [sent, 0], owners); }
+  // changed hands between the commit and its push: the commit is noted, and pushed on the next run
+  const half = await go("own,own,other"); assert.equal(half.status, 1); assert.deepEqual([half.sent, half.made], [["vc_commit"], 1]); assert.match(half.stderr, /Studio Pro committed [0-9a-f]{10}, but its push didn't go: .*another Studio Pro[^]*Never commit again/); assert.equal(half.noted, half.a.g("rev-parse", "HEAD"));
+  for (const [owners, sent] of [["unknown", []], ["own,unknown", []], ["own,own,unknown", ["vc_commit"]]]) { const r = await go(owners); assert.equal(r.status, 0, r.out); assert.deepEqual([r.sent, r.made], [sent, 1], owners); assert.match(r.stdout, sent.length ? /pushing through Studio Pro's window/ : /committed and pushed through Studio Pro/); assert.equal(onRemote(r.a), r.a.g("rev-parse", "HEAD")); }
+});
+
 // a remote that refuses, until it doesn't
 const refusing = (a) => { const f = path.join(a.g("remote", "get-url", "origin"), "hooks", "pre-receive"); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, "#!/bin/sh\necho the server says no >&2\nexit 1\n"); return () => fs.rmSync(f); };
 const count = (a) => Number(a.g("rev-list", "--count", "main..HEAD")), onRemote = (a) => a.g("ls-remote", "origin", "refs/heads/ticket/T-1").split("\t")[0];
@@ -365,12 +385,15 @@ test("Studio Pro's box after a commit whose push didn't go is closed and said so
 });
 
 test("a push over the connection that gets no answer: Studio Pro's failed-push box is looked for and closed, and only then is the push known to have failed (commit.mjs, played)", async () => {
-  const t = fs.readFileSync(path.join(SCRIPTS, "commit.mjs"), "utf8").replace(/\r\n/g, "\n"), fn = t.match(/async function pushOver\(conn\) \{[\s\S]*?\n\}\n/)[0]; assert.equal(t.match(/conn\.push\(/g).length, 1, "every push goes through it");
-  const play = async (answer, box) => { const asked = [], ps = (...a) => { asked.push(a.slice(1).join(" ")); if (box instanceof Error) throw box; return box; }; return { p: await new Function("ps", "path", "here", "cfg", `${fn} return pushOver`)(ps, path, "x", { app: "A" })({ push: async () => answer }), asked }; };
-  const late = { ok: false, timedOut: true, text: "Request timed out" };
+  const t = fs.readFileSync(path.join(SCRIPTS, "commit.mjs"), "utf8").replace(/\r\n/g, "\n"), fn = t.match(/async function pushOver\(conn\) \{[\s\S]*?\n\}\n/)[0]; assert.equal(t.match(/conn\.push\(/g), null, "every push goes through it"); assert.equal(t.match(/pushClosing\(conn/g).length, 1);
+  const play = async (answer, box) => { const asked = [], ps = (...a) => { asked.push(a.slice(1).join(" ")); if (box instanceof Error) throw box; return box; }; return { p: await new Function("ps", "path", "here", "cfg", "pushClosing", "windowPush", "console", `${fn} return pushOver`)(ps, path, "x", { app: "A" }, pushClosing, () => "through the window", { log() {} })({ push: async () => answer }), asked }; };
+  const late = { ok: false, timedOut: true, text: "Request timed out", before: [] };
   let r = await play(late, "Studio Pro made the commit, but its push\r\ndidn't go"); assert.deepEqual(r, { p: { ok: false, text: "Studio Pro made the commit, but its push didn't go" }, asked: ["-App A -Unsent"] });
   for (const box of ["", new Error("the desktop is locked")]) assert.equal((await play(late, box)).p, late, "without that box it may still land");
   for (const a of [{ ok: true, text: "Pushed" }, { ok: false, text: "rejected" }, { ...late, signIn: true }]) { r = await play(a, "never read"); assert.equal(r.p, a); assert.deepEqual(r.asked, []); }
+  // a box from before this push isn't its result: left, and named (SPB-300)
+  r = await play({ ...late, before: ["Error"] }, "never read"); assert.deepEqual(r.asked, []); assert.match(r.p.text, /had a box open before the push \(Error\), which was left/); assert.equal(r.p.timedOut, true);
+  r = await play({ ok: false, unproven: true, text: "not proven" }, "never read"); assert.deepEqual(r, { p: { ok: true, text: "through the window" }, asked: [] });
 });
 
 // the app's lock names a process that Windows lists as studiopro.exe: played in the suite's own node (what tasklist answers), since a

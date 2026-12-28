@@ -18,7 +18,7 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
 | 11.12.5 to 11.12.9 | **yes** | in place | yes | the same | `documents` | yes | no |
 | 11.13.0 | **no** | **retire** | **no** | string, `x` and `y` | `documents` | yes | no |
 | 11.14.0 | **no** | in place | yes | the same | `documents` | yes | no |
-| 11.15.0, 11.16.0, 11.16.1 | yes | in place | yes | the same | `filters` | yes | off, though it works on a test app (below) |
+| 11.15.0, 11.16.0, 11.16.1 | yes | in place | yes | the same | `filters` | yes | yes |
 | 11.17.0, 11.17.1, 11.18.0 | yes | script, all but taking a role off | yes | script | script | yes | yes |
 
 - **Where 11.12 changed:** 11.12.4 changes and removes access rules in place and sets a retrieve's range; from 11.12.5 a write
@@ -30,14 +30,25 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   wait until the `.mpr` and its unit files have been still for 8 s (`lib/mpr-settle.mjs`), and for a write the session sent that isn't on disk
   yet, until it is or it returned 20 s ago; one that hasn't returned is given the connection's 30 s first. They stop after 60 s in all
   (30 s in the Marketplace scripts) and say so (SPB-309).
-- **Commit with no window:** the bare calls (`vc_commit`, `vc_push`) gave the same answer on 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and
-  11.18.0: they land once the version-control Sign In boxes are declined (4 each time). Those boxes come from the sign-in this Windows
-  user has or hasn't saved for that Studio Pro (SPB-074; kept per version, SPB-203), not from what the version can do. The suite's own
-  route committed and pushed through the connection on all six: 11.17.0 (SPB-069, SPB-153), 11.17.1 (SPB-261, `version-runs/11.17.1-direct.md`), 11.18.0 (SPB-258), and on
-  2026-12-25 11.15.0, 11.16.0 and 11.16.1 (`sharing/direct`, from a copy whose table allows it, with the 4 Sign In boxes declined). It is used on the three marked "yes".
-  On the other three the suite keeps Studio Pro's Commit window: there it answers No when Studio Pro asks whether to commit an app with errors (seen on 11.15), and
-  whether a commit over the connection goes through over errors is known on 11.18.0 only: it did, with a CE0098 in the app (SPB-300). On 11.15.0 two earlier tries also ran
-  past the connection's 30 s limit behind a Sign In box nobody had answered (SPB-069).
+- **Commit with no window** (`vc_commit`, `vc_push`) works on all six from 11.15.0 to 11.18.0, and the suite uses it there: 11.17.0 (SPB-069, SPB-153),
+  11.17.1 (SPB-261), 11.18.0 (SPB-258), 11.15.0, 11.16.0 and 11.16.1 (SPB-300, 2026-12-27). With no sign-in saved for that Studio Pro and
+  Windows user, up to 4 Sign In boxes hold it (SPB-074; kept per version, SPB-203); unanswered, a call runs past the connection's 30 s, which is what
+  the two tries of SPB-069 on 11.15.0 did.
+- **It commits over errors without asking**, where the Commit window asks "The project contains errors. Do you still want to commit?": seen on each of
+  the six with an undefined variable in a microflow, and with a private constant without a value (CE7159, which `mx check` doesn't count) (SPB-300,
+  `spb-300-evidence/`). An answer that comes late can still be a commit (11.18.0: just past 30 s). So the suite checks the whole app itself before each such commit (`lib/commit-check.mjs`): errors refuse; when it can't tell, `vc.mjs`
+  takes the Commit window and Claude's own call is denied.
+- **It can wait behind the question about unsaved changes** (11.15.0, 11.16.1 and 11.17.0, a microflow changed through the model service; not on every try; SPB-301): no answer
+  in 30 s, and no commit. The suite answers it Cancel and says how to save; after that the commit went through (SPB-305).
+- **A push the server turns down** (11.15.0, 11.17.0, 11.17.1) gets no answer in 30 s either: Studio Pro shows "Your changes could not be sent to the remote
+  repository". The suite closes that box and says the commit is here only (SPB-305). Once the server took it, the same push went through.
+- **Two Studio Pros can swap a port**, and the connection doesn't say whose app it is: a commit over it would be the other app's. So a script of
+  the suite's proves before each that the process on the port is the one in the app's `.mpr.lock` (`lib/connection-owner.mjs`, SPB-300), and so does the guard before
+  Claude's own `vc_commit` or `vc_push`.
+- **How long it takes on a real app** (a copy of Ameristar Orion X on 11.15.0, 2026-12-27, Sign In boxes declined meanwhile): 8 commits after the first took 10.7 to
+  20.2 s, their pushes 4.3 to 19.2 s, 1 or 20 microflows changed alike. The very first commit from the new clone took just over 30 s (the line-ending reset,
+  below): it landed, and its push had to be sent again. Through the suite's own hooks, 6 more took 10.9 to 23.3 s and their pushes 4.3
+  to 10.5 s; the check for errors before each took the guard 3.7 to 43.5 s, which Studio Pro's 30 s doesn't include.
 - **Side by side** was shown in two ways. 11.12.6, 11.15.0 and 11.17.0 (SPB-093, SPB-049): either app closed, and the port setting changed
   under a running Studio Pro. On all 16 (2026-12-25): the suite's own launcher opened a second test app, and refused a third that names the first's port, with both
   still answering as themselves; then either was closed with the other still answering (`version-runs/<version>.md`, or its `-screen.md`).
@@ -155,7 +166,7 @@ on 11.17.0 and 11.17.1 (`version-runs/11.17.0.md`, `11.17.1.md`); scheduled even
 | `pg_read_page` / `pg_patch_page` | Unchanged: the page reads back in the same JSON shape (an extra `depth` is ignored; 11.17 takes `paths`). |
 | `mendix_app` run | **Refuses while the model has errors** (`Cannot run the app: the project has 1 unresolved model error(s)`). Takes `timeoutSeconds` (1-120, default 60): with the default, the call outlasted the connection's own limit and nothing started; with 30 it answered `running: true` after 28 s. `app-run.mjs` sends 30 and polls. |
 | `vc_commit`, `vc_push` | Work, with no window: 9.9 s and 2.0 s; the commit carries Studio Pro's `mx_metadata` note and the push takes it to the remote. |
-| `vc_commit` on **11.15.0** (SPB-069, Ameristar copy) | Not used. Studio Pro showed a version-control sign-in box and the commit waited behind it past the connection's 30 s limit; it landed (with its note) only once the box was cancelled, and a second attempt queued behind it. vc.mjs and commit.mjs use the connection only where the table at the top says yes; 11.15.0 keeps Studio Pro's Commit window (`prove-version.mjs`'s `sharing/direct` tries it again on each run; on 2026-12-25 it worked with the boxes declined, SPB-300). |
+| `vc_commit` on **11.15.0** (SPB-069, Ameristar copy) | Two tries on one day waited behind a version-control sign-in box past the connection's 30 s limit; the commit landed (with its note) once the box was cancelled. With the box answered it works, and the suite uses it there since SPB-300 (*Every supported version*, above). |
 | The sign-in box on **11.17.0** (SPB-072, SPB-074) | The same box: Studio Pro asks once per Windows user, even for a `file://` remote, and the saved sign-in then covers every remote (a fresh bare remote raised no box). `vc_commit` waits behind it until the connection's 30 s limit and lands once it is answered. Before each `vc_commit` / `vc_push`, `lib/sign-in-box.mjs` looks for it (UI Automation, read-only): a box already showing is refused ("answer Studio Pro's sign-in box first") with nothing sent; a box the commit itself raises can't be seen beforehand, so the step times out and the refusal then names it. A look that fails warns and goes on. A busy Studio Pro (its UI thread blocked) gives UI Automation empty answers, not an error, which read as no box (SPB-118's review probe); since SPB-224 the look asks Windows whether any of Studio Pro's windows is not responding (`IsHungAppWindow`, nothing sent to the window) before and after, and counts a yes as a failed look. Since SPB-228 every `Find-Uia` search (uia.ps1, which every Studio Pro UI script uses) makes the same check before and after it. While Studio Pro isn't responding a search waits, asking Windows again every 250 ms, then searches; if it stopped responding during the search, that answer (possibly partial) is thrown away and the search is made again once it answers. The wait is bounded: 300 s for the whole search by default (`-hungWaitSec`, `$UiaHungWaitSec`), the longest loop of any caller in the plugin (sp-merge.ps1's 300 s waits; run-app.ps1's `-TimeoutSec` defaults to 300). Before SPB-228 the managed client waited on a busy Studio Pro as long as it stayed busy, so a search against one busy longer than 300 s now gives up where it used to wait; a busy spell shorter than that ends the same way as before (measured: a 200 s block, search started 7 s in, answered at about 193 s on both). Callers that make one try a round and count a round as one UI Automation timeout (run-app.ps1's wait loop and its one-try Run > Stop check, close-app.ps1 naming what is open) pass 75 s (`$UiaTimeoutSec`), the bound they already stated (one try against a busy window took 132 s before SPB-228, so these give up sooner there; run-app.ps1's dialog check only skips that round, and close-app.ps1 only names what is open). A `Find-Uia` inside another one's filter shares the outer search's deadline, so nested waits don't add up. Only a wait that runs out throws `UiaGaveUpException` (its `.Hung` set), so a polling loop (waiting for a dialog, after Commit and Push) waits instead of failing. The sign-in look sets the wait to 0 (it has 30 s in all) and reports a give-up there as not responding too (`hung: true`). Known limits: a complete answer is thrown away, and the search given up, if Studio Pro stops responding just after the search and stays so past the bound; Windows' 5 s (below) applies to every search too; and not checked at all is an element whose process its runtime id doesn't give (only `42.<hwnd>` and `7.<pid>...` do) searched with no `ProcessId` condition, or with one only inside an `OrCondition` or `NotCondition` (no script searches that way). Untested on a real busy Studio Pro: if one of its visible windows sat on a thread that never takes messages, Windows would call it not responding the whole time and every search would wait the whole bound; an idle 11.17.0 (the Ameristar proof copy) had none (`planning/reviews/SPB-228-evidence/round3-live-1117.txt`). Windows only says so after 5 s without messages, so a block that ends within the look and either starts inside it or started less than about 5 s before it can still read as no box, when UI Automation gave an empty answer meanwhile (the managed client usually waits out such a short block and answers right). A Studio Pro that exits during the look is a failed look too, never no box. |
 | Claude's own `vc_commit` / `vc_push` (SPB-153, 2026-12-11, SPB-072's Ameristar 11.17 copy) | Through the suite's real hooks around the real calls: the guard passed the commit (5.5 s, the sign-in look included) and the push (2.8 s); `vc_commit` answered "Committed successfully." after **28.5 s** (close to the connection's 30 s limit; 9.9 s on the throwaway), `vc_push` "Push succeeded." after 4.4 s; after-vc reported the commit with Studio Pro's note and the server level. A push with nothing to push and a commit while the server had a newer commit were denied with nothing sent. Evidence `planning/reviews/SPB-153-evidence/live-proof.txt`. |
 | Port registration | `HTTP://127.0.0.1:7800:127.0.0.1/MCP/` and `HTTP://[::1]:7800:[::1]/MCP/` (11.15 registered `HTTP://LOCALHOST:7790/MCP/`); `app-identity.mjs` reads both. |
@@ -472,10 +483,9 @@ has errors" (SPB-050). On box 2 both values were stored under the backslash entr
 value was entered for `Core.CONST_TestAccountPassword` and Studio Pro closed and reopened, Studio Pro listed only
 `UnitTesting.RemoteApiPassword`, and `lib/private-constants.mjs` (read-only, values never shown) read the first as
 present and the second as missing: the same. (Studio Pro's first `check-errors` right after a reopen can answer "No
-problems found" before its checker has run; ask again.) Where Studio Pro's commit is known to refuse over errors (its Commit window on 11.12 and 11.15: `vc.mjs` commit and pull,
-`commit.mjs --via studio-pro`), the suite refuses on it before anything is done. **Not proven, so notes only:** whether
-11.17's commit over the connection (`vc_commit`, SPB-124) refuses an app with errors (11.18.0's doesn't, SPB-300; the 11.17 guard and the scripts'
-connection commits name the constants as notes and go ahead); which configuration Studio Pro uses with none recorded
+problems found" before its checker has run; ask again.) Where Studio Pro's commit refuses over errors (its Commit window: `vc.mjs` commit and pull,
+`commit.mjs --via studio-pro`), the suite refuses on it before anything is done. Its commit over the connection goes through over it (seen on
+11.15.0 to 11.18.0, SPB-300), so there the constants are named as notes. **Not proven, so notes only:** which configuration Studio Pro uses with none recorded
 in an app with more than one; and whether Studio Pro reads a value stored only under another spelling of the path. When
 the spelling Studio Pro has open is known and has an entry, only that entry is judged; a value only under another
 spelling, the open spelling with no entry yet, a stale active configuration, values whose readability couldn't be
@@ -795,7 +805,7 @@ Against 11.12.2 (17 tools): `execute_handler` and `query_handlers` are new;
 Handlers (`query_handlers` list): `batch_translate`, `check_translation_status`,
 `find_text_usages`, `install_marketplace_module`, `list_text_containers`, Marketplace component
 search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix_knowledge_base`,
-`vc_commit`, `vc_push`. The suite blocks `vc_*` (but on 11.17.0, 11.17.1 and 11.18.0) and refuses `mendix_app` run/stop unless `allowRunApp` is true.
+`vc_commit`, `vc_push`. The suite blocks `vc_*` (but on 11.15.0 to 11.18.0) and refuses `mendix_app` run/stop unless `allowRunApp` is true.
 
 `ped_check_errors` takes `filters: {documentType, documentNamePrefix, severities}` and
 `pagination`; 11.12.2 took `documents: [{documentType, documentName}]`. Returns

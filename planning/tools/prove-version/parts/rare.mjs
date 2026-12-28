@@ -9,7 +9,8 @@ import { applyChecked, makePlan } from "../../../../plugins/mendix-agentic/skill
 import { AUTO, SUITE, TOOLS, wait } from "../session.mjs";
 import { NotPossible, NotRun, Refused } from "../core.mjs";
 import { checksOf, client, fresh } from "./everyday.mjs";
-import { colleague, file as put, onServer, vc } from "./screen.mjs";
+import { colleague, file as put, onServer, vc, vcOnce } from "./screen.mjs";
+import { fact } from "../../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const MF = "Microflows$Microflow", TARGET = "MyFirstModule.SUB_Order_Target";
@@ -182,7 +183,7 @@ export const clash = {
 // launcher, from a workspace of its own, as a project is; the third names the first's port and must be refused.
 export const together = {
   id: "together", title: "Two apps open at once", screen: true,
-  checks: { beside: "The suite's own launcher opens a second app beside the first", own: "Each keeps its own port and its own app", taken: "An app whose port is taken isn't opened, and both apps still answer as themselves", after: "The first still answers when the second is closed", first: "The second still answers, as itself, when the first is closed" },
+  checks: { beside: "The suite's own launcher opens a second app beside the first", own: "Each keeps its own port and its own app", taken: "An app whose port is taken isn't opened, and both apps still answer as themselves", swapped: "With the other app's Studio Pro on this app's port, the suite's commit and push over the connection send nothing; on its own port they go through", after: "The first still answers when the second is closed", first: "The second still answers, as itself, when the first is closed" },
   async run({ s, w }, check) {
     const no = (text) => Object.assign(new Error(text), { facts: { sideBySide: false } });
     // a change made only in the first app is read in the first and not in the second, both ways in, and the suite finds each on its own port
@@ -228,6 +229,22 @@ export const together = {
         const now = s.portNow(), other = now !== was && now !== c.port ? `; the version's port setting went from ${was} to ${now} meanwhile, which isn't ${c.app}'s port, so another Studio Pro of the version wrote it` : "";
         if (!other) assert.equal(s.portNow(), was, "the refused launch changed Studio Pro's port setting");
         await themselves(b); return { said: `refused: ${why.slice(0, 200)}; both apps still answer as themselves${other}` };
+      });
+      // SPB-300: the settings, and the connection a session here uses, name the port of the other app's Studio Pro, as when two swapped
+      await check("swapped", async () => {
+        need(own, "two apps, each its own"); if (fact(s.version, "directCommit") !== true) throw new NotPossible(`the suite commits through Studio Pro's window on ${s.version}, which goes by the app's lock file`);
+        const f = path.join(s.ws, ".claude", "mendix-project.json"), was = fs.readFileSync(f, "utf8"), mcp = path.join(s.ws, ".mcp.json"), mine = fs.existsSync(mcp) ? fs.readFileSync(mcp, "utf8") : null, heads = () => [s.dir, b.dir].map((d) => execFileSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf8" }).trim());
+        const servers = () => [s.remote, b.remote].map((d) => execFileSync("git", ["-C", d, "rev-parse", "main"], { encoding: "utf8" }).trim()), before = [heads(), servers()], said = [];
+        for (const d of [s.dir, b.dir]) put(d, "swapped.txt");
+        const refused = (r) => { assert.notEqual(r.status, 0, r.out); assert.match(r.out, new RegExp(`port ${b.port} is served by another Studio Pro`), r.out); assert.deepEqual([heads(), servers()], before, r.out); said.push(r.out.match(/(?:REFUSED|BLOCKED): [^\n]*?Nothing was \w+/)?.[0] ?? r.out.slice(-300)); };
+        try {
+          fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(was), mcpPort: b.port }, null, 1)); fs.writeFileSync(mcp, JSON.stringify({ mcpServers: { mendix: { type: "http", url: `http://localhost:${b.port}/mcp` } } })); refused(vcOnce(s, "commit", "Proof commit on the other app's port"));
+          const claude = (name, payload) => { const g = s.node(path.join(SUITE, "hooks/guard-handlers.mjs"), [], { input: JSON.stringify({ session_id: "prove-version", cwd: s.ws, hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_use_id: "swapped", tool_input: { name, payload } }) }); assert.match(g.out, /"deny"/, g.out); refused({ ...g, status: 1 }); };
+          claude("vc_commit", { message: "Proof commit on the other app's port" });
+          s.git("commit", "-q", "--allow-empty", "-m", "Made earlier, to be pushed"); before[0][0] = heads()[0]; claude("vc_push", {}); refused(vcOnce(s, "push"));
+        } finally { fs.writeFileSync(f, was); fs.rmSync(mcp, { force: true }); if (mine !== null) fs.writeFileSync(mcp, mine); }
+        const r = vcOnce(s, "commit", "Proof commit on its own port"); assert.equal(r.status, 0, r.out); assert.equal(heads()[0], servers()[0], r.out); assert.notEqual(heads()[0], before[0][0]); assert.deepEqual([heads()[1], servers()[1]], [before[0][1], before[1][1]], "the other app was committed");
+        return { said: `${said.join(" | ")}. On its own port: ${r.out.trim().split("\n").slice(-3).join(" ")}` };
       });
       const after = await check("after", async () => { need(own, "two apps, each its own"); const said = closed(s.close(b.app, ["-Config", b.config]), b.app); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said }; });
       // the other way round, with the second opened again beside the first. Last, so nothing after it needs the first

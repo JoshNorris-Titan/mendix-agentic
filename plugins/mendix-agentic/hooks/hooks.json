@@ -50,7 +50,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 90 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 120 }
         ]
       },
       {
@@ -70,7 +70,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 330 }
         ]
       },
       {
@@ -102,7 +102,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 330 }
         ]
       },
       {
