@@ -20,3 +20,5 @@ Studio Pro and the screen: one at a time, through the queue SPB-311's session us
 `node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/lane.mjs screen SPB-<n> -- <command>`. Titan Time's Studio Pro (pid 7184) is never touched.
 
 ## Log
+- 12:40: five builders launched about 11:55. Branches: spb-317-page-guard, spb-329-ledger, spb-325-scripts, spb-328-commits, spb-316-starter-java (worktrees `.claude/worktrees/agent-*`). SPB-311 is on run 1 of 3 and holds the screen queue; 317, 316, 328 and 325 wait in it for their live runs.
+- Scripts group committed (6d36f8f7, bec50388, 8bc51706, e7123229): fresh review running before its live try, probes in scratchpad `review-325/`. Ledger group committed 36ea2541, 931e0324; not reported yet.
