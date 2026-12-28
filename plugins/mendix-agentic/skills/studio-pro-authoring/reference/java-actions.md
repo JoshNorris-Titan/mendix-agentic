@@ -16,8 +16,8 @@ See `studio-pro-11.17.md`, *Java actions*. The table is for a connection with th
 |---|---|
 | Find a Java action | Yes: `ped_find_document` with `documentType: "JavaActions$JavaAction"` (11.15) |
 | Read its definition (parameters, return type) | Yes: `ped_read_document` |
-| Create the definition | **11.16.0 and 11.16.1: yes**, `ped_create_document` (its schema first); a plain one was made there, and one with parameters or a return type hasn't been tried, so read it back. **11.12.2 to 11.15.0: no** ("Document type 'JavaActions$JavaAction' cannot be created"): it is Josh's (below). |
-| Change the definition | **No** up to 11.15.0 ("Document type JavaActions$JavaAction is read-only", seen on 11.15.0). Not tried on 11.16.0 and 11.16.1: try it, and if it is refused the change is Josh's. |
+| Create the definition | **11.16.0 and 11.16.1: yes**, `ped_create_document` (its schema first); return type and type parameters go in the create, parameters in an update after it (SPB-308; `tested-limits.md`, *The starter's Java steps*). Read it back. **11.12.2 to 11.15.0: no** ("Document type 'JavaActions$JavaAction' cannot be created"): it is Josh's (below). |
+| Change the definition | **No** up to 11.15.0 ("Document type JavaActions$JavaAction is read-only", seen on 11.15.0). **11.16.1: yes for adding a parameter**, `add` on `/actionParameters`; other changes weren't tried. |
 | Read or write the `.java` file | **No.** There is no Java file area (only `/jsactions` for JavaScript). Use Claude Code's own file tools on disk. |
 | Add a Maven/JAR dependency | Lives in the module's `Projects$ModuleSettings` singleton (read it with the module name). Whether it can be written over the connection is unproven; re-check, or ask Josh to add it in Studio Pro. |
 | Call it from a microflow | Yes: `Microflows$JavaActionCallAction` with `parameterMappings`; get its schema first. |

@@ -134,6 +134,11 @@ undo: a targeted one as much as a root replace. `page-guard.mjs revert` lists th
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.
 
+**`ped_update_document` keeps them (11.12.2, 11.12.6, 11.15.0, 11.16.1; SPB-308).** For a small change to such a page (pop-up size,
+address, roles, documentation, a class, words at `…/translations/0/text`), use it instead of `pg_patch_page`: it changes only the value named, and the
+grid's design properties stay. Never set `/title` whole: that drops the other languages. The page guard doesn't watch these writes, so note
+the before-value yourself. What each version takes: `tested-limits.md`, *Changing a page with `ped_update_document`*.
+
 **Who can see a button** is checked once Josh has saved and run the app (QA):
 `scripts/role-visibility.mjs check` compares each written page's gates in the build before the
 write with the build now.

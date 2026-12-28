@@ -102,7 +102,7 @@ A new module role: `(update Security$ModuleSecurity Mod (insert (into (id "<modu
 ## Layouts and snippets (SPB-071)
 
 On 11.17 Claude creates and changes layouts and snippets itself; the `mendix-layouts` scaffold protocol is for
-11.12 and 11.15. `(create Pages$Layout Mod "Folder" (Layout "Name" :content (WebLayoutContent :layoutType "Responsive" :widgets (…))))`,
+11.12 to 11.15. `(create Pages$Layout Mod "Folder" (Layout "Name" :content (WebLayoutContent :layoutType "Responsive" :widgets (…))))`,
 with `(Placeholder :name "Main")` where a page's content goes; a snippet is `(Snippet "Name" "documentation" (widgets…) "Web" (parameters…) ())`.
 Change either with `update` (`set` a region, `insert (after (id …))` a widget). A caption inside a layout or snippet
 is `(Texts$Text "…")`: a bare `(Text …)` resolves to the Text widget there. Pages then use the layout and the snippet
@@ -117,6 +117,8 @@ rename leaves behind: `studio-pro-11.18.md`, *The page guard covers scripts too*
 
 The definition is no longer Josh's step: `(create JavaActions$JavaAction Mod "Folder" (JavaAction "Name" :returnName "Result" :returnType (:type "String") :documentation "…"))`,
 parameters with `(insert (into (id "<actionId>") actionParameters) (JavaActionParameter "Name" (:type "String")))`.
+A type parameter goes in the create (`:typeParameters ("RecordType")`); a parameter of that type names it by its full id
+(`:type "Object" :typeParameterId "<guid>"`, from the model service: the read's short id is refused) (SPB-308).
 Write the user code with `write_file` (`/javasource/<module>/actions/<Name>.java`, between the `USER CODE` markers),
 then `compile_java`. **A failed compile still answers `isError: false`**: read the text, which says
 `Compilation failed` with the errors. The first compile took 28 s, close to the connection's 30 s limit; a timeout

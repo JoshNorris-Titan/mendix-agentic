@@ -112,18 +112,18 @@ current record is `reference/tested-limits.md`.
   answer on its real port (on 11.15.0 `/app-logs/app.log` over the connection may be empty; on 11.12.2 it doesn't exist).
 - **Never edit model files directly** with `write_file` or anything else; model changes go
   through `ped_*` and `pg_*` only.
-- **Never create snippets, layouts or nanoflows over the connection before 11.17** (snippets and layouts work there,
-  nanoflows from 11.18: `studio-pro-11.17.md`, `studio-pro-11.18.md`). On 11.15.0 snippets and
-  layouts are refused on create and nanoflows are not addressable. Snippets: the starter uses
-  none. Nanoflows: the `mendix-nanoflows` skill. Layouts: the `mendix-layouts` skill (a scaffold page Josh pastes from),
-  on 11.16 too: it does create layouts, but only an empty one is proven (`tested-limits.md`).
+- **Layouts work over the connection from 11.16, snippets from 11.17, nanoflows from 11.18**; never try them before that.
+  11.16: `ped_create_document` and `ped_update_document` (`tested-limits.md`, *A full layout on 11.16.0 and 11.16.1*); later:
+  `studio-pro-11.17.md`, `studio-pro-11.18.md`. On 11.15.0 snippets and layouts are refused on create and nanoflows are not
+  addressable. Before then: snippets, the starter uses none; nanoflows, the `mendix-nanoflows` skill; layouts, the
+  `mendix-layouts` skill (a scaffold page Josh pastes from).
 
 ## Traps
 
 | Trap | What to do |
 |---|---|
 | Undo does not undo a connection write (11.12.2; untested on 11.15) | A restore point of the checkout is taken before every write; on 11.15 that is exactly the state before the write. Reverting is Josh's step with Studio Pro closed. Pages also get a before-value record the connection can restore (`page-guard.mjs revert`); for other documents, note the before-value of anything you change. |
-| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. Re-test per version: `scripts/probe-grid-styling.mjs`. |
+| **Data grid 2 styling** (11.12.2, 11.12.6) | A design property on a widget inside a Data grid 2 (column content, filters, toolbar) can't be written over the connection: the write reports success and saves nothing. A write anywhere else on such a page strips the ones in column content (11.12.2 and 11.12.6). What a user reports: text in a grid lost its bold, colour or size after an unrelated change to the page. Before a write to such a page, the suite lists them; after, it reports any that are gone. Hand Josh that list (page, widget, value) to set in Studio Pro. A small change made with `ped_update_document` instead strips nothing (up to 11.16; `reference/pages.md`). Re-test per version: `scripts/probe-grid-styling.mjs`. |
 | An access rule inside a new entity's `add` value is silently dropped (11.15.0) | Add the entity, then add each rule with its own `add` on `/entities/<i>/accessRules`, then read it back. |
 | Removing access | As `access-rules.mjs plan` says for the version: in place on most, by retiring the rule on 11.12.2, 11.12.3 and 11.13.0 (`reference/security.md`). |
 | 11.15 constructors are empty shells | An activity has no action, an end event no return value, a split no condition: create the outline, then set those at their own paths. |

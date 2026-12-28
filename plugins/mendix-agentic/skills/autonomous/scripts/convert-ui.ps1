@@ -383,7 +383,7 @@ function Open-ConvertItem($p, $main, $rows, $doc, $st, [int]$seconds = 5, [int]$
         } elseif ($names.Count -and -not $gone) {
           $st.Said += "the context menu of $Module.$Name offered: $(@($names | Select-Object -Unique) -join ' | ')"
           # as for a nanoflow in an imported (Marketplace) module on 11.18.0: Open, Find usages, Show history and the like
-          $fixed = if (-not ($names -like 'Rename*') -and -not ($names -like 'Delete*')) { ", nor anything else that changes it: its module looks read-only" }
+          $fixed = if (-not ($names -like 'Rename*') -and -not ($names -like 'Delete*')) { ", nor anything else that changes it: its module looks read-only. Turn off 'Imported module' in the module's settings (the Settings row under it in the App Explorer), then convert again" }
           throw "No 'Convert to $To' in the context menu$fixed"
         }
         $why = "the context menu closed, or didn't open, before 'Convert to $To' could be pressed$(if ($other) { " ($other was in front)" })"
