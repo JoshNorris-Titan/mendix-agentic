@@ -72,15 +72,20 @@ export function sawNumber(stateDir, studioPro, id) {
 // ---- the saved app ----
 // The .mpr and its unit files: newest, the latest time among them (one ahead of the clock left out), and a mark that
 // changes when one is changed, added, deleted or put back. times: those of the last two minutes.
+// looksEndBy: a look that is still going then stops, for a hook that has a time limit (after-tool.mjs). The app then counts as
+// changed just now, with a mark that fits no mx check, so nothing is believed by it.
 const looked = {};
+let lookEnd = Infinity;
+export const looksEndBy = (at) => { lookEnd = at; };
 export function onDisk(project, keepMs = 500) {
   const c = looked[project.mprPath], now = Date.now(); if (c && Math.abs(now - c.at) < keepMs) return c;
-  let newest = 0, sum = 0, files = 0; const times = [];
+  let newest = 0, sum = 0, files = 0, cut = false; const times = [];
   const see = (f) => { try { const t = fs.statSync(f).mtimeMs; files++; sum += t; if (t <= now) { newest = Math.max(newest, t); if (now - t < 120000) times.push(t); } } catch {} };
-  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
+  const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if ((cut ||= Date.now() > lookEnd)) return; const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else see(p); } };
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
   // from the end of the look, which takes seconds on a large app: from its start it was never kept there
-  return (looked[project.mprPath] = { at: Date.now(), newest, times, mark: `${files}:${sum}` });
+  if (cut) newest = Date.now();
+  return (looked[project.mprPath] = { at: Date.now(), newest, times, mark: cut ? null : `${files}:${sum}` });
 }
 // The writes sessions made, one Studio Pro or a hook refused left out: [{ id, at, sent, returned, late }]. at: before the checks a write goes
 // through first, which can hold it for a minute. sent: when they let it go; null when that isn't known. returned: null while it
@@ -182,17 +187,23 @@ export async function runNumber(kind, ask) {
   } catch { return null; }
 }
 const covers = (stateDir, project, mx) => !!mx && mx.from > lastWrite(stateDir) && mx.files === onDisk(project).mark;
+// What believed() goes by, read once for many documents judged at the same moment: read again for each, 150 of them took a
+// hook on a busy machine 6 s (SPB-329). What it learns counts for the ones after it.
+export function oneLook(stateDir, studioPro, project) {
+  const k = known(stateDir, studioPro); let covered;
+  return { k, covers: () => (covered ??= covers(stateDir, project, k.mx)), learn(what) { if (Object.keys(what).some((n) => (k[n] ?? null) !== what[n])) learn(stateDir, studioPro, what); Object.assign(k, what); } };
+}
 // Studio Pro answered clean for `docs`. { ok: true } believed; { errors } mx check finds these in them; { why } mx check
 // can't tell; {} not known yet. elsewhere: mx check's errors in other documents.
-export function believed(stateDir, studioPro, project, docs, everything) {
-  const k = known(stateDir, studioPro), found = errorsIn(k.mx?.errors ?? [], docs, everything);
+export function believed(stateDir, studioPro, project, docs, everything, look = oneLook(stateDir, studioPro, project)) {
+  const { k } = look, found = errorsIn(k.mx?.errors ?? [], docs, everything);
   if (k.steady && !found.here.length) return { ok: true };
-  if (!covers(stateDir, project, k.mx)) return {};
+  if (!look.covers()) return {};
   if (!k.mx.errors) return { why: k.mx.why ?? "mx check gave no result" };
   const elsewhere = found.elsewhere.map((e) => e.text);
-  if (found.here.length) { learn(stateDir, studioPro, { steady: false, number: null }); return { errors: found.here.map((e) => e.text), elsewhere }; }
+  if (found.here.length) { look.learn({ steady: false, number: null }); return { errors: found.here.map((e) => e.text), elsewhere }; }
   if (found.unplaced.length) return { why: `mx check lists ${found.unplaced.length} error(s) without a place it can be told by, so they can be in this document: ${some(found.unplaced.map((e) => e.text))}`, elsewhere };
-  if (k.mx.from - Number(studioPro.split("@")[1]) >= EARLY_MS) learn(stateDir, studioPro, { steady: true });
+  if (k.mx.from - Number(studioPro.split("@")[1]) >= EARLY_MS) look.learn({ steady: true });
   return { ok: true, elsewhere };
 }
 export const some = (list, n = 5) => list.slice(0, n).join("; ") + (list.length > n ? `; and ${list.length - n} more` : "");

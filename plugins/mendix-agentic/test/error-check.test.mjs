@@ -336,6 +336,30 @@ test("the after hook's waits for the list end with its time (SPB-329)", async ()
   const check = async (ms) => { fs.writeFileSync(waits, ""); fs.writeFileSync(path.join(w.state, "ledger.json.lock"), `${process.pid} 1 x`); w.env.NODE_TEST_CONTEXT = "child"; w.env.MENDIX_AFTER_TOOL_TEST_MS = String(ms); await run(["--import", count, path.join(HOOKS, "after-tool.mjs")], w, JSON.stringify({ hook_event_name: "PostToolUse", tool_name: "mcp__mendix__ped_check_errors", tool_input: { filters: {} }, tool_response: [{ type: "text", text: "No errors found." }] })); return fs.readFileSync(waits, "utf8").length; };
   try { assert.ok(await check(20000) > 5); assert.equal(await check(-4000), 0); } finally { w.done(); }
 });
+test("the after hook ends in its time when one of its steps is slow, says so and clears nothing (SPB-329)", async () => {
+  const w = workspace(SCRIPT), ended = path.join(w.ws, "ended"), transcript = path.join(w.ws, "s1.jsonl"), units = path.join(w.ws, "app", "mprcontents"), subs = path.join(w.ws, "s1", "subagents");
+  // each read of a file whose name matches takes so long by the hook's own clock, which is all it goes by
+  const slow = (re, ms) => `data:text/javascript,${encodeURIComponent(`import fs from "node:fs"; let more = 0; const now = Date.now, from = now(); Date.now = () => now() + more; for (const k of ["readFileSync", "statSync", "openSync"]) { const was = fs[k]; fs[k] = (f, ...a) => { if (${re}.test(String(f))) more += ${ms}; return was(f, ...a); }; } process.on("exit", () => fs.writeFileSync(${JSON.stringify(ended)}, String(Date.now() - from)));`)}`;
+  const docs = Array.from({ length: 150 }, (_, i) => `Main.D${i}`);
+  const check = async (re, ms) => {
+    for (const n of ["sent.log", "asked.log", "ledger.json"]) fs.rmSync(path.join(w.state, n), { force: true });
+    docs.forEach((name, i) => { recordWrites(w.ws, { tool_use_id: "h", agent_id: `g${i % 20}` }, [{ name, type: MF }], Date.now() - 120000); }); if (/agent/.test(re)) recordSent(w.ws, "h", Date.now() - 30000);
+    recordAsked(w.ws, "chk", Date.now() - 5000); Object.assign(w.env, { NODE_TEST_CONTEXT: "child", MENDIX_AFTER_TOOL_TEST_MS: "2000" });
+    const r = await run(["--import", slow(re, ms), path.join(HOOKS, "after-tool.mjs")], w, JSON.stringify({ hook_event_name: "PostToolUse", tool_use_id: "chk", transcript_path: transcript, tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: "(check-errors) (check-errors) (check-errors)" }, tool_response: [{ type: "text", text: '("No problems found" "No problems found" "No problems found")' }] }));
+    const took = Number(fs.readFileSync(ended, "utf8")); assert.ok(took < 9000, `${re}: ${took} ms, for an end at 2 s and 4 s more`); assert.equal(w.pending().length, 150, String(re)); return JSON.parse(r.out).hookSpecificOutput.additionalContext;
+  };
+  try {
+    // what is known of Studio Pro's checker, the same for each document: ~900 reads of it took 6 s
+    assert.match(await check("/last-check\\.json$/", 50), /clears nothing.*Still unchecked/);
+    // the app's files, where the last mx check has to be from after the last of them
+    fs.mkdirSync(units); for (let i = 0; i < 300; i++) fs.writeFileSync(path.join(units, `${i}.mxunit`), ""); const mark = onDisk({ mprPath: w.mpr }, 0).mark;
+    learn(w.state, studioProNow({ mprPath: w.mpr }), { mx: { from: Date.now(), files: mark, errors: [] } });
+    assert.match(await check("/mxunit$/", 50), /clears nothing.*Still unchecked/);
+    // the session's records, one for each subagent
+    fs.rmSync(units, { recursive: true, force: true }); learn(w.state, studioProNow({ mprPath: w.mpr }), { steady: true }); fs.mkdirSync(subs, { recursive: true }); fs.writeFileSync(transcript, ""); for (let i = 0; i < 20; i++) fs.writeFileSync(path.join(subs, `agent-g${i}.jsonl`), "");
+    assert.match(await check("/agent-g\\d+\\.jsonl$/", 1000), /on its way.*Still unchecked/);
+  } finally { w.done(); }
+});
 // SPB-323
 test("a clean answer clears a write only when its check was asked for after the write went out and came back; one that wasn't held is judged as before", async () => {
   for (const v of ["11.15.0", SCRIPT]) {

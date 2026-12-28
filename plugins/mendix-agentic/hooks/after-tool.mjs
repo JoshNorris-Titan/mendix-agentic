@@ -21,13 +21,15 @@ const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
-const { studioProNow, believed, known, sawNumber, tooSoon, sentSince, CALL_MS, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
+const { studioProNow, believed, oneLook, looksEndBy, known, sawNumber, tooSoon, sentSince, CALL_MS, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
 const { connectionPort } = await import("./lib.mjs"), { waitsEndBy } = await import("../lib/shared-file.mjs");
 // Every wait below comes off one time limit, counted from this process's start and 10 s under the hook's 30 s in hooks.json:
 // a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
 // MENDIX_AFTER_TOOL_TEST_MS: a shorter one, only under node's test runner.
 const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 20000 : 20000);
-waitsEndBy(END + 4000); // and the waits for the list and the like, which can come after all of them
+// And what can come after all of them, up to 4 s more: the waits for the list and the like, and a look through the app's files or the
+// session's records. What isn't known by then clears nothing. All else here is quick, however many documents there are.
+const LAST = END + 4000; waitsEndBy(LAST); looksEndBy(LAST);
 const timeLeft = () => END - Date.now();
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("no time left")), Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
@@ -38,24 +40,26 @@ let rpc = null, unasked = false; // unasked: it came too soon after a write, and
 const askedAt = askedFor(dir, event.tool_use_id) ?? Date.now() - CALL_MS;
 const unsent = new Set(); // documents with a write that can be from after that (sentSince, SPB-323)
 let after, writers = []; // the calls of those writes; the subagents that wrote what the list holds
-const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
+let look; // one for all documents judged at the same moment
+const judge = (p) => (project ? believed(state, studioPro, project, [p], undefined, (look ??= oneLook(state, studioPro, project))) : { ok: true });
 const writersOf = (l) => [...new Set([...Object.values(l.pending), ...Object.values(l.parked || {})].flatMap(agentsOf))];
 function believe(p) {
-  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id, (ids) => endedCalls(transcriptsOf(event.transcript_path, writers), ids)); // once: with many documents and a list that is held, each look waits
+  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id, (ids) => endedCalls(transcriptsOf(event.transcript_path, writers), ids, LAST)); // once: with many documents and a list that is held, each look waits
   if (!after || p.toolUseIds?.some((id) => after.has(id))) { unsent.add(p.name); return false; }
   const ok = !unasked && !!judge(p).ok;
-  if (!ok) held.push(p);
+  if (!ok && !held.includes(p)) held.push(p); // a script can check it more than once
   return ok;
 }
 // A clean answer from so soon after a write that it can be from before it: waits, and asks the same check again here.
 async function inTime(text, name, args) {
+  if (timeLeft() <= 0) { unasked = true; return text; }
   const ledger = loadLedger(dir), left = project && Object.keys({ ...ledger.pending, ...ledger.parked }).length ? tooSoon(state, studioPro, project) : 0;
   if (!left) return text;
   // no time to ask again: not known, so it clears nothing
   if (left + 1000 > timeLeft()) { unasked = true; return text; }
   await pause(left);
   try {
-    const { connect, resultText } = await import("../lib/mcp-rpc.mjs");
+    const { connect, resultText } = await within(import("../lib/mcp-rpc.mjs"), timeLeft());
     rpc ??= (await within(connect(port, { timeoutMs: 10000, client: "mendix-agentic-hook" }), timeLeft())).rpc;
     const now = resultText(await within(rpc("tools/call", { name, arguments: args }), Math.min(10000, timeLeft())));
     if (!/No (errors|problems) found/.test(now)) asked.push(`Asked again ${Math.ceil(left / 1000)} s later, once its checker had seen the last write, Studio Pro answers: ${now.slice(0, 1500)}`);
@@ -66,13 +70,13 @@ const unsentNote = () => (unsent.size ? `The last write to ${[...unsent].join(",
 // Finds out about the held ones (mx check, in a process of its own) and says what to do, in the time that is left.
 async function heldNote(kind) {
   if (!held.length) return null;
-  const look = () => held.map((p) => ({ n: p.name, b: judge(p) }));
-  if (!studioPro.startsWith("unknown") && look().some(({ b }) => !b.errors && !b.ok)) {
+  const judged = () => { look = undefined; return held.map((p) => ({ n: p.name, b: judge(p) })); };
+  if (!studioPro.startsWith("unknown") && judged().some(({ b }) => !b.errors && !b.ok)) {
     const was = known(state, studioPro);
     findOutInBackground(dir, port, kind);
     for (const end = Date.now() + Math.min(20000, timeLeft()); Date.now() < end;) { await pause(500); const k = known(state, studioPro); if ((k.steady && !was.steady) || (k.mx && k.mx.from !== was.mx?.from)) break; }
   }
-  const now = look(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
+  const now = judged(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
   if (bad.length) says.push(`Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for ${bad.map(({ n }) => n).join(", ")}: ${some([...new Set(bad.flatMap(({ b }) => b.errors))])}. Fix them, then check again.`);
   if (now.some(({ b }) => b.ok)) says.push("This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Studio Pro has had the time now: run the same error check again, and that answer counts.");
   const why = rest.find((b) => b.why) ?? (studioPro.startsWith("unknown") ? {} : null);

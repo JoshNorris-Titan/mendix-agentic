@@ -2,7 +2,8 @@
 // for a call no hook heard the end of: declined at the permission prompt, refused by another hook, or stopped by Josh (SPB-323).
 // Claude Code runs no hook after any of those, except where its auto mode refuses. files: the session's and its subagents' own.
 // → Map of id → { at, ran }; ran false: it never went out. A decline at the prompt is written with the same words as a call that was
-// stopped while it ran, so both count as having run. A call with no answer in the last TAIL bytes isn't in it.
+// stopped while it ran, so both count as having run. A call with no answer in the last TAIL bytes isn't in it, nor one in a file not
+// read yet at `until`.
 import fs from "node:fs";
 
 const TAIL = 4 * 1024 * 1024;
@@ -10,9 +11,9 @@ const NEVER = /^(Error: )?(PreToolUse:\S+ hook error|Permission (for|to) .{0,300
 function tail(file) {
   let h; try { h = fs.openSync(file, "r"); const { size } = fs.fstatSync(h), n = Math.min(size, TAIL), b = Buffer.alloc(n); fs.readSync(h, b, 0, n, size - n); return b.toString("utf8"); } catch { return ""; } finally { if (h !== undefined) fs.closeSync(h); }
 }
-export function endedCalls(files, ids) {
+export function endedCalls(files, ids, until = Infinity) {
   const out = new Map(); if (!ids.length) return out;
-  for (const file of files) for (const line of tail(file).split("\n")) {
+  for (const file of files) for (const line of Date.now() > until ? [] : tail(file).split("\n")) {
     if (!line.includes("tool_result") || !ids.some((id) => line.includes(id))) continue;
     let e; try { e = JSON.parse(line); } catch { continue; }
     const at = Date.parse(e.timestamp); if (e.type !== "user" || !at || !Array.isArray(e.message?.content)) continue;
