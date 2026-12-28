@@ -31,6 +31,7 @@ const args = process.argv.slice(2);
 const ws = process.env.CLAUDE_PROJECT_DIR || findWorkspace(process.cwd());
 if (!ws) stop(2, "NO WORKSPACE: run from a mendix-agentic workspace (no .claude/mendix-project.json found).");
 const ledger = loadLedger(ws);
+if (ledger.unread) stop(2, "CAN'T READ .claude/state/ledger.json: another program holds it. Nothing was parked; run this again.");
 ledger.parked = ledger.parked || {};
 
 if (args.includes("--list")) {

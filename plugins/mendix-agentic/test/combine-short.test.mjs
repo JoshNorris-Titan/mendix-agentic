@@ -8,7 +8,6 @@ import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
-import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -363,8 +362,11 @@ test("a lock file that stops the fetch is named and left alone; it isn't 'couldn
 
 test("a server that isn't reached: git's sign-in or the connection, whichever git's own words tell, else both", { skip }, async (t) => {
   // a server that wants a sign-in, and git with none saved, as on a Windows user who never signed in
-  const srv = http.createServer((q, r) => { r.writeHead(401, { "WWW-Authenticate": 'Basic realm="x"' }); r.end(); }); await new Promise((r) => srv.listen(0, "127.0.0.1", r)); t.after(() => srv.close());
-  const none = (g) => g("config", "credential.helper", ""), url = `http://127.0.0.1:${srv.address().port}/x.git`, signIn = /sign-in to the server is missing or has expired for this Windows user: have Josh run git fetch in [^\n]*main in a terminal of his own, where git's sign-in window can open; then (run it|ask) again/;
+  // in a process of its own: the tests beside this one copy the plugin and wait for git in this process, and on a busy machine a
+  // server in here kept git waiting until that counted as no connection (SPB-311)
+  const srv = spawn(process.execPath, ["-e", `require("http").createServer((q, r) => { r.writeHead(401, { "WWW-Authenticate": 'Basic realm="x"' }); r.end(); }).listen(0, "127.0.0.1", function () { console.log(this.address().port); })`], { stdio: ["ignore", "pipe", "inherit"], windowsHide: true }); t.after(() => { srv.kill(); });
+  const port = await new Promise((r, no) => { srv.stdout.once("data", (d) => r(Number(d))); srv.once("exit", () => no(new Error("the stand-in server ended"))); });
+  const none = (g) => g("config", "credential.helper", ""), url = `http://127.0.0.1:${port}/x.git`, signIn = /sign-in to the server is missing or has expired for this Windows user: have Josh run git fetch in [^\n]*main in a terminal of his own, where git's sign-in window can open; then (run it|ask) again/;
   for (const o of [{}, { step: "branch T-1", closed: true, level: true, clean: true }]) {
     const r = await vcRun(t, OKC, { ...o, silent: url, setup: none }); assert.equal(r.status, 1, r.out); assert.match(r.stderr, signIn); assert.doesNotMatch(r.stderr, /check the connection|couldn't reach/);
   }

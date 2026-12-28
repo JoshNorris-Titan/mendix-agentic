@@ -50,16 +50,19 @@ function workspace(version, port = 7790) {
     openedAgo(ms) { const t = new Date(Date.now() - ms); fs.utimesSync(lock, t, t); },
     pending: () => Object.values(JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8")).pending).map((p) => p.name),
     // a write a session makes, and Studio Pro saving it
-    async wrote(...names) { await hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: (names.length ? names : ["ACT_Save"]).map((documentName) => ({ documentType: MF, moduleName: "Main", documentName })) } }, w); const t = new Date(); fs.utimesSync(mpr, t, t); },
+    async wrote(...names) { w.fresh = 0; await hook("before-write.mjs", { hook_event_name: "PreToolUse", tool_name: "mcp__mendix__ped_create_document", tool_input: { documents: (names.length ? names : ["ACT_Save"]).map((documentName) => ({ documentType: MF, moduleName: "Main", documentName })) } }, w); const t = new Date(); fs.utimesSync(mpr, t, t); w.fresh = Date.now(); },
     done: () => fs.rmSync(ws, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) };
   w.mx(); w.open(); return w;
 }
+// The hook that runs straight after a write does so on its own clock too: that starts at the write and moves on only
+// by the pauses made. By the machine's, a busy one started node more than 3 s later, when nothing has to be asked again (SPB-311).
+const CLOCK = `data:text/javascript,${encodeURIComponent("let t = +process.env.MX_TEST_NOW; const later = setTimeout; Date.now = () => t; globalThis.setTimeout = (f, ms, ...a) => later(() => { t += ms || 0; f(...a); }, ms);")}`;
 // not spawnSync: these ask the fake Studio Pro, which runs in this process
-const run = (args, w, input = "") => new Promise((resolve) => { const p = spawn(process.execPath, args, { cwd: w.ws, env: w.env }); let out = "", err = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d)); p.on("close", (code) => resolve({ code, out, err })); p.stdin.end(input); });
-async function hook(name, event, w) { const r = await run([path.join(HOOKS, name)], w, JSON.stringify(event)); assert.equal(r.code, 0, r.err); return (r.out && JSON.parse(r.out).hookSpecificOutput?.additionalContext) || ""; }
+const run = (args, w, input = "", at = 0) => new Promise((resolve) => { const p = spawn(process.execPath, at ? ["--import", CLOCK, ...args] : args, { cwd: w.ws, env: at ? { ...w.env, MX_TEST_NOW: String(at) } : w.env }); let out = "", err = ""; p.stdout.on("data", (d) => (out += d)); p.stderr.on("data", (d) => (err += d)); p.on("close", (code) => resolve({ code, out, err })); p.stdin.end(input); });
+async function hook(name, event, w) { const at = w.fresh; w.fresh = 0; const r = await run([path.join(HOOKS, name)], w, JSON.stringify(event), at); assert.equal(r.code, 0, r.err); return (r.out && JSON.parse(r.out).hookSpecificOutput?.additionalContext) || ""; }
 const answered = (v, text, w, name = N) => hook("after-tool.mjs", { hook_event_name: "PostToolUse", ...(v === SCRIPT ? { tool_name: "mcp__mendix__lisp_run_script", tool_input: { script: `(check-errors :type ${MF} :document ${name})` } }
   : { tool_name: "mcp__mendix__ped_check_errors", tool_input: v.startsWith("11.12") ? { documents: [{ documentType: MF, documentName: name }] } : { filters: { documentNamePrefix: name } } }), tool_response: [{ type: "text", text }] }, w);
-async function checkAll(w, docs = [N]) { const r = await run([CHECK_ALL, "--docs", docs.map((d) => `Microflow:${d}`).join(","), "--wait", "0"], w); let s; try { s = JSON.parse(r.out.trim().split("\n").pop()).results.map((x) => x.status).join(); } catch {} return { ...r, status: s }; }
+async function checkAll(w, docs = [N]) { w.fresh = 0; const r = await run([CHECK_ALL, "--docs", docs.map((d) => `Microflow:${d}`).join(","), "--wait", "0"], w); let s; try { s = JSON.parse(r.out.trim().split("\n").pop()).results.map((x) => x.status).join(); } catch {} return { ...r, status: s }; }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 test("which Studio Pro: the lock's process and time; unknown with no lock or a dead process; another port than the project's is its own", () => {
@@ -156,7 +159,7 @@ for (const v of ["11.15.0", SCRIPT]) {
       await w.wrote(); sp.every = warnings(v, 4); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/); assert.equal(await answered(v, CLEAN(v), w), ""); assert.equal(w.runs(), 2, "the number moved");
       // keeps up: the hook asks again itself, late enough, and once is enough
       await w.wrote(); sp.asked = 0; assert.equal(await answered(v, CLEAN(v), w), ""); assert.deepEqual(w.pending(), []); assert.equal(sp.asked, 1); assert.equal(w.runs(), 2);
-      await w.wrote(); sp.doc = () => broken(v, 6); assert.match(await answered(v, CLEAN(v), w), /^Asked again 3 s later.*Undefined variable 'X'/s); assert.deepEqual(w.pending(), [N]);
+      await w.wrote(); sp.doc = () => broken(v, 6); const t0 = Date.now(); assert.match(await answered(v, CLEAN(v), w), /^Asked again 3 s later.*Undefined variable 'X'/s); assert.ok(Date.now() - t0 >= 2500, "it says it waited, and did"); assert.deepEqual(w.pending(), [N]);
       await w.wrote(); sp.close(); assert.match(await answered(v, CLEAN(v), w), /run the same error check again/, "it couldn't be asked again"); assert.deepEqual(w.pending(), [N]);
     } finally { sp.close(); w.done(); }
   });
@@ -218,6 +221,23 @@ test("the ledger written by many hooks at once: none fails", async () => {
   try {
     const all = await Promise.all([1, 2, 3, 4].map(() => run(["--input-type=module", "-e", `const { loadLedger, saveLedger } = await import(${JSON.stringify(lib)}); for (let i = 0; i < 100; i++) { const l = loadLedger(${JSON.stringify(w.ws)}); if (i && !l.pending.kept) throw new Error("read as empty"); l.pending.kept = 1; saveLedger(${JSON.stringify(w.ws)}, l); }`], w)));
     for (const r of all) assert.equal(r.code, 0, r.err); assert.deepEqual(fs.readdirSync(w.state).filter((f) => /tmp/.test(f)), []);
+  } finally { w.done(); }
+});
+test("a ledger another program holds isn't taken for an empty one: nothing is cleared or written over, and it is said; a damaged one is kept aside, the whole app owing its check (SPB-311)", { skip: process.platform !== "win32" }, async (t) => {
+  const v = "11.15.0", w = workspace(v), f = path.join(w.state, "ledger.json");
+  try {
+    await w.wrote(); w.fresh = 0; const was = fs.readFileSync(f, "utf8"), gate = async (again) => JSON.parse((await run([path.join(HOOKS, "error-gate.mjs")], w, JSON.stringify({ hook_event_name: "Stop", stop_hook_active: again }))).out);
+    const h = spawn("powershell.exe", ["-NoProfile", "-Command", `$f = [IO.File]::Open('${f}', 'Open', 'ReadWrite', 'None'); 'held'; Start-Sleep 300`], { stdio: ["ignore", "pipe", "inherit"], windowsHide: true }), over = new Promise((r) => h.on("exit", r)); t.after(() => h.kill());
+    await new Promise((r) => h.stdout.once("data", r));
+    assert.match(await answered(v, CLEAN(v), w), /Still unchecked after this error check: \(can't be told/);
+    const b = await gate(false); assert.equal(b.decision, "block"); assert.match(b.reason, /can't be told: .*ledger\.json is held by another program/); assert.match((await gate(true)).systemMessage, /^Warning: Which model documents/);
+    const p = await run([path.join(PLUGIN, "skills/studio-pro-authoring/scripts/park.mjs"), N, "--reason", "x"], w); assert.equal(p.code, 2); assert.match(p.out, /CAN'T READ/);
+    // held while the hook reads it and free when it saves: what the hook read as empty must not go over it
+    const lib = new URL("../hooks/lib.mjs", import.meta.url).href, go = path.join(w.ws, "go"), late = run(["--input-type=module", "-e", `const { loadLedger, saveLedger } = await import(${JSON.stringify(lib)}); const fs = await import("node:fs"); const l = loadLedger(${JSON.stringify(w.ws)}); fs.writeFileSync(${JSON.stringify(`${go}1`)}, "x"); while (!fs.existsSync(${JSON.stringify(`${go}2`)})) await new Promise((r) => setTimeout(r, 50)); console.log(saveLedger(${JSON.stringify(w.ws)}, l));`], w);
+    while (!fs.existsSync(`${go}1`)) await wait(50); h.kill(); await over; fs.writeFileSync(`${go}2`, "x"); assert.equal((await late).out.trim(), "false");
+    assert.equal(fs.readFileSync(f, "utf8"), was);
+    fs.writeFileSync(f, "{ half"); assert.match((await gate(false)).reason, /\(whole app\)/); assert.deepEqual(w.pending(), ["(whole app)"]);
+    assert.equal(fs.readFileSync(path.join(w.state, fs.readdirSync(w.state).find((x) => /ledger\.json\.damaged-/.test(x))), "utf8"), "{ half");
   } finally { w.done(); }
 });
 test("a connection on another port than the project's, or no lock: nothing is cleared, and why is said", async () => {

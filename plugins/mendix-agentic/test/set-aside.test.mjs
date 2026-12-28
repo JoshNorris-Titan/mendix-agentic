@@ -526,7 +526,8 @@ test("run-app.ps1 notes its start right before it presses Run Locally and howeve
 
 test("only a run's own scripts use it: Josh's sessions commit as before; the run and the reviewer are told", () => {
   const users = execFileSync("git", ["-C", PLUGIN, "grep", "-l", "--untracked", "set-aside\\.mjs", "--", "skills", "hooks", "lib"], { encoding: "utf8" }).trim().split("\n").filter((f) => /\.(mjs|ps1)$/.test(f)).sort();
-  assert.deepEqual(users, ["commit", "gate-result", "merge", "set-aside", "start-record", "start"].map((f) => `skills/autonomous/scripts/${f}.mjs`));
+  // generated-files.mjs only words its list the same way: it is Josh's to say yes to, and refuses in a run (SPB-310)
+  assert.deepEqual(users, [...["commit", "gate-result", "merge", "set-aside", "start-record", "start"].map((f) => `skills/autonomous/scripts/${f}.mjs`), "skills/upgrade-studio-pro/scripts/generated-files.mjs"]);
   const read = (f) => fs.readFileSync(path.join(PLUGIN, f), "utf8");
   assert.match(read("skills/autonomous/reference/run.md"), /never park, ask or review over them, and never put them back\s+yourself/);
   assert.match(read("agents/model-reviewer.md"), /In a hands-off run, leave out the files `node "\$\{CLAUDE_PLUGIN_ROOT\}\/skills\/autonomous\/scripts\/set-aside\.mjs"` lists/);

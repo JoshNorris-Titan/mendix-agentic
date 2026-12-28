@@ -19,6 +19,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { marketplaceModules, marketplaceWarning, otherFlowChanges, psErrorText, uiArgs } from "../skills/mendix-nanoflows/convert-flow.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
+import { needsScreen, onScreen } from "./screen-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
@@ -27,6 +28,7 @@ const win = process.platform === "win32";
 const list = (v) => (v == null ? [] : [].concat(v)); // ConvertTo-Json writes a one-item array as the item
 
 async function standIn(args = [], file = "app-explorer-standin.ps1") {
+  needsScreen();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "app-explorer-"));
   const info = path.join(dir, "w.info");
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File",
@@ -58,7 +60,7 @@ async function harness(kase, args = [], file = undefined) {
 }
 const WIN = { skip: !win && "Windows only", timeout: 200000 };
 
-test("a flow in a closed Marketplace group and folder is found through the App Explorer's search, and the script's finally gives the box back", WIN, async () => {
+onScreen("a flow in a closed Marketplace group and folder is found through the App Explorer's search, and the script's finally gives the box back", WIN, async () => {
   const r = await harness("search");
   // the gap: with the App's row closed, the Marketplace module has no row at all
   assert.deepEqual(list(r.before), ["App 'Stand-in'", "System", "MyFirstModule", "Main"]);
@@ -80,7 +82,7 @@ test("a flow in a closed Marketplace group and folder is found through the App E
   for (const k of ["admin", "main"]) { assert.equal(r[k].restored, true); assert.equal(r[k].boxAfter, "Sys"); assert.deepEqual(list(r[k].after), ["System"]); }
 });
 
-test("a folder named after a module is neither that module's row nor the end of another's (review)", WIN, async () => {
+onScreen("a folder named after a module is neither that module's row nor the end of another's (review)", WIN, async () => {
   const r = await harness("folder-module", ["-Tree", "folder-module"]);
   // module Admin holds a folder "Reporting" with its own MF_Export, before the module Reporting
   assert.equal(r.reporting.doc, "reporting-doc", JSON.stringify(r.reporting));
@@ -89,7 +91,7 @@ test("a folder named after a module is neither that module's row nor the end of 
   assert.equal(r.reporting.boxAfter, "");
 });
 
-test("a search that shows nothing: the box is given back and the old route (the module's row) finds the flow", WIN, async () => {
+onScreen("a search that shows nothing: the box is given back and the old route (the module's row) finds the flow", WIN, async () => {
   const r = await harness("fallback", ["-SearchFindsNothing", "-Open", "main"]);
   assert.equal(r.main.doc, "main-doc", JSON.stringify(r.main));
   assert.equal(r.main.route, "module row");
@@ -99,7 +101,7 @@ test("a search that shows nothing: the box is given back and the old route (the 
   assert.equal(r.main.restored, true);
 });
 
-test("the search shows the name but not under the module: the old route, then a plain failure, and the box given back", WIN, async () => {
+onScreen("the search shows the name but not under the module: the old route, then a plain failure, and the box given back", WIN, async () => {
   const r = await harness("fallback-missing");
   assert.match(r.mfm.error, /^No row named 'MF_Probe' under 'MyFirstModule' in the App Explorer/);
   assert.equal(r.mfm.doc, null);
@@ -108,7 +110,7 @@ test("the search shows the name but not under the module: the old route, then a 
   assert.equal(r.mfm.boxAfter, "");
 });
 
-test("a module listed below the first screen of search results is paged to, by the search and by the old route (second review)", WIN, async () => {
+onScreen("a module listed below the first screen of search results is paged to, by the search and by the old route (second review)", WIN, async () => {
   const r = await harness("many", ["-Tree", "many"]);
   // 15 Marketplace modules, each with an MF_Probe, come before Administration: its row is below the first screen
   assert.equal(r.admin.doc, "admin-doc", JSON.stringify(r.admin));
@@ -120,7 +122,7 @@ test("a module listed below the first screen of search results is paged to, by t
   assert.deepEqual(list(r.adminOldRoute.opened), ["Administration=admin"]);
 });
 
-test("the box already holding text that shows the same rows ('MF_Prob' for 'MF_Probe') counts as settled, without the 10 s wait (second review)", WIN, async () => {
+onScreen("the box already holding text that shows the same rows ('MF_Prob' for 'MF_Probe') counts as settled, without the 10 s wait (second review)", WIN, async () => {
   const r = await harness("prefix");
   assert.equal(r.admin.route, "search", JSON.stringify(r.admin));
   assert.equal(r.admin.doc, "admin-doc");
@@ -128,7 +130,7 @@ test("the box already holding text that shows the same rows ('MF_Prob' for 'MF_P
   assert.equal(r.admin.boxAfter, "MF_Prob", "the box's own text given back");
 });
 
-test("the App Explorer's rows are its grid's only: another pane's row named as the flow is never taken (second review)", WIN, async () => {
+onScreen("the App Explorer's rows are its grid's only: another pane's row named as the flow is never taken (second review)", WIN, async () => {
   const r = await harness("other-pane");
   assert.ok(list(r.allRowsInWindow).includes("MF_Stray"), "the other pane's row is in the window");
   assert.match(r.main.error, /^No row named 'MF_Stray' under 'Main' in the App Explorer/, JSON.stringify(r.main));
@@ -136,7 +138,7 @@ test("the App Explorer's rows are its grid's only: another pane's row named as t
   assert.equal(r.mainByWindow.doc, "other-stray", "taken from the whole window, the other pane's row would be clicked");
 });
 
-test("Test-DocStill: the row found and selected is still the document; selected elsewhere, under another module, or refreshed away, it isn't (second review)", WIN, async () => {
+onScreen("Test-DocStill: the row found and selected is still the document; selected elsewhere, under another module, or refreshed away, it isn't (second review)", WIN, async () => {
   const r = await harness("still");
   assert.equal(r.doc, "admin-doc");
   assert.equal(r.selected, "", "found, selected and under Administration: fine");
@@ -147,7 +149,7 @@ test("Test-DocStill: the row found and selected is still the document; selected 
 });
 
 const WEB = "app-explorer-web-standin.ps1";
-test("11.17's web App Explorer: the flow is the row with its own id, never one that only looks like it (SPB-292)", WIN, async () => {
+onScreen("11.17's web App Explorer: the flow is the row with its own id, never one that only looks like it (SPB-292)", WIN, async () => {
   const r = await harness("web", [], WEB);
   assert.deepEqual(list(r.cells), ["Expand App 'Stand-in' App 'Stand-in'", "Expand Admin Admin [mp 4.3.2]", "Expand Reporting Reporting [1.0.0]"], "the names 11.17 gives its rows");
   assert.deepEqual(list(r.labels), ["App 'Stand-in'", "Admin", "Reporting"]);
@@ -164,25 +166,25 @@ test("11.17's web App Explorer: the flow is the row with its own id, never one t
   assert.match(r.stillOther, /another 'MF_Export' now/); assert.match(r.stillNoId, /another 'MF_Export' now/);
   assert.match(r.stillFolder, /isn't the selected one|is selected too/); assert.notEqual(r.stillGone, "");
 });
-test("11.17's web App Explorer: a flow no row of the first screen is named as is paged to by its id, in a folder, a Marketplace module or a module's root (SPB-292 review)", WIN, async () => {
+onScreen("11.17's web App Explorer: a flow no row of the first screen is named as is paged to by its id, in a folder, a Marketplace module or a module's root (SPB-292 review)", WIN, async () => {
   const r = await harness("web-many", ["-Many"], WEB);
   assert.ok(list(r.firstScreen).includes("MF_Export_1") && !list(r.firstScreen).includes("MF_Export"), JSON.stringify(r.firstScreen));
   assert.deepEqual(list(r.emptied), ["App 'Stand-in'", "Reporting", "Other"], "emptying the box closes what the search opened, as on 11.17");
   for (const [k, doc] of [["market", "market-doc"], ["folder", "folder-doc"], ["root", "root-doc"]]) assert.deepEqual([r[k].doc, r[k].route, r[k].boxAfter, list(r[k].opened)], [doc, "search", "", []], JSON.stringify(r[k]));
 });
-test("11.17's web App Explorer: with no search, the module's own row is opened, not a folder of its name above it (SPB-292 review)", WIN, async () => {
+onScreen("11.17's web App Explorer: with no search, the module's own row is opened, not a folder of its name above it (SPB-292 review)", WIN, async () => {
   const r = await harness("web-no-search", ["-Open", "admin"], WEB);
   assert.deepEqual([r.byId.doc, r.byId.route, list(r.byId.opened)], ["reporting-doc", "module row", ["Reporting=reporting"]], JSON.stringify(r.byId));
   assert.deepEqual([r.byName.doc, list(r.byName.opened)], [null, ["Reporting=admin-folder-reporting"]], "by the name alone the folder would be opened");
 });
-test("11.17's web App Explorer: a row half off the page is brought on screen before the click; rows with no document ids are refused (SPB-292)", WIN, async () => {
+onScreen("11.17's web App Explorer: a row half off the page is brought on screen before the click; rows with no document ids are refused (SPB-292)", WIN, async () => {
   const e = await harness("web-edge", ["-Many", "-Open", "app,group,aaa"], WEB);
   assert.deepEqual([e.before, e.after], [false, true]);
   const ui = fs.readFileSync(path.join(SCRIPTS, "convert-ui.ps1"), "utf8"); assert.match(ui, /\nShow-WebRow \$doc\r?\ntry \{ \$want = Open-ConvertItem /, "before the first click");
   const n = await harness("web-no-ids", ["-NoIds"], WEB);
   assert.match(n.reporting.error, /don't carry the documents' ids[\s\S]*not converting/); assert.equal(n.reporting.doc, null);
 });
-test("11.17's Find Results: each usage is read from its web table; a list that isn't whole, isn't this flow's or hasn't changed is never passed off as it (SPB-292 reviews)", WIN, async () => {
+onScreen("11.17's Find Results: each usage is read from its web table; a list that isn't whole, isn't this flow's or hasn't changed is never passed off as it (SPB-292 reviews)", WIN, async () => {
   const rows = ["1 | Reporting | ACT_One | Call microflow activity 'MF_Export' | Microflow", "2 | Reporting | MF_Export | Call microflow activity 'MF_Export' | Microflow"];
   const u = async (kase, ...args) => list((await harness(kase, args, WEB)).usages), cant = ["(Studio Pro's list of what uses Reporting.MF_Export couldn't be read; open Find Results in Studio Pro)"];
   assert.deepEqual(await u("web-usages", "-Usages", "2"), rows);
@@ -192,18 +194,18 @@ test("11.17's Find Results: each usage is read from its web table; a list that i
   assert.deepEqual(late.map((l) => l.split(" | ")[2]), ["ACT_New", "ACT_Newer"], "the text names this flow 3 s before the rows are its own");
   assert.deepEqual(await u("web-new-usages", "-Usages", "2", "-For", "Other.MF_Old"), cant, "the rows never change");
 });
-test("the older versions' usage list: an earlier search's rows aren't printed as this flow's (SPB-292 second review)", WIN, async () => {
+onScreen("the older versions' usage list: an earlier search's rows aren't printed as this flow's (SPB-292 second review)", WIN, async () => {
   const r = await harness("old-usages");
   assert.deepEqual(list(r.new), ["new"]); assert.match(list(r.never).join(), /^\(Studio Pro's list didn't change, so it may be an earlier search's/);
 });
-test("11.17: Find Results, with cells named as a module and the flow, is never taken for the App Explorer (SPB-292 second review)", WIN, async () => {
+onScreen("11.17: Find Results, with cells named as a module and the flow, is never taken for the App Explorer (SPB-292 second review)", WIN, async () => {
   const r = await harness("web-pane", ["-Many", "-Open", "app,group,aaa", "-Slice", "-Usages", "2"], WEB);
   assert.equal(r.grid, "tree"); assert.ok(list(r.before).every((n) => /^MF_Export_/.test(n)), JSON.stringify(r.before));
   assert.deepEqual([r.root.doc, r.root.route], ["root-doc", "search"], JSON.stringify(r.root));
   assert.equal(r.strange.doc, null); assert.match(r.strange.error, /not found|^No row named/);
   assert.match(r.still, /isn't from it/, "refused though the script had taken the App Explorer for an older one");
 });
-test("11.17: the App Explorer's page isn't there at first: refused, never read from another pane; once it shows, the flow is found by its id (SPB-292)", WIN, async () => {
+onScreen("11.17: the App Explorer's page isn't there at first: refused, never read from another pane; once it shows, the flow is found by its id (SPB-292)", WIN, async () => {
   const g = await harness("web-gone", ["-Many", "-NoExplorer", "-Usages", "2"], WEB);
   for (const k of ["known", "unknown"]) assert.match(g[k], /^Module row 'Reporting' not found \(no App Explorer rows in Studio Pro's window\); is the App Explorer showing\?/, k);
   assert.equal(g.webBefore, false, "nothing says it is a web page yet");
@@ -211,7 +213,7 @@ test("11.17: the App Explorer's page isn't there at first: refused, never read f
   assert.match(g.noId.error, /can only be found by its id/);
   assert.deepEqual([g.root.doc, g.root.route, g.webAfter, g.usagesFor], ["root-doc", "search", true, "Reporting.MF_Export"], JSON.stringify(g.root));
 });
-test("a filter that lands while the rows are paged through starts the paging again (SPB-292 second review)", WIN, async () => {
+onScreen("a filter that lands while the rows are paged through starts the paging again (SPB-292 second review)", WIN, async () => {
   const r = await harness("web-late", ["-Many", "-Open", "app,group,aaa"], WEB);
   assert.deepEqual([r.late.doc, r.late.error], ["late-doc", undefined], JSON.stringify(r)); assert.ok(r.looks >= 4);
 });

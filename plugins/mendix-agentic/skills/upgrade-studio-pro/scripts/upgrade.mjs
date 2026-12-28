@@ -246,7 +246,7 @@ async function ready(opts) {
   const behind = reached ? tryGit(ws, "rev-list", "--count", "HEAD..@{u}") : null;
   const saved = await readSavedBy(ws.mpr);
   const f = {
-    from, to, git: isGit, installed: !!to && fs.existsSync(path.join(installDir({ studioProVersion: to }), "modeler", "studiopro.exe")),
+    from, to, mpr: path.resolve(ws.mpr), git: isGit, installed: !!to && fs.existsSync(path.join(installDir({ studioProVersion: to }), "modeler", "studiopro.exe")),
     savedBy: saved.savedBy, savedByWhy: saved.cause, dirty: isGit ? dirty(ws).length : 0, branchExists: isGit && to ? whereBranch(ws, C.branchFor(to)) : null,
     sameFolder: path.resolve(ws.root).toLowerCase() === path.resolve(ws.dir).toLowerCase(), ownMx: !!String(process.env.MENDIX_MX ?? "").trim(),
     behind: behind === null ? null : Number(behind),
@@ -379,6 +379,8 @@ async function convert() {
   return fresh.length || held.length ? 1 : 0;
 }
 
+// Not part of the upgrade: an app is as good without it, so it is Josh's to say (SPB-310)
+const offerGenerated = () => say("OFFER    the first run on a new version can write the app's generated Java and JavaScript action files anew. If Josh wants them brought up to date in a commit of their own: generated-files.mjs look before that run, commit after it (the skill's part 5)");
 async function opened() {
   handsOff();
   const ws = workspace(), s = converted(ws);
@@ -391,11 +393,11 @@ async function opened() {
   await settleMpr(ws.mpr, { stillMs: 4000, maxMs: 60000 });
   await matchSetting(ws, s);
   const files = dirty(ws);
-  if (!files.length) { say("OPENED   nothing was refreshed within a minute. If git status shows a change later that nobody made, run opened again"); return 0; }
+  if (!files.length) { say("OPENED   nothing was refreshed within a minute. If git status shows a change later that nobody made, run opened again"); offerGenerated(); return 0; }
   git(ws, "add", "-A"); git(ws, "commit", "-q", "-m", `Files Studio Pro ${s.to} refreshed on opening`);
   s.commit = git(ws, "rev-parse", "HEAD"); save(ws, s);
   say(`OPENED   committed ${files.length} file(s) Studio Pro refreshed by itself:`); files.slice(0, 15).forEach((x) => say(`  ${x}`));
-  return 0;
+  offerGenerated(); return 0;
 }
 
 // the error check is about the upgraded app, so the checkout has to have it

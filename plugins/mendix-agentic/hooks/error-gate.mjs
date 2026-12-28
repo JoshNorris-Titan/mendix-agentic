@@ -20,6 +20,15 @@ if (!event) process.exit(0);
 const dir = projectDir(event);
 const ledger = loadLedger(dir);
 
+// which documents owe a check isn't known: held up once, by the main session, and then said
+if (ledger.unread) {
+  if (event.hook_event_name === "SubagentStop") process.exit(0);
+  const what = "Which model documents still owe an error check can't be told: .claude/state/ledger.json is held by another program.";
+  reply(event.stop_hook_active ? { systemMessage: `Warning: ${what} Nothing in it was changed.` }
+    : { decision: "block", reason: `${what} Run the error check on every document you changed and fix what it reports, then finish. If it is still held then, say so plainly to Josh.` });
+  process.exit(0);
+}
+
 const isSubagent = event.hook_event_name === "SubagentStop";
 const mine = (p) => !isSubagent || (event.agent_id && p.agentId === event.agent_id);
 const pending = Object.values(livePending(dir, ledger)).filter(mine);

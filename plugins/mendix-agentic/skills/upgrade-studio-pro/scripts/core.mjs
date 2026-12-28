@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { compareVersions } from "../../studio-pro-authoring/scripts/lib/checkout.mjs";
-import { fact, factsFor, warningsFor } from "../../../lib/studio-pro-versions.mjs";
+import { fact, factsFor, pathLimits, warningsFor } from "../../../lib/studio-pro-versions.mjs";
 export { compareVersions };
 
 // The app's model files (mprcontents, format 2; settings and texts have theirs too) as { file: hash }, or null where the
@@ -96,6 +96,15 @@ export function lost(from, to) {
   return Object.keys(LOST).filter((k) => worth(k, a[k]) > worth(k, b[k])).map((k) => LOST[k](from, to));
 }
 
+// the app's paths against what the version takes (lib/studio-pro-versions.mjs)
+export function longPaths(mpr, to) {
+  const max = pathLimits(to), folder = path.dirname(mpr), over = [];
+  if (folder.length > max.folder) over.push(`the app's folder path is ${folder.length} characters, and ${max.mendix ? `Studio Pro ${to} takes ${max.folder} for an app in version control, because git can't work with a longer one` : `Windows takes ${max.folder}`}`);
+  if (mpr.length > max.mpr && !max.mendix) { if (!over.length) over.push(`the path of its .mpr is ${mpr.length} characters, and Windows takes ${max.mpr}`); }
+  else if (mpr.length > max.mpr) over.push(`the path of its .mpr is ${mpr.length} characters, and ${to} allows a new app ${max.mpr}: this app isn't new, so it may still open, but over that opening or merging an app can fail`);
+  return over.length ? `${over.join("; ")}. Before the upgrade, move the app to a shorter folder and set "checkout" in .claude/mendix-project.json to where it is then. It is now in ${folder}` : null;
+}
+
 // Reasons not to go on, and things to know. facts: see ready() in upgrade.mjs
 export function judge(f) {
   const stop = [], know = [];
@@ -111,6 +120,7 @@ export function judge(f) {
   if (f.behind) stop.push(`the checkout is ${f.behind} commit(s) behind the server; pull first`);
   if (!f.savedBy) know.push(`couldn't read which Studio Pro last saved the app${f.savedByWhy ? ` (${f.savedByWhy})` : ""}; its settings say ${f.from}`);
   if (f.behind === null) know.push("couldn't compare the checkout with the server; pull before converting");
+  const long = f.mpr && longPaths(f.mpr, f.to); if (long) know.push(long);
   // supported means it has a row of its own; what the project has now and would do without there is said by name
   const clash = clashes(f); if (clash) know.push(clash);
   if (!factsFor(f.to)) know.push(`the suite hasn't been proven on Studio Pro ${f.to}: expect some of its steps to refuse or need care`);

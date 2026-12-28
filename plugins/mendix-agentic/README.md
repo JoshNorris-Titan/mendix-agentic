@@ -116,7 +116,11 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
-  conversion is put back.
+  conversion is put back. Before that it warns when the path of the app's folder or its `.mpr` is too long for the new version. After
+  the first start in a newer Studio Pro it offers, and only offers, to commit the action files Studio Pro wrote anew on their
+  own (`generated-files.mjs`). Any that lost code or a comment, has something staged, or changed in a way Studio Pro isn't known to
+  change them is left out and named. The documentation above a JavaScript action's function is the exception: Studio Pro replaces it by
+  the model's, so the file is committed and every line of it that is gone is named (not `@param` and `@returns` ones).
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
@@ -393,6 +397,14 @@ in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-li
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`; a release also runs the
 starter's and `planning/tools`' tests (*Releasing*, step 2).
 
+**Tests that need the screen.** Four files show real windows: `convert-ui-search`, `nested-sign-in`, `sign-in-box` and
+`uia-hung`. They are named, with what each shows, in `test/screen-helpers.mjs`, and nowhere else decides it: a test there
+is defined with `onScreen`. A new file that isn't named there fails `screen-helpers.test.mjs` when it uses a fixture that shows a
+window, or makes a Windows Forms or WPF one with `New-Object` in PowerShell of its own and doesn't place it far off the screen; a
+window made another way isn't noticed, so name such a file yourself. While an
+agent has the mouse and keyboard on the machine they are skipped, with "the screen is in use: ..." as the reason. A skipped
+test hasn't passed: before a release, run those four files again once the screen is free.
+
 Two full runs on one machine at once (two agents, two worktrees) take turns on `screen-demo-live`'s tests: they
 record a real browser and check the video to a tenth of a second, which a second recording at the same moment upsets,
 so each test takes a cross-run lock, `mx-screen-demo-live.lock` in the temp folder (SPB-198). The wait is not
@@ -505,6 +517,7 @@ remove uninstalls the suite everywhere, so each real project then ran
 
    `planning/tools`' tests (`apps`, `fetch-log`, `open-app`, `studio-box`) aren't in either plugin's folder,
    so a run of the plugin's tests alone misses them (two were failing unseen when 2.27.0 was released, SPB-130).
+   Look at the skipped ones too: a test skipped because the screen was in use hasn't passed (*Using it*).
 3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
    release from its tag, so the tag goes up only once `release` carries it. Remove the lock last:
 

@@ -13,6 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { DEAD_PID } from "./temp-helpers.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOK = path.join(HERE, "..", "hooks", "auto-push.mjs");
@@ -89,7 +90,6 @@ function pluginWorkspace() {
   return w;
 }
 const lockFile = (w, lock) => w.file(".claude/state/release.lock", typeof lock === "string" ? lock : JSON.stringify(lock));
-const deadPid = () => spawnSync(process.execPath, ["-e", "0"], { windowsHide: true }).pid;
 const status = (w) => git(w.ws, "status", "--porcelain", "--untracked-files=all");
 
 test("auto-push (SAG-087): a valid release lock holds every plugins/ path, commits planning/, and says the release is in progress", () => {
@@ -136,7 +136,7 @@ test("auto-push (SAG-087): an expired, dead-pid or unreadable lock is reported a
   const cases = [
     [{ version: "0.6.2", started: "2026-01-01T00:00:00Z" }, /is stale: it expired at 2026-01-01T02:00:00\.000Z/],
     [{ version: "0.6.2", started: new Date().toISOString(), expires: "2026-01-01T00:00:00Z" }, /is stale: it expired at/],
-    [{ version: "0.6.2", pid: deadPid(), started: new Date().toISOString() }, /is stale: its pid \d+ is no longer running/],
+    [{ version: "0.6.2", pid: DEAD_PID, started: new Date().toISOString() }, /is stale: its pid \d+ is no longer running/],
     ["{not json", /is stale: it isn't valid JSON/],
     [{ started: new Date().toISOString() }, /is stale: it names no X\.Y\.Z version/],
   ];

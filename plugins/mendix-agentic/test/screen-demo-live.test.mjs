@@ -129,6 +129,28 @@ afterEach(() => {
 });
 
 const time = async (fn) => { const t = Date.now(); let err = null; try { await fn(); } catch (e) { err = e; } return { ms: Date.now() - t, err }; };
+// Up to three goes at something timed; the first within its limit is the answer, else the quickest. The limits tell a wait that
+// shouldn't be there (a whole time limit, every time) from none. A busy machine is slow now and then, so a wait of the code's
+// own is still over the limit all three times (SPB-311). Only for what can be done again the same: never where the first go
+// changes what the next one meets.
+async function quickest(fn, limit) {
+  let best = null;
+  for (let i = 0; i < 3 && !(best?.ms < limit); i++) { const r = await time(fn); if (!best || r.ms < best.ms) best = r; }
+  return best;
+}
+// Up to three recordings of what only a machine that keeps up shows right; a fault in the code fails every one (SPB-198).
+async function upTo3(t, what, go) {
+  const fails = [];
+  for (let i = 1; i <= 3; i++) {
+    // which one passed is in the output, so "passed the first time" can be checked (SPB-211): grep for "passed on recording"
+    try { await go(i); t.diagnostic(`${what}: passed on recording ${i} of 3${i > 1 ? " (AFTER A RETRY)" : ""}`); return; } catch (e) {
+      if (!(e instanceof assert.AssertionError)) throw e;
+      fails.push(e.message);
+      t.diagnostic(`${what}: recording ${i} of 3 failed: ${e.message}`);
+    }
+  }
+  assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const logouts = (user) => app.calls("logout", user).length;
 
@@ -165,11 +187,11 @@ test("helpers on a Mendix-like page: visible matches, fast failure, server waits
     // a hidden widget of the same name is skipped
     await d.click("btnTwin");
     // a wrong name fails within the short timeout and names the widget
-    const miss = await time(() => d.click("btnNope", { timeout: 1500 }));
+    const miss = await quickest(() => d.click("btnNope", { timeout: 1500 }), 5000);
     assert.match(String(miss.err?.message), /^NOT FOUND: no visible "btnNope" within 1\.5 s/);
     assert.ok(miss.ms < 5000, `${miss.ms} ms`);
     // no box open: ok() returns at once
-    const none = await time(() => d.ok());
+    const none = await quickest(() => d.ok(), 1500);
     assert.ok(none.ms < 1500, `${none.ms} ms`);
     // settle waits for the server call, so the next step sees its result
     await d.click("btnSlow", { pause: 0 });
@@ -245,7 +267,11 @@ test("a deployed sign-in that hits an app error after the credentials are sent s
   });
 });
 
-test("run(): steps that run too long are stopped, and the browser still signs out and closes", opts, async () => {
+test("run(): steps that run too long are stopped, and the browser still signs out and closes", opts, async (t) => {
+  // up to three runs: a stop that hangs or falls back does so in each (SPB-311)
+  await upTo3(t, "too-long", tooLongRun);
+});
+async function tooLongRun() {
   // The limit has to pass while the body waits, after the sign-in. On a loaded machine (several test runs at once) the
   // sign-in alone took more than 2 s, so the limit cut the sign-in short and the long wait was never tested; the limit
   // doubles until the sign-in fits inside it (SPB-198).
@@ -272,21 +298,25 @@ test("run(): steps that run too long are stopped, and the browser still signs ou
   // a stop that hangs, or falls back on one of Playwright's 30 s timeouts, fails here (SPB-198)
   const signOut = app.calls("logout", "consultant.1@example.invalid").at(-1).at - (started + limit * 1000);
   assert.ok(signOut < 10000, `the sign-out reached the app ${signOut} ms after the ${limit} s limit ran out`);
-});
+}
 
 test("TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168)", opts, async () => {
-  const before = logouts("consultant.1@example.invalid");
   const acted = () => app.calls("executeaction").filter((c) => c.name === "Fixture.ACT_LookAgain").length;
   const was = acted();
-  let late = null;
-  const d = await startDemo({ kind: "demo", folder: "fx", name: "too-long", maxSeconds: 5, mp4: false, end: { title: "The end", seconds: 6 } });
-  await assert.rejects(() => d.run(async () => {
-    const started = Date.now();
-    await d.signIn("Consultant");
-    // past the limit, while finish() shows the end card: a script that doesn't know it was stopped carries on
-    await sleep(Math.max(0, 7000 - (Date.now() - started)));
-    try { await d.click("btnAfter"); } catch (e) { late = e; }
-  }), /STEP FAILED: TOO LONG/);
+  let late = null, signedIn = false, before;
+  // the sign-in has to fit in the limit, or the click is never tried: on a busy machine 5 s went in the sign-in alone (SPB-311)
+  for (let limit = 5; !signedIn && limit <= 40; limit *= 2) {
+    before = logouts("consultant.1@example.invalid");
+    const d = await startDemo({ kind: "demo", folder: "fx", name: "too-long", maxSeconds: limit, mp4: false, end: { title: "The end", seconds: 6 } });
+    await assert.rejects(() => d.run(async () => {
+      const started = Date.now();
+      await d.signIn("Consultant"); signedIn = true;
+      // past the limit, while finish() shows the end card: a script that doesn't know it was stopped carries on
+      await sleep(Math.max(0, limit * 1000 + 2000 - (Date.now() - started)));
+      try { await d.click("btnAfter"); } catch (e) { late = e; }
+    }), /STEP FAILED: TOO LONG/);
+  }
+  assert.ok(signedIn, "the sign-in never finished inside 40 s");
   assert.match(String(late?.message), /^STOPPED \(TOO LONG/, "the late click was refused");
   assert.equal(acted(), was, "no click landed after the time-out");
   assert.equal(logouts("consultant.1@example.invalid") - before, 1, "the sign-out request reached the app");
@@ -557,7 +587,7 @@ test("NOT FOUND comes within the step's time limit, and names the widget and the
     await d.signIn("Consultant");
     await d.step("Fill in the week");
     for (const go of [() => d.type("txtMissing", "x"), () => d.hover("btnMissing"), () => d.pick("cbMissing", "Beta", { inModal: false })]) {
-      const { ms, err } = await time(go);
+      const { ms, err } = await quickest(go, 9000);
       assert.match(String(err), /NOT FOUND: no visible "\w+Missing"( in the popup)? within 8 s, in step 1 "Fill in the week"/);
       assert.ok(ms < 9000, `${ms} ms: the default 8 s limit, within 1 s`);
     }
@@ -596,6 +626,7 @@ test("a stuck server call doesn't make every later wait run its limit (SPB-172)"
   await d.run(async () => {
     await d.signIn("Consultant");
     await d.click("btnHang");   // never answers, shows no progress bar
+    // once: the first wait is what marks the call as stuck, so a second go would have nothing to wait for
     const { ms, err } = await time(async () => { for (let i = 0; i < 3; i++) { await d.click("btnReports"); await d.click("btnBack"); } });
     assert.equal(err, null);
     // before: each of the six clicks waited the 15 s limit (90 s); now only the first wait sees it as busy
@@ -651,27 +682,14 @@ test("Playwright's recorder: the cut is moved by its measured lag; no sign-in fr
   // The cost: a fault that fails only some recordings can pass (one that fails one recording in two passes 7 times in
   // 8). That is taken because the alternative, a test that fails whenever another run is going, was being re-run by hand
   // every time and so caught nothing either; the other recorded tests here still check the cut on every recording.
-  const fails = [];
-  for (let i = 1; i <= 3; i++) {
-    // which recording passed is in the output, so "passed on its first recording" can be checked (SPB-211): grep
-    // for "lag-cut: passed on recording"
-    try {
-      await lagCut();
-      t.diagnostic(`lag-cut: passed on recording ${i} of 3${i > 1 ? " (AFTER A RETRY)" : ""}`);
-      return;
-    } catch (e) {
-      if (!(e instanceof assert.AssertionError)) throw e;
-      fails.push(e.message);
-      t.diagnostic(`recording ${i} of 3 failed: ${e.message}`);
-    }
-  }
-  assert.fail(`all three recordings failed: ${fails.join(" / ")}`);
+  await upTo3(t, "lag-cut", lagCut);
 });
 // SPB-211: the title card's time in the video is the old 3 s - 450 ms however long the browser's answer takes to reach
 // Node: a slow answer (600 ms, a stand-in for a busy machine) comes out of the hold, and one slower than the whole hold
-// (3 s) moves the video's start instead; neither adds to the video.
-test("the title card stays its old length in the video when the browser's answer is slow (SPB-211)", opts, async () => {
-  for (const late of [600, 3000]) await cardHoldRun(late);
+// (3 s) moves the video's start instead; neither adds to the video. Up to three recordings each (SPB-311): the machine's own
+// lateness comes and goes, but a delay that did add to the video would do it in every one, by 0.6 s or 3 s.
+test("the title card stays its old length in the video when the browser's answer is slow (SPB-211)", opts, async (t) => {
+  for (const late of [600, 3000]) await upTo3(t, `card-hold-${late}`, () => cardHoldRun(late));
 });
 async function cardHoldRun(late) {
   testHooks.afterCardDrawn = () => new Promise((r) => setTimeout(r, late));
@@ -846,7 +864,9 @@ async function lineUp(ff, capture, attempt) {
     return black - (now.start + gap);
   });
   const mean = errs.reduce((x, e) => x + e, 0) / errs.length;
-  return { out, errs, mean, lagAt: testHooks.lastLagAt };
+  // how much later the recorder put the picture at the end card than at the title card, by the run's own measure: only said
+  const drift = capture === "playwright" && testHooks.lastLag !== null && testHooks.lastEndLag !== null ? testHooks.lastLag - testHooks.lastEndLag : 0;
+  return { out, errs, mean, drift, lagAt: testHooks.lastLagAt };
 }
 // The time limit: opts' 10 minutes, times the up to three tries each capture may take. node's test
 // timeout covers the test's own body only, not the beforeEach above that waits for this file's lock (checked on node 26:
@@ -866,10 +886,13 @@ test(`${LINE_UP}: Playwright's lag corrected, the screencast on the same clock (
       process.stderr.write(`screen-demo-live: ${capture}'s line-up was ${got.mean.toFixed(3)} s off (${got.errs.map((e) => e.toFixed(2)).join(", ")}); recording again, ${attempt + 1} of 3 (SPB-232)\n`);
       lastWait = await waitForOtherRuns(RETRY_QUIET_MS);
     }
-    const { out, errs, mean } = got;
-    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
+    const { out, errs, mean, drift } = got;
+    process.stderr.write(`screen-demo-live: ${capture}'s line-up: ${mean.toFixed(3)} s off on average (${errs.map((e) => e.toFixed(2)).join(", ")}), the recorder ${drift.toFixed(3)} s later at the end card than at the title card${got.underLoad ? "; RECORDED UNDER LOAD: other test runs were still going when the wait ran out (SPB-236)" : ""}\n`);
     // Playwright's recorder lags its clock by about 0.1 s: uncorrected, the black lands that much early
-    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")})${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
+    // UNRELIABLE on a busy machine: a recorder that falls behind between the two cards puts the black late by that much, and the cut
+    // can't mend it (SPB-240). The drift printed above comes from the same lag the cut uses, so it can't excuse a miss here: a
+    // wrong lag would excuse itself. A failure with a drift about as large as the miss: run this test alone (SPB-311)
+    assert.ok(Math.abs(mean) < 0.05, `${capture}: the black lands ${mean.toFixed(3)} s off the subtitles' clock on average (${errs.map((e) => e.toFixed(2)).join(", ")}), with a drift of ${drift.toFixed(3)} s${got.underLoad ? "; recorded under load (SPB-236)" : ""}`);
     // the end is all there: the end card's 3 s and the 0.3 s after it (the recorder drops its last moments at close)
     const endCard = readVtt(out).at(-1);
     assert.match(endCard.text, /^That's it/);

@@ -14,6 +14,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseProbe, runProbe } from "../lib/sign-in-box.mjs";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
+import { needsScreen, onScreen } from "./screen-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
@@ -22,6 +23,7 @@ const win = process.platform === "win32";
 
 // the stand-in, once every window is shown: { child, pid, log, dir }
 async function standIn({ inner = true, elements = 0, winforms = false, childSignIn = false } = {}) {
+  needsScreen();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nested-sign-in-"));
   const info = path.join(dir, "w.info"), log = path.join(dir, "pressed.log");
   const args = winforms ? [path.join(FIX, "child-form-windows.ps1"), "-Info", info, "-LifeSec", "150", ...(childSignIn ? ["-ChildSignIn"] : [])]
@@ -44,7 +46,7 @@ const harness = (w, kase, extra = []) => {
 };
 const pressed = (w) => (fs.existsSync(w.log) ? fs.readFileSync(w.log, "utf8").split(/\r?\n/).filter(Boolean) : []);
 
-test("Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("Get-Dialogs finds a Sign In box opened inside another Studio Pro window; the old two-level look didn't", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn();
   try {
     let r;
@@ -56,7 +58,7 @@ test("Get-Dialogs finds a Sign In box opened inside another Studio Pro window; t
   } finally { await stopChild(w.child); removeTemp(w.dir); }
 });
 
-test("no box inside: Get-Dialogs lists only the Rebase window", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("no box inside: Get-Dialogs lists only the Rebase window", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn({ inner: false });
   try {
     let r;
@@ -65,7 +67,7 @@ test("no box inside: Get-Dialogs lists only the Rebase window", { skip: !win && 
   } finally { await stopChild(w.child); removeTemp(w.dir); }
 });
 
-test("a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase", { skip: !win && "Windows only", timeout: 150000 }, async () => {
+onScreen("a rebase that meets a nested Sign In box ends promptly with the sign-in message, not a 300 s timeout blamed on the rebase", { skip: !win && "Windows only", timeout: 150000 }, async () => {
   const w = await standIn();
   const repo = path.join(w.dir, "app");
   fs.mkdirSync(repo);
@@ -84,7 +86,7 @@ test("a rebase that meets a nested Sign In box ends promptly with the sign-in me
   } finally { await stopChild(w.child); removeTemp(w.dir); }
 });
 
-test("the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("the read-only sign-in probe (lib/sign-in-box.ps1) finds a nested box too", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn();
   try {
     const mpr = path.join(w.dir, "App.mpr");
@@ -123,20 +125,22 @@ test("every lookup sp-merge.ps1 makes for the box goes through Get-Dialogs (Fini
 
 // review round 1 (M3): a dialog with a big tree. The whole-tree search of each dialog cost 1.6 s a look at 3000
 // elements (5.1 s at 10000); Get-Dialogs now looks only at owned windows, a level at a time
-test("a dialog with 3000 elements: Get-Dialogs still finds the nested box, quickly", { skip: !win && "Windows only", timeout: 180000 }, async () => {
+onScreen("a dialog with 3000 elements: Get-Dialogs still finds the nested box, quickly", { skip: !win && "Windows only", timeout: 180000 }, async () => {
   const w = await standIn({ elements: 3000 });
   try {
     let r;
     for (let i = 0; i < 10 && !(r = harness(w, "time")).dialogs?.includes("Sign In"); i++) await new Promise((res) => setTimeout(res, 500));
     console.log(`Get-Dialogs: ${r.getDialogsMs} ms a look; the whole-tree search it replaced: ${r.wholeTreeMs} ms`);
     assert.deepEqual(r.dialogs, ["Rebase", "Sign In"], JSON.stringify(r));
-    assert.ok(r.getDialogsMs < 500, `Get-Dialogs took ${r.getDialogsMs} ms a look`);
+    // against the search it replaced, timed turn about with it, not against the clock: a busy machine took 1115 ms a look
+    // (SPB-245, SPB-311). It is about 40 to 1; a look that goes through the whole tree again takes at least as long
+    assert.ok(r.getDialogsMs * 3 < r.wholeTreeMs, `Get-Dialogs took ${r.getDialogsMs} ms a look, the whole-tree search ${r.wholeTreeMs} ms`);
   } finally { await stopChild(w.child); removeTemp(w.dir); }
 });
 
 // review round 1 (L7): a Window-typed element inside a dialog that isn't an owned window (a WinForms child form) is
 // not a dialog
-test("a child form inside a dialog isn't listed as a dialog; the owned Sign In box is", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a child form inside a dialog isn't listed as a dialog; the owned Sign In box is", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn({ winforms: true });
   try {
     let r;
@@ -146,7 +150,7 @@ test("a child form inside a dialog isn't listed as a dialog; the owned Sign In b
 });
 
 // review round 1 (M3): the look inside a dialog timing out doesn't fail Get-Dialogs
-test("the look inside a dialog timing out: Get-Dialogs returns the dialogs it found", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("the look inside a dialog timing out: Get-Dialogs returns the dialogs it found", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn();
   try {
     let r;
@@ -158,7 +162,7 @@ test("the look inside a dialog timing out: Get-Dialogs returns the dialogs it fo
 
 // review round 2: a Sign In box shown as a child window inside the dialog (not an owned window) is still found; the
 // owner test is waived for the box's name only, so the pane beside it still isn't listed
-test("a Sign In box that is a child window inside a dialog is found; the pane beside it still isn't listed", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a Sign In box that is a child window inside a dialog is found; the pane beside it still isn't listed", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   const w = await standIn({ winforms: true, childSignIn: true });
   try {
     let r;

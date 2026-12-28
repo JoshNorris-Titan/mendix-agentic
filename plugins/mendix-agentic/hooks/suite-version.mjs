@@ -7,7 +7,8 @@
 //
 // Quiet when the project doesn't declare the suite's marketplace (a test copy on --plugin-dir, or
 // a project that doesn't use the suite), when the suite isn't an installed copy, when the project
-// is on the newest release, and when GitHub couldn't be read. A project that still declares a
+// is on the newest release (and its starter, if it has one: the upgrade moves both, so a starter that is
+// behind is named only when the suite isn't), and when GitHub couldn't be read. A project that still declares a
 // laptop-folder marketplace is told to switch, not to upgrade. Also says so when the project's
 // recorded version (.claude/mendix-project.json "suite") isn't the one loaded, which is what a
 // project looks like between an upgrade and its next reload, and when the recorded value isn't a
@@ -16,7 +17,7 @@
 // Any failure is silent: a version notice must never get in the way of a session start.
 import { readEvent, projectDir, loadProject, reply } from "./lib.mjs";
 import {
-  SUITE, isInstalledCopy, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
+  SUITE, STARTER, isInstalledCopy, installedIn, isBehind, runningVersion, declaredSource, describeSource, cachedRelease, cachedChangelog,
   refreshInBackground, sectionsBetween, newsLine, compareVersions, isStrictVersion, plainVersion,
 } from "./suite-release.mjs";
 
@@ -57,12 +58,12 @@ function main() {
   }
 
   // The release part can't take the reload notice down with it (an unusable data folder).
-  try { releaseNotice(running, notes, context); } catch { /* the notices so far still print */ }
+  try { releaseNotice(dir, running, notes, context); } catch { /* the notices so far still print */ }
   if (notes.length) say(notes, context);
 }
 
-function releaseNotice(running, notes, context) {
-  const { release: newest, stale } = cachedRelease();
+function releaseNotice(dir, running, notes, context) {
+  const { release: newest, starter, stale } = cachedRelease();
   if (stale) refreshInBackground();
   if (newest && (compareVersions(newest.version, running) > 0 || (compareVersions(newest.version, running) === 0 && !isStrictVersion(running)))) {   // or a pre-release of it
     const changelog = cachedChangelog(newest.tag);
@@ -80,6 +81,13 @@ function releaseNotice(running, notes, context) {
       `Mention it to Josh at a natural point. Don't upgrade unless he asks; when he does, run the ${SUITE}:upgrade-suite skill.` +
       (full ? `\n\nWhat the newer releases bring:\n\n${full}` : ""),
     );
+    return;
+  }
+  const mine = newest && starter && installedIn(dir, STARTER);
+  if (mine && isBehind(mine.version, starter.version)) {
+    const line = `${STARTER}: this project is on ${mine.version || "an unknown version"}; ${starter.version} is out. ${SUITE} itself is on the newest release.`;
+    notes.push(`${line} To move the starter up, ask Claude to upgrade the suite.`);
+    context.push(`${line} Mention it to Josh at a natural point. Don't upgrade unless he asks; when he does, run the ${SUITE}:upgrade-suite skill, which moves the starter too.`);
   }
 }
 
