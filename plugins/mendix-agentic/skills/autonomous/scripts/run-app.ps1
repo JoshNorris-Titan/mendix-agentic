@@ -214,7 +214,8 @@ if ($Action -eq 'start') { Fail "the app didn't answer on $where within $Timeout
 if (& $listening) { Fail "the app was still running after $TimeoutSec s (listening: True).$missed" }
 # the port has closed, but Stop isn't confirmed: either Studio Pro never answered the look at Run > Stop, or it was
 # still enabled (Studio Pro still stopping the runtime)
-if ($uiaMissed) { Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
-Fail "this app's port closed, but Run > Stop was still enabled after $TimeoutSec s"
+$closed = if ($wasUp) { "this app's port closed" } else { "whether the app stopped isn't known: it wasn't listening on $where yet when Stop was pressed (it was still starting), and isn't now" }
+if ($uiaMissed) { Fail "$closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
+Fail "$closed, but Run > Stop was still enabled after $TimeoutSec s"
 } finally { if ($recording) { $null = Write-StartRecord 'after' } }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

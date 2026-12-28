@@ -13,7 +13,7 @@ import { removeTemp } from "./temp-helpers.mjs";
 const HERE = import.meta.dirname, AUTO = path.join(HERE, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32", q = (s) => s.replaceAll("'", "''");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function runApp(t, mode, action, { up, stops = true, starting = false }) {
+async function runApp(t, mode, action, { up, stops = true, starting = false, seconds = 60 }) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "mx-debugger-box-")), win = path.join(d, "win"), scripts = path.join(d, "s"); fs.mkdirSync(win); fs.cpSync(AUTO, scripts, { recursive: true });
   const c = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(HERE, "fixtures", "close-stand-in.ps1"), "-Mode", mode, "-Dir", win], { windowsHide: true, stdio: "ignore" });
   t.after(async () => { c.kill(); await wait(500); removeTemp(d); });
@@ -29,13 +29,13 @@ async function runApp(t, mode, action, { up, stops = true, starting = false }) {
     function Get-CimInstance { [pscustomobject]@{ CommandLine = '${q(mpr)}' } }
     function Invoke-WebRequest { [pscustomobject]@{ StatusCode = 200 } }
     function Get-ProgramsThatAsk { }; function Get-WindowsPrompt { }; function Assert-Front($p) { }; function Close-Menu { }; function Save-Shot { }
-    function Open-Menu($id, $menu, $item) { if ($item -eq 'Stop') { ${stops ? "$script:up = $false; $script:stop = $false" : ""} } else { $script:up = $true } }
+    function Open-Menu($id, $menu, $item) { if ($item -eq 'Stop') { ${stops ? "$script:up = $false" : ""}${stops === true ? "; $script:stop = $false" : ""} } else { $script:up = $true } }
     $script:item = New-Object psobject; $script:item | Add-Member ScriptMethod GetCurrentPropertyValue { $script:stop }
     $script:menu = New-Object psobject; $script:menu | Add-Member ScriptMethod FindAll { $script:item }; $script:menu | Add-Member ScriptMethod GetCurrentPattern { $o = New-Object psobject; $o | Add-Member ScriptMethod Expand { }; $o }
     function Find-TopMenu { $script:menu }`);
   // close-app.ps1 asks the real process to close, under Studio Pro's name
   if (action === "close") fs.appendFileSync(path.join(scripts, "config.ps1"), `\n    function Get-Process { $r = Microsoft.PowerShell.Management\\Get-Process -Id ${c.pid} -ErrorAction SilentlyContinue; if ($r) { $r | Add-Member NoteProperty ProcessName studiopro -Force -PassThru } }`);
-  const args = action === "close" ? [path.join(scripts, "close-app.ps1")] : [path.join(scripts, "run-app.ps1"), "-Action", action, "-Port", "18099", "-TimeoutSec", "60"];
+  const args = action === "close" ? [path.join(scripts, "close-app.ps1")] : [path.join(scripts, "run-app.ps1"), "-Action", action, "-Port", "18099", "-TimeoutSec", String(seconds)];
   const r = await new Promise((done) => { const p = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ...args], { windowsHide: true, env: { ...process.env, MENDIX_AUTONOMOUS_RUN: "" } }); let out = ""; p.stdout.on("data", (x) => (out += x)); p.stderr.on("data", (x) => (out += x)); p.on("close", (status) => done({ status, out: out.trim() })); });
   return { ...r, log: (() => { try { return fs.readFileSync(path.join(win, "log"), "utf8").trim(); } catch { return ""; } })() };
 }
@@ -59,6 +59,12 @@ test("a box that stays is named with what to press; any other Error box is left;
 test("a stop while the app was still starting, with another window in the way, says it isn't known whether it stopped", { skip, timeout: 240000 }, async (t) => {
   const r = await runApp(t, "errorbox", "stop", { up: false, starting: true });
   assert.equal(r.status, 1, r.out); assert.match(r.out, /Whether the app stopped isn't known: it wasn't listening on http:\/\/localhost:18099\/ yet when Stop was pressed/); assert.doesNotMatch(r.out, /has stopped/);
+});
+
+test("a stop that runs out of time says so too: whether an app that was still starting stopped isn't known", { skip, timeout: 240000 }, async (t) => {
+  const [starting, up] = await Promise.all([runApp(t, "refuses", "stop", { up: false, starting: true, stops: false, seconds: 10 }), runApp(t, "refuses", "stop", { up: true, stops: "port", seconds: 10 })]);
+  assert.equal(starting.status, 1, starting.out); assert.match(starting.out, /^FAILED: whether the app stopped isn't known: it wasn't listening on .* yet when Stop was pressed .*, and isn't now, but Run > Stop was still enabled after 10 s/);
+  assert.equal(up.status, 1, up.out); assert.match(up.out, /^FAILED: this app's port closed, but Run > Stop was still enabled after 10 s/);
 });
 
 test("the pressed boxes are read while the worker changes them", { skip, timeout: 60000 }, () => {
