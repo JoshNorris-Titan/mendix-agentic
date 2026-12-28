@@ -24,7 +24,7 @@ test("a merge step refused over unsaved changes gives the command that clears it
     const r = spawnSync(process.execPath, [path.join(plugin, AUTO, "merge.mjs"), "SPB-1"], { cwd: ws, encoding: "utf8", env, timeout: 60000, windowsHide: true }); assert.equal(r.status, 1, r.stdout + r.stderr); return r.stdout;
   };
   const refused = go("UNSAVED: Studio Pro has unsaved changes in Page 'M.P' and asked to save them before the pull. It was answered Cancel, so the pull didn't go ahead");
-  assert.match(refused, /SPB-1: FAILED: Studio Pro pull: FAILED: UNSAVED: [^\n]*the pull didn't go ahead\. Save the app first: powershell -NoProfile -File "([^"]+)" -Mpr "([^"]+)" -ForCommit\n/);
+  assert.match(refused, /SPB-1: FAILED: Studio Pro pull: FAILED: UNSAVED: [^\n]*the pull didn't go ahead\. Save the app first: powershell -NoProfile -File "([^"]+)" -Mpr "([^"]+)" -ForCommit\. It saves every open document: [^\n]*ask him first\n/);
   const [, script, mpr] = refused.match(/-File "([^"]+)" -Mpr "([^"]+)"/); assert.ok(fs.existsSync(script) && /save-app\.ps1$/.test(script)); assert.ok(fs.existsSync(mpr));
   const open = go("UNSAVED: Studio Pro has unsaved changes and asked to save them before the pull. Its Question window is still open in Studio Pro: press Cancel there");
   assert.match(open, /still open in Studio Pro: press Cancel there/); assert.doesNotMatch(open, /Save the app/, "the window comes first");

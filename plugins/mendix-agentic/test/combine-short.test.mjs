@@ -410,7 +410,7 @@ test("vc.mjs: the ignore lines stay while a commit can still come, and that is s
 });
 
 // SPB-300. A connection that commits and pushes for real in the checkout; answer: its list of errors, believed when clean
-async function overConnection(t, { answer = '("No problems found")', body = "throw 'the window was used'", how = null, ...o } = {}) {
+async function overConnection(t, { answer = '("No problems found")', body = "throw 'the window was used'", how = null, saves, ...o } = {}) {
   const sent = []; let co, g;
   const { studioProNow } = await import("../lib/error-check.mjs"), srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", () => { const m = JSON.parse(b); if (m.id === undefined) return r.writeHead(202).end(); const n = m.params?.name, port = srv.address().port, state = path.join(co, "../.claude/state");
     fs.mkdirSync(state, { recursive: true }); fs.writeFileSync(path.join(state, "last-check.json"), JSON.stringify({ [studioProNow({ mprPath: path.join(co, "App.mpr"), mcpPort: port }, port)]: { steady: true, seenAt: Date.now() } }));
@@ -418,11 +418,14 @@ async function overConnection(t, { answer = '("No problems found")', body = "thr
     if (n === "execute_handler") { const a = m.params.arguments; sent.push(a.name); if (a.name === "vc_commit" && how) { const land = () => { g("add", "-A"); g("commit", "-qm", a.payload.message); }; if (how === "empty") { land(); return r.writeHead(200, { "Content-Type": "text/event-stream" }).end(); } if (how === "late") setTimeout(land, 4000);
       return r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: { isError: true, content: [{ type: "text", text: "Error invoking tool 'vc_commit': Request did not receive a response within the configured timeout." }] } })); }
     if (a.name === "vc_commit") { g("add", "-A"); g("commit", "-qm", a.payload.message); done = "Committed successfully."; } else { g("push", "-q", "origin", "main"); done = "Push succeeded."; } }
-    const text = done || (n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : answer);
+    const text = done || (n === "query_handlers" ? JSON.stringify({ handlers: [{ name: "vc_commit" }, { name: "vc_push" }] }) : n === "read_file" ? "{}" : typeof answer === "function" ? answer(co) : answer);
     r.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result: m.method === "initialize" ? { serverInfo: { version: "11.17.0" } } : m.method === "tools/list" ? { tools: [{ name: "execute_handler" }, { name: "query_handlers" }] } : { content: [{ type: "text", text }] } })); }); });
   srv.keepAliveTimeout = 60000; // node's own 5 s drops an idle one as the next call goes out, on a busy machine
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); t.after(() => { srv.close(); srv.closeAllConnections(); });
-  const r = await vcRun(t, body, { level: true, owners: "own", ...o, setup: (git, dir) => { g = git; co = dir; const f = path.join(dir, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
+  const r = await vcRun(t, body, { level: true, owners: "own", ...o, setup: (git, dir, root) => { g = git; co = dir;
+    // saves: a suite script changed M.A in this app, and this is what save-app.ps1 does about it before the commit
+    if (saves) { const lib = path.join(root, "plugin/lib/model-writes.mjs"), text = fs.readFileSync(lib, "utf8"), all = /export function modelWrites\(mpr\) \{/; assert.match(text, all); fs.writeFileSync(lib, text.replace(all, '$& return [{ qname: "M.A" }];')); fs.writeFileSync(path.join(root, "plugin/skills/autonomous/scripts/save-app.ps1"), `param($Mpr, [switch]$ForCommit, $Changed, $Seconds)\n${saves}\n`); }
+    const f = path.join(dir, "../.claude/mendix-project.json"); fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0", mcpPort: srv.address().port })); } });
   return { ...r, sent };
 }
 test("vc.mjs over the connection: an app with errors is refused before anything is sent; not known goes through the window, which asks", { skip }, async (t) => {
@@ -435,6 +438,19 @@ test("vc.mjs over the connection: a commit that lands after its time-out or unde
   for (const how of ["late", "empty"]) { const r = await overConnection(t, { how }); assert.equal(r.status, 1, r.out); assert.deepEqual(r.sent, ["vc_commit"]); assert.notEqual(r.head, r.before, how); assert.match(r.stderr, /Your changes ARE committed locally \(\w+\) but not pushed/, how); assert.doesNotMatch(r.out, /run the commit again|No commit yet/, how); }
   const none = await overConnection(t, { how: "never" }); assert.equal(none.head, none.before); assert.match(none.stderr, /didn't finish.*No commit yet, but Studio Pro may still make it.*Never run the commit again/);
   const pull = await overConnection(t, { step: "pull", level: false, answer: '(problems (M.A Microflows$Microflow (error "Undefined variable." (End))) :check 4 :page (1 1 1))' }); assert.equal(pull.status, 1); assert.match(pull.stderr, /the app has 1 error: Undefined variable\. Nothing was committed and the pull didn't run/); assert.deepEqual(pull.sent, []); assert.equal(pull.head, pull.before);
+});
+
+test("vc.mjs over the connection, after a suite script changed an open document: saved before the look for errors; a person's own work stops it, with no word to save it first (SPB-328)", { skip }, async (t) => {
+  const ERR = '(problems (M.A Microflows$Microflow (error "Undefined variable." (End))) :check 4 :page (1 1 1))', MARK = "[IO.File]::WriteAllText((Join-Path (Split-Path -Parent $Mpr) '../saved'), '1'); \"saved: Microflow 'M.A'\"";
+  const good = await overConnection(t, { saves: MARK }); assert.equal(good.status, 0, good.out); assert.match(good.stdout, /note: saved first, any edit of Josh's in it too, so tell him: Microflow 'M\.A'/); assert.deepEqual(good.sent, ["vc_commit", "vc_push"]);
+  // the errors are those of the app as it was saved
+  const answer = (co) => (fs.existsSync(path.join(co, "../saved")) ? ERR : '("No problems found")');
+  const bad = await overConnection(t, { saves: MARK, answer }); assert.equal(bad.status, 1, bad.out); assert.match(bad.stderr, /the app has 1 error: Undefined variable\. Nothing was committed/); assert.deepEqual(bad.sent, []);
+  for (const o of [{}, { step: "pull", level: false }]) {
+    const no = await overConnection(t, { ...o, saves: "\"Studio Pro has unsaved changes in Page 'M.B', which the suite's scripts didn't make. Its question was answered Cancel\"; exit 3" });
+    assert.equal(no.status, 1, no.out); assert.equal(no.head, no.before); assert.deepEqual(no.sent, []); assert.match(no.stderr, /Page 'M\.B'.*nothing was saved: name it to him and ask\. Only once he says.*Nothing was committed/); assert.doesNotMatch(no.out, /UNSAVED|Save the app first/);
+  }
+  const slow = await overConnection(t, { saves: "'too slow'; exit 4" }); assert.equal(slow.status, 1, slow.out); assert.deepEqual(slow.sent, []); assert.match(slow.stderr, /too slow.*run the commit again when the computer is less busy/);
 });
 
 test("vc.mjs: whose Studio Pro answers is proven before the check for errors, the commit and the push; another's gets nothing, one not proven gives way to the window", { skip }, async (t) => {

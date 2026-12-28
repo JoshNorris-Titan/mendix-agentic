@@ -384,7 +384,7 @@ function Test-SuiteChanged($changes, [string]$shown, [switch]$tab) {
   }
   $false
 }
-# The names of Studio Pro's tabs, its panes' too; $null when they didn't come within $ms (a big app, a busy machine). Read in one call,
+# The names of Studio Pro's tabs, its panes' too; none when they didn't come within $ms (a big app, a busy machine). Read in one call,
 # on a thread that is left behind then and doesn't keep this process going
 function Get-OpenTabs($p, [int]$ms = 8000) {
   if (-not ('SuiteTabs' -as [type])) { Add-Type -ReferencedAssemblies UIAutomationClient, UIAutomationTypes, WindowsBase @'
@@ -402,12 +402,12 @@ public static class SuiteTabs {
   }
 }
 '@ }
-  $n = [SuiteTabs]::Of($p.MainWindowHandle, $ms); if ($null -ne $n) { , $n }
+  [SuiteTabs]::Of($p.MainWindowHandle, $ms)
 }
 # Is one of them open in a tab? Only then does Studio Pro take it for unsaved. A change noted without its name counts as open
 function Test-SuiteTabOpen($p, $changes) {
   if (@($changes | Where-Object { -not $_.qname -and -not $_.module -and "$($_.type)" -notmatch '^(Navigation|Project)' }).Count) { return $true }
-  $tabs = @(Get-OpenTabs $p)
+  $tabs = @(Get-OpenTabs $p | Where-Object { $_ })
   if (-not $tabs.Count) { return $true }   # its panes are tabs too, so none at all is no answer
   [bool]@($tabs | Where-Object { Test-SuiteChanged $changes $_ -tab }).Count
 }

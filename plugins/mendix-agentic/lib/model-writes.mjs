@@ -64,7 +64,8 @@ export function clearBeforeCommit(mpr, { ask = run, lockFree = (f) => f() } = {}
   // SAVING: said as Save and continue is pressed, all that is known of a run that was stopped
   const all = `${r.stdout ?? ""}${r.stderr ?? ""}`, saving = all.match(/^SAVING: (.*?)\r?$/m)?.[1], text = all.replace(/^SAVING: .*\r?\n?/gm, "");
   const said = (r.status === null ? `it was stopped after ${CLEAR_LIMIT / 1000} s, so Studio Pro's Commit window may still be open there: close it with Cancel, never Commit${saving ? `. Before that Save and continue was pressed for ${saving}, so that was probably saved, any edit of Josh's in it too: tell him` : ""}` : text).replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").trim().slice(0, 700);
-  if (r.status === 0) { clearModelWrites(mpr, at); return { state: "clear", said: /^saved: /.test(said) ? said.replace(/^saved: /, "") : "" }; }
+  // none open in a tab, so Commit wasn't asked: the notes stay, and the next commit only looks again
+  if (r.status === 0) { if (!/open in a tab/.test(said)) clearModelWrites(mpr, at); return { state: "clear", said: /^saved: /.test(said) ? said.replace(/^saved: /, "") : "" }; }
   if (r.status === 3) return { state: "theirs", said };
   if (r.status === 4) return { state: "busy", said };
   return { state: r.status === null || /LOOK AT STUDIO PRO:|Commit window may still be open/.test(said) ? "open" : "unknown", said };

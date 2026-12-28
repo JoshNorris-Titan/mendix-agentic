@@ -248,7 +248,8 @@ test("closing: one in another Windows session isn't asked; one that ended with a
 });
 
 // SPB-328: before a commit over the connection, for the documents the suite's scripts changed only (lib/model-writes.mjs)
-const TABS = (...n) => `function Get-OpenTabs($p) { ${n.map((x) => `'${x}'`).join("; ")} }`;
+// only what Studio Pro answers is played, so ui.ps1's own Get-OpenTabs is what hands the names on
+const TABS = (...n) => `Add-Type 'public static class SuiteTabs { public static string[] Of(object h, int ms) { return ${n.length ? `new string[] { ${n.map((x) => `"${x}"`).join(", ")} }` : "null"}; } }'`;
 const NOTE = (...c) => `$Changed = Join-Path (Split-Path -Parent $Mpr) 'changes'; Set-Content -LiteralPath $Changed -Encoding UTF8 -Value @(${c.map((x) => `'${JSON.stringify(x)}'`).join(", ")}, '')`;
 const MF = (q) => ({ type: "Microflow", module: q.split(".")[0], qname: q }), changed = (t, notes, tabs, o = {}) => save(t, { ...o, args: ["-ForCommit", "-Changed", "x"], more: `${NOTE(...notes)}\n${TABS(...tabs)}\n${o.more ?? ""}` });
 const COMMIT = "Version Control > Commit*";
@@ -271,6 +272,9 @@ test("-Changed: documents with no name of their own go by kind and module", { sk
   is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: .*Domain model 'M', Navigation$/, [true, false]);
   is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model 'N', Module security 'M',/, [false, false]);
   is(changed(t, [dm], ["Domain Model [N]", "Security [M]"]), 0, [], /^nothing to save/, null);
+});
+test("-Changed: the document is found among several open tabs, as Studio Pro names them", { skip }, (t) => {
+  is(changed(t, [MF("M.A")], ["Home_Web [M]", "A [M]", "App Explorer"], { first: "Commit" }), 0, [COMMIT, "Commit: Cancel"], /^nothing to save: a commit asks about no document/, [false, false]);
 });
 test("-Changed: a document of the same name but another kind isn't the suite's", { skip }, (t) => {
   is(changed(t, [MF("M.A"), MF("M.B")], ["A [M]"]), 3, [COMMIT, "Question: Cancel"], /changes in Page 'M\.B', which/, [false, false]);

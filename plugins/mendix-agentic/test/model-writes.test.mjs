@@ -38,6 +38,7 @@ test("before a commit: nothing noted runs nothing; saved, theirs, a window left 
   // one more made while Studio Pro was saving stays
   const wait = () => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20); noteModelWrite(a.mpr, { ...FLOW, $QualifiedName: "M.Late" }); };
   assert.deepEqual(go(0, "saved: M.A", wait), { state: "clear", said: "M.A" }); assert.deepEqual(modelWrites(a.mpr).map((w) => w.qname), ["M.Late"]);
+  assert.equal(go(0, "nothing to save: no document the suite's scripts changed is open in a tab").state, "clear"); assert.equal(modelWrites(a.mpr).length, 1, "not asked, so still noted");
   assert.deepEqual(go(0, "nothing to save: x"), { state: "clear", said: "" }); assert.equal(go(0, "x"), null);
   noteModelWrite(a.mpr, FLOW); clearModelWrites(a.mpr, Date.now() - 1000); assert.equal(modelWrites(a.mpr).length, 1); clearModelWrites(a.mpr); assert.equal(fs.existsSync(writesFile(a.mpr)), false);
   noteModelWrite(a.mpr, FLOW); assert.equal(go(4, "too slow").state, "busy"); assert.equal(go(0, "SAVING: M.A\r\nsaved: M.A").said, "M.A");

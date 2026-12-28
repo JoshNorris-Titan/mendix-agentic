@@ -146,10 +146,12 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   changed are saved first** when one is open in a tab, since Studio Pro would hold the commit over them (SPB-328). It takes about
   a quarter of a minute, only after such a change; Studio Pro's Commit window opens and is cancelled. The answer names what was saved, with any
   edit of Josh's in that same document: tell him. When Studio Pro also has unsaved work the suite didn't make, nothing is
-  saved and the commit is refused with the names: ask Josh, save as the refusal says once he agrees, then commit again.
+  saved and the commit is refused with the names: ask Josh, save as the refusal says once he agrees, then commit again. On a busy
+  computer it can take up to two minutes, or be refused because there was no time for it: nothing was done, so commit again.
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
-  that. Run the save command the refusal gives (`save-app.ps1 ... -ForCommit`), then the step again (SPB-301). On your own
+  that. The save command the refusal gives (`save-app.ps1 ... -ForCommit`) saves every open document, so when one it names isn't the
+  suite's change, ask Josh before you run it. Then the step again (SPB-301). On your own
   `vc_commit` the call times out behind the same question; the suite then answers it Cancel itself, says no commit is coming, and
   gives the save command: run that, then commit again (SPB-305). A question that was open before your call is only named: Josh answers it.
   Known limit: a question like it that a person opens by hand while your call is running can't be told from the call's own, and is answered
