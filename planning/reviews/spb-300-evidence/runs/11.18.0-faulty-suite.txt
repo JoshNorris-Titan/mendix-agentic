@@ -1,0 +1,15 @@
+2026-12-28T04:09:28.030Z screen SPB-300-18 waiting for 13856 SPB-312-ten-4
+2026-12-28T04:44:05.872Z screen SPB-300-18 start: node planning/tools/prove-version.mjs 11.18.0 --parts faulty --out C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/faulty18
+11.18.0 faulty: opened in 41 s
+  not possible faulty/held: Studio Pro held none of 3 tries, so there was nothing to name; the last: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 6fa63e878d on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended."}}
+  not possible faulty/ignore: the suite commits over the connection on 11.18.0, which opens no window
+  pass         faulty/unsent
+  pass         faulty/bare
+  pass         faulty/suite
+  pass         faulty/claude
+  pass         faulty/constant
+
+11.18.0: 5 pass, 0 fail, 2 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\faulty18\11.18.0.md
+2026-12-28T04:49:03.009Z screen SPB-300-18 end, exit 0
