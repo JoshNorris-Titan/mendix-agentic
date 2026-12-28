@@ -9,58 +9,74 @@ import { readEvent } from "./lib.mjs";
 
 const event = readEvent();
 if (!event) process.exit(0);
-const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, docKey, summary, reply, recordReturned, MCP_PREFIX } = await import("./lib.mjs");
+const { projectDir, saveCommand, handlerWrites, errorCheckShape, loadProject, loadLedger, saveLedger, livePending, agentsOf, docKey, summary, reply, recordReturned, askedFor, MCP_PREFIX } = await import("./lib.mjs");
+const { failuresIn } = await import("../lib/failures.mjs"), { endedCalls, transcriptsOf } = await import("../lib/call-end.mjs");
 const dir = projectDir(event);
 const tool = String(event.tool_name || "").replace(MCP_PREFIX, "");
 const eventName = event.hook_event_name || "PostToolUse";
-recordReturned(dir, event.tool_use_id);
+// one that timed out can still land
+recordReturned(dir, event.tool_use_id, Date.now(), failuresIn(event).some((f) => f.kind === "timeout"));
 
 const say = (text) =>
   reply({ hookSpecificOutput: { hookEventName: eventName, additionalContext: text } });
 
 // A clean answer clears a document only when it can be believed (lib/error-check.mjs): held has the ones it can't be yet.
-const { studioProNow, believed, known, sawNumber, tooSoon, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
-const { connectionPort } = await import("./lib.mjs");
-// Every wait below comes off one time limit, counted from this process's start and 5 s under the hook's 30 s in hooks.json:
+const { studioProNow, believed, oneLook, looksEndBy, known, sawNumber, tooSoon, sentSince, CALL_MS, some, findOutInBackground, whyNot } = await import("../lib/error-check.mjs");
+const { connectionPort } = await import("./lib.mjs"), { waitsEndBy } = await import("../lib/shared-file.mjs");
+// Every wait below comes off one time limit, counted from this process's start and 10 s under the hook's 30 s in hooks.json:
 // a script with several checks, or a slow Studio Pro, could add up to more, and then none of this was heard (SPB-309).
 // MENDIX_AFTER_TOOL_TEST_MS: a shorter one, only under node's test runner.
-const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 25000 : 25000);
+const END = Date.now() - Math.round(process.uptime() * 1000) + (process.env.NODE_TEST_CONTEXT ? Number(process.env.MENDIX_AFTER_TOOL_TEST_MS) || 20000 : 20000);
+// And what can come after all of them, up to 4 s more: the waits for the list and the like, and a look through the app's files or the
+// session's records. What isn't known by then clears nothing. All else here is quick, however many documents there are.
+const LAST = END + 4000; waitsEndBy(LAST); looksEndBy(LAST);
 const timeLeft = () => END - Date.now();
 const within = (p, ms) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error("no time left")), Math.max(0, ms)); })]).finally(() => clearTimeout(t)); };
 const project = loadProject(dir), state = path.join(dir, ".claude", "state"), port = connectionPort(dir) || project?.mcpPort;
 const studioPro = studioProNow(project, port), held = [], asked = [], pause = (ms) => new Promise((r) => setTimeout(r, ms));
 let rpc = null, unasked = false; // unasked: it came too soon after a write, and couldn't be asked again
-const judge = (p) => (project ? believed(state, studioPro, project, [p]) : { ok: true });
+// When the answer judged here was asked for; not noted, as long ago as a call can take. Kept when it is asked again below: a write
+// that goes out in that wait only costs one more check.
+const askedAt = askedFor(dir, event.tool_use_id) ?? Date.now() - CALL_MS;
+const unsent = new Set(); // documents with a write that can be from after that (sentSince, SPB-323)
+let after, writers = []; // the calls of those writes; the subagents that wrote what the list holds
+let look; // one for all documents judged at the same moment
+const judge = (p) => (project ? believed(state, studioPro, project, [p], undefined, (look ??= oneLook(state, studioPro, project))) : { ok: true });
+const writersOf = (l) => [...new Set([...Object.values(l.pending), ...Object.values(l.parked || {})].flatMap(agentsOf))];
 function believe(p) {
+  if (after === undefined) after = sentSince(state, askedAt, event.tool_use_id, (ids) => endedCalls(transcriptsOf(event.transcript_path, writers), ids, LAST)); // once: with many documents and a list that is held, each look waits
+  if (!after || p.toolUseIds?.some((id) => after.has(id))) { unsent.add(p.name); return false; }
   const ok = !unasked && !!judge(p).ok;
-  if (!ok) held.push(p);
+  if (!ok && !held.includes(p)) held.push(p); // a script can check it more than once
   return ok;
 }
 // A clean answer from so soon after a write that it can be from before it: waits, and asks the same check again here.
 async function inTime(text, name, args) {
+  if (timeLeft() <= 0) { unasked = true; return text; }
   const ledger = loadLedger(dir), left = project && Object.keys({ ...ledger.pending, ...ledger.parked }).length ? tooSoon(state, studioPro, project) : 0;
   if (!left) return text;
   // no time to ask again: not known, so it clears nothing
   if (left + 1000 > timeLeft()) { unasked = true; return text; }
   await pause(left);
   try {
-    const { connect, resultText } = await import("../lib/mcp-rpc.mjs");
+    const { connect, resultText } = await within(import("../lib/mcp-rpc.mjs"), timeLeft());
     rpc ??= (await within(connect(port, { timeoutMs: 10000, client: "mendix-agentic-hook" }), timeLeft())).rpc;
     const now = resultText(await within(rpc("tools/call", { name, arguments: args }), Math.min(10000, timeLeft())));
     if (!/No (errors|problems) found/.test(now)) asked.push(`Asked again ${Math.ceil(left / 1000)} s later, once its checker had seen the last write, Studio Pro answers: ${now.slice(0, 1500)}`);
     return now;
   } catch { unasked = true; return text; }
 }
+const unsentNote = () => (unsent.size ? `The last write to ${[...unsent].join(", ")} was still held by the checks before it, or on its way, when this check was asked for, so its clean answer doesn't clear that. Check again once that write has returned (or, if it never does, a minute later).` : null);
 // Finds out about the held ones (mx check, in a process of its own) and says what to do, in the time that is left.
 async function heldNote(kind) {
   if (!held.length) return null;
-  const look = () => held.map((p) => ({ n: p.name, b: judge(p) }));
-  if (!studioPro.startsWith("unknown") && look().some(({ b }) => !b.errors && !b.ok)) {
+  const judged = () => { look = undefined; return held.map((p) => ({ n: p.name, b: judge(p) })); };
+  if (!studioPro.startsWith("unknown") && judged().some(({ b }) => !b.errors && !b.ok)) {
     const was = known(state, studioPro);
     findOutInBackground(dir, port, kind);
     for (const end = Date.now() + Math.min(20000, timeLeft()); Date.now() < end;) { await pause(500); const k = known(state, studioPro); if ((k.steady && !was.steady) || (k.mx && k.mx.from !== was.mx?.from)) break; }
   }
-  const now = look(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
+  const now = judged(), bad = now.filter(({ b }) => b.errors), rest = now.filter(({ b }) => !b.errors && !b.ok).map(({ b }) => b), says = [];
   if (bad.length) says.push(`Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for ${bad.map(({ n }) => n).join(", ")}: ${some([...new Set(bad.flatMap(({ b }) => b.errors))])}. Fix them, then check again.`);
   if (now.some(({ b }) => b.ok)) says.push("This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Studio Pro has had the time now: run the same error check again, and that answer counts.");
   const why = rest.find((b) => b.why) ?? (studioPro.startsWith("unknown") ? {} : null);
@@ -137,6 +153,7 @@ if (tool === "lisp_run_script") {
         // :document is a prefix, and case-sensitive (a lower-case name answers "No problems found" for a document that
         // has errors, probe 2026-12-09): it covers the names that start with it exactly as written
         const doc = f.check.document || null;
+        writers = writersOf(ledger);
         for (const bucket of [ledger.pending, ledger.parked || {}]) {
           for (const [k, p] of Object.entries(bucket)) {
             if (later.has(k)) continue;
@@ -146,7 +163,7 @@ if (tool === "lisp_run_script") {
             if (covered && believe(p)) delete bucket[k];
           }
         }
-        if (!held.length) ledger.lastBlock = null;
+        if (!held.length && !unsent.size) ledger.lastBlock = null;
         ledger.lastParkedNotice = null;
       } else {
         // a stale checker: the same check id again although the model was written since the last check
@@ -156,9 +173,9 @@ if (tool === "lisp_run_script") {
         }
       }
     });
-    saveLedger(dir, ledger);
+    if (!saveLedger(dir, ledger) && script.forms.some((f) => f.check)) scriptNotes.push("Nothing was cleared: .claude/state/ledger.json, the list of what owes a check, couldn't be read or changed just now. Run the same error check again.");
     const note = await heldNote("script");
-    if (note) scriptNotes.push(note);
+    for (const n of [note, unsentNote()]) if (n) scriptNotes.push(n);
   }
   if (!script.writes) {
     const left = Object.values(livePending(dir, loadLedger(dir))).map((p) => p.name);
@@ -178,6 +195,7 @@ if (tool === "ped_check_errors") {
   const notes = [...asked];
   if (clean) {
     // A clean check clears what it covers, parked documents included.
+    writers = writersOf(ledger);
     for (const bucket of [ledger.pending, ledger.parked || {}]) {
       if (Array.isArray(input.documents)) {
         // Studio Pro 11.12: an explicit list of documents. An empty list checks nothing (11.12.6 answers
@@ -195,7 +213,7 @@ if (tool === "ped_check_errors") {
         }
       }
     }
-    if (!held.length) ledger.lastBlock = null;
+    if (!held.length && !unsent.size) ledger.lastBlock = null;
     ledger.lastParkedNotice = null;
   } else if (!input.pagination) {
     // A stale checker (11.15.0): an error listing repeats the previous Check ID although the
@@ -208,7 +226,7 @@ if (tool === "ped_check_errors") {
   }
   saveLedger(dir, ledger);
   const note = await heldNote(Array.isArray(input.documents) ? "documents" : "filters");
-  if (note) notes.push(note);
+  for (const n of [note, unsentNote()]) if (n) notes.push(n);
   const left = Object.values(livePending(dir, ledger)).map((p) => p.name);
   if (left.length) notes.push(`Still unchecked after this error check: ${left.join(", ")}.`);
   if (notes.length) say(notes.join(" "));

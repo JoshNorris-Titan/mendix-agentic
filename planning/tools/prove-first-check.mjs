@@ -10,6 +10,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { loadLedger } from "../../plugins/mendix-agentic/hooks/lib.mjs";
 import { errorsIn, mxErrors, runNumber } from "../../plugins/mendix-agentic/lib/error-check.mjs";
 import { fact } from "../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 import { AUTHOR, Session, SUITE, wait } from "./prove-version/session.mjs";
@@ -36,7 +37,7 @@ const signals = raw ? [["every severity", ["lisp_run_script", { script: "(check-
   ["page of check 9999", ["lisp_run_script", { script: "(check-errors :page (9999 0 5))" }], ["ped_check_errors", { pagination: { checkId: 9999, offset: 0, size: 5 } }]]].map(([n, l, d]) => [n, version === "11.17.0" ? l : d]) : [];
 const hook = (file, event) => spawnSync(process.execPath, [path.join(SUITE, "hooks", file)], { input: JSON.stringify(event), encoding: "utf8", env: s.env, windowsHide: true }).stdout;
 const answered = (text) => { const [name, args] = call(); const out = hook("after-tool.mjs", { hook_event_name: "PostToolUse", tool_name: `mcp__mendix__${name}`, tool_input: args, tool_response: [{ type: "text", text }] }); return out ? JSON.parse(out).hookSpecificOutput.additionalContext : ""; };
-const ledger = () => JSON.parse(fs.readFileSync(path.join(state, "ledger.json"), "utf8"));
+const ledger = () => loadLedger(s.ws);
 const owes = () => { const f = path.join(state, "ledger.json"), l = fs.existsSync(f) ? ledger() : {}; fs.writeFileSync(f, JSON.stringify({ writes: [], ...l, pending: { [N.toLowerCase()]: { name: N, type: MF, firstAt: Date.now(), lastAt: Date.now() } } })); };
 const pending = () => Object.keys(ledger().pending).length > 0;
 const clean = (t) => /No (errors|problems) found/.test(t);
