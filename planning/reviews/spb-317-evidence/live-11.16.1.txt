@@ -137,3 +137,9 @@ Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\sc
 22:18:04 title of ZZ_V: en_US=Accounts | nl_NL=Gebruikers
 22:18:05 -- renamed by /name: ok SUCCESS: All operations have been performed successfully.
 22:18:06 pages: MyFirstModule.ZZ_Grid, MyFirstModule.ZZ_T, MyFirstModule.ZZ_U, MyFirstModule.ZZ_W
+22:18:39 TIME a page with a data grid (ZZ_Grid): before the write, median of 9: 516 ms without, 1163 ms with (+647); after it: 1077 ms (was none). All: {"old":[1213,553,509,400,516,519,565,485,371],"now":[7802,1136,1212,1318,1163,1475,1155,1082,1079],"after":[969,1356,927,1014,1369,881,1171,1143,1077]}
+22:19:02 TIME a plain page (Order_Page): before the write, median of 9: 438 ms without, 1133 ms with (+695); after it: 975 ms (was none). All: {"old":[322,500,349,504,438,500,465,435,419],"now":[996,1133,1812,1025,1203,925,1133,1173,972],"after":[1141,1016,917,844,1014,877,883,1194,975]}
+22:19:10 TIME a microflow: before the write, median of 9: 365 ms without, 373 ms with (+8); after it: 115 ms (was none). All: {"old":[608,472,328,365,355,371,608,363,293],"now":[320,368,336,499,325,373,434,376,438],"after":[110,130,115,147,129,134,111,107,109]}
+22:19:18 closed: closing: throwaway-11.16.1, Studio Pro pid 14804 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.16.1 (Studio Pro pid 14804); lock present: False
+22:19:20 checkout, branches, remote and the app's own database are as found (3e2b6052); Studio Pro's built files are its own to rewrite
