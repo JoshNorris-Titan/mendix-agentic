@@ -2,7 +2,7 @@
 id: SPB-332
 title: "The approval page's browser tests run in every full run"
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 
@@ -20,6 +20,7 @@ Seven tests in role-pages.test.mjs skip because Node can't find Playwright, thou
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] The page tests find the screen-demo's own copy of Playwright without NODE_PATH, and all of them run
+- [ ] Where no copy is installed they still skip, with a reason that says so
 
 ## Notes

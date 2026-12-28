@@ -2,7 +2,7 @@
 id: SPB-328
 title: "Studio Pro's unsaved question is cleared before a commit instead of after a timeout"
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

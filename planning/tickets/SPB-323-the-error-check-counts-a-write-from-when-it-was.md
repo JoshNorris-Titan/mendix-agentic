@@ -2,7 +2,7 @@
 id: SPB-323
 title: The error check counts a write from when it was really sent
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

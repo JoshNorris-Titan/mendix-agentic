@@ -9,8 +9,8 @@ _331 tickets, 18 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 15 |
-| in-progress | 3 |
+| backlog | 4 |
+| in-progress | 14 |
 | done | 263 |
 | cancelled | 50 |
 
@@ -21,6 +21,17 @@ _331 tickets, 18 open._
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
 | [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
+| [SPB-316](SPB-316-the-starter-lets-claude-make-its-three-java-acti.md) | The starter lets Claude make its three Java actions from 11.16 | task | in-progress | P2 |  |
+| [SPB-317](SPB-317-the-page-guard-and-the-who-can-see-it-check-see.md) | The page guard and the who-can-see-it check see pages changed with ped_update_document | task | in-progress | P2 |  |
+| [SPB-318](SPB-318-a-page-title-set-whole-is-warned-about-before-it.md) | A page title set whole is warned about before its other languages are lost | task | in-progress | P3 |  |
+| [SPB-323](SPB-323-the-error-check-counts-a-write-from-when-it-was.md) | The error check counts a write from when it was really sent | bug | in-progress | P3 |  |
+| [SPB-324](SPB-324-records-of-app-starts-and-set-aside-copies-are-c.md) | Records of app starts and set-aside copies are cleaned up | chore | in-progress | P3 |  |
+| [SPB-325](SPB-325-the-app-stop-reports-success-when-only-the-debug.md) | The app stop reports success when only the debugger's error box is in the way | bug | in-progress | P3 |  |
+| [SPB-327](SPB-327-a-push-a-server-hook-refused-still-reached-the-b.md) | A push a server hook refused still reached the bare remote on 11.17.0 | spike | in-progress | P3 |  |
+| [SPB-328](SPB-328-studio-pro-s-unsaved-question-is-cleared-before.md) | Studio Pro's unsaved question is cleared before a commit instead of after a timeout | task | in-progress | P3 |  |
+| [SPB-329](SPB-329-two-hooks-writing-the-error-check-list-at-once-c.md) | Two hooks writing the error-check list at once can lose an entry | bug | in-progress | P2 |  |
+| [SPB-332](SPB-332-the-approval-page-s-browser-tests-run-in-every-f.md) | The approval page's browser tests run in every full run | chore | in-progress | P3 |  |
+| [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | in-progress | P3 |  |
 
 ## Ready to pick up
 
@@ -393,24 +404,24 @@ _backlog · 14/20 done_
 | [SPB-313](SPB-313-follow-the-whole-new-release-guide-on-the-next-r.md) | Follow the whole new-release guide on the next real Studio Pro release | task | backlog | P2 |  |
 | [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | done | P2 |  |
 | [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | done | P2 |  |
-| [SPB-316](SPB-316-the-starter-lets-claude-make-its-three-java-acti.md) | The starter lets Claude make its three Java actions from 11.16 | task | backlog | P2 |  |
-| [SPB-317](SPB-317-the-page-guard-and-the-who-can-see-it-check-see.md) | The page guard and the who-can-see-it check see pages changed with ped_update_document | task | backlog | P2 |  |
-| [SPB-318](SPB-318-a-page-title-set-whole-is-warned-about-before-it.md) | A page title set whole is warned about before its other languages are lost | task | backlog | P3 |  |
+| [SPB-316](SPB-316-the-starter-lets-claude-make-its-three-java-acti.md) | The starter lets Claude make its three Java actions from 11.16 | task | in-progress | P2 |  |
+| [SPB-317](SPB-317-the-page-guard-and-the-who-can-see-it-check-see.md) | The page guard and the who-can-see-it check see pages changed with ped_update_document | task | in-progress | P2 |  |
+| [SPB-318](SPB-318-a-page-title-set-whole-is-warned-about-before-it.md) | A page title set whole is warned about before its other languages are lost | task | in-progress | P3 |  |
 | [SPB-319](SPB-319-check-what-relies-on-deleting-documents-and-read.md) | Check what relies on deleting documents and reading the app log on 11.16 | spike | cancelled | P3 |  |
 | [SPB-320](SPB-320-try-the-sign-in-box-helper-where-only-stand-ins.md) | Try the Sign In box helper where only stand-ins were used | spike | cancelled | P3 |  |
 | [SPB-321](SPB-321-revive-mjs-doesn-t-take-a-studio-pro-whose-web-p.md) | revive.mjs doesn't take a Studio Pro whose web page crashed for one that works | bug | cancelled | P3 |  |
 | [SPB-322](SPB-322-what-studio-pro-does-when-its-connection-port-is.md) | What Studio Pro does when its connection port is taken is written down per version | spike | cancelled | P3 |  |
-| [SPB-323](SPB-323-the-error-check-counts-a-write-from-when-it-was.md) | The error check counts a write from when it was really sent | bug | backlog | P3 |  |
-| [SPB-324](SPB-324-records-of-app-starts-and-set-aside-copies-are-c.md) | Records of app starts and set-aside copies are cleaned up | chore | backlog | P3 |  |
-| [SPB-325](SPB-325-the-app-stop-reports-success-when-only-the-debug.md) | The app stop reports success when only the debugger's error box is in the way | bug | backlog | P3 |  |
+| [SPB-323](SPB-323-the-error-check-counts-a-write-from-when-it-was.md) | The error check counts a write from when it was really sent | bug | in-progress | P3 |  |
+| [SPB-324](SPB-324-records-of-app-starts-and-set-aside-copies-are-c.md) | Records of app starts and set-aside copies are cleaned up | chore | in-progress | P3 |  |
+| [SPB-325](SPB-325-the-app-stop-reports-success-when-only-the-debug.md) | The app stop reports success when only the debugger's error box is in the way | bug | in-progress | P3 |  |
 | [SPB-326](SPB-326-prove-version-leaves-an-app-that-another-run-ope.md) | prove-version leaves an app that another run opened alone | bug | cancelled | P3 |  |
-| [SPB-327](SPB-327-a-push-a-server-hook-refused-still-reached-the-b.md) | A push a server hook refused still reached the bare remote on 11.17.0 | spike | backlog | P3 |  |
-| [SPB-328](SPB-328-studio-pro-s-unsaved-question-is-cleared-before.md) | Studio Pro's unsaved question is cleared before a commit instead of after a timeout | task | backlog | P3 |  |
-| [SPB-329](SPB-329-two-hooks-writing-the-error-check-list-at-once-c.md) | Two hooks writing the error-check list at once can lose an entry | bug | backlog | P2 |  |
+| [SPB-327](SPB-327-a-push-a-server-hook-refused-still-reached-the-b.md) | A push a server hook refused still reached the bare remote on 11.17.0 | spike | in-progress | P3 |  |
+| [SPB-328](SPB-328-studio-pro-s-unsaved-question-is-cleared-before.md) | Studio Pro's unsaved question is cleared before a commit instead of after a timeout | task | in-progress | P3 |  |
+| [SPB-329](SPB-329-two-hooks-writing-the-error-check-list-at-once-c.md) | Two hooks writing the error-check list at once can lose an entry | bug | in-progress | P2 |  |
 | [SPB-330](SPB-330-the-screen-demo-line-up-test-measures-the-cut-it.md) | The screen-demo line-up test measures the cut itself | chore | cancelled | P3 |  |
 | [SPB-331](SPB-331-the-crash-report-box-closing-checked-on-a-real-o.md) | The Crash Report box closing, checked on a real one | task | cancelled | P3 |  |
-| [SPB-332](SPB-332-the-approval-page-s-browser-tests-run-in-every-f.md) | The approval page's browser tests run in every full run | chore | backlog | P3 |  |
-| [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | backlog | P3 |  |
+| [SPB-332](SPB-332-the-approval-page-s-browser-tests-run-in-every-f.md) | The approval page's browser tests run in every full run | chore | in-progress | P3 |  |
+| [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | in-progress | P3 |  |
 
 ## Closed
 

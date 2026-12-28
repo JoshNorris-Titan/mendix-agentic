@@ -1,0 +1,22 @@
+# Clearing 11 tickets: running notes (2026-12-28)
+
+Josh's go (2026-12-28): an autonomous session on SPB-316, 317, 318, 323, 324, 325, 327, 328, 329, 332 and 333, recommended answers throughout, **one suite release and one starter release at the end, `release` moved by the orchestrator** (his answer, 2026-12-28).
+Starting point: main 79d6c175, suite 3.7.0, starter 3.1.2.
+
+**Left alone:** SPB-311 (another session on this machine; its full runs read this checkout's plugin files), 247/252 (Josh), 298, 277, 313, 263.
+
+**Nothing under `plugins/` or `planning/tools/` is merged into main until SPB-311's full runs have ended** (`full37d` in that session's scratchpad).
+
+## Builders (each in its own worktree and branch)
+| Group | Tickets | Main files | Live |
+|---|---|---|---|
+| pages | 317, 318 | hooks/model-preflight, after-page-write, hooks.json, page-guard, role-visibility, pages.md | 11.15.0 or 11.16.1 |
+| ledger | 329, 323 | hooks/lib.mjs, shared-file, after-tool, error-gate, park, error-check | none |
+| scripts | 325, 324, 333, 332 | run-app, close-app, ui.ps1, start-record, set-aside, set-mcp-port, set-run-config, role-pages.test | 11.17.0 if the box shows |
+| commits | 328, 327 | guard-handlers, direct-vc, vc-connection, save-app | 11.15.0 and 11.17.0 |
+| starter | 316 | starter docs and skills | 11.17 or later, new app |
+
+Studio Pro and the screen: one at a time, through the queue SPB-311's session uses too:
+`node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/lane.mjs screen SPB-<n> -- <command>`. Titan Time's Studio Pro (pid 7184) is never touched.
+
+## Log

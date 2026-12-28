@@ -2,7 +2,7 @@
 id: SPB-318
 title: A page title set whole is warned about before its other languages are lost
 type: task
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

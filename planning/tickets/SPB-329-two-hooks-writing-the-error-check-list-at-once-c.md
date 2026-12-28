@@ -2,7 +2,7 @@
 id: SPB-329
 title: Two hooks writing the error-check list at once can lose an entry
 type: bug
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 
@@ -20,6 +20,8 @@ Found in SPB-311. .claude/state/ledger.json holds which documents still owe an e
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] Several hooks writing the list at once keep every entry; a test with many writers at once shows it
+- [ ] A write made while another program holds the file is still recorded, or Claude is told that the whole app owes a check
+- [ ] No hook goes over its time limit because of the wait
 
 ## Notes

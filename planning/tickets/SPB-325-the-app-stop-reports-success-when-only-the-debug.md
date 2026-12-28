@@ -2,7 +2,7 @@
 id: SPB-325
 title: "The app stop reports success when only the debugger's error box is in the way"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 

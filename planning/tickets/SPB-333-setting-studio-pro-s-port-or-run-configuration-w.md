@@ -2,7 +2,7 @@
 id: SPB-333
 title: "Setting Studio Pro's port or run configuration waits when its settings file is busy"
 type: bug
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 
@@ -20,6 +20,7 @@ Found 2026-12-28 on SPB-311. set-mcp-port.mjs and set-run-config.mjs (skills/aut
 
 ## Acceptance criteria
 
-- [ ] 
+- [ ] All three scripts wait for a busy settings file instead of stopping at once; a test holds the file and shows it
+- [ ] When it stays busy, the message says what holds it up and that nothing was changed
 
 ## Notes

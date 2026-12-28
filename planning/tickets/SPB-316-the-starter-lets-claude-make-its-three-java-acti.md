@@ -2,7 +2,7 @@
 id: SPB-316
 title: The starter lets Claude make its three Java actions from 11.16
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

@@ -2,7 +2,7 @@
 id: SPB-317
 title: The page guard and the who-can-see-it check see pages changed with ped_update_document
 type: task
-status: backlog
+status: in-progress
 priority: P2
 epic: 
 estimate: 

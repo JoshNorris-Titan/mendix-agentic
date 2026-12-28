@@ -2,7 +2,7 @@
 id: SPB-324
 title: Records of app starts and set-aside copies are cleaned up
 type: chore
-status: backlog
+status: in-progress
 priority: P3
 epic: 
 estimate: 
