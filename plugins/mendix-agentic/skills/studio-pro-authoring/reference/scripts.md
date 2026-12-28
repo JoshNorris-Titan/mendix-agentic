@@ -500,7 +500,9 @@ node <autonomous scripts>/jobs.mjs delete event Core.ChangeLog_PruneNightly
 
 Read-only. The first two also run by themselves before a session's first model write
 (`hooks/model-preflight.mjs`, run by `hooks/pre-write.mjs`, which also refuses a write when `.mcp.json` points at another port
-than `mcpPort`); run them by hand to see why a write was refused.
+than `mcpPort`); run them by hand to see why a write was refused. Which app answers is also checked on every
+connection call, reads included (`hooks/connection-app.mjs`; its answer is kept a minute or more, so a port that changes hands is seen
+within that time): "BLOCKED: this connection is another app" names the Studio Pro that serves the port and where this app's own answers.
 
 ```text
 node which-app.mjs           exit 0 proven, 1 another app, 2 not proven

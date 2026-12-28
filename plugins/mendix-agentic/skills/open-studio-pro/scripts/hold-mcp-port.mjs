@@ -43,11 +43,13 @@ export function alive(pid) {
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === "EPERM"; }
 }
 
-const listening = (port) => new Promise((resolve) => {
-  const s = net.connect({ host: "127.0.0.1", port }, () => { s.destroy(); resolve(true); });
+const answers = (host, port) => new Promise((resolve) => {
+  const s = net.connect({ host, port }, () => { s.destroy(); resolve(true); });
   s.on("error", () => resolve(false));
   s.setTimeout(1000, () => { s.destroy(); resolve(false); });
 });
+// on IPv4 or IPv6: "localhost" can be either (SPB-304)
+const listening = async (port) => (await Promise.all([answers("127.0.0.1", port), answers("::1", port)])).includes(true);
 
 const cli = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 if (cli) {

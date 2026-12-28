@@ -173,10 +173,11 @@ export function machineProblems({ port, portHolder, freeRamGB, minFreeRamGB }) {
   return refuse;
 }
 
-// The PID listening on a TCP port (4 is Windows' HTTP listener, which Studio Pro's connection uses), or null.
+// The PID listening on a TCP port (4 is Windows' HTTP listener, which Studio Pro's connection uses), or null. On IPv4 or IPv6:
+// "localhost" can be either, and "-p TCP" lists the IPv4 ones only (SPB-304).
 export function portListener(port, run = execFileSync) {
   if (process.platform !== "win32") return null;
-  try { return parseNetstat(run("netstat", ["-ano", "-p", "TCP"], { encoding: "utf8", timeout: 8000 }), port); }
+  try { return parseNetstat(run("netstat", ["-ano"], { encoding: "utf8", timeout: 8000 }), port); }
   catch { return null; }
 }
 

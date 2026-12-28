@@ -27,7 +27,8 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   11.14.0 in saving: 25 s after a change it wasn't on disk. So save after each change there, as the after-write note says.
 - **How soon a write is on disk** where it saves itself: 1 to 2 s in most runs, 6 s once on 11.17.1, and on 11.16.0 2 s in one
   run and 12 s in another (`spb-259-evidence/11.16.0.md`). The suite's scripts that read the disk
-  wait until the `.mpr` has been still for 8 s (`lib/mpr-settle.mjs`), which a write as slow as that one could outlast.
+  wait until the `.mpr` and its unit files have been still for 8 s (`lib/mpr-settle.mjs`), and for a write the session sent that isn't on disk
+  yet, until it is or it was sent 20 s ago (SPB-309).
 - **Commit with no window:** the bare calls (`vc_commit`, `vc_push`) gave the same answer on 11.15.0, 11.16.0, 11.16.1, 11.17.0, 11.17.1 and
   11.18.0: they land once the version-control Sign In boxes are declined (4 each time). Those boxes come from the sign-in this Windows
   user has or hasn't saved for that Studio Pro (SPB-074; kept per version, SPB-203), not from what the version can do. The suite's own
@@ -54,7 +55,10 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
 - **Not tried on any version added here:** the Marketplace update.
 - **A busy port on 11.13 and later** (Studio Pro then picks another one itself, says Mendix's 11.13.0 release note): `test/busy-port.test.mjs` shows with two
   stand-in apps that the launch refuses or says WRONG, and that a session's write to the other app is refused. The refusal
-  has been seen with real Studio Pros too, on all 16 (SPB-261); the move hasn't. Reads aren't checked: run `which-app.mjs` when Studio Pro was opened by hand.
+  has been seen with real Studio Pros too, on all 16 (SPB-261). Opened by hand on a port another app held (11.12.8, 11.13.0 and 11.17.0 beside 11.12.7,
+  2026-12-27, SPB-304), none of the three moved: each served no connection at all, its port setting unchanged, up to 2 min 25 s after it opened, while the other
+  app went on answering there. A session of the second app is refused at its first read (`hooks/connection-app.mjs`). Not seen with real apps: a move to another port,
+  and two Studio Pros on one port at once, which the hook refuses too.
 
 ## Studio Pro 11.18.0: the version proof's own test app (SPB-258, 2026-12-23)
 

@@ -31,7 +31,8 @@ current record is `reference/tested-limits.md`.
    reports why; to get the words, send again only the very write it was refused, nothing else. A check that fails or runs out of time refuses the write as
    well: try once more, then run the workspace doctor. Run it yourself any time with `scripts/which-app.mjs` and
    `scripts/checkout-current.mjs`; `scripts/workspace-doctor.mjs` checks the whole workspace.
-   A Studio Pro left open on another app answers on the same port just as confidently.
+   A Studio Pro left open on another app answers on the same port just as confidently, so reads are checked for that too: one
+   refused with "this connection is another app" means what was read in the last few minutes can be that app's; read it again.
 2. **Read Mendix's own skill for the document type.** Studio Pro 11.15 serves its skills over
    the connection: `read_file /skills/<name>/SKILL.md`. The chapter table below names the right
    one. Mendix's skills teach the mechanics; this skill's chapters say where the starter differs.

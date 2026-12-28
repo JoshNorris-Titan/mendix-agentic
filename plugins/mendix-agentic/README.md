@@ -37,6 +37,10 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
     `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh types a yes, which covers
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
+  - on every call to the connection, reads included, a check that the app that answers is this project's
+    (`hooks/connection-app.mjs`, SPB-304): another app's is refused, one that can't be told gets a note. The answer is kept for a minute,
+    longer where Windows is slow to say who serves the port. Only a connection named `mendix` is watched; session start names any
+    other that leads to a Studio Pro (SPB-309);
   - before every page write, by patch or by script, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at QA once the app has run (`role-visibility.mjs`);
