@@ -21,7 +21,7 @@ and notes for the ticket.
 - **No route means park, not a hand-off.** If a step can't be done with the tools here (the
   connection, `<scripts>`), run
   `node <scripts>/park.mjs --step "<role and step>" --why "<what's missing>" --evidence "<what you tried and what it said>"`
-  and end your turn. Don't half-do it and don't work around a refusal from a hook or a script:
+  and end your turn. Say "the plan" there, never its path: the approval hook refuses a command that names the plans folder. Don't half-do it and don't work around a refusal from a hook or a script:
   a refusal is the mode doing its job.
 - **Your tools are the run's own list:** the connection (`mcp__mendix`), Bash, PowerShell, the file
   tools, WebSearch and the Code Reviewer's model-review workflow. Kickoff trusts the workspace in Claude Code
@@ -51,7 +51,7 @@ and notes for the ticket.
 - **Action files Studio Pro rewrote by itself.** Starting the app can make Studio Pro write the generated Java and
   JavaScript action files again (`javasource/*/actions/`, `javascriptsource/*/actions/`; Marketplace modules, mostly), with
   the hand-written code in them the same. `run-app.ps1` and `app-run.mjs` note what each start did, and `commit.mjs` goes
-  by that: a file that was as committed, that a start changed and nobody has changed since is left out, a copy kept, and
+  by that: a file that was as committed, that a start changed only in the ways Studio Pro is known to by itself, and nobody has changed since, is left out, a copy kept, and
   named (`SET ASIDE <n> generated file(s)`). Nothing has to be decided about them: never park, ask or review over them, and never put them back
   yourself: Studio Pro's next start would fail ("Compilation of Java actions failed"). So start the app only with those
   two scripts, let the start end by itself (give the command at least 10 minutes; one that is killed isn't on record), and
@@ -64,7 +64,11 @@ and notes for the ticket.
   `node <scripts>/set-aside.mjs` after the start at QA and again before the commit; for each such line, look whether the action needs
   it, and if so write it between the marks, where Studio Pro keeps it (then the review and QA again). `NOT IN THE STARTED APP`
   is about the files left out: the commit still has that text, the app you tested didn't, so check that nothing depends on it.
-- **The plan file is frozen once Phase A ends.** Josh's approval is pinned to its exact text: any
+  Files that a start in a session Josh drove had rewritten don't stop a new ticket or a merge: `start.mjs` and `merge.mjs` put them back
+  (or, with Studio Pro open, `start.mjs` leaves them and the ticket's commit leaves them out; on MPR v1, where no commit can, it asks you to close
+  Studio Pro first) and name them. That is only for files with nothing staged, in which nothing changed but what Studio Pro is known to
+  change by itself. Any other change still stops both.
+- **The plan file is frozen once Phase A ends.** The approval is pinned to its exact text: any
   later edit, even to **Status**, voids it, and the build and the commit then refuse. Don't write to
   `work/plans/<TICKET>.md` after Phase A for any reason. Where a role's skill says to update the
   plan (its Status, its Decision log, a document added to its list), write it to
@@ -208,14 +212,15 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
 1. Read the ticket. Investigate read-only, as `mendix-agentic:solution-architect` says (the live model
    over the connection; security too when accounts, roles or access are involved).
 2. Write `work/plans/<TICKET>.md` from the suite's plan template, as `solution-architect` says. Under
-   **What Josh approved** put the summary: bug or feature, then what changes for the people using the
+   **Summary and acceptance criteria** put the summary: bug or feature, then what changes for the people using the
    app, in plain words with no technical terms, and the acceptance criteria (both by the
-   `project-manager` rules). Josh approves the summary, criteria and plan together on one page. A run
+   `project-manager` rules). The summary, criteria and plan are up for approval together on one page. A run
    makes no Project Manager's or Designer's page: where the change
    alters what a user sees, say what the changed part will look like under **Requirements**.
 3. For a risk-surface plan, run the `mendix-agentic:plan-critic` agent on the plan file and put
    its findings and your verdicts under **Review → Plan critique**, as `solution-architect` says.
-4. Set **Status** to `plan, awaiting approval on the review page`.
+4. Set **Status** to `plan, awaiting approval`, and nothing longer: the approval hook refuses a plan that says where it is approved,
+   since only the review page writes that.
 5. Write the plan page: a manifest `work/autonomous/<TICKET>-plan.json` with
    `{ "ticket": "<TICKET>", "title": "<title>" }`, then `node <scripts>/page.mjs plan <manifest>`.
    Don't change the plan after this: an edit voids the approval.
@@ -264,7 +269,8 @@ reaches the run through `config.mjs`, which reads the suite's one settings reade
    that says files were put back needs nothing undone: fix the cause and run `commit.mjs` again, which names all of them
    again. If Studio Pro was open (`commitVia: studio-pro`), close it and open it again before anything starts the app.
 6. **Release Manager:** `mendix-agentic:release-manager`, but nothing is posted and nothing waits for
-   Josh: write the summary to `work/summaries/<TICKET>.md`, then a manifest
+   Josh: write the summary to `work/summaries/<TICKET>.md` (the plan was approved on the review page, which has no sign-in, so who
+   pressed Approve isn't known: never write that Josh or anyone else did), then a manifest
    `work/autonomous/<TICKET>-summary.json` with `ticket`, `title`, `summaryFile`, `recording` (the
    demo video, or null) and `commit` (`{ "repo": "<checkout path>", "sha": "<the pushed commit>" }`),
    and `node <scripts>/page.mjs summary <manifest>`. Keep the plan file: the approval lives in it.

@@ -155,7 +155,7 @@ For every page in the plan's documents list, and every page that shows data the 
    running the app (`allowRunApp`), look at each changed screen in the running app with the
    browser tools as below; where it doesn't, list the screens for Josh to look at.
 2. **Beside the design Josh approved.** When the change alters what a user sees, the
-   plan names the design page (`Design page:` under **What Josh approved**; in an older plan, `Gate 1
+   plan names the design page (`Design page:` under **Summary and acceptance criteria**; in an older plan, `Gate 1
    page:`). Put the
    screenshot of **the changed part** in the running app beside that part of the approved design:
    a small local page in `work/prove/<TICKET>.html` (two columns, the design on the left and the
@@ -268,7 +268,7 @@ never counts as passed.
 
 ## 6. Report
 
-**Start with the acceptance criteria.** One line for each in the plan's **What Josh approved**, in the same
+**Start with the acceptance criteria.** One line for each in the plan's **Summary and acceptance criteria** (in an older plan **What Josh approved**), in the same
 order and the same words, with a result and the evidence for it: `met`, `NOT MET`, or `NOT CHECKED` with
 what it needs. The evidence is something that ran or was seen here (a test, a screen in the video, a
 build line), never "the code does this". A criterion that is NOT MET is a finding: fix it (a logic fix

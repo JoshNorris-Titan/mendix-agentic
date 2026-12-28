@@ -75,7 +75,8 @@ checkout is back at its restore point and nothing was pushed.
 **A batch** is one ticket after another: start the next when the last one ends. A done run closes
 Studio Pro and puts the project's own tests repo back on main; the next `--branch`
 start takes the checkout from the last ticket's branch back to main, brought up to date with the
-remote, and refuses if anything there is left uncommitted.
+remote, and refuses if anything there is left uncommitted (generated files that a start of the app in
+Josh's own session rewrote are put back instead, with copies: `reference/run.md`).
 
 ## What lives where
 

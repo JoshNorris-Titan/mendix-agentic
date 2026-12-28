@@ -154,5 +154,5 @@ export const listed = (versions) => versions.length < 2 ? versions.join("") : `$
 // Session start's line for a project on a version with no row; null when it has one, or no version is set.
 export function unprovenNote(version) {
   if (!version || factsFor(version)) return null;
-  return `Studio Pro ${version} isn't one the suite has been proven on (${listed(Object.keys(VERSIONS))} are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, no hands-off run. Tell Josh once, in one line.`;
+  return `Studio Pro ${version} isn't one the suite has been proven on (${listed(Object.keys(VERSIONS))} are), so it takes the careful route there: save after each change, commit through Studio Pro's window (vc.mjs), access rule changes and Marketplace module updates are Josh's own steps in Studio Pro, and a hands-off run is refused unless it is an onboarding's proof run (--unproven). Tell Josh once, in one line.`;
 }

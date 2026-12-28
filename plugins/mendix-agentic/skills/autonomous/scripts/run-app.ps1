@@ -29,12 +29,12 @@ function Fail([string]$msg) {
   exit 1
 }
 
-# start-record.mjs before|after: true when it worked, else its warning is shown and the start goes on
+# start-record.mjs before|after: true when it worked, else its warning, if it gives one, is shown and the start goes on
 function Write-StartRecord([string]$step) {
   $ErrorActionPreference = 'Continue'
   $said = & node --no-warnings (Join-Path $PSScriptRoot 'start-record.mjs') $step 2>&1 | ForEach-Object { "$_" }
   if ($LASTEXITCODE -eq 0) { return $true }
-  [Console]::Out.WriteLine("$said"); $false
+  if ($env:MENDIX_AUTONOMOUS_RUN) { [Console]::Out.WriteLine("$said") }; $false
 }
 
 # the Studio Pro that holds this app's lock
@@ -141,9 +141,9 @@ if ($Action -eq 'start') {
   $first = try { @(& $others | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ -eq 'Question' }) } catch { if (Test-UiaTimeout $_) { Fail $_.Exception.Message }; throw }
   if ($first.Count) { Fail "Studio Pro already asks a question, from another step (a commit, a pull, a document being closed). Nothing was pressed and the app wasn't started: answer it in Studio Pro first" }
   Front
-  # a hands-off run notes what this start does to the generated action files, so its commit can leave those out
-  # (start-record.mjs, SPB-299); the finally below notes the rest
-  if ($env:MENDIX_AUTONOMOUS_RUN) { $recording = Write-StartRecord 'before' }
+  # what this start does to the generated action files is noted, so that a hands-off run's commit can leave those out, and one
+  # in a session Josh drives doesn't stop the next ticket or merge (start-record.mjs, SPB-299, SPB-307); the finally below notes the rest
+  $recording = Write-StartRecord 'before'
   try { Open-Menu $sp.Id 'Run' 'Run Locally' } catch { Fail "couldn't press Run > Run Locally: $($_.Exception.Message)" }
 } else {
   if (-not (Test-StopEnabled)) {

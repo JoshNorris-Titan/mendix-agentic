@@ -42,7 +42,7 @@ message, since Josh hasn't seen them.
    users, their roles, guest access) and say what is there.
 2. **The plan file is `work/plans/<TICKET>.md`** in the workspace (no ticket: a short kebab-case
    name and today's date). Copy `templates/plan.md` there. Under
-   **What Josh approved** put the approved summary and **the acceptance criteria, unchanged and in the
+   **Summary and acceptance criteria** put the approved summary and **the acceptance criteria, unchanged and in the
    same order** (AC1, AC2, …), and the paths of the Project Manager's page and the Designer's (or "none: no
    screen changes"). Never reword, merge or drop a criterion: one that can't be met goes back to the
    Project Manager's page. Fill every section. Keep it short: Josh reads plans, so a
