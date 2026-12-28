@@ -81,8 +81,8 @@ export function onDisk(project, keepMs = 500) {
   see(project.mprPath); try { walk(path.join(path.dirname(project.mprPath), "mprcontents")); } catch {}
   return (looked[project.mprPath] = { at: now, newest, times, mark: `${files}:${sum}` });
 }
-// the last write a session sent, one Studio Pro or a hook refused left out
-export const lastWrite = (stateDir) => { if (!stateDir) return 0; const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir); return Math.max(0, ...liveWrites(dir, { writes: Array.isArray(w.writes) ? w.writes : [] }).filter((x) => x && !x.failed && x.at <= Date.now()).map((x) => x.at)); };
+// the last write a session sent, one Studio Pro or a hook refused left out; now, when the record of them can't be read
+export const lastWrite = (stateDir) => { if (!stateDir) return 0; const dir = path.dirname(path.dirname(stateDir)), w = loadLedger(dir); if (w.unread) return Date.now(); return Math.max(0, ...liveWrites(dir, { writes: Array.isArray(w.writes) ? w.writes : [] }).filter((x) => x && !x.failed && x.at <= Date.now()).map((x) => x.at)); };
 // ms until a clean answer can be from after the last change (as sent, or on disk: some scripts write through the model
 // service, which isn't in the hooks' record). Only for a Studio Pro that is known, and keeps up.
 export function tooSoon(stateDir, studioPro, project) {

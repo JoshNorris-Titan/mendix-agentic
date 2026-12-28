@@ -61,7 +61,8 @@ const cases = [
 ];
 // On a busy machine a short limit came before the question was answered (SPB-311). So how slow the machine is gets measured while such
 // a case runs, by something that has nothing to do with the script: how long a PowerShell takes to start and load what the script
-// loads. Only where that took over twice its usual time does a failed case get a second go, its times longer by as much, up to
+// loads. Only where that took over twice its usual time, and the case ran until its limit, does a failed one get a second go (never one that
+// closed what had to stay open), its times longer by as much, up to
 // 2.5 times. On a machine that isn't slow, a script that takes too long fails at once.
 const SHORT = 25, USUAL_MS = 500, YARDSTICK = `const { spawnSync } = require("child_process"); for (;;) { const t = Date.now(); spawnSync("powershell", ["-NoProfile", "-Command", "Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; [void][Windows.Automation.AutomationElement]::RootElement"], { windowsHide: true }); console.log(Date.now() - t); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1500); }`;
 function yardstick() {
@@ -70,13 +71,14 @@ function yardstick() {
   return async () => { await wait(100); c.kill(); return (took.sort((a, b) => a - b)[Math.floor(took.length / 2)] ?? 0) / USUAL_MS; };
 }
 for (const [way, close] of Object.entries(ways)) for (const [what, mode, secs, o, closed, want, log, within] of cases) test(`${way}: ${what}`, { skip, timeout: 300000 }, async (t) => {
-  const slow = o.maxSeconds <= SHORT ? yardstick() : async () => 0;
+  let ranOut = false; const slow = o.maxSeconds <= SHORT ? yardstick() : async () => 0;
   try { await go(1); } catch (e) {
-    const by = await slow(); if (!(e instanceof assert.AssertionError) || by < 2) throw e;
+    const by = await slow(); if (!(e instanceof assert.AssertionError) || !ranOut || by < 2) throw e;
     t.diagnostic(`the machine is ${by.toFixed(1)} times as slow as usual, so once more with longer times: ${e.message}`); await go(Math.min(2.5, by));
   } finally { await slow(); }
   async function go(times) {
   const s = await standIn(t, mode, Math.round(secs * times)), [ok, said, took] = await close(s, { waitSeconds: 3, maxSeconds: 60, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round(v * times)])) });
+  ranOut = took >= o.maxSeconds * times && !(ok && !closed);
   assert.equal(ok, closed, said); assert.equal(alive(s.pid), !closed, said);
   let i = 0; for (const w of want) { const j = said.indexOf(w, i); assert.ok(j >= 0, `not said (in order): ${w}\n${said}`); i = j + w.length; }
   assert.equal(said.split("\n").length, want.length + (want.at(-1).includes("\n") ? 1 : 0), said); assert.doesNotMatch(said, closed ? /Hand it to Josh/ : /force-stopped it/);

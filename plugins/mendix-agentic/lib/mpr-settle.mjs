@@ -39,7 +39,8 @@ function writesOf(mprPath, workspace) {
 }
 // Until when to wait for the writes that were under way at `t0` or went out since, or 0
 function lateUntil(ws, times, t0, lateMs, callMs) {
-  const calls = new Map(), sent = loadSent(ws), { writes } = loadLedger(ws);
+  const calls = new Map(), sent = loadSent(ws), { writes, unread } = loadLedger(ws);
+  if (unread) return t0 + lateMs; // whether one is out can't be told
   for (const w of liveWrites(ws, { writes: Array.isArray(writes) ? writes : [] })) {
     if (!w || w.failed || !(w.at <= Date.now())) continue;
     const s = w.toolUseId ? sent.get(w.toolUseId) : null;

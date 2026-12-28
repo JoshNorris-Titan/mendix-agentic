@@ -86,18 +86,22 @@ export function stateDir(dir) {
 // checks said is in last-check.json (lib/error-check.mjs).
 const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 
+// A ledger that isn't there is empty. One that is there and can't be read isn't: taken for empty and saved, it would clear what
+// others owe (SPB-311). Held by another program: { unread: true }, which livePending says and saveLedger never writes. Not
+// JSON: { damaged: true }, with the whole app owing a check, and saveLedger moves the old one aside first.
 export function loadLedger(dir) {
-  try {
-    return { ...EMPTY_LEDGER, ...JSON.parse(readShared(path.join(stateDir(dir), "ledger.json"))) };
-  } catch {
-    return structuredClone(EMPTY_LEDGER);
-  }
+  const empty = structuredClone(EMPTY_LEDGER); let text;
+  try { text = readShared(path.join(stateDir(dir), "ledger.json")); } catch (e) { return e.code === "ENOENT" ? empty : { ...empty, unread: true }; }
+  try { const l = JSON.parse(text); if (l && typeof l === "object" && !Array.isArray(l)) return { ...empty, ...l }; } catch {}
+  const now = Date.now(); return { ...empty, damaged: true, pending: { [docKey(WHOLE_APP)]: { name: WHOLE_APP, type: "", firstAt: now, lastAt: now, agentId: null, toolUseIds: [] } } };
 }
+export const UNREAD = "(can't be told: .claude/state/ledger.json, the list of them, is held by another program)";
 
 // The pending entries that really owe an error check. A write another hook refused
 // never reached Studio Pro; before-write.mjs runs beside those hooks
 // and records it anyway. Filtered here, in memory only: the ledger on disk keeps every entry.
 export function livePending(dir, ledger) {
+  if (ledger.unread) return { unread: { name: UNREAD, type: "", agentId: null } };
   const refused = loadRefused(dir);
   const out = {};
   for (const [k, p] of Object.entries(ledger.pending || {})) {
@@ -199,11 +203,17 @@ async function askServer(port) {
   } catch { return null; }
 }
 
+// false: not saved, since it was never read, and what is on disk stays
 export function saveLedger(dir, ledger) {
+  if (ledger.unread) return false;
+  const file = path.join(stateDir(dir), "ledger.json");
+  if (ledger.damaged) { try { fs.renameSync(file, `${file}.damaged-${Date.now()}`); } catch (e) { if (e.code !== "ENOENT") throw e; } delete ledger.damaged; }
   // Keep the write log bounded; it only feeds "writes since your last save".
   ledger.writes = ledger.writes.slice(-500);
-  writeShared(path.join(stateDir(dir), "ledger.json"), JSON.stringify(ledger, null, 2));
+  writeShared(file, JSON.stringify(ledger, null, 2));
+  return true;
 }
+const mustSave = (dir, ledger) => { if (!saveLedger(dir, ledger)) throw new Error("ledger.json is held by another program"); };
 
 export const docKey = (name) => String(name || "").trim().toLowerCase();
 
@@ -229,7 +239,7 @@ export function recordWrites(dir, event, docs, now = Date.now()) {
     };
     ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
   });
-  saveLedger(dir, ledger);
+  mustSave(dir, ledger);
 }
 
 // A connection write with no document name: a project-level document (ped_update_document on Settings$ProjectSettings,
@@ -247,7 +257,7 @@ export function recordLogOnly(dir, event, writes, now = Date.now()) {
   if (!writes.length) return;
   const ledger = loadLedger(dir);
   for (const w of writes) ledger.writes.push({ at: now, name: w.name, toolUseId: event.tool_use_id || null, logOnly: true });
-  saveLedger(dir, ledger);
+  mustSave(dir, ledger);
 }
 
 // The model documents a write tool call touches, as qualified names. Names follow what
