@@ -91,7 +91,7 @@ function Invoke-CloseLook($wins, $s, $ticket) {
     if ($ticket.Stop) { return }
     if ($s.Boxes[$w.Handle] -or ($w.Before -and $s.Texts[$w.Handle] -and -not (Test-DebuggerText $w.Title $s.Texts[$w.Handle]))) { continue }   # only to name it: read once
     try { $el = $AE::FromHandle([IntPtr]$w.Handle); $t = ("$(Get-Message $el)" -replace '\s+', ' ').Trim() } catch { continue }
-    $s.Texts[$w.Handle] = $t
+    $s.Texts[$w.Handle] = $t; if ($s.NamesOnly) { continue }
     if (Test-DebuggerText $w.Title $t) {
       # a press that isn't answered can still have been taken; any other failure is tried again on the next look
       try { $b = Find-Button $el 'Close'; if ($ticket.Stop) { return }; $s.Boxes[$w.Handle] = $true; Press $b 'Close on the debugger''s error box' } catch { if (-not (Test-UiaTimeout $_)) { $s.Boxes.Remove($w.Handle) } }
@@ -108,6 +108,8 @@ function Invoke-CloseLook($wins, $s, $ticket) {
     } catch { if (-not (Test-UiaTimeout $_)) { $s.Pressing = $null } }   # still open: seen again on the next look
   }
 }
+# The boxes the worker has pressed Close on, as they are now: it can add one meanwhile, and a table that changes can't be gone through
+function Get-PressedBoxes($s) { @($s.Boxes.Clone().Keys) }
 # Starts a look beside the caller, in a runspace with the caller's own functions. $null: it is over already (the tests' stand-ins)
 function Start-CloseLook($wins, $s, $ticket) {
   if (-not $script:CloseWorker) {
@@ -132,8 +134,10 @@ function Start-CloseLook($wins, $s, $ticket) {
 #   Code     its exit code, when it closed and that could be read
 #   Reports  how many Crash Report boxes it closed on the way, unsent
 #   Debugger how many of the debugger's error boxes it closed on the way
+#   DebuggerOpen  that box is open and was left (-AskOnly, or its Close did nothing)
 # $Seconds is how long a Studio Pro that answers has to close, and how long one must be silent. Once a question was answered Save,
-# the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, answers nothing, and waits $Seconds.
+# the save has until $MaxSeconds from $Since, the limit of it all. -AskOnly: asks once, presses nothing in any window, waits $Seconds,
+# and then reads an open Error box, for up to 10 s, only to name the debugger's.
 function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Since = $null, [switch]$AskOnly) {
   $p.Refresh(); $main = Get-CloseMain $p; $before = @{}; foreach ($w in @(Get-CloseWindows $p.Id)) { $before[$w.Handle] = $true }
   $s = [hashtable]::Synchronized(@{ Texts = [hashtable]::Synchronized(@{}); Docs = [hashtable]::Synchronized(@{}); Boxes = [hashtable]::Synchronized(@{}); Pressing = $null; Answered = New-Object 'Collections.Concurrent.ConcurrentQueue[string]' })
@@ -148,7 +152,7 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
       foreach ($w in @($others | Where-Object { $_.Title -eq 'Crash Report' -and -not $reports.ContainsKey($_.Handle) })) { Send-CloseRequest $w.Handle; $reports[$w.Handle] = $false }
       # it held the main window, which is asked again once it has gone
       foreach ($k in @($reports.Keys | Where-Object { -not $reports[$_] -and $_ -notin $shown })) { $reports[$k] = $true; if (-not $said.Count) { $asked = $null } }
-      foreach ($k in @($s.Boxes.Keys | Where-Object { -not $debugger[$_] -and $_ -notin $shown })) { $debugger[$k] = $true; if (-not $said.Count) { $asked = $null } }
+      foreach ($k in @(Get-PressedBoxes $s | Where-Object { -not $debugger[$_] -and $_ -notin $shown })) { $debugger[$k] = $true; if (-not $said.Count) { $asked = $null } }
     }
     $h = if ($main -in $shown) { $main } elseif ($shown.Count) { $shown[0] } else { 0 }
     $at = Get-Date; $answers = $h -and (Test-CloseAnswers $h); $now = Get-Date
@@ -183,6 +187,11 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
   }
   if ($look) { $look.Ticket.Stop = $true; if (-not $look.Run.IsCompleted) { $script:CloseStuck = $true } }
   $doc = $null; while ($s.Answered.TryDequeue([ref]$doc)) { if ($doc -notin $said) { $said += $doc; $doc } }
+  if ($AskOnly -and $answers -and -not $p.HasExited -and ($errors = @($others | Where-Object { $_.Title -eq 'Error' })).Count) {
+    $s.NamesOnly = $true; $ticket = [hashtable]::Synchronized(@{ Stop = $false })
+    $run = Start-CloseLook @($errors | ForEach-Object { [pscustomobject]@{ Handle = $_.Handle; Title = $_.Title; Before = $true } }) $s $ticket
+    if ($run -and -not $run.Run.AsyncWaitHandle.WaitOne(10000)) { $ticket.Stop = $true; $script:CloseStuck = $true }
+  }
   $now = Get-Date; $outcome = 'Open'
   if ($p.HasExited) { $outcome = 'Closed' }
   elseif (-not $ever) { $outcome = 'Unseen' }
@@ -197,7 +206,8 @@ function Close-AnsweringSave($p, [int]$Seconds = 60, [int]$MaxSeconds = 240, $Si
     elseif ($holds) { "it answers, but a window holds it open ($list)" }
     else { "it answers, and no window holds it (it may still be saving)$(if ($list) { "; also open: $list" })" }
   $code = if ($outcome -eq 'Closed') { try { $p.ExitCode } catch { $null } }
-  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code; Reports = $(if ($outcome -eq 'Closed') { $reports.Count } else { @($reports.Values | Where-Object { $_ }).Count }); Debugger = $(if ($outcome -eq 'Closed') { $s.Boxes.Count } else { $debugger.Count }) }
+  [pscustomobject]@{ Outcome = $outcome; Holding = @(if ($outcome -eq 'Open' -and -not $quiet -and -not $bare -and $holds) { $names }); Seen = $seenAs; Code = $code; Reports = $(if ($outcome -eq 'Closed') { $reports.Count } else { @($reports.Values | Where-Object { $_ }).Count }); Debugger = $(if ($outcome -eq 'Closed') { $s.Boxes.Count } else { $debugger.Count })
+    DebuggerOpen = $outcome -ne 'Closed' -and [bool]@($others | Where-Object { Test-DebuggerText $_.Title "$($s.Texts[$_.Handle])" }).Count }
 }
 # Before a script ends with Studio Pro left open: PowerShell waits at its end for a look that is still blocked, so then the lock is
 # released and this process ended here, with that exit code. Otherwise nothing, and the script ends as usual.

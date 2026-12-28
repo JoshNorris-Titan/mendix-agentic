@@ -94,10 +94,12 @@ function Clear-DebuggerBox($w) {
   $box = @($w | Where-Object { Test-DebuggerBox $_ }); if (-not $box.Count) { return }
   if (Close-DebuggerBox $box) { "note: Studio Pro showed an error box about its debugger (it couldn't talk to it); closed it" } else { $DebuggerBoxStays }
 }
-# For a stop another window got in the way of: whether the app stopped, by its port alone, which is given 30 s to close
+# For a stop another window got in the way of: whether the app stopped, by its port alone, which is given 30 s to close. An app that
+# was still starting ($wasUp false) had no port open yet, so its closed port says nothing
 function Get-StopState {
   for ($i = 0; $i -lt 30 -and (& $listening); $i++) { Start-Sleep -Seconds 1 }
   if (& $listening) { "The app hasn't stopped: it still listens on port $((Get-AppPorts) -join ', ')" }
+  elseif (-not $wasUp) { "Whether the app stopped isn't known: it wasn't listening on $where yet when Stop was pressed (it was still starting), and isn't now; -Action stop again, once that window is closed, says" }
   else { "The app itself no longer listens on $where, so it has stopped as far as its port tells; -Action stop again, once that window is closed, says for certain" }
 }
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
@@ -167,7 +169,7 @@ if ($Action -eq 'start') {
     Clear-AppUrl
     "already stopped: Run > Stop is greyed out and this app isn't listening on $where"; exit 0
   }
-  Front
+  Front; $wasUp = & $listening
   try { Open-Menu $sp.Id 'Run' 'Stop' } catch { Fail "couldn't press Run > Stop: $($_.Exception.Message)" }
   $pressed = " Run > Stop had already been pressed, so the app may be down: once Studio Pro can come to the front, -Action stop again says whether it is."
 }

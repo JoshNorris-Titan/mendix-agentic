@@ -100,6 +100,13 @@ test("one whose windows can't be seen from here isn't stopped, by either way; on
   assert.equal(closeSaid("OTHER-SESSION it is there", 5), "studiopro pid 5 wasn't closed: it is there");
 });
 
+for (const [name, close] of Object.entries(ways)) test(`--no-force (${name}): the debugger's error box is named and not pressed; another Error box isn't taken for it`, { skip, timeout: 240000 }, async (t) => {
+  for (const [mode, named] of [["debugger", true], ["errorbox", false]]) {
+    const s = await standIn(t, mode), [ok, said] = await close(s, { waitSeconds: 2, polite: true });
+    assert.equal(ok, false); assert.equal(/shows an error box about its debugger, .*press Close on it there/.test(said), named, said); assert.match(said, /didn't close when asked/); assert.deepEqual(s.log(), []); assert.ok(alive(s.pid));
+  }
+});
+
 test("--no-force: a save question is left for Josh, unanswered", { skip, timeout: 240000 }, async (t) => {
   const { closeStudioPro } = await at("revive.mjs"), s = await standIn(t, "ask"), said = [];
   assert.equal(await closeStudioPro(s.pid, (m) => said.push(m), { lockName: lockName(), waitSeconds: 2, polite: true }), false);

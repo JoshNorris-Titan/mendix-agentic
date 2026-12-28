@@ -13,7 +13,7 @@ import { removeTemp } from "./temp-helpers.mjs";
 const HERE = import.meta.dirname, AUTO = path.join(HERE, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32", q = (s) => s.replaceAll("'", "''");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function runApp(t, mode, action, { up, stops = true }) {
+async function runApp(t, mode, action, { up, stops = true, starting = false }) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "mx-debugger-box-")), win = path.join(d, "win"), scripts = path.join(d, "s"); fs.mkdirSync(win); fs.cpSync(AUTO, scripts, { recursive: true });
   const c = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(HERE, "fixtures", "close-stand-in.ps1"), "-Mode", mode, "-Dir", win], { windowsHide: true, stdio: "ignore" });
   t.after(async () => { c.kill(); await wait(500); removeTemp(d); });
@@ -22,7 +22,7 @@ async function runApp(t, mode, action, { up, stops = true }) {
   fs.appendFileSync(path.join(scripts, "input-lock.ps1"), "\nfunction Assert-UiInputLock { }\nfunction Exit-UiInputLock { }\n");
   const mpr = path.join(d, "app", "App.mpr"); fs.mkdirSync(path.dirname(mpr)); fs.writeFileSync(mpr, "x"); fs.writeFileSync(`${mpr}.lock`, JSON.stringify({ ProcessId: c.pid }));
   fs.writeFileSync(path.join(scripts, "config.ps1"), `
-    $script:up = $${up}; $script:stop = $${up}
+    $script:up = $${up}; $script:stop = $${up || starting}
     function Get-AutoConfig { [pscustomobject]@{ app = 'App'; workspace = '${q(d)}'; apps = [pscustomobject]@{ App = [pscustomobject]@{ mpr = '${q(mpr)}' } } } }
     function Get-Process { $r = Microsoft.PowerShell.Management\\Get-Process -Id ${c.pid}; [pscustomobject]@{ Id = ${c.pid}; ProcessName = 'studiopro'; SessionId = 1; MainWindowHandle = $r.MainWindowHandle } }
     function Get-NetTCPConnection { if ($script:up) { [pscustomobject]@{ LocalPort = 18099; OwningProcess = 1 } } }
@@ -54,6 +54,20 @@ test("a box that stays is named with what to press; any other Error box is left;
   assert.equal(stays.status, 1, stays.out); assert.match(stays.out, /^FAILED: Studio Pro opened 'Error' instead\./); assert.match(stays.out, /error box about its debugger is still open: press Close on it there\./); assert.match(stays.out, DOWN);
   assert.equal(other.status, 1, other.out); assert.match(other.out, /^FAILED: Studio Pro opened 'Error' instead\. It says: An error occurred while saving\./); assert.match(other.out, DOWN); assert.doesNotMatch(other.out, /debugger/); assert.equal(other.log, "");
   assert.equal(running.status, 1, running.out); assert.match(running.out, /The app hasn't stopped: it still listens on port 18099\./); assert.equal(running.log, "");
+});
+
+test("a stop while the app was still starting, with another window in the way, says it isn't known whether it stopped", { skip, timeout: 240000 }, async (t) => {
+  const r = await runApp(t, "errorbox", "stop", { up: false, starting: true });
+  assert.equal(r.status, 1, r.out); assert.match(r.out, /Whether the app stopped isn't known: it wasn't listening on http:\/\/localhost:18099\/ yet when Stop was pressed/); assert.doesNotMatch(r.out, /has stopped/);
+});
+
+test("the pressed boxes are read while the worker changes them", { skip, timeout: 60000 }, () => {
+  const ps = `$ErrorActionPreference = 'Stop'; $a = [Management.Automation.Language.Parser]::ParseFile('${q(path.join(AUTO, "close-save.ps1"))}', [ref]$null, [ref]$null)
+    . ([scriptblock]::Create($a.Find({ param($x) $x -is [Management.Automation.Language.FunctionDefinitionAst] -and $x.Name -eq 'Get-PressedBoxes' }, $true).Extent.Text))
+    $s = @{ Boxes = [hashtable]::Synchronized(@{}) }; 1..200 | % { $s.Boxes[$_] = $true }
+    $stop = [hashtable]::Synchronized(@{ Now = $false }); $w = [PowerShell]::Create().AddScript('param($b, $stop) while (-not $stop.Now) { $b[999] = $true; $b.Remove(999) }').AddArgument($s.Boxes).AddArgument($stop); $r = $w.BeginInvoke()
+    $bad = 0; 1..1500 | % { try { if (@(Get-PressedBoxes $s | ? { $_ -le 200 }).Count -ne 200) { $bad++ } } catch { $bad++ } }; $stop.Now = $true; $null = $w.EndInvoke($r); "bad $bad"`;
+  const r = spawnSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(ps, "utf16le").toString("base64")], { encoding: "utf8", windowsHide: true }); assert.equal(r.stdout.trim(), "bad 0", r.stderr);
 });
 
 test("close-app.ps1 closes the box on the way and says so; one that stays is named with what to press", { skip, timeout: 300000 }, async (t) => {
