@@ -227,7 +227,7 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
     if (unsure && held?.over) return { ok: false, text: `${before ? `no commit was made (${branch} is still at ${before.slice(0, 10)}), and none is coming` : `the commit was stopped, so none is coming; ${none}, so check git log first`}: ${held.said}. ${held.unsaved ? `Save the app first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -ForCommit), then commit again` : "Put that right, then commit again"}.` };
     if (unsure) return { ok: false, text: `Studio Pro's commit ${noAnswer}. Right now ${none}. ${held ? `${held.said}. The commit may still land once that is answered` : "It may still land"}. Never commit again; tell Josh, and read git log after Studio Pro is done or he has dealt with it.` };
     if (!before) return { ok: kind === "ok", text: `Studio Pro answered: ${said || "nothing"}. ${branch} is at ${head ? head.slice(0, 10) : "?"}; check git log before going on.` };
-    return { ok: false, text: `no commit was made (${branch} is still at ${before.slice(0, 10)}). Studio Pro answered: ${said || "nothing"}. Put right what it says, then commit again.` };
+    return { ok: false, text: `no commit was made (${branch} is still at ${before.slice(0, 10)}). Studio Pro answered: ${said.replace(/\.$/, "") || "nothing"}. Put right what it says, then commit again.` };
   }
   // the branch the push goes to on the server (its upstream), not one of the same local name
   const up = onServer(project.checkoutDir, tryGit, branch, head, { timeoutMs: SERVER_MS, quietSec: 20 }), remote = up.tip;
