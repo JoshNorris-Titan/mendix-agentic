@@ -1,0 +1,15 @@
+  41s 11.15.0 opened in 41 s
+  64s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  64s --- an unsaved document the suite has no note of, beside one it has
+  65s other: MyFirstModule.SUB_Order_Target
+  65s model.mjs ops on Microflows$Microflow MyFirstModule.SUB_Order_Target: exit 0; noted: {"at":1798502024006,"pid":20944,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Order_Target"}
+  70s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798502028609,"pid":20944,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+  74s noted: MyFirstModule.SUB_Number_Double
+  86s an unsaved document not the suite's: guard 12.0 s: DENIED: {"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"BLOCKED: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Order_Target', which the suite's scripts didn't make. Its question was answered Cancel. It may be Josh's own unfinished work, so nothing was saved: name it to him and ask. Only once he says it goes into the commit, save every open document (powershell -NoProfile -File \"C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a45f0f1176fe13e1e\\plugins\\mendix-agentic\\skills\\autonomous\\scripts\\save-app.ps1\" -Mpr \"C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr\" -ForCommit), then commit again. Nothing was sent to Studio Pro."}}
+  86s denied: true; git before: M Throwaway.mpr,  M mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit; after: M Throwaway.mpr,  M mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+  89s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 111s then save-app.ps1 -ForCommit exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr (studiopro pid 20944) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Order_Target', Microflow 'MyFirstModule.SUB_Number_Double'

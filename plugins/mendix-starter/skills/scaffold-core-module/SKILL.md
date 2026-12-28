@@ -43,13 +43,13 @@ start-up and then Main's migrations. Core never calls Main. Then set App Setting
 `afterStartupMicroflow` to `Main.ASU_App_OnStartup`. Detail: `reference/migrations.md` →
 *Start-up*.
 
-The two Java actions, `Core.JA_GetApplicationRootUrl` (Sitting A4) and `Core.JA_GetObjectKey`
-(Sitting A5), are created by Josh: the connection refuses Java action create and update
-(11.15.0). Build everything that does not call them now. Once both are detected
-(`ped_read_document`) and the app has been built once (the suite's `studio-pro-authoring/scripts/app-run.mjs`),
-paste the user code from `templates/java/` between `BEGIN USER CODE` / `END USER CODE` in the
-generated files, then wire the calls (the test-data guard, `SUB_<Entity>_SetStatus` flows).
-Until then the calling flows are "parked: Sitting A4/A5" in `work/setup.md`
+The two Java actions, `Core.JA_GetApplicationRootUrl` and `Core.JA_GetObjectKey`: `reference/java-helpers.md` says who makes
+each, and has the definitions, the code and the compile. Where the connection has `compile_java`, Claude made them in phase 3b of
+`new-mendix-project`; if they aren't there (this skill run by itself), make them now, by that page.
+
+Wire the calls to each one that exists now (the test-data guard, `SUB_<Entity>_SetStatus` flows). One that page leaves to Josh
+(no `compile_java`, or that create was refused) is "parked: Sitting A4" or "parked: Sitting A5" in `work/setup.md`. Build
+everything that does not call it now. Once it is detected, do that page's steps 2 to 4 for it, then wire its calls
 (`studio-pro-authoring/reference/java-actions.md`).
 
 ## 4. Self-running migrations (Core → 994 Migrations)
@@ -80,7 +80,7 @@ and what to do when they are refused: `reference/scheduled-jobs.md` → *Creatin
 
 `SUB_TestData_IsAllowedFor` and `SUB_TestData_IsAllowed` (the switch, the production URL and
 the admin role, all three), one `ACT_TestData_Seed_<Scenario>` per scenario in the defaults,
-`ACT_TestData_Reset`. The guard's root-URL call waits for Sitting A4; the admin page
+`ACT_TestData_Reset`. The guard's root-URL call waits for Sitting A4 where that action is Josh's; the admin page
 `Core.TestUtilities_Overview` waits for the layouts (Sitting A9) and is built with step 6b.
 Detail: `reference/test-utilities.md`.
 
@@ -98,7 +98,8 @@ with no environment columns, and that step adds them. The logging rules themselv
 
 ## Josh's Studio Pro steps
 
-From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
+From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself. A4 and A5 are on it only where Claude couldn't make
+them; how each is detected without `ped_read_document` is in `reference/java-helpers.md`:
 
 | Item | What | Checked by |
 |---|---|---|
@@ -128,7 +129,7 @@ returned:
 4. `Core.AppliedMigration` read back: no access rules.
 5. Constants read back: `CONST_IsTestEnv` default `False`; every secret constant blank and not
    exposed to the client; the local configuration overrides listed in `reference/configuration.md`.
-6. The app starts after the Java code is pasted: `app-run.mjs` reports the app answering, so the
+6. The app starts with the Java code in: `app-run.mjs` reports the app answering, so the
    after-startup flow returned true. The `Core.Startup` Info line in `/app-logs/app.log` is
    confirmed if the log is readable (it was empty over the connection on Ameristar Orion X).
 7. Every constant and scheduled event created here has a row in `docs/environment-register.md`.

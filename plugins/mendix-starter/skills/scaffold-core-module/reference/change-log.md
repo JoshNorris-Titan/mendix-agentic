@@ -47,9 +47,9 @@ Read the entity back after each step.
 runs inside the caller's transaction, a rolled-back status change rolls back its log row too.
 
 `Core.JA_GetObjectKey` (Java action in `993. Change Log`: type parameter `RecordType`, one
-parameter `Record` of that type, returns String) returns the object's id as text. Josh creates
-the definition (Sitting A5; the connection refuses Java action create and update on 11.15.0);
-after the first build Claude pastes the user code from `../templates/java/JA_GetObjectKey.java`.
+parameter `Record` of that type, returns String) returns the object's id as text. Claude makes
+it where the connection has `compile_java`, otherwise Josh makes the definition (Sitting A5); its code is
+`../templates/java/JA_GetObjectKey.java` (`java-helpers.md`).
 Object ids are stable within one database and differ between environments; fine for history,
 never for matching across environments. Every call to it gets the custom error handler
 (`error-handling-and-logging.md`).

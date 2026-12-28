@@ -3,6 +3,8 @@
 # port is closed. Fails with a plain message, exit 1, when that doesn't happen in time or when Studio Pro opens any
 # named window other than its run progress and notifications. One is answered: the question about unsaved documents a
 # start can bring up, with Save and continue (run-question.ps1), unless a Question was open before the start.
+# Its error box about the debugger, which can come up as the app stops, is closed and said, and the wait goes on
+# (debugger-box.ps1, SPB-325); a stop that fails over any other window says whether the app still listens.
 # Stop is decided by Run > Stop being enabled, not by the port: an app that is still starting isn't listening yet.
 # The app must already be open (open-app.ps1). The Run menu items are found by name.
 # Time: the wait ends within -TimeoutSec plus about one UI Automation timeout (75 s on 11.17), the most one round of
@@ -16,6 +18,7 @@ $recording = $false
 $pressed = ''   # what this run has already pressed, for a later failure's message (Front)
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'run-app-ui.ps1')
+. (Join-Path $here 'debugger-box.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
 . (Join-Path $PSScriptRoot 'config.ps1'); $cfg = Get-AutoConfig; if (-not $App) { $App = $cfg.app }
 $a = $cfg.apps.$App
@@ -33,7 +36,7 @@ function Fail([string]$msg) {
 function Write-StartRecord([string]$step) {
   $ErrorActionPreference = 'Continue'
   $said = & node --no-warnings (Join-Path $PSScriptRoot 'start-record.mjs') $step 2>&1 | ForEach-Object { "$_" }
-  if ($LASTEXITCODE -eq 0) { return $true }
+  if ($LASTEXITCODE -eq 0) { if ($said) { [Console]::Out.WriteLine("$said") }; return $true }   # a note about old copies
   if ($env:MENDIX_AUTONOMOUS_RUN) { [Console]::Out.WriteLine("$said") }; $false
 }
 
@@ -86,6 +89,19 @@ $others = { param([int]$tries = $UiaTries)
   $hw = if ($tries -eq 1) { $UiaTimeoutSec } else { $UiaHungWaitSec }
   @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $sp.Id) "Studio Pro's windows" $isDialog -tries $tries -hungWaitSec $hw) +
     @(Find-Uia $AE::FromHandle($sp.MainWindowHandle) $Kids (Cond $AE::ControlTypeProperty $CT::Window) "the dialogs in Studio Pro's main window" $isDialog -tries $tries -hungWaitSec $hw) }
+# Studio Pro's error box about its debugger among $w, closed: what was done, or nothing when it isn't there
+function Clear-DebuggerBox($w) {
+  $box = @($w | Where-Object { Test-DebuggerBox $_ }); if (-not $box.Count) { return }
+  if (Close-DebuggerBox $box) { "note: Studio Pro showed an error box about its debugger (it couldn't talk to it); closed it" } else { $DebuggerBoxStays }
+}
+# For a stop another window got in the way of: whether the app stopped, by its port alone, which is given 30 s to close. An app that
+# was still starting ($wasUp false) had no port open yet, so its closed port says nothing
+function Get-StopState {
+  for ($i = 0; $i -lt 30 -and (& $listening); $i++) { Start-Sleep -Seconds 1 }
+  if (& $listening) { "The app hasn't stopped: it still listens on port $((Get-AppPorts) -join ', ')" }
+  elseif (-not $wasUp) { "Whether the app stopped isn't known: it wasn't listening on $where yet when Stop was pressed (it was still starting), and isn't now; -Action stop again, once that window is closed, says" }
+  else { "The app itself no longer listens on $where, so it has stopped as far as its port tells; -Action stop again, once that window is closed, says for certain" }
+}
 # whether Run > Stop is enabled, read without pressing anything (it's enabled while the app runs or starts)
 # The Run menu only lists its items while Studio Pro is in front (seen in testing: "Run > Stop not found" and "Run > Run Locally
 # not found" both went away once it was brought forward), so every look at the menu brings it to the front first.
@@ -148,10 +164,12 @@ if ($Action -eq 'start') {
 } else {
   if (-not (Test-StopEnabled)) {
     if (& $listening) { Fail "Run > Stop is greyed out but a runtime from this checkout is listening on port $((Get-AppPorts) -join ', '); it isn't this Studio Pro's" }
+    # left by an earlier stop, it would hold Studio Pro open when that is closed
+    try { Clear-DebuggerBox (& $others 1) } catch { if (-not (Test-UiaTimeout $_)) { throw } }
     Clear-AppUrl
     "already stopped: Run > Stop is greyed out and this app isn't listening on $where"; exit 0
   }
-  Front
+  Front; $wasUp = & $listening
   try { Open-Menu $sp.Id 'Run' 'Stop' } catch { Fail "couldn't press Run > Stop: $($_.Exception.Message)" }
   $pressed = " Run > Stop had already been pressed, so the app may be down: once Studio Pro can come to the front, -Action stop again says whether it is."
 }
@@ -166,12 +184,14 @@ while (((Get-Date) - $t0).TotalSeconds -lt $TimeoutSec) {
   $missedNow = $false
   $w = try { & $others 1 } catch { if (-not (Test-UiaTimeout $_)) { throw }; $uiaMissed++; $missedNow = $true; $null }
   if ($w) {
+    $did = Clear-DebuggerBox $w
+    if ($did -and $did -ne $DebuggerBoxStays) { $did; continue }   # any other window is seen in the next round
     $shot = Join-Path $env:TEMP "run-app-$App-$(Get-Date -Format HHmmss).png"; Save-Shot $shot
     $unread = '(Studio Pro did not answer when this was read)'
     $text = try { (@($w | ForEach-Object { Find-Uia $_ $Desc (Cond $AE::ControlTypeProperty $CT::Text) 'the texts of a dialog' -tries 1 -hungWaitSec $UiaTimeoutSec } | ForEach-Object { Read-Uia $_ Name } | Where-Object { $_ }) | Select-Object -Unique) -join ' | ' } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread }
     $names = if ($text -eq $unread) { $unread } else { try { ($w | ForEach-Object { Read-Uia $_ Name }) -join "', '" } catch { if (-not (Test-UiaTimeout $_)) { throw }; $unread } }
     if ($Action -eq 'start' -and $text -like '*contain unsaved changes*') { $no = Get-UnsavedFailure; if ($no) { Fail $no }; continue }
-    Fail "Studio Pro opened '$names' instead. It says: $text. Screenshot: $shot"
+    Fail "Studio Pro opened '$names' instead. It says: $text.$(if ($did) { " $did." })$(if ($Action -eq 'stop') { " $(Get-StopState)." }) Screenshot: $shot"
   }
   if ($Action -eq 'start') {
     foreach ($appPort in Get-AppPorts) {
@@ -194,7 +214,8 @@ if ($Action -eq 'start') { Fail "the app didn't answer on $where within $Timeout
 if (& $listening) { Fail "the app was still running after $TimeoutSec s (listening: True).$missed" }
 # the port has closed, but Stop isn't confirmed: either Studio Pro never answered the look at Run > Stop, or it was
 # still enabled (Studio Pro still stopping the runtime)
-if ($uiaMissed) { Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
-Fail "this app's port closed, but Run > Stop was still enabled after $TimeoutSec s"
+$closed = if ($wasUp) { "this app's port closed" } else { "whether the app stopped isn't known: it wasn't listening on $where yet when Stop was pressed (it was still starting), and isn't now" }
+if ($uiaMissed) { Fail "$closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within $TimeoutSec s.$missed" }
+Fail "$closed, but Run > Stop was still enabled after $TimeoutSec s"
 } finally { if ($recording) { $null = Write-StartRecord 'after' } }
 } finally { Exit-UiInputLock }   # release the input lock however the script ends

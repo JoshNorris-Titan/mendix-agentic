@@ -8,9 +8,9 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PAGE_SCRIPT, FRAME_HELPER } from "../lib/role-page/parts.mjs";
+import { loadChromium, playwrightDir } from "../skills/screen-demo/scripts/lib/env.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PM_SKILL = path.join(PLUGIN, "skills", "project-manager");
@@ -412,9 +412,18 @@ test("Josh's approval is recorded in the JSON's approval field, on both pages, a
 });
 
 // ---- the page and frame scripts in a real browser ------------------------------------------------------------
-let chromium = null;
-try { chromium = createRequire(import.meta.url)("playwright").chromium; } catch {}
-const needBrowser = chromium ? false : "Playwright isn't installed where Node can find it";
+// in the screen-demo's own copy of Playwright. Only a copy that isn't there skips these; one that is broken fails them
+let chromium = null, needBrowser = false;
+try { chromium = loadChromium(null); } catch (e) {
+  if (!/^NO-PLAYWRIGHT/.test(e.message)) throw e;
+  needBrowser = `the screen-demo's copy of Playwright isn't installed (looked in ${playwrightDir()})`;
+}
+
+test("with no copy of Playwright the browser tests are skipped, and the reason says so", () => {
+  const none = path.join(os.tmpdir(), "no-playwright-here"), env = { ...process.env, MENDIX_PLAYWRIGHT_DIR: none }; delete env.NODE_TEST_CONTEXT; delete env.NODE_PATH;
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=tap", "--test-name-pattern=^copy answers", fileURLToPath(import.meta.url)], { encoding: "utf8", env });
+  assert.equal(r.status, 0, r.stdout + r.stderr); assert.equal(r.stdout.match(/# SKIP the screen-demo's copy of Playwright isn't installed \(looked in .*no-playwright-here\)/g)?.length, 2, r.stdout);
+});
 
 const BEHAVIOUR = {
   ticket: "TT-901", title: "Behaviour", kind: "Feature", round: 2, projectManagerRound: 1, summary: ["s"],
