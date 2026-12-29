@@ -239,6 +239,17 @@ function Get-CommitWarningRefusal($p, $w) {
   "Studio Pro asked before committing: '$m'; $what."
 }
 
+# The documents of that question, one a line after it, each as Studio Pro wrote it ("Microflow 'M.F'", "Navigation"). The words of its tick
+# box and buttons can come before or after them, and are taken off only outside the quotes: a document can be named M.ACT_Order_Cancel.
+function Get-QuestionDocs([string]$raw) {
+  if ($raw -notmatch '(?s)continue\?(.*)$') { return }
+  $plain = { param($s) ($s -replace '(?<![\w.])_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -replace '\s+', ' ').Trim() }
+  foreach ($l in @($Matches[1] -split '[\r\n]+')) {
+    $i = $l.IndexOf("'"); $j = $l.LastIndexOf("'")
+    $d = if ($j -gt $i) { "$(& $plain $l.Substring(0, $i)) $($l.Substring($i, $j - $i + 1)) $(& $plain $l.Substring($j + 1))".Trim() } else { & $plain $l }
+    if ($d) { $d }
+  }
+}
 # SPB-294: Studio Pro's Question "The following documents contain unsaved changes. Do you want to save these changes and
 # continue?" (Save and continue / Cancel), seen on 11.12.6 in place of the Commit window. Answered Cancel, so the step it
 # was asked for ($what: commit, pull, push) goes no further; returns the failure to report, on one line (vc.mjs reads
@@ -246,10 +257,7 @@ function Get-CommitWarningRefusal($p, $w) {
 function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
   $raw = try { "$(Get-Message $q)" } catch { '' }; $m = ($raw -replace '\s+', ' ').Trim()
   if ($m -notlike '*contain unsaved changes*') { return "Studio Pro asks a Question this can't answer: '$m'. It is still open in Studio Pro: answer it there first" }
-  # the documents: one a line after the question ("Microflow 'M.F'", "Navigation"), without the tick box's own words,
-  # which can come before or after them
-  $docs = ''
-  if (($raw -replace '_?Do not ask me again', ' ') -match '(?s)continue\?(.*)$') { $docs = @($Matches[1] -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
+  $docs = @(Get-QuestionDocs $raw) -join ', '
   $pressed = $false
   try { Press (Find-Button $q 'Cancel') 'the Question''s Cancel'; $pressed = $true } catch {}
   # a look that times out counts as still open; a window of the step opening after the Cancel is named too
@@ -273,11 +281,11 @@ function Get-QuestionRefusal($p, $q, [string]$what = 'commit') {
 # at all was open just before the menu was pressed. $by: when all of it is over, the closing too, as long as Studio Pro answers
 # UI Automation; the menu isn't pressed later than 65 s before it. Returns { State; Docs; Why; Left; Note }: 'saved' (Docs; the
 # question went and $mpr changed after the press), 'clean' (Studio Pro asked nothing), or 'unknown' (Why). Left: a window that
-# may still be open, whatever the state. Note: an Error after a save, or that the app has errors. A session without a desktop is thrown.
+# may still be open, whatever the state. Stop: its commit showed an Error or another window it shouldn't, so a commit won't go well. Note: an Error after a save, or that the app has errors. A session without a desktop is thrown.
 # $only (Read-SuiteChanges, SPB-328): only when every document it names is one of these is it saved; else the question is answered
 # Cancel and the state is 'theirs' (Docs: the others), since those can hold what a person is still working on.
 function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
-  $tried = $false; $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''
+  $tried = $false; $first = $null; $menu = $false; $state = 'unknown'; $docs = ''; $why = ''; $note = ''; $name = ''; $stop = $false
   # any window but the progress ones before the Commit window: none was open, so it comes from this commit
   $next = { param([datetime]$until) Wait-Dialog $p { (Read-Uia $_ Name) -notin 'Prepare commit', 'Progress' } ([int][Math]::Max(1, ($until - (Get-Date)).TotalSeconds)) }
   $says = { param($d) ("$(Get-Message $d)" -replace '\s+', ' ').Trim() }
@@ -304,8 +312,8 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
     else { $name = Read-Uia $first Name }
     $raw = if ($name -eq 'Question') { "$(Get-Message $first)" }
     if ($raw -like '*contain unsaved changes*') {
-      $docs = if ($raw -match '(?s)continue\?(.*)$') { @($Matches[1] -replace '_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
-      $others = if ($null -ne $only) { @($docs -split ', ' | Where-Object { -not (Test-SuiteChanged $only $_) }) -join ', ' }
+      $all = @(Get-QuestionDocs $raw); $docs = $all -join ', '
+      $others = if ($null -ne $only) { @($all | Where-Object { -not (Test-SuiteChanged $only $_) }) -join ', ' }
       if (-not $docs) { $docs = 'documents it didn''t name'; if ($null -ne $only) { $others = $docs } }
       if ($others) {
         $said = Get-QuestionRefusal $p $first
@@ -326,12 +334,12 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
           if ($moved) { $state = 'saved' } else { $why = "Studio Pro's question about $docs went after Save and continue, but the app's .mpr didn't change" }
           $first = & $next $by.AddSeconds(-20); $name = if ($first) { Read-Uia $first Name } else { '' }
           if (-not $first) { & $desktop }
-          elseif ($name -notin 'Commit', 'Sign In', 'Warning') { $note = "Studio Pro's commit then showed $name`: '$(& $says $first)'"; if (-not $moved) { $why = "$why. $note" } }
+          elseif ($name -notin 'Commit', 'Sign In', 'Warning') { $stop = $true; $note = "Studio Pro's commit then showed $name`: '$(& $says $first)'"; if (-not $moved) { $why = "$why. $note" } }
         }
       }
     }
     elseif ($name -in 'Commit', 'Sign In') { $state = 'clean' }   # the question comes before these, at once (11.12.6, 11.15.0 and 11.17.0)
-    elseif ($name -and $name -ne 'Warning') { $why = "Studio Pro's commit showed $name`: '$(& $says $first)'" }
+    elseif ($name -and $name -ne 'Warning') { $stop = $true; $why = "Studio Pro's commit showed $name`: '$(& $says $first)'" }
     # Studio Pro looks for errors last, after its question and its sign-in, so this Warning first means it had nothing to ask
     if ($name -eq 'Warning') {
       $said = Get-CommitWarningRefusal $p $first; $errors = $said -like 'ERRORS:*'
@@ -358,29 +366,37 @@ function Save-ByCommitQuestion($p, [string]$mpr, [datetime]$by, $only = $null) {
       if ($oops) { Press (Find-Button $oops 'Close') 'the Oops! box''s Close'; $name = 'Commit'; $left = & $shut }
     } catch { $left = 'Studio Pro''s Commit window may be still open' }
     & $desktop }   # dropped meanwhile, its windows only looked closed
-  [pscustomobject]@{ State = $state; Docs = $docs; Why = $why; Left = $left; Note = $note }
+  [pscustomobject]@{ State = $state; Docs = $docs; Why = $why; Left = $left; Note = $note; Stop = $stop }
 }
 
 # SPB-328: what the suite's scripts changed through the model service (lib/model-writes.mjs), a line of JSON each: { type; module; qname }
-function Read-SuiteChanges([string]$file) { @(Get-Content -LiteralPath $file -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} }) }
-# "Domain model" for a DomainModel, "Navigation" for a NavigationDocument, "App settings" for the ProjectSettings
-function Test-SuiteKind([string]$shown, [string]$type) {
-  $k = ($shown -replace '[^\p{L}]', '').ToLower() -replace '^app(?=se)', 'project'; $t = $type.ToLower()
-  $k.Length -ge 4 -and $t -and ($t -eq $k -or $t -eq "${k}document" -or $t -eq "project$k" -or $t -eq "module$k")
+function Read-SuiteChanges([string]$file) { @(Get-Content -LiteralPath $file -Encoding UTF8 | Where-Object { $_.Trim() } | ForEach-Object { try { $_ | ConvertFrom-Json } catch {} } | Where-Object { $null -ne $_ }) }
+# The words Studio Pro's question has for a type where they aren't the type's own ("Java action" for a JavaAction): its strings in 11.17.0
+# (*DocumentType.cs), "Domain model of module" as seen, and the ones for security and settings as far as known. Another word counts as
+# not the suite's: the question is then answered Cancel, never Save
+$SuiteKinds = @{
+  Queue = 'Task queue'; MenuDocument = 'Menu'; ImportedWebService = 'Consumed web service'; MessageDefinitionCollection = 'Message definitions'
+  DocumentTemplate = 'Document template (Deprecated)'; MLMappingDocument = 'ML model mapping'; ViewEntitySourceDocument = 'OQL query'
+  DomainModel = 'Domain model of module', 'Domain model'
+  ModuleSecurity = 'Module security', 'Security of module', 'Security'; ModuleSettings = 'Module settings', 'Settings of module', 'Settings'
+  NavigationDocument = 'Navigation'; ProjectSecurity = 'App security', 'Security'; ProjectSettings = 'App settings', 'Settings'
 }
-# Is a document one of those: as the question names it ("Microflow 'M.F'", "Domain model 'M'", "Navigation"), or -tab, as its tab does ("F [M]",
-# "Domain Model [M]", "Navigation")
-# A name counts with its kind, loosely, since the words differ ("Task queue" for a Queue, "Menu" for a MenuDocument); a tab shows no kind
+$SuiteNoName = @{ DomainModel = 'module'; ModuleSecurity = 'module'; ModuleSettings = 'module'; NavigationDocument = 'app'; ProjectSecurity = 'app'; ProjectSettings = 'app' }
+function Test-SuiteKind([string]$shown, [string]$type) {
+  $plain = { param($s) ($s -replace '[^\p{L}\p{Nd}]', '').ToLowerInvariant() }; $k = & $plain $shown
+  [bool]($k -and $type -and $k -in @(@($type) + @($SuiteKinds[$type]) | Where-Object { $_ } | ForEach-Object { & $plain $_ }))
+}
+# Is a document one of those: as the question names it ("Microflow 'M.F'", "Domain model of module 'M'", "Navigation"), or -tab, as its tab does ("F [M]",
+# "Domain Model [M]", "Navigation"). In the question the whole name counts, to the letter, and the kind; a tab shows no kind. A change noted
+# without its name matches only where the type has none: one per module, or one per app
 function Test-SuiteChanged($changes, [string]$shown, [switch]$tab) {
   $kind = $shown.Trim(); $in = ''; $full = ''
   if ($tab) { if ($shown -match '^\s*(.+?)\s*\[(.+)\]') { $kind = $Matches[1]; $in = $Matches[2].Trim(); $full = "$in.$kind" } }
-  elseif ($shown -match "^\s*(.*?)\s*'(.+)'\s*$") { $kind = $Matches[1] -replace '\s+of module$'; $in = $full = $Matches[2].Trim() }   # "Domain model of module 'M'"
+  elseif ($shown -match "^\s*([^']*?)\s*'(.+)'\s*$") { $kind = $Matches[1]; $in = $full = $Matches[2] }
   foreach ($c in $changes) {
-    if ($full -and $c.qname -and $c.qname -eq $full) {
-      $k = ($kind -replace '[^\p{L}]', '').ToLower(); $t = "$($c.type)".ToLower()
-      if ($tab -or ($k.Length -ge 4 -and $t -and ($k.Contains($t) -or $t.Contains($k)))) { return $true }
-    }
-    if ((Test-SuiteKind $kind $c.type) -and "$($c.module)" -eq $in) { return $true }
+    if ($full -and $c.qname -and $(if ($tab) { $c.qname -eq $full } else { $c.qname -ceq $full -and (Test-SuiteKind $kind $c.type) })) { return $true }
+    $of = $SuiteNoName["$($c.type)"]
+    if ($of -and (Test-SuiteKind $kind $c.type) -and $(if ($of -eq 'app') { -not $in } else { $in -and $(if ($tab) { "$($c.module)" -eq $in } else { "$($c.module)" -ceq $in }) })) { return $true }
   }
   $false
 }
@@ -409,7 +425,8 @@ function Test-SuiteTabOpen($p, $changes) {
   if (@($changes | Where-Object { -not $_.qname -and -not $_.module -and "$($_.type)" -notmatch '^(Navigation|Project)' }).Count) { return $true }
   $tabs = @(Get-OpenTabs $p | Where-Object { $_ })
   if (-not $tabs.Count) { return $true }   # its panes are tabs too, so none at all is no answer
-  [bool]@($tabs | Where-Object { Test-SuiteChanged $changes $_ -tab }).Count
+  # a name Studio Pro shortened can't be told, so it counts as open
+  [bool]@($tabs | Where-Object { $_ -match '\.\.\.|\u2026' -or (Test-SuiteChanged $changes $_ -tab) }).Count
 }
 
 # Mouse and focus, for the steps UI Automation patterns can't do (App Explorer rows, context menus). From the spike helpers.

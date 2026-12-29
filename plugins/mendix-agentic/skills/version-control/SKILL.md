@@ -148,6 +148,7 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   edit of Josh's in that same document: tell him. When Studio Pro also has unsaved work the suite didn't make, nothing is
   saved and the commit is refused with the names: ask Josh, save as the refusal says once he agrees, then commit again. On a busy
   computer it can take up to two minutes, or be refused because there was no time for it: nothing was done, so commit again.
+  An Error box Studio Pro shows there stops the commit too, with its text: put that right first.
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
   that. The save command the refusal gives (`save-app.ps1 ... -ForCommit`) saves every open document, so when one it names isn't the

@@ -16,7 +16,8 @@
 # before a commit over the connection. It never presses Save All, and answers Save and continue only when every document the question
 # names is in that file: then all of it is on disk already. Any other can be a person's unfinished work: the question is answered Cancel,
 # nothing is saved, and it is exit 3 with the names. -Seconds then counts from just before Commit is opened, but it is all over within
-# 105 s of the start: when too little of that is left (a busy machine), Commit isn't opened: exit 4. When none of the documents is open in a tab, Commit isn't opened: exit 0.
+# 105 s of the start: when too little of that is left (a busy machine), Commit isn't opened: exit 4. Exit 5: its commit
+# showed an Error (or another window it shouldn't), saved or not: its text is given, and the commit isn't to be sent. When none of the documents is open in a tab, Commit isn't opened: exit 0.
 # Finds Studio Pro by the .mpr.lock, never "the first studiopro". Refuses while a dialog is open (it would take the
 # menu or the key) and confirms the save by the .mpr's modified time moving; tries twice, then reports.
 # Exit 0 saved, 2 not confirmed (nothing was unsaved, or the save didn't go through), 1 not attempted or refused. A session
@@ -91,6 +92,7 @@ if ($ForCommit) {
   if ($asked.Note -and $asked.State -ne 'unknown') { $what = "$what. $($asked.Note)" }
   if ($failed) { $what = "$failed. $($what.Substring(0, 1).ToUpper())$($what.Substring(1))" }
   if ($madeIgnore -and (Test-Path -LiteralPath $ignore)) { $what = "$what. Studio Pro made a .gitignore for its Commit window (there was none), and it was left there" }
+  if ($Changed -and $asked.Stop -and -not $asked.Left) { $what; exit 5 }
   if ($asked.State -ne 'unknown' -and -not $asked.Left -and -not $failed) { $what; if ($asked.State -eq 'theirs') { exit 3 }; exit 0 }
   "not confirmed: $what$(if ($asked.Left) { ". LOOK AT STUDIO PRO: $($asked.Left); $(if ($asked.Left -like 'Studio Pro is *ing something*') { 'let it finish' } else { 'close it with Cancel, never Commit' })" })"; exit 2
 }
@@ -122,7 +124,7 @@ foreach ($try in 1, 2) {
 $greyed = $menuFailed -like '* is disabled'
 Save-Attempt (-not $saved -and $greyed)
 # SPB-315: only the commit's own question names it, and a plain save doesn't raise that
-$onDisk = "A change made through the connection or the model service is on disk already, but Studio Pro may still count an open document as unsaved and ask about it before a commit. Which one can't be told from here; this names it and clears it: powershell -NoProfile -File `"$PSCommandPath`" -Mpr `"$Mpr`" -ForCommit"
+$onDisk = "A change made through the connection or the model service is on disk already, but Studio Pro may still count an open document as unsaved and ask about it before a commit. Which one can't be told from here; this names it and clears it: powershell -NoProfile -File `"$PSCommandPath`" -Mpr `"$Mpr`" -ForCommit. It saves every open document, so when one can be Josh's unfinished work, ask him first"
 if ($saved) { "saved: $Mpr (studiopro pid $($p.Id)) at $($now.ToLocalTime().ToString('HH:mm:ss')) by $route" }
 elseif ($nothingToSave) { "not confirmed: $Mpr wasn't saved because File > Save All is greyed out: it has nothing it can save ($noKey, so Ctrl+S wasn't tried as well). $onDisk. Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }
 else { "not confirmed: $Mpr didn't change after two saves by $route ($(if ($greyed) { "Save All has nothing it can save. $onDisk" } else { "nothing was unsaved, or the save didn't go through" })). Name it in your report as not confirmed and carry on; don't ask Josh to save"; exit 2 }   # exit runs the finally

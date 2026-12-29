@@ -279,6 +279,27 @@ test("-Changed: the document is found among several open tabs, as Studio Pro nam
 test("-Changed: a document of the same name but another kind isn't the suite's", { skip }, (t) => {
   is(changed(t, [MF("M.A"), MF("M.B")], ["A [M]"]), 3, [COMMIT, "Question: Cancel"], /changes in Page 'M\.B', which/, [false, false]);
 });
+const ASKS = (...l) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n\`r\`n${l.join("`r`n")}"`;
+test("-Changed: a name that ends in or holds a button's words stays whole: X and a person's X_Cancel are told apart, and the suite's own X_Cancel is saved", { skip }, (t) => {
+  for (const w of ["_Cancel", "Cancel", "_SaveAndContinue", "_Do_not_ask_me_again", "_Cancel_Order"]) {
+    is(changed(t, [MF("M.ACT_Order")], [], { text: ASKS("Microflow 'M.ACT_Order'", `Microflow 'M.ACT_Order${w}'`, "_Do not ask me again _Save and continue _Cancel") }), 3, [COMMIT, "Question: Cancel"], new RegExp(`in Microflow 'M\\.ACT_Order${w}', which`), [false, false]);
+    is(changed(t, [MF(`M.ACT_Order${w}`)], [], { text: ASKS(`Microflow 'M.ACT_Order${w}'`) }), 0, [COMMIT, SAVE, "Commit: Cancel"], new RegExp(`which named Microflow 'M\\.ACT_Order${w}'$`), [true, false]);
+  }
+});
+test("-Changed: names with spaces, commas, quotes or other letters are compared and shown as they are; one that differs in anything isn't the suite's", { skip }, (t) => {
+  for (const n of ["M.Cancel", "M.Save and continue", "M.A, B", "M.A  B", "M.It''s", "M.Commandé_Cancel"]) is(changed(t, [MF(n)], [], { text: ASKS(`Microflow '${n.replace("''", "'")}'`, "Cancel") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /which named Microflow '.*'$/, [true, false]);
+  for (const n of ["M.a", "N.A", "M.A' Microflow 'M.B", "M.A "]) is(changed(t, [MF("M.A")], [], { text: ASKS(`Microflow '${n}'`) }), 3, [COMMIT, "Question: Cancel"], /which the suite's scripts didn't make/, [false, false]);
+});
+test("-Changed: the kind matches exactly or by the list of Studio Pro's other words; a change without its name is no document that has one", { skip }, (t) => {
+  const yes = (c, l) => is(changed(t, [c], [], { text: ASKS(l) }), 0, [COMMIT, SAVE, "Commit: Cancel"], /which named/, [true, false]), no = (c, l) => is(changed(t, [c], [], { text: ASKS(l) }), 3, [COMMIT, "Question: Cancel"], /didn't make/, [false, false]);
+  const of = (type) => ({ type, module: "M", qname: "M.A" });
+  yes(of("PageTemplate"), "Page template 'M.A'"); yes(of("JavaAction"), "Java action 'M.A'"); yes(of("Queue"), "Task queue 'M.A'"); yes(of("MenuDocument"), "Menu 'M.A'"); yes({ type: "DomainModel", module: "M", qname: null }, "Domain model of module 'M'"); yes({ type: "ProjectSecurity", module: null, qname: null }, "App security");
+  no(of("PageTemplate"), "Page 'M.A'"); no(of("Page"), "Page template 'M.A'"); no(of("Microflow"), "Rule 'M.A'"); no({ type: "Microflow", module: null, qname: null }, "Microflow"); no({ type: "Microflow", module: "M", qname: null }, "Microflow 'M'"); no({ type: "DomainModel", module: null, qname: null }, "Domain model of module 'M'"); no({ type: "ModuleSecurity", module: "M", qname: null }, "Security"); no({ type: "ProjectSecurity", module: null, qname: null }, "Security of module 'M'");
+});
+test("-Changed: an Error after the save, or in place of the question, is exit 5 with its text", { skip }, (t) => {
+  is(changed(t, [MF("M.A")], [], { text: ASKS("Microflow 'M.A'"), then: "Error", other: "Something failed while saving" }), 5, [COMMIT, SAVE, "Error: Cancel"], /saved: .*which named Microflow 'M\.A'\. Studio Pro's commit then showed Error: 'Something failed while saving'/, [true, false]);
+  const r = changed(t, [MF("M.A")], [], { first: "Error", other: "No commit now" }); assert.equal(r.status, 5, r.said); assert.match(r.said, /showed Error: 'No commit now'/);
+});
 test("-Changed on a slow machine: a tab look of 12 s, and one of 20 s, still reach Commit; when it can't be over in time Commit isn't opened, exit 4, and it always ends within 105 s", { skip }, (t) => {
   const slow = (s, o = {}) => changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }], [], { ...o, more: `function Get-OpenTabs($p) { $script:t = $script:t.AddSeconds(${s}); 'A [M]' }\n${o.more ?? ""}` });
   for (const s of [12, 20]) { const r = slow(s); is(r, 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: /, [true, false]); assert.ok(r.secs <= 105, `${r.secs} s`); }

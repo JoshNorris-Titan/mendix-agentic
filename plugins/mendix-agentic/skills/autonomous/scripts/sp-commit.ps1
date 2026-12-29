@@ -8,6 +8,7 @@
 # (ignore-lines.ps1); else they stay, and the failure says so.
 # Usage: powershell -File sp-commit.ps1 [-App <app>] -Message "<message>" | [-App <app> | -Mpr <the .mpr>] -Unsent
 param([string]$App, [Parameter(Mandatory, ParameterSetName = 'Commit')][string]$Message, [Parameter(Mandatory, ParameterSetName = 'Unsent')][switch]$Unsent, [Parameter(ParameterSetName = 'Unsent')][string]$Mpr)
+if ([Console]::IsOutputRedirected) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }   # read as UTF-8, so a document's name comes through whole
 . (Join-Path $PSScriptRoot 'ui.ps1')
 . (Join-Path $PSScriptRoot 'ignore-lines.ps1')
 $ignoreBefore = $null

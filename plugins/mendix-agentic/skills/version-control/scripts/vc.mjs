@@ -358,7 +358,8 @@ function privateConstantsFirst(what, noteOnly) {
 // refuses. Not known: false, and the commit goes through Studio Pro's window, which asks for itself (answered No).
 // before it, over the connection: the documents a suite script changed that Studio Pro would hold the commit over are saved (SPB-328)
 function clearFirst(what) {
-  const c = clearBeforeCommit(mpr, { lockFree: whenLockFree }), no = clearRefusal(mpr, c), note = clearNote(c);
+  let c; try { c = clearBeforeCommit(mpr, { lockFree: whenLockFree }); } catch (e) { console.log(`note: the look for unsaved documents failed (${e.message})`); return true; }
+  const no = clearRefusal(mpr, c), note = clearNote(c);
   if (no) refuse(`${no}. Nothing was ${what}`);
   if (note) console.log(`note: ${note}`);
   return true;

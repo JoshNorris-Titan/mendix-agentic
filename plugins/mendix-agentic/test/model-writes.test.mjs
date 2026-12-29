@@ -7,7 +7,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { clearBeforeCommit, clearModelWrites, clearRefusal, CLEAR_LIMIT, modelWrites, noteModelWrite, SCRIPT_MS, writesFile } from "../lib/model-writes.mjs";
+import { clearBeforeCommit, clearModelWrites, clearNote, clearRefusal, CLEAR_LIMIT, modelWrites, noteModelWrite, SCRIPT_MS, writesFile } from "../lib/model-writes.mjs";
 import { GUARD, guardEnds, saveFirst } from "../lib/direct-vc.mjs";
 
 const SCRIPTS = path.join(import.meta.dirname, "..", "skills", "autonomous", "scripts"), skip = process.platform !== "win32" && "Windows only";
@@ -44,6 +44,16 @@ test("before a commit: nothing noted runs nothing; saved, theirs, a window left 
   noteModelWrite(a.mpr, FLOW); assert.equal(go(4, "too slow").state, "busy"); assert.equal(go(0, "SAVING: M.A\r\nsaved: M.A").said, "M.A");
   noteModelWrite(a.mpr, FLOW); const cut = go(null, "SAVING: Microflow 'M.A'\r\n"); assert.equal(cut.state, "open"); assert.match(cut.said, /Commit window may still be open.*Save and continue was pressed for Microflow 'M\.A', so that was probably saved.*tell him$/);
   clearModelWrites(a.mpr);
+});
+
+test("however many documents: an open window is seen, every one is named, and nothing goes on after a press that isn't known to have saved, or an Error", (t) => {
+  const a = app(t), docs = Array.from({ length: 60 }, (_, i) => `Microflow 'SalesModule.ACT_SalesOrder_Process_${i}_Cancel'`).join(", "), go = (status, stdout, stderr = "") => { noteModelWrite(a.mpr, FLOW); return clearBeforeCommit(a.mpr, { ask: () => ({ status, stdout, stderr }) }); };
+  const open = go(2, `SAVING: ${docs}\r\nnot confirmed: saved: x, which named ${docs}. LOOK AT STUDIO PRO: Studio Pro's Commit window is still open`); assert.equal(open.state, "open"); assert.ok(clearRefusal(a.mpr, open).includes(docs));
+  assert.ok(clearNote(go(0, `SAVING: ${docs}\r\nsaved: x, which named ${docs}\r\n`)).includes(docs)); assert.ok(clearRefusal(a.mpr, go(3, `Studio Pro has unsaved changes in ${docs}, which`)).includes(docs)); const cut = go(null, `SAVING: ${docs}\r\n`); assert.equal(cut.state, "open"); assert.ok(cut.said.includes(docs));
+  const err = go(5, "SAVING: M.A\r\nsaved: x. Studio Pro's commit then showed Error: 'It failed'"); assert.equal(err.state, "failed"); assert.match(clearRefusal(a.mpr, err), /showed Error: 'It failed'.*put right/); assert.equal(modelWrites(a.mpr).length > 0, true, "still noted");
+  const same = go(2, "SAVING: M.A\r\nnot confirmed: the app's .mpr didn't change"); assert.equal(same.state, "failed"); assert.match(clearRefusal(a.mpr, same), /didn't change.*commit again/);
+  assert.equal(go(2, "not confirmed: Studio Pro's Commit couldn't be opened in time").state, "unknown", "nothing was pressed"); assert.equal(go(1, "", "LOCKED: x\r\nAt C:\\a\\b.ps1:1 char:1").said, "LOCKED: x");
+  fs.appendFileSync(writesFile(a.mpr), "null\n3\n\"x\"\ngarbage\n"); assert.ok(modelWrites(a.mpr).every((w) => w.qname === "M.A")); clearModelWrites(a.mpr);
 });
 
 test("Claude's own commit: what was saved is said, work that isn't the suite's is a no that names it and saves nothing", () => {

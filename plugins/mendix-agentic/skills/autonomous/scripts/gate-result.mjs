@@ -82,7 +82,7 @@ const changedBetween = (a, b) => a === b ? [] : execFileSync("git", ["-C", cfg.c
 function saveFirst(mpr) {
   for (let t0 = Date.now(), at = t0; ; at = Date.now(), Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 3000)) {
     const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(here, "save-app.ps1"), "-Mpr", mpr, "-StateDir", path.join(cfg.workspace, ".claude", "state"), "-ForCommit", "-Seconds", "150"], { encoding: "utf8", windowsHide: true, timeout: 200000 });
-    const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "").slice(0, 700);
+    const out = `${r.stdout ?? ""}${r.stderr ?? ""}`.trim().replace(/\s+/g, " ").replace(/ At [A-Z]:\\.*/, "");   // whole: what follows is decided on it, and it names the documents
     if (r.status !== 0 && /refused: another agent/.test(out) && Date.now() - t0 < 27000) continue;
     const said = r.error?.code === "ETIMEDOUT" ? `stopped after 200 s, so Studio Pro's Commit window may still be open. ${out}`.trim() : r.error?.message || out || `it said nothing (exit ${r.status})`;
     if (r.status === 0) clearModelWrites(mpr, at);   // Studio Pro asks about none of them now (SPB-328)
