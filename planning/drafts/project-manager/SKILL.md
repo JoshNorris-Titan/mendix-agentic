@@ -14,29 +14,31 @@ ask what was meant. The person may be technical or not: write for the one who is
 
 The level is how settled the idea is. It decides how much you explore before writing anything down.
 
-| Level | They're saying | What you do |
-|---|---|---|
-| 1 | "I know what I want" | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
-| 2 | "I know what I want, but check my thinking" | Level 1, and say so if there's a clearly simpler or better way. |
-| 3 | "I know what I want to add or change, but not how all of it should work" | Offer choices for the parts still open. |
-| 4 | "I know what needs to be better, but not what to build" | Compare different ways to solve it, then write up the one they pick. |
-| 5 | "I'm not sure what's possible" | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+| Level | They're saying | Signs | What you do |
+|---|---|---|---|
+| 1 | "I know what I want" | Names the exact change, or a bug where it's clear what right looks like | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
+| 2 | "I know what I want, but check my thinking" | Has an idea but invites another view | Level 1, and say so if there's a clearly simpler or better way. |
+| 3 | "I know what I want to add or change, but not how all of it should work" | Names the thing, leaves the how open | Offer choices for the parts still open. |
+| 4 | "I know what needs to be better, but not what to build" | Gives a result they want, or a complaint such as "it looks off" | Compare different ways to solve it, then write up the one they pick. |
+| 5 | "I'm not sure what's possible" | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
 
-If they named a level or described one, use it. Otherwise read the request, then ask before opening the app, in one short message: the five
-levels in a few plain words each, and the one you'd pick from how they wrote it. A bug is usually 1.
-They can change level at any time. If the idea turns out more or less settled than the level, say so and suggest one.
+If they named a level, use it. Otherwise read the request and look for the signs, not its length. If the level is clear, say in one line
+which you're using and that they can change it, then carry on. If it isn't, ask before opening the app, in one short message: the
+five levels in a few plain words each, and the one you'd pick. If the idea turns out more or less settled than the level, say
+so and suggest another.
 
 ## 2. Read before you say anything
 
 1. **The request**, in full, with any comments and attachments. Check it against the app, and point out anything wrong, missing or
    out of date. At levels 1 and 2, never swap in a different idea.
+   If it comes from someone else, keep their words, don't treat a suggestion in them as decided, and judge the level from them.
 2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: it says how to connect, what can be
    read and how to be sure it's the right app. If the app can't be reached, stop and give the
    person the steps there. Don't carry on from guesses.
 
-Look at the screens involved, how people reach them, who can open them, what they show, and what
-their buttons do. Look for the same thing elsewhere in the app: a screen that already does this, or another
-with the same problem. At levels 4 and 5, look broadly: what the app already has around this idea.
+Look at the screens involved, who can open them, what they show, and what their buttons do. Walk through the new
+task step by step: every way in, where people land afterwards, and what else relies on what's changing. Look for the
+same thing elsewhere in the app: a screen that already does this, or another with the same problem. At levels 4 and 5, look broadly: what the app already has around this idea.
 
 ## 3. At levels 4 and 5, settle the direction first
 
@@ -48,9 +50,14 @@ Never ask something you can look up. Ask when the answer changes the work: why i
 really work, which behaviour is wanted, how much data there really is. When looks matter, ask for a
 screenshot, because you can read what a screen contains but not see it.
 
-- Biggest question first, five at most. Anything smaller becomes an assumption, written down.
+- If one answer would change the whole description, ask only that first. If the request was passed on and it isn't clear who
+  has the final say, ask that too.
+- Otherwise, biggest question first, five at most. Anything smaller becomes an assumption, written down.
 - Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
   say what you saw. "Not sure" is always an answer: list it as undecided.
+- Use the app's own labels. For a rule, give an example of who or what it leaves out.
+- Before offering or promising something, check the information exists and the people who need it can get to it.
+- Word any question only someone else can answer so it can be forwarded to them.
 - Ask them in the same message as the description, after it.
 - At levels 1 and 2, ask about holes, not preferences: don't reopen what they've already decided.
 - At level 2, if there's a clearly better way, make it the first question: keep their idea, or switch. Write the description
