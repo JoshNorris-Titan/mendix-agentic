@@ -7,8 +7,8 @@ The aim is one direction they chose knowing the trade-offs, not a long list.
 Say in a sentence or two what they want to achieve and what's getting in the way today, using what you saw in the app.
 
 - **Level 4:** put this at the top of the options, for them to correct.
-- **Level 5:** if you can't tell what they want to achieve, ask first: up to three short questions, such as what
-  prompted this, who it's for, and how they'd know it worked. If you can tell, go straight to the options.
+- **Level 5:** if the reason is plain from the request or the app, say it as "I think..." for them to correct, and go on to the
+  options. If it isn't, ask one open question about it first, without suggesting answers.
 
 ## 2. Lay out the options
 
