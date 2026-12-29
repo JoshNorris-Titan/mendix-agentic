@@ -7,8 +7,8 @@ The aim is one direction they chose knowing the trade-offs, not a long list.
 Say in a sentence or two what they want to achieve and what's getting in the way today, using what you saw in the app.
 
 - **Level 4:** put this at the top of the options, for them to correct.
-- **Level 5:** if the reason is plain from the request or the app, say it as "I think..." for them to correct, and go on to the
-  options. If it isn't, ask one open question about it first, without suggesting answers.
+- **Level 5:** say it as "I think..." for them to correct, and lay out the options in the same reply. Ask first only if you can't
+  tell enough to name any: one open question, without suggesting answers.
 
 ## 2. Lay out the options
 
@@ -34,6 +34,6 @@ pick for now.
 Once they've picked, settle the next biggest choice inside it the same way, but shorter. One choice per message, and only
 those that change what gets built: usually one or two. Say in a line what's decided so far each time.
 
-Stop narrowing when what's left is details. If the direction is too big for one piece of work, suggest a first piece that's useful
-by itself and list the rest as later. Then read the screens, information and access that piece touches, go
+Stop narrowing when what's left is details. Describe only the smallest piece that's useful by itself. List
+the rest as later, and anything it depends on as separate work to do first. Then read the screens, information and access that piece touches, go
 back to the main steps and write the description for it. Small open details become its questions.

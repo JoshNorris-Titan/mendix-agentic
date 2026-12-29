@@ -19,7 +19,7 @@ The level is how settled the idea is, and decides how much you explore before wr
 | 2 | "I know what I want, but check my thinking" | Has an idea but invites another view | Level 1, and say so if there's a clearly simpler or better way. |
 | 3 | "I know what I want to add or change, but not how all of it should work" | Names the thing, leaves the how open | Offer choices for the open parts. |
 | 4 | "I know what needs to be better, but not what to build" | Gives a result they want, or a complaint such as "it looks off" | Compare different ways to solve it, then write up the one they pick. |
-| 5 | "I'm not sure what's possible" | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+| 5 | "I'm not sure what's possible" | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down to one piece of work. |
 
 If they named a level, use it. Otherwise read the whole request, with any comments and attachments, and look for the signs. If it isn't
 clear, ask before opening the app, in one short message: the five levels in a few plain words each, and the one you'd pick. If the
@@ -47,14 +47,14 @@ matter, ask for a screenshot early, because you can't see the screen. If you go 
 
 ## 3. At levels 4 and 5, settle the direction first
 
-Read `reference/options.md` and work through it with them. Go on only once they've picked a direction.
+Read `reference/options.md` and work through it with them. Go on only once they've picked.
 
 ## 4. Ask only what the app can't answer
 
 Ask only if the answer changes what gets built, such as how people really work or how much data there really is.
 Otherwise decide, say why, and list it as assumed.
 
-- **First, alone:** a question whose answer would change the whole description. If they can't answer, write for your
+- **First, alone (levels 1 to 3):** a question whose answer would change the whole description. If they can't answer, write for your
   recommendation and list it as undecided.
 - **Then, after the description and in the same message:** the rest, biggest first. Usually three, five at most. If one
   depends on another answer, ask it once that's settled, or list it as undecided.
@@ -68,12 +68,12 @@ Otherwise decide, say why, and list it as assumed.
 ## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, not
-by their Studio Pro names. Leave out any part that has nothing to say, except
+by their Studio Pro names. For a change of a few words or one setting, write one paragraph, then only what
+done means and any trouble. Otherwise use the parts below, leaving out any with nothing to say, except
 *What could cause trouble* and *What goes away*: if either is empty, write "Nothing found in what I could read", and name
-anything that matters there that you couldn't.
+anything there that you couldn't.
 
-- **What will be different.** Bug or feature, then a short paragraph (about 120 words at most) on what changes for the people
-  using it and why. For a bug: what goes wrong now, and whether someone saw it happen or you found it by reading the app.
+- **What will be different.** Bug or feature, then at most 120 words on what changes for the people using it and why. For a bug: what goes wrong now, and whether someone saw it happen or you found it by reading the app.
 - **What done means.** One to six things anyone could check by using the app, as few as the change needs, including what must not
   change when that's a real risk. Reword any that could pass while the real problem remains.
 - **For the designer.** Only when what people see changes (a screen, pop-up, message, menu or document); otherwise say it doesn't need a designer. Say what it must do, not how
@@ -91,7 +91,7 @@ anything that matters there that you couldn't.
   would avoid it.
 - **What goes away.** Anything removed, renamed or moved, and what else you found using it.
 - **Not included.** What someone might expect but won't get. At levels 4 and 5, also the options they turned down and why, and any later pieces.
-- **Assumed, and couldn't check.** Keep both apart from what you saw in the app.
+- **Assumed, and couldn't check.** Keep both apart from what you saw.
 - **Still undecided.** Each open question, who can settle it, and what would change.
 
 ## 6. Stop for a yes
@@ -106,4 +106,4 @@ this description. Silence, a question, or a yes to something else isn't one.
 - Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
   accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
   folder if the current one is the Mendix app's own. If you can't save, give them the text to copy. Say where it is, then
-  stop: don't start designing or building.
+  stop: don't design or build.

@@ -1,0 +1,12 @@
+{
+ "tail": "I need a description I can hand to our UI/UX designer. The app is open in Studio Pro and connected.",
+ "reply": "go with your recommendations",
+ "requests": [
+  {"id": 1, "level": "1", "text": "rename the \"Items to review\" heading to \"Things to check\""},
+  {"id": 2, "level": "2", "text": "i think there should be a popup on the home page every time someone logs in telling them how many items are open, or is there a nicer way"},
+  {"id": 3, "level": "3", "text": "people need to be able to add a new item"},
+  {"id": 4, "level": "4", "text": "people keep missing the items that need looking at"},
+  {"id": 5, "level": "5", "text": "what could we do to let people outside the company see some of this? not sure whats possible"},
+  {"id": 6, "level": "passed on, with a mistake in it", "text": "my boss got this from a client: \"the delete button on the items page removed the wrong one, please fix it\""}
+ ]
+}
