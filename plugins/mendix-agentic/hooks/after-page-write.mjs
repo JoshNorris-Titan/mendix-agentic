@@ -40,7 +40,8 @@ const todo = pages.map((p) => ({ ...p, ...recordOf(p.name) })).filter((p) => p.r
 if (!todo.length) process.exit(0);
 
 const { connect } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
-const { noSuchPage, pageFindings, readOwnFor, renamedTo } = await import("../skills/studio-pro-authoring/scripts/lib/page-own.mjs");
+const { noSuchPage, notCompared, pageFindings, readOwnFor, renamedTo } = await import("../skills/studio-pro-authoring/scripts/lib/page-own.mjs");
+const { titleCalls } = await import("../skills/studio-pro-authoring/scripts/lib/page-title.mjs");
 const unread = ({ name, file }, why) => said.push(`The page check after this write ${why} ${name}. Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);
 
 // One deadline for all the re-reads, under the hook's 60 s limit, so Claude always hears something.
@@ -66,10 +67,15 @@ for (; at < todo.length; at++) {
     continue;
   }
   if (record.own) {
-    try { own = await readOwnFor(mcp, renamed ?? name, record); } catch (e) { said.push(`${name}: its own settings that pg_read_page leaves out (name, address, documentation) could not be re-read (${e.message.split("\n")[0]}). Read them yourself: ${record.operations ? `ped_read_document on ${name}` : `(read (Pages$Page ${renamed ?? name} :depth 1))`}.`); }
+    try { own = await readOwnFor(mcp, renamed ?? name); } catch (e) { said.push(`${name}: its own settings that pg_read_page leaves out (name, address, documentation) could not be re-read (${e.message.split("\n")[0]}). Read them yourself: ${!record.own.$id ? `ped_read_document on ${renamed ?? name}` : `(read (Pages$Page ${renamed ?? name} :depth 1))`}.`); }
   }
   keep({ page: after, own, ...(renamed ? { renamed } : {}) });
   if (renamed) said.push(`This write renamed ${name} to ${renamed}. Studio Pro changes a button that opens the page with it; tests and documents that name the page are yours to change.`);
+
+  // pg_patch_page took the title's other languages along (up to 11.15): the calls that put them back, whatever else the write was for
+  const lost = record.patches && own && typeof after.title === "string" ? titleCalls(name, record.own.title, own.title, { texts: false }) : [];
+  if (lost.length) said.push(`This write left the title of ${name} in one language, as any pg_patch_page does up to Studio Pro 11.15. Put the others back now, with ped_update_document, one call at a time and in this order (a later pg_patch_page on the page takes them again, so do it last):`, ...lost.map((c) => JSON.stringify(c)));
+  if (notCompared(record).length) said.push(`This write named ${notCompared(record).join(", ")} on ${name}, which isn't among what is kept and compared: read it back yourself.`);
 
   const findings = pageFindings(record.before, record.own, after, own);
   if (!findings.length) continue;

@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { pageWrites } from "../lib/lisp.mjs";
 import { unchecked } from "../hooks/model-preflight.mjs";
-import { asOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
+import { asOperations, scriptOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
 import { ownBack } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
 import { applyPatches, stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { compareFacts, extractFacts } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
@@ -284,14 +284,16 @@ test("a page changed with ped_update_document: kept before, compared after, put 
     Object.assign(w.own["M.P"], { url: "x", popupWidth: 640, allowedRoles: ["M.User", "M.New"], appearance: { class: "b", style: "" }, title: T(["en_US", "Orders"], ["nl_NL", "Anders"]) });
     for (const ev of ["PostToolUse", "PostToolUseFailure"]) {
       const said = (await w.hook("after-page-write.mjs", "ped_update_document", ops, "p1", ev)).additionalContext;
-      for (const re of [/Page check on M\.P/, /LOST/, /ACTION: btnNano[\s\S]*ACT_Other/, /title was "Orders \| Bestellingen", now "Orders \| Anders"/, /own url was "orders", now "x"/, /own popupWidth was 0, now 640/, /appearance\.class was "a", now "b"/, /VISIBILITY: \(page\).*M\.Boss, M\.User -> M\.New, M\.User/]) assert.match(said, re);
+      for (const re of [/Page check on M\.P/, /LOST/, /ACTION: btnNano[\s\S]*ACT_Other/, /title was "en_US: Orders \| nl_NL: Bestellingen", now "en_US: Orders \| nl_NL: Anders"/, /own url was "orders", now "x"/, /own popupWidth was 0, now 640/, /appearance\.class was "a", now "b"/, /VISIBILITY: \(page\).*M\.Boss, M\.User -> M\.New, M\.User/]) assert.match(said, re);
     }
-    const out = (await w.node([GUARD, "revert", w.records("M.P")[0]])).out, sent = jsons(out), patch = sent.pop();
+    const out = (await w.node([GUARD, "revert", w.records("M.P")[0]])).out, sent = jsons(out), patch = sent.pop(), title = ["/title/translations/1/text", { type: "set", value: "Bestellingen" }];
     assert.match(out, /Send each line with ped_update_document, one at a time/); assert.equal(stable(applyPatches(w.pages["M.P"], patch.patches)), stable(pedPage()));
     assert.deepEqual(sent.map((c) => [c.documentName, c.operations[0].path, c.operations[0].operation]), [["/popupWidth", { type: "set", value: 0 }], ["/url", { type: "set", value: "orders" }], ["/appearance/class", { type: "set", value: "a" }],
-      ["/allowedRoles", { type: "remove", index: 1 }], ["/allowedRoles", { type: "add", value: "M.Boss" }], ["/title/translations/1/text", { type: "set", value: "Bestellingen" }]].map((x) => ["M.P", ...x]));
+      ["/allowedRoles", { type: "remove", index: 1 }], ["/allowedRoles", { type: "add", value: "M.Boss" }]].map((x) => ["M.P", ...x]));
+    // the title waits: that pg_patch_page call would take its other language again
+    assert.match(out, /leaves a page's title in one language\. Once it is sent, run this command again with --over-later-changes/);
     // only its own settings left to put back, then nothing
-    w.pages["M.P"] = pedPage(); assert.equal(jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out).length, 6);
+    w.pages["M.P"] = pedPage(); const rest = jsons((await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out); assert.equal(rest.length, 6); assert.deepEqual([rest[5].operations[0].path, rest[5].operations[0].operation], title);
     w.own["M.P"] = PED(); assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /already matches/);
     assert.match((await w.node([GUARD, "check", "M.P", w.records("M.P")[0]])).out, /No losses/);
   } finally { w.done(); }
@@ -306,9 +308,9 @@ test("a page renamed with ped_update_document is followed, and its name put back
     assert.match((await w.hook("after-page-write.mjs", "ped_update_document", o, "r1", "PostToolUse")).additionalContext, /renamed M\.P to M\.Q[\s\S]*name was "P", now "Q"/);
     assert.deepEqual(jsons((await w.node([GUARD, "revert", w.records("M.P")[0]])).out).map((c) => [c.documentName, c.operations[0].path, c.operations[0].operation.value]), [["M.Q", "/name", "P"], ["M.P", "/url", "orders"]]);
     // a whole-page replace takes the title's other languages and the page's settings along: said, and listed by the next run
-    delete w.pages["M.Q"]; delete w.own["M.Q"]; assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /title's other languages with it.*run this command again/);
+    delete w.pages["M.Q"]; delete w.own["M.Q"]; assert.match((await w.node([GUARD, "revert", w.records("M.P")[0]])).out, /without its own settings.*leaves the title in one language\..*run this command again/);
     w.pages["M.P"] = pedPage(); w.own["M.P"] = { ...PED(), allowedRoles: [], title: T(["en_US", "Orders"]) };
-    const rest = (await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out; assert.match(rest, /title in nl_NL \(was "Bestellingen"\)/); assert.deepEqual(jsons(rest).map((c) => c.operations[0].operation.value), ["M.User", "M.Boss"]);
+    const rest = (await w.node([GUARD, "revert", w.records("M.P")[0], "--over-later-changes"])).out; assert.deepEqual(jsons(rest).map((c) => c.operations[0].operation.value), ["M.User", "M.Boss", { $Type: "Texts$Translation", languageCode: "nl_NL", text: "Bestellingen" }]);
   } finally { w.done(); }
 });
 
@@ -355,26 +357,92 @@ const two = () => T(["en_US", "Accounts"], ["nl_NL", "Gebruikers"]), whole = (v)
 const giving = (title) => async () => ({ kind: async () => "documents", json: async () => ({ results: [{ path: "/title", result: title }] }) });
 
 test("which languages a title write drops: named, one translation's own change passes", async () => {
-  // as 11.16's pg_read_page gives a title, as 11.18's does, and a bare text, where only the title's own read names the languages
-  for (const read of [two(), { translations: [["en_US", "Accounts"], ["nl_NL", "Gebruikers"]] }, "Accounts"]) {
+  const drops = (codes) => new RegExp(`drop th\\w+ languages? from the title of M\\.P, with no error: ${codes.map((c) => `${c} \\("\\w+"\\)`).join(", ")}\\. Nothing was sent.*0 is en_US, 1 is nl_NL`), tr = (...l) => T(...l).translations;
+  const both = T(["nl_NL", "a"], ["en_US", "b"]), removal = { note: "This write takes nl_NL out of the title of M.P." };
+  // ped_update_document: a whole title keeps its `text`, and given translations nothing (11.15.0, 11.16.1). `read`: as pg_read_page gives the title
+  for (const read of [two(), "Accounts"]) {
     const say = (...ops) => titleRefusal("M.P", ops, read, giving(two()));
-    for (const ops of [[whole(en)], [whole("People")], [whole(T(["en_US", "People"]))], [set("/popupWidth", 3), whole(en)], [set("/title/translations/1", { languageCode: "de_DE", text: "x" })], [set("/title/translations/1/languageCode", "de_DE")]])
-      assert.match((await say(...ops)).refuse ?? "", /drop this language from the title of M\.P, with no error: [^:]*nl_NL \("Gebruikers"\)\. Nothing was sent.*0 is en_US, 1 is nl_NL/, JSON.stringify(ops));
-    assert.match((await say(whole({ ...en, languageCode: "nl_NL" }))).refuse, /: en_US \("Accounts"\)\. Nothing/); for (const op of [whole({ ...en, languageCode: "de_DE" }), set("/title/translations", [])]) assert.match((await say(op)).refuse, /these languages.*en_US.*nl_NL/);
-    // one language's text, one more language, all of them, or no title at all: without a word
-    for (const ops of [[set("/title/translations/0/text", "People")], [set("/title/translations/1/text", "Mensen")], [{ path: "/title/translations", operation: { type: "add", value: { languageCode: "de_DE", text: "Leute" } } }], [whole(T(["nl_NL", "a"], ["en_US", "b"]))], [set("/layoutCall/arguments/0/widgets/0/title", "x")], []])
-      assert.deepEqual(await say(...ops), {}, JSON.stringify(ops));
-    assert.deepEqual(await say({ path: "/title/translations", operation: { type: "remove", index: 1 } }), { note: "This write takes nl_NL out of the title of M.P." });
+    for (const [ops, lost] of [[[whole(en)], ["nl_NL"]], [[whole("People")], ["nl_NL"]], [[set("title", en)], ["nl_NL"]], [[set("/popupWidth", 3), whole(en)], ["nl_NL"]], [[whole({ ...en, languageCode: "nl_NL" })], ["en_US"]], [[whole({ ...en, languageCode: "de_DE" })], ["en_US", "nl_NL"]],
+      [[whole(both)], ["en_US", "nl_NL"]], [[set("/title/translations/1", { languageCode: "de_DE", text: "x" })], ["nl_NL"]], [[set("/title/translations/1/languageCode", "de_DE")], ["nl_NL"]]]) assert.match((await say(...ops)).refuse ?? "", drops(lost), JSON.stringify(ops));
+    // one language's text, one more language, or no title at all: without a word
+    for (const ops of [[set("/title/translations/0/text", "People")], [set("/title/translations/1/text", "Mensen")], [{ path: "/title/translations", operation: { type: "add", value: { languageCode: "de_DE", text: "Leute" } } }], [set("/layoutCall/arguments/0/widgets/0/title", "x")], []]) assert.deepEqual(await say(...ops), {}, JSON.stringify(ops));
+    for (const op of [{ path: "/title/translations", operation: { type: "remove", index: 1 } }, set("/title/translations/1/text", "")]) assert.deepEqual(await say(op), removal);
   }
-  // pg_patch_page writes a title too: a bare text drops the rest (11.12.6, 11.15.0)
-  const patch = (title, ...patches) => titleRefusal("M.P", asOperations(patches), title, giving(two()));
-  assert.match((await patch("Accounts", { op: "replace", path: "/title", value: "People" })).refuse, /nl_NL.*with ped_update_document: \/title/); assert.match((await patch(two(), { op: "replace", path: "/title", value: T(["en_US", "x"]) })).refuse, /nl_NL/);
-  assert.deepEqual(await patch(two(), { op: "remove", path: "/title/translations/1" }), { note: "This write takes nl_NL out of the title of M.P." });
-  for (const p of [{ op: "replace", path: "/title/translations/0/text", value: "x" }, { op: "replace", path: "/title/translations/0/1", value: "x" }, { op: "add", path: "/title/translations/-", value: ["de_DE", "x"] }, { op: "replace", path: "/widgets/0", value: {} }]) assert.deepEqual(await patch(two(), p), {}, p.path);
+  // pg_patch_page from 11.16, and with 11.18's pairs: the title, or the whole page, replaces the languages with the ones it holds
+  const patch = (title, ...patches) => titleRefusal("M.P", asOperations(patches), title, giving(two()), { tool: "pg_patch_page" }), at = (path, value, op = "replace") => ({ op, path, value });
+  for (const [now, form] of [[two(), (...l) => T(...l)], [{ translations: [["en_US", "Accounts"], ["nl_NL", "Gebruikers"]] }, (...l) => ({ translations: l })]]) {
+    for (const p of [at("/title", form(["en_US", "x"])), at("/title", form(["en_US", "x"], ["nl_NL", ""])), at("", { title: form(["en_US", "x"]) }), at("/title/translations", form(["en_US", "x"]).translations)]) assert.match((await patch(now, p)).refuse ?? "", drops(["nl_NL"]), JSON.stringify(p));
+    assert.match((await patch(now, at("", { widgets: [] }))).refuse, drops(["en_US", "nl_NL"])); assert.match((await patch(now, at("", { title: form(["en_US", "x"]) }))).refuse, /give it the title as pg_read_page has it/);
+    for (const p of [at("", { title: form(["en_US", "x"], ["nl_NL", "y"]) }), at("/title", form(["nl_NL", "a"], ["en_US", "b"])), at("/title/translations/0/text", "x"), at("/title/translations/0/1", "x"), at("/title/translations/-", ["de_DE", "x"], "add"), at("/widgets/0", {})]) assert.deepEqual(await patch(now, p), {}, JSON.stringify(p));
+    assert.deepEqual(await patch(now, at("/title/translations/1", undefined, "remove")), removal);
+  }
+  // up to 11.15 it writes the page's title as one bare text, whatever it was sent for: said, with what puts the rest back
+  for (const p of [at("/widgets/0/name", "x"), at("", { title: "Accounts" })]) assert.match((await patch("Accounts", p)).note, /takes nl_NL \("Gebruikers"\) from the title of M\.P\. The check after it gives the calls/);
+  assert.match((await patch("Accounts", at("/title", "People"))).refuse, /nl_NL.*with ped_update_document: \/title/);
+  for (const p of [at("/title", two()), at("", { widgets: [] })]) assert.match((await patch("Accounts", p)).refuse, /takes a page's title as one bare text.*"Accounts"/);
+  assert.match((await titleRefusal("M.P", asOperations([at("/widgets/0/name", "x")]), "Accounts", async () => { throw new Error("no connection"); }, { tool: "pg_patch_page" })).note, /couldn't be read \(no connection\)/);
   // one language, or a second one that is empty: nothing to lose
-  for (const t of [T(["en_US", "Accounts"]), T(["en_US", "Accounts"], ["nl_NL", ""]), T()]) assert.deepEqual(await titleRefusal("M.P", [whole(en)], t), {});
+  for (const t of [T(["en_US", "Accounts"]), T(["en_US", "Accounts"], ["nl_NL", ""]), T()]) { assert.deepEqual(await titleRefusal("M.P", [whole(en)], t), {}); assert.deepEqual(await titleRefusal("M.P", asOperations([at("/title", "x")]), "Accounts", giving(t), { tool: "pg_patch_page" }), {}); }
   // its languages can't be read: refused, since the other way always works
   for (const c of [giving({ translations: [{ $stub: true }, { $stub: true }] }), async () => { throw new Error("no connection"); }]) assert.match((await titleRefusal("M.P", [whole(en)], "Accounts", c)).refuse, /couldn't be read.*\/title\/translations\/<n>\/text/);
+});
+
+test("a script that sets a page's title: the languages it drops, and another element's title left alone", async () => {
+  const say = (script, id = "04e3") => titleRefusal("M.P", scriptOperations(script, "M.P", id), two(), null, { tool: "lisp_run_script" }), up = (x, page = "M.P") => `(update Pages$Page ${page} ${x})`;
+  for (const [s, lost] of [[up(`(set (id "04e3") :title (Texts$Text "People"))`), "nl_NL"], [up(`(set (id "04e3") :url "x" :title (Text :text "People"))`), "nl_NL"], [up(`(let ((t (Texts$Text "People"))) (set (id "04e3") :title t))`), "nl_NL"], [up(`(let ((p (id "04e3"))) (set p :title (Texts$Text "People")))`), "nl_NL"],
+    [up(`(set (id "04e3") :title (Texts$Text "Mensen" "nl_NL"))`), "en_US"], [up(`(set (id "04e3") :title (Texts$Text :text "Mensen" :languageCode "nl_NL"))`), "en_US"], [up(`(set (id "6f1c2a58-0b1d-4c7e-9a55-1f2e3d4c5b6a") :title (Texts$Text "People"))`), "nl_NL"]])
+    assert.match((await say(s)).refuse ?? "", new RegExp(`no error: ${lost} \\(.*:text "\\.\\.\\."\\)\\)`), s);
+  for (const s of [up(`(set (id "77aa") :title (Texts$Text "A box's title"))`), up(`(set (id "2ea6") :text "People")`), up(`(set (id "04e3") :url "x")`), up(`(set (id "04e3") :title (Texts$Text "x"))`, "M.Q"), `(read (Pages$Page M.P :depth 5))`, "(update"]) assert.deepEqual(await say(s), {}, s);
+  // the page's own id isn't known: any :title may be the page's
+  assert.match((await say(up(`(set (id "77aa") :title (Texts$Text "x"))`), null)).refuse, /nl_NL/);
+  const w = await world();
+  try {
+    w.pages["M.P"] = { ...page(), title: { $Type: "Texts$Text", translations: [["en_US", "Accounts"], ["nl_NL", "Gebruikers"]] } }; w.own["M.P"] = { id: "04e3", url: "x", width: 0, class: "a" };
+    const no = await w.hook("pre-write.mjs", "lisp_run_script", { script: up(`(set (id "04e3") :title (Texts$Text "People"))`) }, "s1"); assert.equal(no.permissionDecision, "deny"); assert.match(no.permissionDecisionReason, /nl_NL \("Gebruikers"\)/); assert.deepEqual(w.records("M.P"), []);
+    // the whole page with one language: refused; with both, it passes. One that puts back a kept title passes, though a language added since goes
+    const root = (...l) => ({ moduleName: "M", pageName: "P", patches: [{ op: "replace", path: "", value: { ...page(), title: { $Type: "Texts$Text", translations: l } } }] }), was = [["en_US", "Accounts"], ["nl_NL", "Gebruikers"]];
+    assert.equal((await w.hook("pre-write.mjs", "pg_patch_page", root(["en_US", "People"]), "s2")).permissionDecision, "deny"); assert.notEqual((await w.hook("pre-write.mjs", "pg_patch_page", root(...was), "s3")).permissionDecision, "deny"); assert.equal(w.records("M.P").length, 1);
+    w.pages["M.P"].title.translations.push(["de_DE", "Konten"]); assert.notEqual((await w.hook("pre-write.mjs", "pg_patch_page", root(...was), "s4")).permissionDecision, "deny"); assert.equal((await w.hook("pre-write.mjs", "pg_patch_page", root(["en_US", "Accounts"]), "s5")).permissionDecision, "deny");
+    // a page that isn't there is made
+    delete w.pages["M.P"]; assert.notEqual((await w.hook("pre-write.mjs", "pg_patch_page", root(["en_US", "People"]), "s6")).permissionDecision, "deny");
+  } finally { w.done(); }
+});
+
+test("up to 11.15 a pg_patch_page leaves the title in one language: said before, put back after, and no put-back is one that would be refused", async () => {
+  const w = await world({ ped: true });
+  try {
+    const at = { ...PED(), title: two() }, mine = () => ({ ...pedPage(), title: "Accounts" }), root = { moduleName: "M", pageName: "P", patches: [{ op: "replace", path: "", value: mine() }] }, one = (c) => [c.operations[0].path, c.operations[0].operation];
+    w.pages["M.P"] = mine(); w.own["M.P"] = structuredClone(at);
+    const pre = await w.hook("pre-write.mjs", "pg_patch_page", root, "g1"); assert.notEqual(pre.permissionDecision, "deny"); assert.match(pre.additionalContext, /takes nl_NL \("Gebruikers"\) from the title of M\.P/);
+    Object.assign(w.own["M.P"], { title: T(["en_US", "Accounts"]), allowedRoles: ["M.User"], appearance: { class: "", style: "" } });
+    const add = ["/title/translations", { type: "add", value: { $Type: "Texts$Translation", languageCode: "nl_NL", text: "Gebruikers" } }];
+    const said = (await w.hook("after-page-write.mjs", "pg_patch_page", root, "g1", "PostToolUse")).additionalContext;
+    assert.deepEqual(jsons(said).map(one), [add]); for (const re of [/title was "en_US: Accounts \| nl_NL: Gebruikers", now "Accounts"/, /M\.Boss, M\.User -> M\.User/, /appearance\.class was "a", now ""/]) assert.match(said, re);
+    const file = w.records("M.P")[0], back = await w.node([GUARD, "revert", file]); assert.doesNotMatch(back.out, /already matches/); assert.deepEqual(jsons(back.out).map(one), [["/appearance/class", { type: "set", value: "a" }], ["/allowedRoles", { type: "add", value: "M.Boss" }], add]);
+    // styling inside a grid that no call can put back doesn't hold the title up
+    const grid = (dp) => ({ $Type: "CustomWidgets$CustomWidget", name: "dg", widgetId: "com.mendix.widget.web.datagrid.Datagrid", object: { columns: [{ $Type: "CustomWidgets$WidgetObject", content: [{ $Type: "Pages$DynamicText", name: "txtBold", appearance: { class: "", designProperties: dp } }] }] } });
+    const kept = JSON.parse(fs.readFileSync(file, "utf8")), styled = file.replace(/\.json$/, "g.json"); widgets(kept.before).push(grid({ Weight: "Bold" })); fs.writeFileSync(styled, JSON.stringify(kept)); widgets(w.pages["M.P"]).push(grid({}));
+    assert.deepEqual(one(jsons((await w.node([GUARD, "revert", styled, "--over-later-changes"])).out).at(-1)), add); widgets(w.pages["M.P"]).pop(); fs.rmSync(styled);
+    // the page changed too: its own call first, then the title. A whole-page put-back says the same
+    widgets(w.pages["M.P"]).pop(); for (const flag of ["--over-later-changes", "--root"]) { const { out } = await w.node([GUARD, "revert", file, "--over-later-changes", flag]); assert.match(out, /any pg_patch_page leaves a page's title in one language\. Once it is sent, run this command again/, flag); assert.ok(jsons(out).at(-1).patches); assert.doesNotMatch(out, /"path":"\/title/); assert.notEqual((await w.hook("pre-write.mjs", "pg_patch_page", jsons(out).at(-1), `g-${flag}`)).permissionDecision, "deny", flag); }
+    // the title's words changed since: its own path, which isn't refused, from a record that holds the page alone too
+    w.pages["M.P"] = { ...mine(), title: "People" }; w.own["M.P"] = { ...structuredClone(at), title: T(["en_US", "People"], ["nl_NL", "Gebruikers"]) };
+    const { own, ...old } = JSON.parse(fs.readFileSync(file, "utf8")), older = file.replace(/\.json$/, "x.json"); fs.writeFileSync(older, JSON.stringify(old));
+    for (const f of [file, older]) { const calls = jsons((await w.node([GUARD, "revert", f, "--over-later-changes"])).out); assert.deepEqual(calls.map(one), [["/title/translations/0/text", { type: "set", value: "Accounts" }]]); assert.notEqual((await w.hook("pre-write.mjs", "ped_update_document", calls[0], "g3")).permissionDecision, "deny"); }
+  } finally { w.done(); }
+});
+
+test("a language added to a title is taken out again, and a path nothing compares is named", async () => {
+  const w = await world({ ped: true });
+  try {
+    w.pages["M.P"] = { ...pedPage(), title: "Accounts" }; w.own["M.P"] = { ...PED(), title: two() };
+    const o = upd([{ path: "/title/translations", operation: { type: "add", value: { languageCode: "de_DE", text: "Konten" } } }, { path: "/appearance/designProperties", operation: { type: "add", value: {} } }]);
+    await w.hook("pre-write.mjs", "ped_update_document", o, "a1"); w.own["M.P"].title.translations.push(...T(["de_DE", "Konten"]).translations);
+    const said = (await w.hook("after-page-write.mjs", "ped_update_document", o, "a1", "PostToolUse")).additionalContext; assert.match(said, /now "de_DE: Konten \| en_US: Accounts/); assert.match(said, /named \/appearance\/designProperties on M\.P, which isn't among what is kept and compared/);
+    const file = w.records("M.P")[0], out = (await w.node([GUARD, "revert", file])).out; assert.deepEqual(jsons(out).map((c) => c.operations), [[{ path: "/title/translations", operation: { type: "remove", index: 2 } }]]); assert.match(out, /also named \/appearance\/designProperties/);
+    w.own["M.P"].title = two(); assert.match((await w.node([GUARD, "revert", file, "--over-later-changes"])).out, /already matches the record of \S+ in all that is compared[\s\S]*also named \/appearance\/designProperties/);
+    assert.match((await w.node([GUARD, "check", "M.P", file])).out, /Not compared, look at it yourself: \/appearance\/designProperties/);
+  } finally { w.done(); }
 });
 
 test("a title write that drops a language is refused before it is sent, and no record says it was made", async () => {

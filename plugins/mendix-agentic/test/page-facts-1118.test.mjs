@@ -8,7 +8,7 @@ const page = (n) => JSON.parse(fs.readFileSync(new URL(`./fixtures/studio-pro-11
 
 test("title, layout, a grid's headers and what a button calls are seen", () => {
   const f = extractFacts(page("Account_Overview"));
-  assert.equal(f.widgets["(page)"].texts.title, "Accounts | Gebruikers");
+  assert.equal(f.widgets["(page)"].texts.title, "en_US: Accounts | nl_NL: Gebruikers");
   assert.equal(f.widgets.dataGrid21.texts["columns[0].header"], "Full name | Volledige naam");
   assert.ok(f.widgets.dataGrid21.binds.includes("Administration.Account.FullName"));
   assert.ok(extractFacts(page("nanoflow-button")).widgets.btnNano.actionRefs.includes("MyFirstModule.ZZ_NACT"));

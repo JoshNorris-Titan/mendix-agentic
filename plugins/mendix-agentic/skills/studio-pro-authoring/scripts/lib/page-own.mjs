@@ -2,11 +2,13 @@
 // documentation, address (url) and more, 11.17's pop-up settings, class and "excluded" among them. For the page guard:
 // model-preflight.mjs keeps them before a script, after-page-write.mjs reads them again, page-guard.mjs revert puts
 // them back with a script of its own, since pg_patch_page can't write what pg_read_page doesn't give. Before 11.17
-// ped_update_document changes them (address, documentation, roles, pop-up size, class): read and put back with the ped_ tools.
+// ped_update_document changes them (address, documentation, roles, pop-up size, class): read and put back with the ped_ tools. There
+// they are kept before a pg_patch_page too, which leaves a title in one language up to 11.15 (page-title.mjs).
 import { parse, readObjects, results } from "../../../../lib/lisp.mjs";
 import { readDocument, readProperties } from "./mcp.mjs";
 import { str } from "./mf-lisp.mjs";
 import { extractFacts, compareFacts } from "./page-facts.mjs";
+import { titleCalls } from "./page-title.mjs";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const noIds = (v) => JSON.stringify(v, (k, x) => (k === "$id" ? undefined : isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
@@ -29,17 +31,25 @@ export async function readOwn(mcp, name) {
 // The same settings before 11.17, asked for by path: a whole read leaves out the ones at their default (11.15 up)
 const VALUES = ["name", "documentation", "excluded", "canvasWidth", "canvasHeight", "popupCloseAction", "popupWidth", "popupHeight", "popupResizable", "markAsUsed", "url", "autofocus", "allowedRoles"];
 const LOOKS = ["class", "style", "dynamicClasses"];
+// a title's languages by number, in the same call; a title that fills them all is read whole
+const TEXTS = Array.from({ length: 10 }, (_, i) => `/title/translations/${i}`);
+// The paths a ped_update_document call wrote that neither these nor pg_read_page show: said, never passed off as unchanged
+export const notCompared = (rec) => [...new Set((Array.isArray(rec.operations) ? rec.operations : []).map((o) => String(o?.path ?? "")).filter((p) => {
+  const [a, b] = p.split("/").filter(Boolean);
+  return a && !["title", "layoutCall", "parameters", "variables", ...VALUES].includes(a) && !(a === "appearance" && LOOKS.includes(b));
+}))];
 async function readPedOwn(mcp, name) {
-  const got = await readProperties(mcp, "Pages$Page", name, [...VALUES.map((k) => `/${k}`), ...LOOKS.map((k) => `/appearance/${k}`)]);
+  const got = await readProperties(mcp, "Pages$Page", name, [...VALUES.map((k) => `/${k}`), ...LOOKS.map((k) => `/appearance/${k}`), ...TEXTS]);
   const pick = (keys, at) => Object.fromEntries(keys.map((k) => [k, got[`${at}${k}`]]).filter(([, v]) => v !== undefined && v !== null));
   const own = { ...pick(VALUES, "/"), appearance: pick(LOOKS, "/appearance/") };
   // pg_read_page gives a title as one bare text up to 11.15: its languages are only here
-  own.title = await readDocument(mcp, "Pages$Page", name, { path: "/title", depth: 3 });
+  const texts = TEXTS.map((p) => got[p]).filter((t) => t && !t.$stub && t.languageCode !== undefined);
+  own.title = texts.length && texts.length < TEXTS.length ? { $Type: "Texts$Text", translations: texts } : await readDocument(mcp, "Pages$Page", name, { path: "/title", depth: 3 });
   if (own.documentation === undefined && own.url === undefined) throw new Error("Studio Pro's answer held none of them");
   return own;
 }
-// ... with the tool the record's write was made with
-export const readOwnFor = (mcp, name, rec) => (rec.operations ? readPedOwn : readOwn)(mcp, name);
+// ... with the tools this connection has. Only a script's read gives the page's $id.
+export const readOwnFor = async (mcp, name) => ((await mcp.kind()) === "script" ? readOwn : readPedOwn)(mcp, name);
 
 // The new name of a page a script renamed: of the names the script gives (`:name "X"`), the one whose page has the
 // record's id. null when it isn't one of them. ped_update_document names the page it changes, so there it is the name it set.
@@ -100,8 +110,9 @@ export function ownBack(page, was, now, patched) {
 // ownBack for a page changed with ped_update_document: `calls`, one operation in each, since a list's operations in one
 // call can land in another order; the name first, and the rest under it. Roles and class are pg_patch_page's when
 // pg_read_page gives them; the title's words never are, since that would take a bare text and drop the other languages.
-export function ownBackPed(page, was, now, patched) {
-  const calls = [], hand = [], values = Object.keys(was).filter((k) => ["string", "number", "boolean"].includes(typeof was[k]));
+// `titleLater`: a pg_patch_page still to be sent drops them once more, so the title waits for it.
+export function ownBackPed(page, was, now, patched, { titleLater = false } = {}) {
+  const calls = [], values = Object.keys(was).filter((k) => ["string", "number", "boolean"].includes(typeof was[k]));
   let at = page;
   const send = (path, operation) => calls.push({ documentType: "Pages$Page", documentName: at, operations: [{ path, operation }] });
   if (was.name && now.name && was.name !== now.name) { send("/name", { type: "set", value: was.name }); at = `${page.split(".")[0]}.${was.name}`; }
@@ -113,15 +124,13 @@ export function ownBackPed(page, was, now, patched) {
     for (let i = roles.length - 1; i >= 0; i--) if (!was.allowedRoles.includes(roles[i])) send("/allowedRoles", { type: "remove", index: i });
     for (const r of was.allowedRoles) if (!roles.includes(r)) send("/allowedRoles", { type: "add", value: r });
   }
-  const texts = was.title?.translations, texts2 = now.title?.translations;
-  if (texts && texts2) {
+  let later = false;
+  if (was.title?.translations && now.title?.translations) {
     values.push("title");
-    for (const t of texts) {
-      const i = texts2.findIndex((x) => x.languageCode === t.languageCode);
-      if (i < 0) { if (t.text) hand.push(`title in ${t.languageCode} (was ${short(t.text)})`); } else if (texts2[i].text !== t.text) send(`/title/translations/${i}/text`, { type: "set", value: t.text ?? "" });
-    }
+    const texts = titleCalls(at, was.title, now.title);
+    if (titleLater && (texts.length || was.title.translations.length > 1)) later = true; else calls.push(...texts);
   }
-  return { script: null, calls, hand, values };
+  return { script: null, calls, hand: [], values, later };
 }
 
 // The script that makes a deleted page again, empty, for the put-back to fill

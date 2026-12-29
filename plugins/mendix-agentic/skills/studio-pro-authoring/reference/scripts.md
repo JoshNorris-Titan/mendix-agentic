@@ -574,7 +574,8 @@ node page-guard.mjs revert <record> [--root] [--over-later-changes]
                                                   parts that changed since (read live); --root, or no
                                                   connection, gives the whole-page replace. Before it, a
                                                   lisp_run_script call, or ped_update_document calls before
-                                                  11.17, for changed settings that call can't write. A page changed again
+                                                  11.17, for changed settings that call can't write. It says when to run it
+                                                  again after that call (up to 11.15, for the title's languages). A page changed again
                                                   since: lists that and exits 1, unless --over-later-changes
 node page-guard.mjs self-test
 node role-visibility.mjs check [--since ISO] [--allow-stale]

@@ -37,6 +37,13 @@ function textOf(v) {
   return null;
 }
 
+// The page's title: its languages named once one isn't en_US, in one order, so one that is gone, moved or added shows
+function titleOf(v) {
+  if (!Array.isArray(v?.translations)) return textOf(v);
+  const l = v.translations.map((t) => (Array.isArray(t) ? t : [t?.languageCode ?? "en_US", t?.text])).filter(([, x]) => x).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return l.some(([c]) => c !== "en_US") ? l.map(([c, x]) => `${c}: ${x}`).join(" | ") : l[0]?.[1] ?? "";
+}
+
 // Every "Module.Entity.Attribute" / "Module.Document" reference inside a value, sorted.
 function refsIn(v, keyFilter) {
   const out = new Set();
@@ -204,7 +211,7 @@ export function extractFacts(page, own = null) {
   walk(page, "page", "", false);
   // The page itself: its title, layout (inside layoutCall on 11.18), parameters, the roles that may open it and its other settings.
   if (isObj(page)) {
-    const t = textOf(typeof page.title === "string" && own?.title ? own.title : page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
+    const t = titleOf(typeof page.title === "string" && own?.title ? own.title : page.title), layout = page.layout ?? (isObj(page.layoutCall) ? page.layoutCall.layout : null);
     widgets["(page)"] = {
       type: "Page", parent: "", texts: t != null ? { title: t } : {},
       binds: [...new Set([...(typeof layout === "string" && layout ? [layout] : []), ...refsIn(page.parameters || [], null)])].sort(),

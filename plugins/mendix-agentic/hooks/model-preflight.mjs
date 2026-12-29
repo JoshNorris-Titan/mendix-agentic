@@ -29,9 +29,10 @@ import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-a
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { noSuchPage, readOwnFor } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
-import { asOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
+import { asOperations, scriptOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
 import { documentsListed, results } from "../lib/lisp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
+import { stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
@@ -85,6 +86,19 @@ export const ownerWithin = (started, read = portOwnerRead) => (port) => {
 // When the hook's process started: the deadline and the budget count from here (a direct call, as in the tests, from
 // the call itself).
 export const processStartedAt = () => Date.now() - Math.round(process.uptime() * 1000);
+
+// A title write that puts back, language for language, what a record of this page holds is the suite's own put-back
+// (page-guard.mjs revert), which may take out a language added since. A bare text names no language: never one.
+function keptTitle(pagesDir, ops) {
+  const v = ops.filter((o) => o?.path === "/title" && o.operation?.type === "set").at(-1)?.operation.value;
+  if (!Array.isArray(v?.translations)) return false;
+  try {
+    return fs.readdirSync(pagesDir).filter((f) => f.endsWith(".json") && !f.endsWith(".after.json")).sort().slice(-50).some((f) => {
+      const t = JSON.parse(fs.readFileSync(path.join(pagesDir, f), "utf8")).before?.title;
+      return Array.isArray(t?.translations) && stable(t) === stable(v);
+    });
+  } catch { return false; }
+}
 
 export async function preflight(event, { startedAt = Date.now() } = {}) {
   const started = startedAt;
@@ -208,15 +222,17 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
       } catch (e) {
         record.beforeError = (text || e.message).slice(0, 300);
       }
-      if (!record.script && !noSuchPage(record.beforeError)) {
-        const { refuse, note } = await titleRefusal(name, record.operations ?? asOperations(record.patches), record.before?.title, client);
-        if (refuse) { decide("deny", refuse); return; }
-        if (note) notes.push(note);
-      }
-      // what pg_read_page leaves out of the page, a script and ped_update_document can change too (page-own.mjs)
-      if (record.before && tool !== "pg_patch_page") {
-        try { record.own = await readOwnFor(await client(), name, record); } catch (e) { record.ownError = e.message.split("\n")[0]; }
+      // what pg_read_page leaves out of the page, a script and ped_update_document can change too (page-own.mjs), and up to
+      // 11.15 pg_patch_page the title's other languages. From 11.17 pg_patch_page changes only what pg_read_page gives.
+      if (record.before) {
+        try { const conn = await client(); if (tool !== "pg_patch_page" || (await conn.kind()) !== "script") record.own = await readOwnFor(conn, name); } catch (e) { record.ownError = e.message.split("\n")[0]; }
         if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${moduleName})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
+      }
+      if (!deletes && !noSuchPage(record.beforeError)) {
+        const ops = record.script ? scriptOperations(record.script, name, record.own?.$id) : record.operations ?? asOperations(record.patches);
+        const { refuse, note } = await titleRefusal(name, ops, record.before?.title, client, { tool, full: record.own?.title });
+        if (refuse && !keptTitle(pagesDir, ops)) { decide("deny", refuse); return; }
+        if (note) notes.push(note);
       }
       const built = buildTime(project.checkoutDir);
       record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };

@@ -27,7 +27,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { changeLines, emptyPage, noSuchPage, ownBack, ownBackPed, pageFindings, readOwnFor } from "./lib/page-own.mjs";
+import { changeLines, emptyPage, noSuchPage, notCompared, ownBack, ownBackPed, pageFindings, readOwnFor } from "./lib/page-own.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
 
@@ -65,8 +65,20 @@ async function readLive(page) {
 // The page's own settings now, for a record that has them; null (and a line said) when they can't be read
 async function ownLive(rec, page) {
   if (!rec.own) return null;
-  try { return await readOwnFor(await connect(project.mcpPort), page, rec); }
+  try { return await readOwnFor(await connect(project.mcpPort), page); }
   catch (e) { console.log(`# The page's own settings that pg_read_page leaves out (name, address, documentation) couldn't be read now (${e.message.split("\n")[0]}), so nothing here says whether they changed.`); return null; }
+}
+
+// A record kept before its page's own settings were (up to 11.15): the title is one bare text there, and pg_patch_page would drop
+// the other languages with it. The language whose text pg_read_page showed is given its words back alone.
+async function wordsBack(page, was, now) {
+  const at = { script: null, calls: [], hand: [], values: ["title"] };
+  try {
+    const { title } = await readOwnFor(await connect(project.mcpPort), page), i = (title?.translations ?? []).findIndex((t) => t.text === now);
+    if (i < 0) throw new Error("no language of it has the words the page shows");
+    at.calls.push({ documentType: "Pages$Page", documentName: page, operations: [{ path: `/title/translations/${i}/text`, operation: { type: "set", value: was } }] });
+  } catch (e) { at.hand.push(`title (was "${was}"; its languages couldn't be read: ${e.message.split("\n")[0]})`); }
+  return at;
 }
 
 const SAMPLE = {
@@ -166,6 +178,7 @@ try {
     const live = await readLive(a1), findings = pageFindings(rec.before, rec.own, live, await ownLive(rec, a1));
     console.log(`== ${a1}: live page vs ${path.relative(root, file)} (${rec.at})`);
     for (const f of findings) console.log(`  ${f.kind.padEnd(10)} ${f.text}`);
+    if (notCompared(rec).length) console.log(`  Not compared, look at it yourself: ${notCompared(rec).join(", ")}, which that write named.`);
     console.log(findings.length ? `${findings.length} change(s). Each must be intended.` : "No losses, no moves.");
     process.exit(findings.length ? 1 : 0);
   }
@@ -200,7 +213,13 @@ try {
     }
     if (gone) console.log(`# ${page} isn't there: create an empty page of that name first, then send this.`);
     const ownNow = now ? await ownLive(rec, page) : null;
-    const back = rec.own && ownNow ? (rec.operations ? ownBackPed : ownBack)(page, rec.own, ownNow, now) : null;
+    let back = rec.own && ownNow ? (rec.own.$id ? ownBack : ownBackPed)(page, rec.own, ownNow, now) : null;
+    if (!back && now && typeof rec.before.title === "string" && now.title !== rec.before.title) back = await wordsBack(page, rec.before.title, now.title);
+    if (back?.calls && typeof now.title === "string" && rec.own) {
+      const rest = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => !back.values.includes(k)));
+      // a grid's styling can differ for good: only a call that will be printed counts
+      if (flags.includes("--root") || revertPatches(rest(rec.before), rest(now)).ops.length) back = ownBackPed(page, rec.own, ownNow, now, { titleLater: true });
+    }
     const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.calls?.length && !back?.hand.length;
     // someone's change since that write would be undone with it: never without being told
     if (now && !done && !flags.includes("--over-later-changes")) {

@@ -15,6 +15,7 @@
 // operations, `root` is true and the one operation is the whole-page replace.
 
 import { extractFacts, compareFacts, gridStyling } from "./page-facts.mjs";
+import { notCompared } from "./page-own.mjs";
 
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
 const stable = (v) => JSON.stringify(v, (k, x) => (isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
@@ -119,7 +120,8 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
   const some = now ? revertPatches(without(rec.before), without(now)) : null;
   const r = some && !some.root ? some : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
   const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
-  const lines = [];
+  const lines = [], unseen = notCompared(rec);
+  const said = () => { if (unseen.length) lines.push(`# That write also named ${unseen.join(", ")}, which isn't among what is kept and compared: look at it in Studio Pro and put it back yourself.`); };
   const ownLines = () => {
     for (const h of own?.hand ?? []) lines.push(`# Not put back, set it in Studio Pro: the page's own ${h}.`);
     if (own?.script) lines.push("# The page's own settings that pg_patch_page can't write. Send this with lisp_run_script" + (r.ops.length ? ", before the call below:" : ":"), JSON.stringify({ script: own.script }));
@@ -128,24 +130,29 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
   if (!r.ops.length && (own?.script || own?.calls?.length || own?.hand.length)) {
     lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
     for (const f of hand) lines.push(`# In a Data grid 2, to set by hand in Studio Pro: ${f.text}`);
+    said();
     ownLines();
     return lines;
   }
   if (!r.ops.length) {
-    lines.push(`${rec.page} already matches the record of ${rec.at}: nothing to put back over the connection.`);
+    lines.push(`${rec.page} already matches the record of ${rec.at}${unseen.length ? " in all that is compared" : ""}: nothing to put back over the connection.`);
+    said();
     if (hand.length) lines.push("Design properties inside a Data grid 2 that differ, for Josh to set by hand in Studio Pro:");
     for (const f of hand) lines.push(`  ${f.text}`);
     return lines;
   }
   lines.push(`# Puts ${rec.page} back as it was at ${rec.at}.`);
+  said();
   ownLines();
   lines.push(r.root
     ? `# A root replace: it rewrites the whole page (${why || "the changes could not be narrowed to their own parts"}).`
     : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);
   lines.push("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
   for (const f of hand) lines.push(`#   ${f.text}`);
-  // seen on 11.12.6 and 11.15.0, where a title in the page's read is one bare text
-  if (r.root && rec.operations) lines.push("# That can take the page's own settings (roles, class) and its title's other languages with it. Once it is sent, run this command again with --over-later-changes: it prints what is still to put back.");
+  const again = "Once it is sent, run this command again with --over-later-changes: it prints what is still to put back.", bare = typeof rec.before.title === "string";
+  // a page it makes again starts with none of these (11.12.6 to 11.16.1); one that is there keeps all but the title's languages
+  if (r.root && !now && !own && !rec.script) lines.push(`# If the page isn't there, this makes it without its own settings (roles, class, address and more)${bare ? "; and either way it leaves the title in one language" : ""}. ${rec.own ? again : "The record doesn't hold those: set them yourself."}`);
+  else if (own?.later || (r.root && bare)) lines.push(`# Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in one language. ${rec.own ? again : "Look at the title's other languages after it."}`);
   // the write that changed it left the grid's styling alone; this call wouldn't
   if (rec.operations && gridStyling(extractFacts(rec.before)).length) lines.push(`# The write this undoes was made with ped_update_document, which keeps that styling. To keep it now, put a changed value back the same way, at the path it was written to (${[...new Set(rec.operations.map((o) => o?.path))].join(", ")}), instead of sending the call below.`);
   lines.push("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");

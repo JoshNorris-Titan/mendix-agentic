@@ -712,8 +712,7 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 | `/popupWidth`, `/popupResizable`, `/documentation`, `/url`, a role added to `/allowedRoles`, `/appearance/class` | yes | yes | yes |
 | A widget's class, inside a Data grid 2's column too | yes | yes | yes |
 | Words, at their own path: `/title/translations/0/text`, `<text widget>/content/template/translations/0/text` (which language `0` is, `ped_read_document` answers at `/title/translations/0`: `pages.md`) | yes, the other languages kept | the same | the same |
-| `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone** (`nl_NL` was). Use the path above; the suite refuses the whole value first (SPB-318). |
-| `/title` replaced with a bare text by `pg_patch_page` (SPB-318) | not tried | accepted, **the other languages are gone** | 11.15.0 the same; 11.16.1 refuses a bare text |
+| `/title` set whole | refused (`it already has a non-null value`) | refused (`No unit specified in operations`) | yes with `{"$Type": "Texts$Text", "text": "…"}`, **but the title's other languages are gone**; with `translations` in it the title is left empty. Use the path above; the suite refuses the whole value first (SPB-318). |
 | `/name` | not tried | renames the page | the same |
 | Add a text to a content slot | yes, `content` a plain string | the same | yes, `content` a `Pages$ClientTemplate` with `text` |
 | Remove a widget | **refused** (`cannot be removed`, a text and a container) | yes | yes |
@@ -724,9 +723,31 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
   `ped_update_document` changed the page's documentation and class, and on 11.12.6 to 11.16.1 removed a widget or changed the title, with every design property
   in the grid still there. One `pg_patch_page` of the title on the same page then took `Size` and `Spacing` off the buttons in the column (`actionButton3`, `actionButton4`), on all four.
 - **The page guard watches it (SPB-317).** The page is kept before such a write and compared after it, its own settings and its title's languages included, and `role-visibility.mjs check` covers it. Run on
-  11.12.6, 11.15.0 and 11.16.1; 11.12.2 not run. The put-back gave every value back but the grid's column styling, which its `pg_patch_page` call strips.
+  11.12.6, 11.15.0 and 11.16.1; 11.12.2 not run. The put-back gives every value back but the grid's column styling, which its `pg_patch_page` call strips. It can take two rounds: a page it makes anew (its name was gone) has
+  no roles, address, documentation or class, canvas width 800, autofocus off, and up to 11.15 a title in one language. The first run says to run it again with `--over-later-changes`, and that prints
+  the calls for them; sent, `check` finds no difference (11.12.6 and 11.15.0, `live5-*.txt`, `live6-*.txt`).
 - **What that costs:** on a page 0.7 to 1 s more before the write and 0.8 to 1.1 s after it (medians of 9 on each version, on the test app's page with a Data grid 2 and on a plain one). On any other document
   nothing before it and about 0.1 s after it; no page is read. Evidence: `planning/reviews/spb-317-evidence/`.
+
+### A page title's languages (SPB-318)
+
+Each tried on a copy of `Administration.Account_Overview` with an `en_US` and an `nl_NL` title, read back through the model service (2026-12-28; `planning/reviews/spb-317-evidence/facts-*.txt`).
+
+| Write | 11.12.6, 11.15.0 | 11.16.1 | 11.17.1 | 11.18.0 |
+|---|---|---|---|---|
+| `pg_patch_page` of anything on the page (a widget's class; the whole page as read) | **`en_US` only** | kept | kept | kept |
+| ... `/title`, or the whole page, with a value in `en_US` only | `en_US` only | `en_US` only | `en_US` only | `en_US` only |
+| ... with both languages in it | the words become "[object Object]" | both kept | both kept | both kept |
+| ... the whole page without a `title` | the words become "undefined" | refused | refused | title emptied |
+| ... `/title` a bare text | `en_US` only; a page in `nl_NL` only moves to `en_US` | refused | refused | refused |
+| ... `add` at `/title/translations/-` | refused | added | added | added |
+| `ped_update_document` `/title` whole | 11.12.6 refuses; 11.15.0 `en_US` only, a page in `nl_NL` only moves to `en_US` | the same as 11.15.0 | no such tool | no such tool |
+| ... `add` or `remove` at `/title/translations` | works | works | | |
+| A script's `:title (Texts$Text "…")` | no such tool | no such tool | `en_US` only | `en_US` only, `(Text "…")` too |
+| A script's `:text` on one translation, or `insert` of one | | | the others kept | the others kept |
+
+Refused by Studio Pro itself on every version: the path `/` with `pg_patch_page`; the path `""` or `/` with `ped_update_document`, `/Title` there, `documentType` `Page` or `Forms$Page`, and `operations` or
+`patches` as a JSON string or a single object. `title` without its slash works with `ped_update_document` and is watched like `/title`. `pg_patch_page` accepts `/Title` up to 11.17 and changes no title with it.
 
 ### Convert in an imported (Marketplace) module on 11.18.0
 

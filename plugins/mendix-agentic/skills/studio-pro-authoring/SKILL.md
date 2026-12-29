@@ -76,6 +76,7 @@ current record is `reference/tested-limits.md`.
   button follows its action's security), editability, order, styling. Each finding must be what
   you meant; repair the rest at once. `scripts/page-guard.mjs revert <record>` prints the call
   that puts the page back exactly, touching only the parts that changed.
+  Up to 11.15 any `pg_patch_page` also takes a page title's languages but `en_US`: send the calls the report prints for them, last (`reference/pages.md`).
   Widgets with no name can't be followed, which is one more reason to name every widget.
 
 ## Saving, committing, running
