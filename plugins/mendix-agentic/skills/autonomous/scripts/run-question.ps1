@@ -33,8 +33,7 @@ function Answer-RunQuestion($p, [bool]$look = $false) {
   $m = ($raw -replace '_?Do not ask me again', ' ' -replace '\s+', ' ').Trim()
   if ($look) { return "ASKED: Studio Pro already asks a question, from another step (a commit, a pull, a document being closed): '$m'. Nothing was pressed and the app wasn't started: answer it in Studio Pro first" }
   if ($m -notlike '*contain unsaved changes*') { return "ASKED: Studio Pro asks a question instead of running the app: '$m'. It is still open in Studio Pro: answer it there first" }
-  # the documents, one a line after the question, without the words of the tick box and the buttons
-  $docs = if ($raw -match '(?s)continue\?(.*)$') { @($Matches[1] -replace '_?(Do not ask me again|Save and continue|Cancel)\b', ' ' -split '[\r\n]+' | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) -join ', ' }
+  $docs = @(Get-QuestionDocs $raw) -join ', '
   if (-not $docs) { $docs = 'documents it didn''t name' }
   $why = try { Press (Find-Button $q 'Save and continue') 'the question''s Save and continue'; '' } catch { $_.Exception.Message }
   $until = (Get-Date).AddSeconds(15)

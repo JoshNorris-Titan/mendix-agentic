@@ -27,6 +27,9 @@
 //   { ok: false, text: "UNSAVED: ..." }: it didn't go ahead, and save-app.ps1 -ForCommit clears it (SPB-301). Known limit: a person's
 //   own such question, opened while the step ran, can't be told from the step's and is answered Cancel too: nothing of theirs is lost,
 //   and they press their button again.
+//   Documents the suite's scripts changed through the model service raise that question: vc.mjs has them cleared before it checks the app for
+//   errors and commits (lib/model-writes.mjs, SPB-328). Not here, and not commit.mjs: nothing is saved between a review and its commit;
+//   gate-result.mjs did that before the review's green.
 import { spawnSync } from "node:child_process";
 import { BY_HAND, whoServes } from "./connection-owner.mjs";
 import { fileURLToPath } from "node:url";
@@ -35,6 +38,7 @@ import { connect, resultText } from "./mcp-rpc.mjs";
 import { findSignInBox, signInMessage } from "./sign-in-box.mjs";
 import { fact } from "./studio-pro-versions.mjs";
 import { answerKind } from "./vc-answer.mjs";
+import { ASK_FIRST, clearModelWrites } from "./model-writes.mjs";
 
 // a Studio Pro this was proven on (studio-pro-versions.mjs); any other keeps Studio Pro's window
 export const provenVersion = (version) => fact(version, "directCommit") === true;
@@ -74,6 +78,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
   const STEP = { vc_commit: "commit", vc_push: "push" };
   async function handler(name, payload) {
     if (otherApp) return { ok: false, otherApp: true, text: `${otherApp}. The ${STEP[name]} wasn't sent` };
+    const at = Date.now();
     // a box the step itself brings up is cancelled while it runs (SPB-306)
     const boxes = decline(mpr), box = signIn(mpr);
     if (box.state === "present") { await boxes.end(); return { ok: false, signIn: true, text: signInMessage(STEP[name]) }; }
@@ -83,6 +88,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     const who = owner(port, mpr);
     if (who.is !== "own") { await boxes.end(); return who.is === "other" ? { ok: false, otherApp: true, text: `${who.text}. ${BY_HAND}. The ${STEP[name]} wasn't sent` } : { ok: false, unproven: true, text: `the connection isn't proven to be this app's any more (${who.why}), so the ${STEP[name]} wasn't sent over it` }; }
     let r = await send(name, payload); const n = await boxes.end();
+    if (r.ok && name === "vc_commit") clearModelWrites(mpr, at);   // it asked about none of them
     if (r.timedOut) r.before = box.windows ?? null;
     if (n && r.ok) warn(`note: ${declined(n)}`);
     else if (n) r = { ...r, text: `${r.text}; ${declined(n)}` };   // not signIn: the step was sent, and may have failed over something else
@@ -90,7 +96,7 @@ export async function open(port, { timeoutMs = 300000, mpr = null, signIn = find
     const now = r.timedOut ? signIn(mpr) : null;
     if (now?.state === "absent" && now.windows?.includes("Question") && box.windows && !box.windows.includes("Question")) {
       const said = unsaved(mpr, STEP[name]);
-      if (/^UNSAVED:/.test(said) && !/ still open /.test(said)) return { ok: false, text: `${said}. Save the app first (save-app.ps1 -ForCommit), then run this again` };
+      if (/^UNSAVED:/.test(said) && !/ still open /.test(said)) return { ok: false, text: `${said}. Save the app first (save-app.ps1 -ForCommit), then run this again. ${ASK_FIRST}` };
       return { ...r, text: `${r.text}; Studio Pro asks a question, which holds it${said ? ` (${said})` : ""}` };
     }
     if (now?.state === "present") return { ...r, signIn: true, text: `${r.text}; Studio Pro is showing its version-control Sign In box, which holds it until Josh answers it` };

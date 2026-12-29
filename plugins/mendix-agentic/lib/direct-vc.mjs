@@ -21,7 +21,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { keptInCheckout } from "./settings.mjs";
-import { boxedBefore, cancelQuestion, LATE_MS, provenVersion, whenLockFree } from "./vc-connection.mjs";
+import { ASK_FIRST, clearBeforeCommit, CLEAR_LIMIT, clearNote, clearRefusal, modelWrites, saveCommand } from "./model-writes.mjs";
+import { boxedBefore, cancelQuestion, LATE_MS, LOCK_MS, provenVersion, whenLockFree } from "./vc-connection.mjs";
 import { findSignInBox, PROBE_MS, signInMessage } from "./sign-in-box.mjs";
 import { asksFor, branchNamedFor } from "./vc-words.mjs";
 import { trackedChanges } from "./after-sign-in.mjs";
@@ -66,10 +67,16 @@ export function agentFiles(project, changed) {
 
 // Before a vc_commit or vc_push: { ok: true, head, notes: [...] } or { ok: false, reason }.
 // said: Josh's latest message (lib/vc-words.mjs latestWords().text), or null.
-// The guard's time, from its start, inside its limit in hooks.json (120 s): these checks and the errors end by GUARD.checks, the last
+// The guard's time, from its start, inside its limit in hooks.json (235 s): these checks and the errors end by GUARD.checks, the last
 // look by GUARD.all. until: when the checks have to be over; each command gets at most what is left, and out of time is a no.
 // GUARD_OVER: the longest that one command can go past it (the two looks of private-constants.mjs, or git being stopped)
-export const GUARD = { checks: 70_000, errorsLeast: 5_000, all: 105_000 }, GUARD_OVER = 20_000;
+// Before a commit that would wait behind Studio Pro's unsaved question, clearing that comes in between (saveFirst), at most GUARD.save, and
+// only when the checks were over by GUARD.saveBy. What it took is added to both ends (guardEnds), up to what the limit holds.
+export const GUARD = { checks: 70_000, errorsLeast: 5_000, all: 105_000, saveBy: 45_000, save: CLEAR_LIMIT + LOCK_MS }, GUARD_OVER = 20_000;
+export const guardEnds = (started, took = 0) => {
+  const last = GUARD.saveBy + GUARD.save + GUARD.errorsLeast;
+  return took ? { checks: started + Math.min(GUARD.checks + took, last), all: started + Math.min(GUARD.all + took, last + GUARD.all - GUARD.checks) } : { checks: started + GUARD.checks, all: started + GUARD.all };
+};
 export function checkBefore({ handler, payload = {}, project, said = null, until = Infinity, signIn = findSignInBox, privates = checkPrivateConstants }) {
   const left = () => Math.max(1000, until - Date.now()), late = () => Date.now() >= until;
   const step = STEP[handler];
@@ -125,6 +132,18 @@ export function checkBefore({ handler, payload = {}, project, said = null, until
   if (late()) return slow();
   if (box.state !== "absent") notes.push(`couldn't look for Studio Pro's sign-in box (${box.detail}); going on with the ${step}`);
   return { ok: true, head: tryGit("rev-parse", "HEAD"), branch, notes, windows: box.windows ?? null, looked: box.state === "absent" };
+}
+
+// Before a vc_commit that passed checkBefore: documents the suite's scripts changed through the model service, which Studio Pro would ask
+// about for the call's whole 30 s, are cleared of that (lib/model-writes.mjs, SPB-328). checkBefore's answer in, the same shape out;
+// took: how long Studio Pro was looked at, 0 when it wasn't. What was saved is a note; unsaved work that isn't the suite's is a no
+export function saveFirst(r, { project, started = Date.now(), clear = clearBeforeCommit, noted = modelWrites }) {
+  if (!noted(project.mprPath).length) return { ...r, took: 0 };
+  const from = Date.now();
+  if (from > started + GUARD.saveBy) return { ok: false, took: 0, reason: "the checks before the commit took so long (a slow server or a busy computer) that there was no time left to save the document a suite script changed; call vc_commit again" };
+  const c = clear(project.mprPath, { lockFree: whenLockFree }), no = clearRefusal(project.mprPath, c), took = Math.max(1, Date.now() - from);
+  if (no) return { ok: false, took, reason: no };
+  const note = clearNote(c); return { ...r, took, notes: note ? [...r.notes, note] : r.notes };
 }
 
 // Before a vc_commit that passed checkBefore: the reason not to send it over the app's errors, or null (SPB-300).
@@ -224,7 +243,7 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
     if (made) return { ok: true, text: `committed ${head.slice(0, 10)} on ${branch}; Studio Pro note: ${note ? "yes" : "MISSING"}. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended.` };
     const none = before ? `there is NO new commit: ${branch} is still at ${before.slice(0, 10)}, here and so on the server` : `${branch} is at ${head ? head.slice(0, 10) : "?"}, and where it was before isn't known`;
     if (never) return { ok: false, text: `the commit never reached Studio Pro (${said}): nothing was sent, so none is coming. ${none[0].toUpperCase()}${none.slice(1)}. See that Studio Pro is open on this app and its connection answers, then commit again.` };
-    if (unsure && held?.over) return { ok: false, text: `${before ? `no commit was made (${branch} is still at ${before.slice(0, 10)}), and none is coming` : `the commit was stopped, so none is coming; ${none}, so check git log first`}: ${held.said}. ${held.unsaved ? `Save the app first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -ForCommit), then commit again` : "Put that right, then commit again"}.` };
+    if (unsure && held?.over) return { ok: false, text: `${before ? `no commit was made (${branch} is still at ${before.slice(0, 10)}), and none is coming` : `the commit was stopped, so none is coming; ${none}, so check git log first`}: ${held.said}. ${held.unsaved ? `Save the app first (${saveCommand(project.mprPath)}), then commit again. ${ASK_FIRST}` : "Put that right, then commit again"}.` };
     if (unsure) return { ok: false, text: `Studio Pro's commit ${noAnswer}. Right now ${none}. ${held ? `${held.said}. The commit may still land once that is answered` : "It may still land"}. Never commit again; tell Josh, and read git log after Studio Pro is done or he has dealt with it.` };
     if (!before) return { ok: kind === "ok", text: `Studio Pro answered: ${said || "nothing"}. ${branch} is at ${head ? head.slice(0, 10) : "?"}; check git log before going on.` };
     return { ok: false, text: `no commit was made (${branch} is still at ${before.slice(0, 10)}). Studio Pro answered: ${said.replace(/\.$/, "") || "nothing"}. Put right what it says, then commit again.` };
@@ -239,7 +258,7 @@ export function checkAfter({ handler, project, answer = "", failed = false, befo
     return { ok: true, text: `pushed: the server's ${up.branch} ${remote === head ? `is at ${head.slice(0, 10)}, level with the checkout` : `has ${head.slice(0, 10)}, with newer work on top (it is at ${remote.slice(0, 10)})`}; Studio Pro note: ${note ? "yes" : "MISSING"}.${!box ? "" : box.over ? " Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push." : ` ${box.said}.`}` };
   }
   held = unsure ? heldBy({ step, mpr: project.mprPath, was, signIn, question, notSent }) : null;
-  if (held?.over) return { ok: false, text: `NOT pushed: ${held.said}. The commit ${head ? head.slice(0, 10) : ""} is here, only not on the server: never commit it again. ${held.unsaved ? `Save the app first (skills/autonomous/scripts/save-app.ps1 -Mpr "${project.mprPath}" -ForCommit), then push` : "Push"} again (vc_push).` };
+  if (held?.over) return { ok: false, text: `NOT pushed: ${held.said}. The commit ${head ? head.slice(0, 10) : ""} is here, only not on the server: never commit it again. ${held.unsaved ? `Save the app first (${saveCommand(project.mprPath)}; ${ASK_FIRST[0].toLowerCase()}${ASK_FIRST.slice(1)}), then push` : "Push"} again (vc_push).` };
   if (never) return { ok: false, text: `NOT pushed: the push never reached Studio Pro (${said}), so nothing was sent. The commit ${head ? head.slice(0, 10) : ""} is here: never commit it again. See that Studio Pro is open on this app and its connection answers, then push again (vc_push).` };
   if (unsure) return { ok: false, text: `Studio Pro's push ${noAnswer}, and the server's ${up.branch} is ${remote ? remote.slice(0, 10) : "missing"}, not ${head ? head.slice(0, 10) : "?"}. ${held ? `${held.said}. ` : ""}It may still land once Studio Pro is answered: tell Josh, and check the server's branch before pushing again.` };
   return { ok: false, text: `NOT pushed: the server's ${up.branch} is ${remote ? remote.slice(0, 10) : "missing"}, the checkout is at ${head ? head.slice(0, 10) : "?"}. The commit is here, only not on the server: never commit it again. Studio Pro answered: ${said || "nothing"}.` };

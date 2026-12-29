@@ -56,7 +56,7 @@ const MENUS = ["File > Save All*", "Version Control > Commit*"], SAVE = "Questio
 const is = (r, status, did, said, state) => { assert.equal(r.status, status, r.stdout + r.stderr); assert.deepEqual(r.did, did); assert.match(r.said, said); assert.deepEqual(r.state && [r.state.saved, r.state.nothingToSave], state); assert.ok(!(r.secs >= 110), `${r.secs} s`); };
 
 test("plain save-app.ps1 with Save All greyed out never opens Commit: the key twice, exit 2, as before; its words say it can't tell which document, and give the command that can (SPB-315)", { skip }, (t) => {
-  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already, .*still count an open document as unsaved.* Which one can't be told from here; this names it and clears it: powershell -NoProfile -File "[^"]+save-app\.ps1" -Mpr "[^"]+\.mpr" -ForCommit\)\. Name it/, [false, true]);
+  const r = save(t, { args: [] }); is(r, 2, ["File > Save All*", "KEY", "KEY"], /^not confirmed: .*Save All has nothing it can save\. .*on disk already, .*still count an open document as unsaved.* Which one can't be told from here; this names it and clears it: powershell -NoProfile -File "[^"]+save-app\.ps1" -Mpr "[^"]+\.mpr" -ForCommit\. It saves every open document, [^)]*ask him first\)\. Name it/, [false, true]);
   assert.doesNotMatch(r.said, /nothing to save|nothing (was )?unsaved/);
   const file = "(Get-Item $Mpr).LastWriteTimeUtc = [datetime]::UtcNow.AddMinutes(1)"; is(save(t, { args: [], file }), 0, ["File > Save All*"], /^saved: .* by File > Save All$/, [true, false]);
   is(save(t, { args: [], file: "throw 'File > Save All* not found'" }), 2, ["File > Save All*", "KEY", "KEY"], /nothing was unsaved, or the save didn't go through/, [false, false]);
@@ -245,4 +245,64 @@ test("closing: one in another Windows session isn't asked; one that ended with a
   process.env.TEST_SESSION = "7777"; const r = close(t, { asks: [A] }); delete process.env.TEST_SESSION;
   assert.equal(r.status, 1); assert.deepEqual(r.did, []); assert.match(r.stderr, /^Studio Pro pid 4242 wasn't closed: it is open in another Windows session \(7777; this runs in \d+\)[^\r\n]*Run this in that session\r?\n$/);
   process.env.TEST_CODE = "3"; const c = close(t, { asks: [A] }); delete process.env.TEST_CODE; assert.equal(c.status, 0, c.stderr); assert.match(c.said, /took it for unsaved: SUB_A \[M\]; it ended with exit code 3, so whether everything was saved isn't certain$/);
+});
+
+// SPB-328: before a commit over the connection, for the documents the suite's scripts changed only (lib/model-writes.mjs)
+// only what Studio Pro answers is played, so ui.ps1's own Get-OpenTabs is what hands the names on
+const TABS = (...n) => `Add-Type 'public static class SuiteTabs { public static string[] Of(object h, int ms) { return ${n.length ? `new string[] { ${n.map((x) => `"${x}"`).join(", ")} }` : "null"}; } }'`;
+const NOTE = (...c) => `$Changed = Join-Path (Split-Path -Parent $Mpr) 'changes'; Set-Content -LiteralPath $Changed -Encoding UTF8 -Value @(${c.map((x) => `'${JSON.stringify(x)}'`).join(", ")}, '')`;
+const MF = (q) => ({ type: "Microflow", module: q.split(".")[0], qname: q }), changed = (t, notes, tabs, o = {}) => save(t, { ...o, args: ["-ForCommit", "-Changed", "x"], more: `${NOTE(...notes)}\n${TABS(...tabs)}\n${o.more ?? ""}` });
+const COMMIT = "Version Control > Commit*";
+test("-Changed: every document the question names is the suite's: saved, named, Save All never pressed", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }, MF("M.C")], ["A [M]"]), 0, [COMMIT, SAVE, "Commit: Cancel"], /^SAVING: Microflow 'M\.A', Page 'M\.B'\s+saved: .*Microflow 'M\.A', Page 'M\.B'$/, [true, false]);
+  // a look at the tabs that failed asks all the same
+  is(changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }], []), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: /, [true, false]);
+});
+test("-Changed: a document that isn't the suite's is a person's: the question gets Cancel, nothing is saved, exit 3 with its name", { skip }, (t) => {
+  const r = changed(t, [MF("M.A")], ["A [M]"]); is(r, 3, [COMMIT, "Question: Cancel"], /^Studio Pro has unsaved changes in Page 'M\.B', which the suite's scripts didn't make\. Its question was answered Cancel$/, [false, false]);
+  is(changed(t, [MF("M.A")], ["A [M]"], { text: "'The following documents contain unsaved changes. Do you want to save these changes and continue?'" }), 3, [COMMIT, "Question: Cancel"], /in documents it didn't name/, [false, false]);
+  const stuck = changed(t, [MF("M.A")], ["A [M]"], { more: "function Press($b, $w) { Say \"$($b.On): $($b.Name)\" }" }); assert.equal(stuck.status, 2, stuck.stdout); assert.match(stuck.said, /LOOK AT STUDIO PRO/); assert.ok(!stuck.did.includes(SAVE));
+});
+test("-Changed: none of them open in a tab: Commit isn't opened; one noted without a name counts as open", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), MF("M.B")], ["Errors", "C [M]", "A [Other]"]), 0, [], /^nothing to save: no document the suite's scripts changed is open in a tab$/, null);
+  is(changed(t, [{ type: "", module: null, qname: null }], ["Errors"], { first: "Commit" }), 0, [COMMIT, "Commit: Cancel"], /^nothing to save: a commit asks about no document \(it was cancelled\)$/, [false, false]);
+});
+test("-Changed: documents with no name of their own go by kind and module, in Studio Pro's own words for them", { skip }, (t) => {
+  const dm = { type: "DomainModel", module: "M", qname: null }, nav = { type: "NavigationDocument", module: null, qname: null }, ask = (d) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n${d}"`;
+  is(changed(t, [dm, nav], ["Domain Model [M]"], { text: ask("Domain model of module 'M'`r`nNavigation") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: .*Domain model of module 'M', Navigation$/, [true, false]);
+  is(changed(t, [dm], ["Domain Model [M]"], { text: ask("Domain model of module 'N'`r`nModule security 'M'") }), 3, [COMMIT, "Question: Cancel"], /in Domain model of module 'N', Module security 'M',/, [false, false]);
+  is(changed(t, [dm], ["Domain Model [N]", "Security [M]"]), 0, [], /^nothing to save/, null);
+});
+test("-Changed: the document is found among several open tabs, as Studio Pro names them", { skip }, (t) => {
+  is(changed(t, [MF("M.A")], ["Home_Web [M]", "A [M]", "App Explorer"], { first: "Commit" }), 0, [COMMIT, "Commit: Cancel"], /^nothing to save: a commit asks about no document/, [false, false]);
+});
+test("-Changed: a document of the same name but another kind isn't the suite's", { skip }, (t) => {
+  is(changed(t, [MF("M.A"), MF("M.B")], ["A [M]"]), 3, [COMMIT, "Question: Cancel"], /changes in Page 'M\.B', which/, [false, false]);
+});
+const ASKS = (...l) => `"The following documents contain unsaved changes. Do you want to save these changes and continue?\`r\`n\`r\`n${l.join("`r`n")}"`;
+test("-Changed: a name that ends in or holds a button's words stays whole: X and a person's X_Cancel are told apart, and the suite's own X_Cancel is saved", { skip }, (t) => {
+  for (const w of ["_Cancel", "Cancel", "_SaveAndContinue", "_Do_not_ask_me_again", "_Cancel_Order"]) {
+    is(changed(t, [MF("M.ACT_Order")], [], { text: ASKS("Microflow 'M.ACT_Order'", `Microflow 'M.ACT_Order${w}'`, "_Do not ask me again _Save and continue _Cancel") }), 3, [COMMIT, "Question: Cancel"], new RegExp(`in Microflow 'M\\.ACT_Order${w}', which`), [false, false]);
+    is(changed(t, [MF(`M.ACT_Order${w}`)], [], { text: ASKS(`Microflow 'M.ACT_Order${w}'`) }), 0, [COMMIT, SAVE, "Commit: Cancel"], new RegExp(`which named Microflow 'M\\.ACT_Order${w}'$`), [true, false]);
+  }
+});
+test("-Changed: names with spaces, commas, quotes or other letters are compared and shown as they are; one that differs in anything isn't the suite's", { skip }, (t) => {
+  for (const n of ["M.Cancel", "M.Save and continue", "M.A, B", "M.A  B", "M.It''s", "M.Commandé_Cancel"]) is(changed(t, [MF(n)], [], { text: ASKS(`Microflow '${n.replace("''", "'")}'`, "Cancel") }), 0, [COMMIT, SAVE, "Commit: Cancel"], /which named Microflow '.*'$/, [true, false]);
+  for (const n of ["M.a", "N.A", "M.A' Microflow 'M.B", "M.A "]) is(changed(t, [MF("M.A")], [], { text: ASKS(`Microflow '${n}'`) }), 3, [COMMIT, "Question: Cancel"], /which the suite's scripts didn't make/, [false, false]);
+});
+test("-Changed: the kind matches exactly or by the list of Studio Pro's other words; a change without its name is no document that has one", { skip }, (t) => {
+  const yes = (c, l) => is(changed(t, [c], [], { text: ASKS(l) }), 0, [COMMIT, SAVE, "Commit: Cancel"], /which named/, [true, false]), no = (c, l) => is(changed(t, [c], [], { text: ASKS(l) }), 3, [COMMIT, "Question: Cancel"], /didn't make/, [false, false]);
+  const of = (type) => ({ type, module: "M", qname: "M.A" });
+  yes(of("PageTemplate"), "Page template 'M.A'"); yes(of("JavaAction"), "Java action 'M.A'"); yes(of("Queue"), "Task queue 'M.A'"); yes(of("MenuDocument"), "Menu 'M.A'"); yes({ type: "DomainModel", module: "M", qname: null }, "Domain model of module 'M'"); yes({ type: "ProjectSecurity", module: null, qname: null }, "App security");
+  no(of("PageTemplate"), "Page 'M.A'"); no(of("Page"), "Page template 'M.A'"); no(of("Microflow"), "Rule 'M.A'"); no({ type: "Microflow", module: null, qname: null }, "Microflow"); no({ type: "Microflow", module: "M", qname: null }, "Microflow 'M'"); no({ type: "DomainModel", module: null, qname: null }, "Domain model of module 'M'"); no({ type: "ModuleSecurity", module: "M", qname: null }, "Security"); no({ type: "ProjectSecurity", module: null, qname: null }, "Security of module 'M'");
+});
+test("-Changed: an Error after the save, or in place of the question, is exit 5 with its text", { skip }, (t) => {
+  is(changed(t, [MF("M.A")], [], { text: ASKS("Microflow 'M.A'"), then: "Error", other: "Something failed while saving" }), 5, [COMMIT, SAVE, "Error: Cancel"], /saved: .*which named Microflow 'M\.A'\. Studio Pro's commit then showed Error: 'Something failed while saving'/, [true, false]);
+  const r = changed(t, [MF("M.A")], [], { first: "Error", other: "No commit now" }); assert.equal(r.status, 5, r.said); assert.match(r.said, /showed Error: 'No commit now'/);
+});
+test("-Changed on a slow machine: a tab look of 12 s, and one of 20 s, still reach Commit; when it can't be over in time Commit isn't opened, exit 4, and it always ends within 105 s", { skip }, (t) => {
+  const slow = (s, o = {}) => changed(t, [MF("M.A"), { ...MF("M.B"), type: "Page" }], [], { ...o, more: `function Get-OpenTabs($p) { $script:t = $script:t.AddSeconds(${s}); 'A [M]' }\n${o.more ?? ""}` });
+  for (const s of [12, 20]) { const r = slow(s); is(r, 0, [COMMIT, SAVE, "Commit: Cancel"], /\ssaved: /, [true, false]); assert.ok(r.secs <= 105, `${r.secs} s`); }
+  const no = slow(40); is(no, 4, [], /^this computer or Studio Pro was too slow: \d+ s went by before Studio Pro's Commit could be opened/, null);
+  const none = slow(20, { first: "" }); assert.equal(none.status, 2); assert.ok(none.secs <= 105, `${none.secs} s`);
 });

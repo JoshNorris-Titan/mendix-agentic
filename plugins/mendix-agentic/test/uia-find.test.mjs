@@ -76,12 +76,14 @@ test("ui.ps1 and run-app-ui.ps1 load the one copy of the helpers (uia.ps1) and d
   assert.match(read("../../../lib/sign-in-box.ps1"), /\. \(Join-Path \$PSScriptRoot '\.\.\\skills\\autonomous\\scripts\\uia\.ps1'\)/);
 });
 
-// SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. One exception, named here: the
+// SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. Two exceptions, named here: the open tabs' names (below), and the
 // SPB-063 probe's UIA3 call in C# (a different UI Automation client, compiled at run time), which PowerShell's Find-Uia
 // can't wrap; the probe only runs by hand on a throwaway.
 // Each exception is pinned by file, exact line and count: the line once in that file and nowhere else.
 const RAW_SEARCH_ALLOWED = new Map([
   ["skills/autonomous/scripts/uia.ps1", { line: "      $found = @($el.FindAll($scope, $cond))", count: 1 }],
+  // Get-OpenTabs (SPB-328): C# too, on a thread that is left behind when Studio Pro is slow; no answer there means Commit is asked
+  ["skills/autonomous/scripts/ui.ps1", { line: "        foreach (AutomationElement e in top.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem))) l.Add(e.Cached.Name);", count: 1 }],
   ["skills/autonomous/scripts/probe-background.ps1", { line: "    var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));", count: 1 }],
 ]);
 // Any member named FindAll / FindFirst, in any case (PowerShell's member names aren't case-sensitive), quoted or not,

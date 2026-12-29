@@ -254,7 +254,8 @@ export const faulty = {
         const done = s.watch(), r = await s.raw("execute_handler", { name: "vc_push", payload: {} }).catch((x) => ({ text: x.message, error: true })); done();
         return `Studio Pro: ${r.text.trim()}; ${hook("after-vc", { hook_event_name: r.error ? "PostToolUseFailure" : "PostToolUse", ...e, ...(r.error ? { error: r.text } : { tool_response: [{ type: "text", text: r.text }] }) }).out}`;
       };
-      // git's own lock on the server's branch: a hook there didn't hold, the commit was on the server all the same (11.17.0)
+      // git's own lock on the server's branch. A server hook doesn't do on a remote that is a local folder: Studio Pro's `git push` is
+      // refused by it, then its built-in git library writes the commit into the folder, and that runs no hooks (11.17.0, SPB-327)
       fs.mkdirSync(path.dirname(no), { recursive: true }); fs.writeFileSync(no, ""); let one, left;
       try { one = await go(); left = s.ps(path.join(TOOLS, "prove-version", "commit-box.ps1"), ["-Mpr", s.mpr], 180).out.replace(/\s+/g, " ").trim(); } finally { fs.rmSync(no, { force: true }); }
       assert.notEqual(onServer(s), head, one); assert.match(one, /NOT pushed/, one); assert.match(one, /never commit it again/, one); assert.match(left, /no window is open/, `left open: ${left}; ${one}`);

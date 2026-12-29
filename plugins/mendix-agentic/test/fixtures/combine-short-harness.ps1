@@ -7,7 +7,7 @@ param([Parameter(Mandatory)][string]$Scripts)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 function Fns($file) { $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $Scripts $file), [ref]$null, [ref]$null); $ast.FindAll({ $args[0] -is [System.Management.Automation.Language.FunctionDefinitionAst] }, $true) }
-foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Get-QuestionRefusal', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
+foreach ($f in @(@(Fns 'ui.ps1') + @(Fns 'uia.ps1')) | Where-Object Name -in 'Get-CommitWarningRefusal', 'Get-QuestionRefusal', 'Get-QuestionDocs', 'Test-UiaTimeout') { . ([scriptblock]::Create($f.Extent.Text)) }
 foreach ($f in (Fns 'sp-merge.ps1') | Where-Object Name -in 'Finish-Combine', 'Combine-Begun', 'Get-OwnCommits', 'Get-MovedOn', 'Test-OwnCombine', 'Stop-NotBegun', 'Get-Holder', 'Pull-Instead', 'Pull-Here', 'Push-Combined', 'Push-Here', 'Server-State', 'End-Combined', 'Close-PushedBox', 'Main-Free', 'Backed-Out', 'Abort-Again', 'Commit-Window', 'Refuse-CommitWarning', 'Expect', 'Level', 'Clashing', 'Close-Message') { . ([scriptblock]::Create($f.Extent.Text)) }
 
 $CT = @{ Button = 'Button' }

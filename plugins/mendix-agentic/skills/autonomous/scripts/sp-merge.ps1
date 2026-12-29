@@ -24,6 +24,7 @@
 param([Parameter(Mandatory)][ValidateSet('pull', 'merge', 'abort', 'conclude', 'revert', 'commit', 'push', 'check')][string]$Step,
       [string]$App = '', [string]$Mpr = '', [string]$Branch, [string]$Message, [string]$Revision,
       [ValidateSet('', 'Rebase', 'Merge')][string]$Combine = '', [switch]$Local)
+if ([Console]::IsOutputRedirected) { try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { } }   # read as UTF-8, so a document's name comes through whole
 . (Join-Path $PSScriptRoot 'ui.ps1')
 try {   # the whole script holds the input lock; the finally at the end releases it
 $script:FailThrows = $false   # Push-Combined: a failure of the push is caught, so the server can be asked first

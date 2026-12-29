@@ -13,6 +13,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { removeTemp } from "./temp-helpers.mjs";
 import { pushClosing } from "../lib/vc-connection.mjs";
+import { writesFile } from "../lib/model-writes.mjs";
 import { standInOwner } from "./fixtures/stand-in-owner.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), SCRIPTS = path.join(PLUGIN, "skills", "autonomous", "scripts");
@@ -401,10 +402,14 @@ test("a push over the connection that gets no answer: Studio Pro's failed-push b
 const PLAYED = `const c = require("node:child_process"), was = c.spawnSync; c.spawnSync = (cmd, args, ...x) => cmd === "tasklist" ? { status: 0, stdout: (args[1] === "PID eq 4242" ? '"studiopro.exe","4242"' : '"node.exe","1"') } : was(cmd, args, ...x); require("node:module").syncBuiltinESMExports();`;
 const opened = (a) => { a.w("played.cjs", PLAYED); a.env.NODE_OPTIONS = `--require ${path.join(a.ws, "played.cjs").replaceAll("\\", "/")}`; a.env.ASIDE_OPEN = "1";
   a.g("config", "core.excludesFile", path.join(a.ws, "ignore")); a.w("ignore", "*.lock\n"); a.put("App.mpr.lock", JSON.stringify({ ProcessId: 4242 })); a.w("flagged", ""); };
+// what a suite script changed, noted for the next commit; only a save that worked ends that (SPB-328)
+const noted = (a) => { const f = writesFile(path.join(a.dir, "App.mpr"), a.ws); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, '{"at":1,"pid":4242,"type":"Microflow","module":"M","qname":"M.A"}\n'); return f; };
 const gatesOf = (a) => JSON.parse(fs.readFileSync(path.join(a.ws, ".claude/state/autonomous/tickets/T-1-gates.json"), "utf8"));
 
 test("the review's green result saves the app first, so closing Studio Pro later changes nothing and the commit goes through (SPB-301)", WIN, () => {
-  const a = ticketRun(); opened(a); const review = a.script("gate-result.mjs", "code-reviewer", "green"); assert.equal(review.status, 0, review.out); assert.match(review.stdout, /^save-app\.ps1 -ForCommit: saved: x$/m);
+  const a = ticketRun(); opened(a);
+  const notes = noted(a);
+  const review = a.script("gate-result.mjs", "code-reviewer", "green"); assert.equal(review.status, 0, review.out); assert.ok(!fs.existsSync(notes), "saved, so no longer noted"); assert.match(review.stdout, /^save-app\.ps1 -ForCommit: saved: x$/m);
   recorded(a, () => writes(a, "return 42;")); const close = () => spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(suite(), "close-app.ps1")], { encoding: "utf8", env: { ...process.env, ...a.env, MENDIX_WORKSPACE: a.ws, ASIDE_DIR: a.dir } }).stdout;
   assert.doesNotMatch(close(), /saved on closing/); const qa = a.script("gate-result.mjs", "qa-tester", "green"); assert.equal(qa.status, 0, qa.out); assert.doesNotMatch(qa.out, /save-app/);
   const c = a.script("commit.mjs", "--via", "git"); assert.equal(c.status, 0, c.out); assert.match(c.stdout, /committed and pushed/);
@@ -439,8 +444,8 @@ test("an app with everything in its .mpr: any change that save makes is red", WI
 });
 
 test("a save before the review's green that can't be made or settled is a note, not a red; a held input lock is tried again; a window left open is red", WIN, () => {
-  const a = ticketRun(), green = () => a.script("gate-result.mjs", "code-reviewer", "green"), lock = path.join(a.ws, "held"); opened(a); a.env.ASIDE_SAVE = "NOT SAVED: DISCONNECTED: x";
-  let r = green(); assert.equal(r.status, 0, r.out); assert.match(r.stdout, /^note: the app couldn't be saved first \(NOT SAVED: DISCONNECTED: x\)\. .*commit\.mjs then refuses/m); assert.equal(gatesOf(a)["code-reviewer"], "green"); assert.match(gatesOf(a)["code-reviewer_note"], /couldn't be saved first/);
+  const a = ticketRun(), green = () => a.script("gate-result.mjs", "code-reviewer", "green"), lock = path.join(a.ws, "held"); opened(a); a.env.ASIDE_SAVE = "NOT SAVED: DISCONNECTED: x"; const notes = noted(a);
+  let r = green(); assert.equal(r.status, 0, r.out); assert.ok(fs.existsSync(notes), "not saved: still noted"); assert.match(r.stdout, /^note: the app couldn't be saved first \(NOT SAVED: DISCONNECTED: x\)\. .*commit\.mjs then refuses/m); assert.equal(gatesOf(a)["code-reviewer"], "green"); assert.match(gatesOf(a)["code-reviewer_note"], /couldn't be saved first/);
   a.env.ASIDE_SAVE = "not confirmed: x. LOOK AT STUDIO PRO: Studio Pro's Commit window is still open; close it with Cancel, never Commit"; r = green(); assert.equal(r.status, 1, r.out);
   assert.match(gatesOf(a)["code-reviewer"], /^red: a window the save before this result opened may still be open in Studio Pro: .*Close it there with Cancel, never Commit/); assert.ok(!gatesOf(a)["code-reviewer_note"]);
   delete a.env.ASIDE_SAVE; a.env.ASIDE_LOCK = lock; fs.writeFileSync(lock, "1"); r = green(); assert.equal(r.status, 0, r.out); assert.match(r.stdout, /ForCommit: saved: x$/m, "held once"); assert.ok(!gatesOf(a)["code-reviewer_note"]);

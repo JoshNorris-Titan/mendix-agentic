@@ -9,7 +9,7 @@ $script:now = [datetime]'2026-01-01'
 function Get-Date { $script:now }
 function Start-Sleep([int]$Seconds = 0, [int]$Milliseconds = 0) { $script:now = $script:now.AddSeconds($Seconds).AddMilliseconds($Milliseconds) }
 if (-not $Loop) {
-  foreach ($f in Fns 'run-question.ps1') { . ([scriptblock]::Create($f.Extent.Text)) }
+  foreach ($f in @(Fns 'run-question.ps1') + @(Fns 'ui.ps1' | Where-Object Name -eq 'Get-QuestionDocs')) { . ([scriptblock]::Create($f.Extent.Text)) }
   function Read-Uia($e, $p) { $e.$p }
   function Get-Dialogs($p) { if ($script:open) { [pscustomobject]@{ Name = 'Notification Stack' }; [pscustomobject]@{ Name = 'Question' } } }
   function Get-Message($q) { $m = $script:msgs[0]; if ($script:msgs.Count -gt 1) { $script:msgs = @($script:msgs[1..($script:msgs.Count - 1)]) }; $m }
