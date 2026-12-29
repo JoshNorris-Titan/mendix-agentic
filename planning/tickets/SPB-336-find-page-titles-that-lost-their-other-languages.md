@@ -2,7 +2,7 @@
 id: SPB-336
 title: Find page titles that lost their other languages on 11.12 to 11.15
 type: task
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: 
@@ -25,3 +25,5 @@ Found by SPB-318, live on 11.12.6 and 11.15.0: any pg_patch_page there, even one
 - [ ] Titles are put back only in what Josh picks from that list
 
 ## Notes
+
+**Cancelled 2026-12-29 by Josh.** Titan Time, Ameristar and Talon are all English only, so no title had another language to lose. This is from Josh; the apps' language settings were not read.

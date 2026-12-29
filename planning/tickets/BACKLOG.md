@@ -3,16 +3,16 @@
 
 # Backlog
 
-_334 tickets, 10 open._
+_334 tickets, 9 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 8 |
+| backlog | 7 |
 | in-progress | 2 |
 | done | 274 |
-| cancelled | 50 |
+| cancelled | 51 |
 
 ## Now
 
@@ -412,7 +412,7 @@ _backlog · 14/20 done_
 | [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | done | P3 |  |
 | [SPB-334](SPB-334-the-next-new-app-shows-the-starter-s-java-action.md) | The next new app shows the starter's Java actions made by Claude | task | backlog | P2 |  |
 | [SPB-335](SPB-335-a-write-held-during-a-save-can-look-saved.md) | A write held during a save can look saved | bug | backlog | P2 |  |
-| [SPB-336](SPB-336-find-page-titles-that-lost-their-other-languages.md) | Find page titles that lost their other languages on 11.12 to 11.15 | task | backlog | P2 |  |
+| [SPB-336](SPB-336-find-page-titles-that-lost-their-other-languages.md) | Find page titles that lost their other languages on 11.12 to 11.15 | task | cancelled | P2 |  |
 
 ## Closed
 
@@ -742,3 +742,4 @@ _backlog · 14/20 done_
 | [SPB-331](SPB-331-the-crash-report-box-closing-checked-on-a-real-o.md) | The Crash Report box closing, checked on a real one | task | cancelled | P3 |  |
 | [SPB-332](SPB-332-the-approval-page-s-browser-tests-run-in-every-f.md) | The approval page's browser tests run in every full run | chore | done | P3 |  |
 | [SPB-333](SPB-333-setting-studio-pro-s-port-or-run-configuration-w.md) | Setting Studio Pro's port or run configuration waits when its settings file is busy | bug | done | P3 |  |
+| [SPB-336](SPB-336-find-page-titles-that-lost-their-other-languages.md) | Find page titles that lost their other languages on 11.12 to 11.15 | task | cancelled | P2 |  |
