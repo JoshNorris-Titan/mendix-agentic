@@ -19,3 +19,4 @@ Points out of 180, skill then plain Claude.
 | Date | Draft | Judge 1 | Judge 2 | Notes |
 |---|---|---|---|---|
 | 2026-12-29 | B1 to B8, before the reviewer's six wording fixes | 141 to 137 | 145 to 144 | Won levels 1, 2 and 4. Lost level 5 (gave no options at first) and, narrowly, the passed-on one. Split on level 3. |
+| 2026-12-29 | C1 to C3 added (level 5 gives options first, small changes stay short, small first piece) | 146 to 130 | 154 to 140 | Both picked the skill for levels 1, 4 and 5, and plain Claude for the passed-on one. Most of the lead is level 1, where plain Claude tried to edit the app; without it, 120 to 114 and 126 to 124. |

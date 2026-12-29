@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows how the Project Manager draft compares with plain Claude and what to fix, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows how the fixed Project Manager draft compares with plain Claude, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -45,86 +45,18 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:24px}.cards article{border:1px solid var(--line);border-radius:8px;padding:20px 22px}.cards .by{font-size:14px;margin:4px 0 10px;opacity:.75}.cards dl{margin:14px 0 0}.cards dt{font-weight:600;font-size:14px;margin-top:10px}.cards dd{margin:2px 0 0;font-size:15px}main a,.in ul a,.cards a{color:var(--blue)}
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>Our skill against plain Claude: about even</h1>
-<p>Your eight changes are in. Then I ran six requests with and without the skill, and two judges scored them without knowing which was which. The skill found more problems, but it was slower to get to the point.</p>
-<nav><a href="#result">The result</a><a href="#means">What it means</a><a href="#fix">Suggested fixes</a><a href="#done">What changed in the draft</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="result"><div class="in"><h2>The result</h2><p class="lead">Judge 1 gave the skill 141 points and plain Claude 137. Judge 2 gave them 145 and 144. Out of 180, that's a tie. The skill's scores are for the draft just before the reviewer's last wording fixes.</p><div class="tw"><table><thead><tr><th>Level</th><th>Request</th><th>Judge 1</th><th>Judge 2</th><th>What decided it</th></tr></thead><tbody><tr><td>1</td><td>Rename a heading</td><td>Skill (23 to 19)</td><td>Skill (27 to 17)</td><td>Plain Claude tried to change the app when asked only for a description. It was blocked, so nothing changed.</td></tr><tr><td>2</td><td>A pop-up at every login, or is there a nicer way?</td><td>Skill (25 to 22)</td><td>Skill, just (25 to 25)</td><td>Plain Claude&#x27;s brief stated statuses that the app doesn&#x27;t have.</td></tr><tr><td>3</td><td>People need to add a new item</td><td>Skill, just (25 to 25)</td><td>Plain, just (27 to 25)</td><td>Ours found that nobody has permission to open the page. Plain Claude&#x27;s was shorter.</td></tr><tr><td>4</td><td>People keep missing items</td><td>Skill (25 to 21)</td><td>Skill (26 to 23)</td><td>Ours gave real directions to choose from.</td></tr><tr><td>5</td><td>What could outsiders see?</td><td>Plain (26 to 20)</td><td>Plain (28 to 20)</td><td>Ours asked a question and gave no options.</td></tr><tr><td>Passed on</td><td>The delete button removed the wrong one</td><td>Plain, just (24 to 23)</td><td>Plain, just (24 to 22)</td><td>There is no delete button. Both noticed and refused to guess.</td></tr></tbody></table></div></div></section>
-<section class="band zone" id="means"><div class="in"><h2>What it means</h2><div class="cols"><div><h3>What the skill adds</h3><ul>
-<li>It more often found that nobody has permission to open the screen being changed.</li><li>It never tried to change the app.</li><li>Its recommendations were clear, so "go with your recommendations" worked, except at level 5.</li><li>It saved a finished file for the smaller requests.</li></ul></div>
-<div><h3>What plain Claude does just as well</h3><ul><li>Reading the app and finding the right screen.</li><li>Spotting that a request doesn't match the app.</li><li>Writing questions you can forward.</li><li>Covering unusual cases, and mostly leaving the look to the designer.</li></ul></div>
-<div><h3>Where the skill was worse</h3><ul><li>Level 5, which gave no options at first.</li><li>Length, especially on a two-word change.</li><li>At levels 4 and 5, it needed another yes after "go with your recommendations". That's by design, because the full description comes after you pick.</li></ul></div></div>
-<p style="margin-top:24px"><strong>How far to trust this:</strong> each request ran once, on one small test app, and the judges were also Claude. Plain Claude had the app connected and was told to write for a designer, which is a generous comparison. Someone new to this might not set that up.</p></div></section>
-<section class="band" id="fix"><div class="in"><h2>Suggested fixes</h2><p class="lead">C1 and C2 were tried on a separate copy. Your draft doesn't have any of these yet, and it would stay under the size limit.</p>
-<h3 class="grp">I'd make these</h3><div id="g0"></div><h3 class="grp">I'd leave this out for now</h3><div id="g1"></div>
-<h3 class="grp">See the fixes working</h3><details><summary>Level 5, first reply with the fix</summary><div class="doc"><p><strong>Level 5, &quot;I&#x27;m not sure what&#x27;s possible&quot;</strong>, because you asked what you could do and said you weren&#x27;t sure. Tell me if another level fits better. At this level you pick a direction first, then I write the designer&#x27;s description.</p>
-<h3>Check this first: is it the right app?</h3>
-<p>The app I&#x27;m connected to is titled &quot;Mendix&quot;, and it&#x27;s nearly empty:</p>
-<ul>
-<li><strong>Homepage:</strong> a greeting, then Mendix&#x27;s own starter tips. It&#x27;s the only thing in the menu.</li>
-<li><strong>Items:</strong> a list headed &quot;Items to review&quot;, with a name and status for each item. It&#x27;s the only screen with anything worth sharing, but it isn&#x27;t finished:</li>
-<ul>
-<li>It isn&#x27;t in the menu, and no type of user has been given access.</li>
-<li>Every row says &quot;Open&quot;, whatever the item&#x27;s real status.</li>
-<li>The &quot;New item&quot; button does nothing.</li>
-</ul>
-<li><strong>Everything else</strong> I found is a blank page, empty areas or what looks like test data.</li>
-</ul>
-<p>If you expected more, the wrong app may be open in Studio Pro. Open the right one and I&#x27;ll look again.</p>
-<h3>What I think you&#x27;re after</h3>
-<p>I think you want people such as clients or partners to check on items themselves, without seeing anything internal. Today, nothing in the app is set up for outsiders. Correct me if that&#x27;s wrong.</p>
-<h3>Your options</h3>
-<p>| | A. Send them a copy | B. Public page | C. Private link | D. Outside sign-in |</p>
-<p>|---|---|---|---|---|</p>
-<p>| <strong>What it is</strong> | Staff download the list and email it | Anyone with the address can view a read-only page | Each person gets their own link to a read-only page, which can expire | Each person signs in and sees only a read-only outside view |</p>
-<p>| <strong>Good</strong> | Outsiders never enter the app | Easiest for visitors | No password, and you can switch a link off | You control who sees what, and can remove one person |</p>
-<p>| <strong>Not so good</strong> | Out of date once sent, and you can&#x27;t take it back | Only suits information anyone may see | A forwarded link works for whoever has it | Someone has to manage accounts, and visitors have another password |</p>
-<p>| <strong>Size</strong> | Small | Small to medium | Medium to large: links must be created, expired and cancelled | Medium, or large if each company sees only its own items |</p>
-<p><strong>Whichever you pick:</strong></p>
-<ul>
-<li>The Items list has to be finished first, including showing the real status.</li>
-<li>Items don&#x27;t record which client or company they belong to. &quot;Each client sees only their own&quot; would mean adding that.</li>
-</ul>
-<p><strong>What could cause trouble:</strong> I couldn&#x27;t read the app&#x27;s overall security settings, so I don&#x27;t know if sign-in is enforced today. Someone needs to check that before outsiders get the address (B, C or D). For D, your Mendix licence may also limit or charge for outside users, so that needs checking too.</p>
-<h3>My pick: D, starting small</h3>
-<p>Start with a few invited people viewing one read-only list. It&#x27;s the safest choice while we don&#x27;t know how sensitive the items are, and you can add to it later.</p>
-<p>I&#x27;d change my mind if:</p>
-<ul>
-<li><strong>anyone at all could see this information:</strong> B is simpler</li>
-<li><strong>they only need it now and then:</strong> A is enough</li>
-<li><strong>they&#x27;d look once or twice and never return:</strong> C saves them a password</li>
-</ul>
-<p><strong>Is this the right app, and if so, which option: A, B, C or D?</strong> You can mix them, or tell me what&#x27;s missing if none fit. If you&#x27;re not sure, tell me who the outside people are and what they need to see, and that should settle it.</p></div></details><details><summary>The rename with the fix</summary><div class="doc"><p>I&#x27;ve finished reading the app and am writing this up now.</p>
-<p><strong>Level 1 (you know exactly what you want):</strong> you named the exact words to change, so I&#x27;ve kept your idea as it is. Tell me if you&#x27;d like a different level.</p>
-<p>I read the app titled &quot;Mendix&quot; that&#x27;s open in Studio Pro. The heading appears once in the screens I could read, on the <strong>Items</strong> screen.</p>
-<p>---</p>
-<h3>Rename the &quot;Items to review&quot; heading</h3>
-<p>On the <strong>Items</strong> screen, the bold text at the top changes from &quot;Items to review&quot; to &quot;Things to check&quot;. This is a wording change only. The <strong>New item</strong> button beside it, the list with its <strong>Name</strong> and <strong>Status</strong> columns, and the &quot;End of list&quot; text below all stay as they are. The page title also stays &quot;Items&quot;. The wording is decided, so the designer only needs to check that it looks right in place.</p>
-<p><strong>What done means</strong></p>
-<ul>
-<li>The Items screen shows &quot;Things to check&quot; at the top, and &quot;Items to review&quot; no longer appears there.</li>
-<li>Nothing else on the screen has changed.</li>
-</ul>
-<p><strong>What could cause trouble</strong></p>
-<ul>
-<li><strong>The rename itself:</strong> I found nothing that relies on the old wording. I couldn&#x27;t read parts shared between screens, or see how the screen looks.</li>
-<li><strong>People may not be able to see it yet:</strong> no roles are allowed to open the Items screen, and I found no menu item or button leading to it. The only menu item is <strong>Home</strong>. This was already the case, and the rename doesn&#x27;t fix it.</li>
-</ul>
-<p><strong>Not included</strong></p>
-<ul>
-<li>Giving people a way to reach the Items screen.</li>
-<li>Making <strong>New item</strong> work. It currently does nothing when clicked.</li>
-</ul>
-<p><strong>Assumed</strong></p>
-<ul>
-<li>The page title &quot;Items&quot; stays, because you only asked for the heading.</li>
-</ul>
-<p>---</p>
-<p>The line most worth checking is <strong>&quot;People may not be able to see it yet&quot;</strong>. If you expected people to be using this screen already, tell me, as this may not be the right app or version.</p>
-<p>I have no questions that would change the description. <strong>Are you happy with it as written?</strong> If you say yes, I&#x27;ll save it as a file for your designer.</p></div></details></div></section>
-<section class="band zone" id="done"><div class="in"><h2>What changed in the draft</h2><ul>
-<li><strong>All eight of your picks (B1 to B8) are in.</strong> The file is 8,507 characters, down from 8,574.</li>
-<li><strong>A fresh reviewer called it sound, with six wording fixes, all made.</strong> The main one: a plain "yes" at level 2 meant the opposite of what it means everywhere else.</li>
-<li><strong>Level 2 was retested afterwards</strong> and worked. The other levels haven't been rerun since those six fixes.</li></ul>
+<header class="band strip"><div class="in"><h1>The fixes worked: our skill is now ahead</h1>
+<p>All three fixes are in the draft, and the test is saved. Two new blind judges scored the skill 146 to 130 and 154 to 140. Last time it was a tie.</p>
+<nav><a href="#result">The result</a><a href="#fix">Two more fixes</a><a href="#done">What changed</a><a href="#questions">One question</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="result"><div class="in"><h2>The result</h2><p class="lead">Scores are out of 30 for each request. The judges didn't know which version used the skill.</p><div class="tw"><table><thead><tr><th>Level</th><th>Request</th><th>Judge 1</th><th>Judge 2</th><th>What decided it</th></tr></thead><tbody><tr><td>1</td><td>Rename a heading</td><td>Skill (26 to 16)</td><td>Skill (28 to 16)</td><td>Plain Claude tried to edit the app again. It was blocked.</td></tr><tr><td>2</td><td>A pop-up at every login, or is there a nicer way?</td><td>Skill, just (23 to 23)</td><td>Plain, just (26 to 25)</td><td>Ours found more. Plain Claude&#x27;s was finished sooner.</td></tr><tr><td>3</td><td>People need to add a new item</td><td>Skill, just (25 to 24)</td><td>Tie (27 to 26 for plain)</td><td>Ours found that nobody has permission. Plain Claude&#x27;s was tighter.</td></tr><tr><td>4</td><td>People keep missing items</td><td>Skill (25 to 19)</td><td>Skill (27 to 21)</td><td>Ours compared real directions. Plain Claude invented statuses.</td></tr><tr><td>5</td><td>What could outsiders see?</td><td>Skill (25 to 21)</td><td>Skill (26 to 23)</td><td>Ours gave four options and a small, safe first step. It lost this one last time.</td></tr><tr><td>Passed on</td><td>The delete button removed the wrong one</td><td>Plain (27 to 22)</td><td>Plain (27 to 22)</td><td>Plain Claude wrote something usable either way. Ours held back.</td></tr></tbody></table></div>
+<p style="margin-top:24px"><strong>How far to trust this:</strong> most of the lead comes from level 1, where plain Claude tried to edit the app. Leave that request out and it's 120 to 114 and 126 to 124, which is close. Each request still ran only once, on one small test app, with Claude as the judge.</p></div></section>
+<section class="band zone" id="fix"><div class="in"><h2>Two more fixes</h2><p class="lead">These are the two weak spots both judges named. Neither is in the draft or tested yet. I'd fit them in without going over the size limit.</p><div id="g0"></div></div></section>
+<section class="band" id="done"><div class="in"><h2>What changed</h2><ul>
+<li><strong>C1:</strong> level 5 gives its options in the first reply.</li>
+<li><strong>C2:</strong> a change of a few words gets a short description.</li>
+<li><strong>C3:</strong> levels 4 and 5 describe only the smallest useful piece. The level 5 request, which had grown into staff editing and account management, is now a file that staff download and send.</li>
+<li><strong>The test is saved</strong> in planning/drafts/project-manager-test, next to the skill, so it won't be shared with it. It holds the six requests, the script, the judges' instructions and both sets of results.</li></ul>
+<p style="margin-top:16px">The file is 8,570 characters. It was 8,574 before the last two rounds.</p>
 <details><summary>The skill as it is now</summary><pre class="z">---
 name: project-manager
 description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from, at a level from 1 (fill the gaps in what I have) to 5 (help me work out what my options even are). Reads the app in Studio Pro first, so it only asks what the app can&#x27;t answer, then says what will change, what &quot;done&quot; means and what is still undecided, and waits for a yes. Use when someone wants to brainstorm options for, describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says &quot;project manager&quot;. Not for designing screens, planning the build or building.
@@ -146,7 +78,7 @@ The level is how settled the idea is, and decides how much you explore before wr
 | 2 | &quot;I know what I want, but check my thinking&quot; | Has an idea but invites another view | Level 1, and say so if there&#x27;s a clearly simpler or better way. |
 | 3 | &quot;I know what I want to add or change, but not how all of it should work&quot; | Names the thing, leaves the how open | Offer choices for the open parts. |
 | 4 | &quot;I know what needs to be better, but not what to build&quot; | Gives a result they want, or a complaint such as &quot;it looks off&quot; | Compare different ways to solve it, then write up the one they pick. |
-| 5 | &quot;I&#x27;m not sure what&#x27;s possible&quot; | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+| 5 | &quot;I&#x27;m not sure what&#x27;s possible&quot; | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down to one piece of work. |
 
 If they named a level, use it. Otherwise read the whole request, with any comments and attachments, and look for the signs. If it isn&#x27;t
 clear, ask before opening the app, in one short message: the five levels in a few plain words each, and the one you&#x27;d pick. If the
@@ -174,14 +106,14 @@ matter, ask for a screenshot early, because you can&#x27;t see the screen. If yo
 
 ## 3. At levels 4 and 5, settle the direction first
 
-Read `reference/options.md` and work through it with them. Go on only once they&#x27;ve picked a direction.
+Read `reference/options.md` and work through it with them. Go on only once they&#x27;ve picked.
 
 ## 4. Ask only what the app can&#x27;t answer
 
 Ask only if the answer changes what gets built, such as how people really work or how much data there really is.
 Otherwise decide, say why, and list it as assumed.
 
-- **First, alone:** a question whose answer would change the whole description. If they can&#x27;t answer, write for your
+- **First, alone (levels 1 to 3):** a question whose answer would change the whole description. If they can&#x27;t answer, write for your
   recommendation and list it as undecided.
 - **Then, after the description and in the same message:** the rest, biggest first. Usually three, five at most. If one
   depends on another answer, ask it once that&#x27;s settled, or list it as undecided.
@@ -195,12 +127,12 @@ Otherwise decide, say why, and list it as assumed.
 ## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, not
-by their Studio Pro names. Leave out any part that has nothing to say, except
+by their Studio Pro names. For a change of a few words or one setting, write one paragraph, then only what
+done means and any trouble. Otherwise use the parts below, leaving out any with nothing to say, except
 *What could cause trouble* and *What goes away*: if either is empty, write &quot;Nothing found in what I could read&quot;, and name
-anything that matters there that you couldn&#x27;t.
+anything there that you couldn&#x27;t.
 
-- **What will be different.** Bug or feature, then a short paragraph (about 120 words at most) on what changes for the people
-  using it and why. For a bug: what goes wrong now, and whether someone saw it happen or you found it by reading the app.
+- **What will be different.** Bug or feature, then at most 120 words on what changes for the people using it and why. For a bug: what goes wrong now, and whether someone saw it happen or you found it by reading the app.
 - **What done means.** One to six things anyone could check by using the app, as few as the change needs, including what must not
   change when that&#x27;s a real risk. Reword any that could pass while the real problem remains.
 - **For the designer.** Only when what people see changes (a screen, pop-up, message, menu or document); otherwise say it doesn&#x27;t need a designer. Say what it must do, not how
@@ -218,7 +150,7 @@ anything that matters there that you couldn&#x27;t.
   would avoid it.
 - **What goes away.** Anything removed, renamed or moved, and what else you found using it.
 - **Not included.** What someone might expect but won&#x27;t get. At levels 4 and 5, also the options they turned down and why, and any later pieces.
-- **Assumed, and couldn&#x27;t check.** Keep both apart from what you saw in the app.
+- **Assumed, and couldn&#x27;t check.** Keep both apart from what you saw.
 - **Still undecided.** Each open question, who can settle it, and what would change.
 
 ## 6. Stop for a yes
@@ -233,7 +165,7 @@ this description. Silence, a question, or a yes to something else isn&#x27;t one
 - Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
   accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
   folder if the current one is the Mendix app&#x27;s own. If you can&#x27;t save, give them the text to copy. Say where it is, then
-  stop: don&#x27;t start designing or building.
+  stop: don&#x27;t design or build.
 </pre></details><details><summary>The options guide</summary><pre class="z"># Working out the options (levels 4 and 5)
 
 The aim is one direction they chose knowing the trade-offs, not a long list.
@@ -243,8 +175,8 @@ The aim is one direction they chose knowing the trade-offs, not a long list.
 Say in a sentence or two what they want to achieve and what&#x27;s getting in the way today, using what you saw in the app.
 
 - **Level 4:** put this at the top of the options, for them to correct.
-- **Level 5:** if the reason is plain from the request or the app, say it as &quot;I think...&quot; for them to correct, and go on to the
-  options. If it isn&#x27;t, ask one open question about it first, without suggesting answers.
+- **Level 5:** say it as &quot;I think...&quot; for them to correct, and lay out the options in the same reply. Ask first only if you can&#x27;t
+  tell enough to name any: one open question, without suggesting answers.
 
 ## 2. Lay out the options
 
@@ -270,11 +202,11 @@ pick for now.
 Once they&#x27;ve picked, settle the next biggest choice inside it the same way, but shorter. One choice per message, and only
 those that change what gets built: usually one or two. Say in a line what&#x27;s decided so far each time.
 
-Stop narrowing when what&#x27;s left is details. If the direction is too big for one piece of work, suggest a first piece that&#x27;s useful
-by itself and list the rest as later. Then read the screens, information and access that piece touches, go
+Stop narrowing when what&#x27;s left is details. Describe only the smallest piece that&#x27;s useful by itself. List
+the rest as later, and anything it depends on as separate work to do first. Then read the screens, information and access that piece touches, go
 back to the main steps and write the description for it. Small open details become its questions.
 </pre></details></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>One question</h2><p class="lead">The UI/UX Designer is on hold, as you asked.</p><div id="qs"></div></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>One question</h2><div id="qs"></div></div></section>
 <section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -282,7 +214,7 @@ back to the main steps and write the description for it. Small open details beco
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=9,$=i=>document.getElementById(i);
+const ROUND=10,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -312,9 +244,9 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[["C1", "At level 5, give the options in the first reply", "Last round's change (B3) let it hold them back to ask a question. With this fix, a third blind judge narrowly preferred ours on the same request.", "Say what you think they're after as \"I think...\", for them to correct, and lay out the options in the same reply. Ask first only if you can't tell enough to name any."], ["C2", "Keep very small changes short", "The rename went from 2,990 characters to 1,938, and still warned that nobody can open the screen. The third judge still narrowly preferred plain Claude's first reply, so this helps without settling it.", "For a change of a few words or one setting, write one paragraph, then only what done means and any trouble."], ["C3", "Keep the first piece small at levels 4 and 5", "Not tested yet. In the level 5 test, sharing a list grew to include staff editing and account management, in a very long description. I'd test this before keeping it.", "Describe only the smallest piece that's useful by itself. List anything it depends on as separate work."]], [["N1", "Cut rules plain Claude seems to follow anyway", "Such as wording questions so they can be forwarded, and covering unusual cases. Each request ran only once, which is too thin to cut on.", "No new wording. I'd remove those lines and rerun the comparison."]]];
-const words=[['Do it','Leave it out'],['Do it','Leave it out']],ch=groups.flat();
-const qs=[['Q1','Should I save these six requests as a repeatable test?','They\'re only in a temporary folder now.',[['Yes, save them next to the draft','Any later edit can be checked the same way. They\'re made up, so no client details are involved.'],['No, this was a one-off','']]]];
+const groups=[[["E1", "When a request doesn't match the app, still write what holds either way", "All four blind verdicts on the passed-on request, across both rounds, went to plain Claude. Ours is right not to guess, but leaves the person with little to use.", "If it mentions something that isn't in the app, say so, then write what holds whichever explanation is right, and what each answer would change."], ["E2", "After \"go with your recommendations\", stop asking", "At levels 2, 4 and 5 it came back with three or four new questions after that reply. Both judges marked this down.", "If they've told you to go with your recommendations, do the same for anything left: list it as assumed, and ask only for the yes. Questions for someone else stay undecided."]]];
+const words=[['Do it','Leave it out']],ch=groups.flat();
+const qs=[['Q1','After these two, is the Project Manager done for now?','',[['Yes, stop there','More rounds on the same six requests risk tuning it to the test. A real person trying it would teach us more.'],['No, keep improving it','Say what to work on in the comment.']]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
