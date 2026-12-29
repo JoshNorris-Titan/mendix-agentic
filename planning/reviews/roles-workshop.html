@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the drafted Project Manager with an example of its output, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the drafted Project Manager with its five starting levels and an example, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -40,113 +40,77 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 @media(max-width:600px){.bar{flex-direction:column}}
 .card{background:var(--zone);padding:20px 22px;border-radius:8px}.card ul{margin-top:8px}
 .say{background:var(--zone);padding:18px 22px;border-radius:8px}details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--blue)}.doc h3{margin:22px 0 6px}.doc p{margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);padding:16px;border-radius:8px;margin:0}
+.lad{list-style:none;padding:0;margin:0}.lad li{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;max-width:none;margin:0;padding:16px 0;border-top:1px solid var(--line)}.lad b{font:600 30px/64px "Space Grotesk",sans-serif;text-align:center;border-radius:50%;background:var(--blue);color:var(--on)}.lad p{margin-top:4px}.white{background:var(--bg)}pre.z{background:var(--zone)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>The shared Project Manager is drafted</h1>
-<p>It has your round 3 calls, and it worked in all four trials on test apps. Your workflow's Project Manager and your personal copy haven't been touched.</p>
-<nav><a href="#sample">A real example</a><a href="#tests">What I tested</a><a href="#left">What's left</a><a href="#text">The full text</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="sample"><div class="in"><h2>What a designer would get</h2>
-<p class="lead">The new version wrote this from a one-line request, using a test app. I played the office manager.</p>
-<div class="say"><p><strong>Request:</strong> "hi, im the office manager. people keep missing stuff on the home page, can we put some kind of notice at the top that i can change myself when theres news? not sure how that would work"</p>
-<p style="margin-top:10px"><strong>Reply to its five questions:</strong> "yes thats our home page. go with your recommendations, looks good"</p></div>
-<details><summary>Read the saved handoff</summary><div class="doc"><h3>Home page notice</h3>
-<p>Approved by the office manager on 2026-12-29. Ready for design.</p>
-<p>Items marked <strong>(recommendation accepted)</strong> were suggested by the Project Manager and accepted without further comment.</p>
-<h3>What will be different</h3>
-<p><strong>Feature.</strong> A notice at the top of the home page that the office manager can change without a developer.</p>
-<p>People keep missing news. When there is some, everyone sees it above the greeting as soon as they open the home page. The office manager and one or two backups get an &quot;Edit notice&quot; button there. It opens a short form where they write the news, choose a last day if they want one, and save. When there&#x27;s no news, the notice disappears and the page looks as it does today.</p>
-<h3>What done means</h3>
+<header class="band strip"><div class="in"><h1>Five levels, from clear idea to brainstorm</h1>
+<p>The shared Project Manager now starts by agreeing how settled the idea is. That decides how much it explores before writing anything down. Your workflow's version still hasn't been touched.</p>
+<nav><a href="#levels">The levels</a><a href="#example">Level 5 in action</a><a href="#tests">What I tested</a><a href="#questions">Questions</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="levels"><div class="in"><h2>The levels</h2><p class="lead">The quotes are what the person would be saying.</p><ol class="lad"><li><b>1</b><div><h3>"I know what I want"</h3><p>Keeps your idea as it is. Fills gaps, finds holes and flags anything that could harm the app.</p></div></li><li><b>2</b><div><h3>"I know what I want, but check my thinking"</h3><p>The same as 1, and says if there&#x27;s a clearly simpler or better way. You decide whether to switch.</p></div></li><li><b>3</b><div><h3>"I know what to add or change, but not how all of it should work"</h3><p>Offers choices for the parts still open.</p></div></li><li><b>4</b><div><h3>"I know what needs to be better, but not what to build"</h3><p>Compares different ways to solve it, then writes up the one you pick.</p></div></li><li><b>5</b><div><h3>"I&#x27;m not sure what&#x27;s possible"</h3><p>Starts from what you want to achieve, lays out the big options with pros and cons, and narrows down to one ticket.</p></div></li></ol>
+<div class="cols" style="margin-top:32px"><div><h3>How a level gets picked</h3><p>Like your review level. If you name one, it goes straight in. If you don't, it reads your request, shows the five, recommends one and waits. You can change level at any time.</p></div>
+<div><h3>The harm check runs at every level</h3><p>Each description now has a "What could cause trouble" part: people seeing what they shouldn't, information lost or made wrong, other screens that rely on what's changing, and slowness with a lot of data.</p></div></div></div></section>
+<section class="band zone" id="example"><div class="in"><h2>Level 5 in action</h2>
+<p class="lead">A real trial on a test app. The most useful part: it found that the app already has a feedback form nobody can open, and recommended that over building one.</p>
+<div class="say white"><p><strong>Request:</strong> "level 5. id like some way for people to tell us when something in the app is wrong or confusing, but im not sure what my options would even be for that"</p></div>
+<details><summary>Its options, with pros and cons</summary><div class="doc"><p>You don&#x27;t have to start from nothing: <strong>your app already contains a ready-made feedback form, but I found no way for people to open it.</strong></p>
+<p>I read the app titled &quot;Mendix&quot;, with one menu item, &quot;Home&quot;, which still shows the starter content (&quot;Define and organize your data&quot;). There&#x27;s also an &quot;Items to review&quot; screen that isn&#x27;t in the menu. If that&#x27;s not the app you meant, stop me here.</p>
+<p><strong>What I think you&#x27;re after:</strong> when someone gets stuck or spots a mistake, they can tell you right then, with enough detail for you to act on it. Today I found nothing on your screens that lets them. Correct me if that&#x27;s off.</p>
+<h3>Your options</h3>
+<p><strong>1. Turn on the form you already have</strong></p>
 <ul>
-<li>An editor can put up, change and remove a notice without a developer.</li>
-<li>Everyone who opens the home page sees the current notice above the greeting.</li>
-<li>After its last day, the notice is gone without anyone removing it.</li>
-<li>With no notice, there&#x27;s no empty box or gap.</li>
-<li>People who aren&#x27;t editors see no edit button and can&#x27;t change the notice.</li>
-<li>The greeting, the date and the rest of the page stay as they are.</li>
+<li><strong>What it is:</strong> a &quot;Give feedback&quot; button opens a pop-up with a subject, a description and an optional screenshot or uploaded picture. Messages go to Mendix&#x27;s own website, where your team reads them.</li>
+<li><strong>Good:</strong> the form is already built, and a screenshot helps when something is hard to explain.</li>
+<li><strong>Not so good:</strong> your team has to check a separate place. The wording is general, with nothing that separates &quot;wrong&quot; from &quot;confusing&quot;.</li>
+<li><strong>How big:</strong> small. It mostly needs a button, plus a check that messages arrive.</li>
+<li><strong>What could cause trouble:</strong> messages and screenshots leave your app, so private information on screen could go with them. If the app isn&#x27;t properly linked to its Mendix project, messages aren&#x27;t sent.</li>
 </ul>
-<h3>Decisions</h3>
+<p><strong>2. Build your own form and list inside the app</strong></p>
 <ul>
-<li><strong>Right app:</strong> the office manager confirmed that the home page described here is theirs.</li>
-<li><strong>Who can change the notice:</strong> the office manager and one or two backups. <strong>(recommendation accepted)</strong></li>
-<li><strong>How many at once:</strong> one. New news replaces the old. <strong>(recommendation accepted)</strong></li>
-<li><strong>How it comes down:</strong> after an optional last day, or whenever an editor removes it. <strong>(recommendation accepted)</strong></li>
-<li><strong>Closing it:</strong> readers can&#x27;t close it. It stays until it ends. <strong>(recommendation accepted)</strong></li>
+<li><strong>What it is:</strong> people choose &quot;Something&#x27;s wrong&quot; or &quot;This is confusing&quot; and describe it. Your team works through a list and marks each one new, in progress or solved.</li>
+<li><strong>Good:</strong> everything stays in your app, in your words. You could later show people what happened to their report.</li>
+<li><strong>Not so good:</strong> someone has to look after the list, and it has to be built from scratch.</li>
+<li><strong>How big:</strong> large. It needs a form, a team list, and rules about who sees what.</li>
+<li><strong>What could cause trouble:</strong> reports may contain private details, so only the right people should see them.</li>
 </ul>
-<h3>For the designer</h3>
+<p><strong>3. A &quot;Contact us&quot; link that starts an email</strong></p>
 <ul>
-<li><strong>Screen and how people get there:</strong> the home page. It opens first, and &quot;Home&quot; is the only menu item.</li>
-<li><strong>Who uses it:</strong> everyone, to spot news at a glance. Editors, to post news quickly.</li>
-<li><strong>There now:</strong> &quot;Hello, [full name]&quot; and today&#x27;s date, then three sections of starter help text about building apps.</li>
-<li><strong>What changes:</strong> the notice goes above the greeting, plus an &quot;Edit notice&quot; button for editors and a form.</li>
-<li><strong>What people can do:</strong></li>
-<ul>
-<li>Everyone reads the notice.</li>
-<li>Editors open the form, already filled with the current notice.</li>
-<ul>
-<li><strong>Save:</strong> the form closes and the new notice shows.</li>
-<li><strong>Cancel:</strong> nothing changes.</li>
-<li><strong>Remove:</strong> asks &quot;are you sure?&quot;, then the notice disappears.</li>
+<li><strong>What it is:</strong> a link opens a new email to a shared inbox.</li>
+<li><strong>Good:</strong> everyone knows how it works, and you can reply directly.</li>
+<li><strong>Not so good:</strong> you&#x27;d often have to ask which screen they were on. Reports are easy to lose track of, and it only works if their device has email set up.</li>
+<li><strong>How big:</strong> the smallest.</li>
 </ul>
-</ul>
-<li><strong>Phone or computer:</strong> both.</li>
-<li><strong>Information and rules:</strong></li>
+<p><strong>4. Ask people as they go</strong></p>
 <ul>
-<li><strong>Message:</strong> required, plain text, up to 300 characters.</li>
-<li><strong>Last day:</strong> optional, today or later. The notice shows through the end of that day.</li>
-<li>Everyone can see the notice. Only editors can change it.</li>
+<li><strong>What it is:</strong> a small &quot;Was this clear?&quot; yes/no on chosen screens, with room for a comment after a &quot;no&quot;.</li>
+<li><strong>Good:</strong> it catches confusion people would never bother to report.</li>
+<li><strong>Not so good:</strong> it&#x27;s weak for real faults, and annoying if it&#x27;s everywhere.</li>
+<li><strong>How big:</strong> medium. The answers need somewhere to be saved and read.</li>
 </ul>
-<li><strong>Unusual cases:</strong></li>
+<h3>What I&#x27;d pick</h3>
+<p><strong>Option 1.</strong> It&#x27;s a small step that shows whether people use it and what they report, before you invest in more. I&#x27;d choose option 2 instead if screens will show private information, if reports must stay inside the app, or if you need to track each one until it&#x27;s solved.</p>
+<p><strong>Needs checking for option 1:</strong> whether the app is linked to its Mendix project, and who on your team can open the messages there. I also couldn&#x27;t read the frame around your screens (the top bar), so a feedback button could already be there. If you&#x27;ve seen one, tell me.</p>
+<p><strong>Which one feels closest?</strong> You can mix them, ask for others, or say none fit. If you&#x27;re torn, this should settle it: is it OK for messages and screenshots to be kept on Mendix&#x27;s website, outside your app?</p></div></details>
+<div class="say white" style="margin-top:16px"><p><strong>Reply:</strong> "honestly i dont know, they all sound ok"</p></div>
+<details><summary>How it moved things forward</summary><div class="doc"><p>That&#x27;s fine, you don&#x27;t need a strong opinion here. I suggest <strong>going with option 1 for now: turn on the form you already have.</strong> It&#x27;s a small change, and if it turns out not to be enough, you can still build your own later. What people send in will also show you what your own version would need.</p>
+<p>Only one thing would change my mind, so it&#x27;s the only question for now:</p>
+<p><strong>Will people see private information in this app, such as customer details, health, pay or anything confidential?</strong> It matters because the form lets people attach a picture of their screen, and that picture is sent to Mendix&#x27;s website, outside your app.</p>
 <ul>
-<li><strong>No notice:</strong> editors still need to see the button.</li>
-<li><strong>Longest message:</strong> shows in full, including on a phone.</li>
-<li><strong>Empty message or past date:</strong> the form says what to fix.</li>
-<li><strong>Saving fails:</strong> the editor is told and keeps what they typed.</li>
+<li><strong>A. No, nothing sensitive (recommended if it&#x27;s true):</strong> we go with option 1 as it is. I only saw starter content and a simple list of items, but I can&#x27;t see your real data or what you plan to add.</li>
+<li><strong>B. Yes, some:</strong> I&#x27;d switch to option 2, your own form and list, so reports stay inside the app. We&#x27;d start with a small first version.</li>
+<li><strong>C. Not sure:</strong> we go with option 1, but without the screenshot and upload buttons. People could still type something private, so I&#x27;d add a short note asking them not to, and list this as something to confirm before it goes live.</li>
 </ul>
-<li><strong>Wording already decided:</strong> none. &quot;Edit notice&quot; is a suggestion.</li>
-</ul>
-<h3>What goes away</h3>
-<p>Nothing.</p>
-<h3>Not included</h3>
-<ul>
-<li>Emails or phone alerts</li>
-<li>Seeing who has read the notice</li>
-<li>Pictures, attachments or clickable links</li>
-<li>A list of past notices</li>
-<li>Writing a notice now to appear later</li>
-<li>Clearing out the starter help text, though it may be worth doing separately because it competes for attention</li>
-</ul>
-<h3>Assumed, and couldn&#x27;t check</h3>
-<p><strong>Assumed:</strong></p>
-<ul>
-<li>News currently goes out some other way, such as email, because the home page has none on it. The office manager accepted this without comment and hasn&#x27;t said what people actually miss. <strong>(recommendation accepted)</strong></li>
-<li>The 300-character limit is enough.</li>
-<li>People already open the home page often enough to see news there.</li>
-<li>The notice appears exactly as typed, not translated.</li>
-<li>Someone already on the page sees a new notice the next time they open or refresh it.</li>
-</ul>
-<p><strong>Couldn&#x27;t check:</strong></p>
-<ul>
-<li>How the page looks to people.</li>
-<li>What kinds of user the app has. The home page is open to its ordinary users, but it wasn&#x27;t possible to see whether an &quot;office manager&quot; type exists or needs adding.</li>
-</ul>
-<h3>Still undecided</h3>
-<ul>
-<li>Who the one or two backups are. This doesn&#x27;t hold up the design.</li>
-</ul></div></details></div></section>
-<section class="band zone" id="tests"><div class="in"><h2>What I tested</h2><p class="lead">Each trial ran in a clean session without your suite or your settings.</p><ul>
-<li><strong>A rough idea from a non-technical person.</strong> It read the app, noticed it might be the wrong one and said so, then asked five questions with recommendations.</li>
-<li><strong>Studio Pro not connected.</strong> It stopped and gave the steps to connect, in plain words. I improved those steps afterwards and haven't rerun this one.</li>
-<li><strong>A technical ticket.</strong> It said the ticket wasn't ready, because the clean-up it described wasn't in the app. It also asked which time zone was meant and which records count as old.</li>
-<li><strong>Studio Pro 11.18,</strong> where the reading tool can also make changes. It only sent reading commands, and neither test app was changed.</li></ul>
-<p style="margin-top:16px">A fresh reviewer also found 10 gaps, and all are fixed. The main ones: people weren't told to paste their request again after connecting, the handoff didn't say what people can do on the screen, and new features could have been mistaken for the wrong app.</p>
-<p style="margin-top:12px">After the last trial I made one small wording change, so that questions always come after the description. The trials had put them in different places.</p></div></section>
-<section class="band" id="left"><div class="in"><h2>What's left</h2><ul>
-<li><strong>Connecting it to your workflow.</strong> You're leaving this for another session. Until then, everything marked "move" is simply absent from the shared version and still in your workflow's copy. The unused setting (D7) also stays until then.</li>
-<li><strong>A real person trying the setup.</strong> I tested the instructions it gives, but nobody has followed them from scratch. Connecting from Studio Pro's own terminal is also untested.</li>
-<li><strong>Real apps.</strong> Both test apps are small. A large app will take longer to read.</li></ul></div></section>
-<section class="band zone" id="text"><div class="in"><h2>The full text</h2><p class="lead">The main file is about 4.9k characters. Today's is 13.5k.</p>
-<details><summary>The skill</summary><pre>---
+<p>Just reply A, B or C. After that, the next thing to settle is where people find the button, and then I&#x27;ll write it up for you to approve.</p></div></details></div></section>
+<section class="band" id="tests"><div class="in"><h2>What I tested</h2><ul>
+<li><strong>Level 1, a very specific request.</strong> It kept the idea as asked. It flagged that the app has no way to send email yet, and that the address looked like a placeholder.</li>
+<li><strong>Level 3, a goal with open details.</strong> It offered choices for the open parts, and warned that ordinary users of the app can currently read everyone's name and email.</li>
+<li><strong>Level 5.</strong> On the final wording I ran the options and the "I don't know" reply above. The full run through to a saved ticket worked on the version just before the last fixes.</li>
+<li><strong>No level given.</strong> For "our invoices keep getting paid late", it recommended level 4 and waited.</li>
+<li><strong>No Studio Pro connection.</strong> It stopped, gave the steps, and wrote out the exact request to paste in afterwards.</li></ul>
+<p style="margin-top:16px"><strong>Not tried:</strong> level 2, and level 4 with an app connected. A fresh reviewer found seven gaps in the first wording, all fixed. The main one was an old rule that would have let level 1 redesign a firm request.</p></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>Four questions</h2><p class="lead">The last two are still open from the previous round.</p><div id="qs"></div></div></section>
+<section class="band" id="text"><div class="in"><h2>The full text</h2><p class="lead">The main file is now about 7.4k characters, up from 4.9k before the levels. Today's is 13.5k. The options guide is a separate file, read only at levels 4 and 5.</p>
+<details><summary>The skill</summary><pre class="z">---
 name: project-manager
-description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from. Reads the app in Studio Pro first, so it only asks what the app can&#x27;t answer, then says what will change, what &quot;done&quot; means and what is still undecided, and waits for a yes. Use when someone wants to describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says &quot;project manager&quot;. Not for designing screens, planning the build or building.
+description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from, at a level from 1 (fill the gaps in what I have) to 5 (help me work out what my options even are). Reads the app in Studio Pro first, so it only asks what the app can&#x27;t answer, then says what will change, what &quot;done&quot; means and what is still undecided, and waits for a yes. Use when someone wants to brainstorm options for, describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says &quot;project manager&quot;. Not for designing screens, planning the build or building.
 ---
 
 # Project Manager
@@ -156,19 +120,39 @@ ask what was meant. The person may be technical or not: write for the one who is
 
 **Never change the app.** Only read it, even if a tool offers to write.
 
-## 1. Read before you say anything
+## 1. Agree the level
 
-1. **The request**, in full, with any comments and attachments. Treat a ticket as a starting point, not a
-   contract: say what should really be built, and where that differs from what it says.
+The level is how settled the idea is. It decides how much you explore before writing anything down.
+
+| Level | They&#x27;re saying | What you do |
+|---|---|---|
+| 1 | &quot;I know what I want&quot; | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
+| 2 | &quot;I know what I want, but check my thinking&quot; | Level 1, and say so if there&#x27;s a clearly simpler or better way. |
+| 3 | &quot;I know what I want to add or change, but not how all of it should work&quot; | Offer choices for the parts still open. |
+| 4 | &quot;I know what needs to be better, but not what to build&quot; | Compare different ways to solve it, then write up the one they pick. |
+| 5 | &quot;I&#x27;m not sure what&#x27;s possible&quot; | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+
+If they named a level or described one, use it. Otherwise read the request, then ask before opening the app, in one short message: the five
+levels in a few plain words each, and the one you&#x27;d pick from how they wrote it. A bug is usually 1.
+They can change level at any time. If the idea turns out more or less settled than the level, say so and suggest one.
+
+## 2. Read before you say anything
+
+1. **The request**, in full, with any comments and attachments. Check it against the app, and point out anything wrong, missing or
+   out of date. At levels 1 and 2, never swap in a different idea.
 2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: it says how to connect, what can be
    read and how to be sure it&#x27;s the right app. If the app can&#x27;t be reached, stop and give the
    person the steps there. Don&#x27;t carry on from guesses.
 
 Look at the screens involved, how people reach them, who can open them, what they show, and what
 their buttons do. Look for the same thing elsewhere in the app: a screen that already does this, or another
-with the same problem.
+with the same problem. At levels 4 and 5, look broadly: what the app already has around this idea.
 
-## 2. Ask only what the app can&#x27;t answer
+## 3. At levels 4 and 5, settle the direction first
+
+Read `reference/options.md` and work through it with them. Go on only once they&#x27;ve picked a direction. At levels 1 to 3, skip this.
+
+## 4. Ask only what the app can&#x27;t answer
 
 Never ask something you can look up. Ask when the answer changes the work: why it matters, how people
 really work, which behaviour is wanted, how much data there really is. When looks matter, ask for a
@@ -178,12 +162,17 @@ screenshot, because you can read what a screen contains but not see it.
 - Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
   say what you saw. &quot;Not sure&quot; is always an answer: list it as undecided.
 - Ask them in the same message as the description, after it.
+- At levels 1 and 2, ask about holes, not preferences: don&#x27;t reopen what they&#x27;ve already decided.
+- At level 2, if there&#x27;s a clearly better way, make it the first question: keep their idea, or switch. Write the description
+  for their idea.
+- At level 3, also ask how the open parts should work, not only what&#x27;s missing.
 
-## 3. Write the description
+## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
 by their names in Studio Pro. Leave out any part that has nothing to say,
-except *What goes away* and *Assumed*: write &quot;Nothing&quot; there, so nobody wonders whether you checked.
+except *What could cause trouble*, *What goes away* and *Assumed*. If the first two are empty, write &quot;Nothing found in what I
+could read&quot;, and name anything that matters there that you couldn&#x27;t read.
 
 - **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
   words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
@@ -200,15 +189,18 @@ except *What goes away* and *Assumed*: write &quot;Nothing&quot; there, so nobod
   - The information involved, and the rules about it: required, allowed values, who may see or change it
   - The unusual cases: nothing to show, very many, very long, something goes wrong
   - Wording that&#x27;s already decided
+- **What could cause trouble.** At every level: anything in this change that could harm the app or the people using it.
+  Look for people seeing or changing what they shouldn&#x27;t, information lost or made wrong, other screens or steps that rely on
+  what&#x27;s changing, and slowness with a lot of data. Say what you saw that makes it a risk, and what would avoid it.
 - **What goes away.** Anything removed, renamed or moved, and what else was found using it. Say &quot;found in what I
   read&quot;, because you can&#x27;t prove nothing else does.
-- **Not included.** What someone might expect but won&#x27;t get.
+- **Not included.** What someone might expect but won&#x27;t get. At levels 4 and 5, also the options they turned down and why, and any later pieces.
 - **Assumed, and couldn&#x27;t check.** Keep both apart from what you saw in the app.
 - **Still undecided.** The open questions.
 
 If no screen changes, say so: it doesn&#x27;t need a designer.
 
-## 4. Stop for a yes
+## 6. Stop for a yes
 
 Show the description and questions in the chat and wait for a clear yes to this description. Silence, a
 question, or a yes to something else isn&#x27;t one.
@@ -220,7 +212,46 @@ question, or a yes to something else isn&#x27;t one.
   accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
   folder if the current one is the Mendix app&#x27;s own. If you can&#x27;t save, give them the text to copy. Say where it is:
   it&#x27;s ready to hand to the designer. Don&#x27;t start designing or building.
-</pre></details><details><summary>The Studio Pro setup file</summary><pre># Reading the app in Studio Pro
+</pre></details><details><summary>The options guide</summary><pre class="z"># Working out the options (levels 4 and 5)
+
+The aim is one direction they chose knowing the trade-offs, not a long list.
+
+## 1. Agree what they&#x27;re after
+
+Say in a sentence or two what they want to achieve and what&#x27;s getting in the way today, using what you saw in the app.
+
+- **Level 4:** put this at the top of the options, for them to correct.
+- **Level 5:** if you can&#x27;t tell what they want to achieve, ask first: up to three short questions, such as what
+  prompted this, who it&#x27;s for, and how they&#x27;d know it worked. If you can tell, go straight to the options.
+
+## 2. Lay out the options
+
+Two to four that really differ in how the problem gets solved, not versions of one idea. When they&#x27;re real choices, include
+using something the app already has, a smaller first step, or leaving things as they are.
+
+For each, in plain language and a few lines:
+
+- **What it is**, and what using it would be like
+- **Good** and **not so good**, for these people and this app
+- **How big:** small, medium or large next to the others, and why. Never days or cost.
+- **What could cause trouble**, if anything stands out
+
+Base this on what you saw in the app. Mark anything you&#x27;re not sure Mendix or their app can do as &quot;needs checking&quot; and never promise it.
+
+Finish with the one you&#x27;d pick and why, and what would change your mind. Then stop and let them choose. They can mix options, ask for others, or
+say none of them fit: ask what was missing and try again. If a second set doesn&#x27;t fit either, go back to what they&#x27;re trying
+to achieve before offering more. If they can&#x27;t decide, ask the one thing that would settle it, or suggest going with your
+pick for now.
+
+## 3. Narrow it down
+
+Once they&#x27;ve picked, settle the next biggest choice inside it the same way, but shorter. One choice per message, and only
+those that change what gets built: usually one or two. Say in a line what&#x27;s decided so far each time.
+
+Stop narrowing when what&#x27;s left is details. If the direction is too big for one piece of work, suggest a first piece that&#x27;s useful
+by itself and list the rest as later. Then read the screens, information and access that piece touches, go
+back to the main steps and write the description for it. Small open details become its questions.
+</pre></details><details><summary>The Studio Pro setup file</summary><pre class="z"># Reading the app in Studio Pro
 
 ## Connect
 
@@ -239,7 +270,7 @@ connection to turn on, so this skill can&#x27;t read that app: say so.
    - **11.10 to 11.17, or to use your own terminal:** close Claude Code, run this in the folder you use it from, with your own port, and start it again:
      `claude mcp add --transport http mendix http://localhost:&lt;port&gt;/mcp`
      Keep `localhost` exactly as shown.
-4. Ask for the Project Manager again and paste your request: the new session won&#x27;t remember it.
+4. Ask for the Project Manager again, with your request and your level: the new session won&#x27;t remember them.
 
 If it&#x27;s set up but doesn&#x27;t answer: check Studio Pro is open and has finished loading, switch the MCP server off and on
 again in Preferences, then reconnect with `/mcp`. A first call can fail while the app loads, so try once more.
@@ -283,7 +314,6 @@ Say so in the description when it matters; never fill the gap with a guess.
 
 Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every version. On another version, go by the tools the connection offers, and say it&#x27;s untested.
 </pre></details></div></section>
-<section class="band" id="questions"><div class="in"><h2>Two questions</h2><div id="qs" style="margin-top:18px"></div></div></section>
 <section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -291,7 +321,7 @@ Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every versi
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=4,$=i=>document.getElementById(i);
+const ROUND=5,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -322,8 +352,10 @@ does:['Writes the summary and the deploy checklist','Checks the summary against 
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
 const groups=[],words=[],ch=[];
-const qs=[['Q1','Is the example handoff what you want a designer to get?','',[['Yes, that is the right amount',''],['Too long, trim it','Say what you would drop in the comment.'],['Something is missing','Say what in the comment.']]],
-['Q2','When should it go to the organization repo?','',[['After one non-technical person has tried it','The setup is the part most likely to trip someone up.'],['Now','Put the repo in the comment.'],['Later, once it is connected to your workflow','You would post it once, in its final form.']]]];
+const qs=[['Q1','Do the five levels match what you had in mind?','',[['Yes',''],['Mostly, with changes','Say which in the comment.']]],
+['Q2','When someone doesn\'t name a level, what should it do?','',[['Recommend one and wait for their pick','Works like your review level, at the cost of one short extra message.'],['Pick one itself, say which, and carry on','Faster, but it can start down the wrong path.']]],
+['Q3','Is the kind of handoff it writes what you want a designer to get?','Last round\'s example is saved at roles-workshop-round-4.html, beside this page.',[['Yes, that is the right amount',''],['Too long, trim it','Say what you would drop in the comment.'],['Something is missing','Say what in the comment.']]],
+['Q4','When should it go to the organization repo?','',[['After one non-technical person has tried it','The Studio Pro setup is the part most likely to trip someone up.'],['Now','Put the repo in the comment.'],['Later, once it is connected to your workflow','You would post it once, in its final form.']]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
