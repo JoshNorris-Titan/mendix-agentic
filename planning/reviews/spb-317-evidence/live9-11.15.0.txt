@@ -67,3 +67,27 @@ No losses, no moves.
 Page check on MyFirstModule.ZZ_B after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
 - PAGE: the page's own name was "ZZ_B", now "ZZ_C"
 Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_B\2026-12-29T01-48-56-194Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_B\2026-12-29T01-48-56-194Z.json" prints what to send.
+01:49:01 revert, round 1: exit 0
+# Puts MyFirstModule.ZZ_B back as it was at 2026-12-29T01:48:56.194Z.
+# The page's own settings that pg_patch_page can't write. Send each line with ped_update_document, one at a time and in this order:
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_C","operations":[{"path":"/name","operation":{"type":"set","value":"ZZ_B"}}]}
+
+01:49:03    sending {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_C","operations":[{"path":"/name","operation":{"type":"set","value":"ZZ_B"}}]} -> hook passes 
+01:49:05 -- sent: ok SUCCESS: All operations have been performed successfully.
+01:49:08 revert, round 2: exit 0
+MyFirstModule.ZZ_B already matches the record of 2026-12-29T01:48:56.194Z: nothing to put back over the connection.
+
+01:49:09 check: exit 0
+== MyFirstModule.ZZ_B: live page vs .claude\state\pages\MyFirstModule.ZZ_B\2026-12-29T01-48-56-194Z.json (2026-12-29T01:48:56.194Z)
+No losses, no moves.
+
+01:49:09 title: en_US=Mensen | nl_NL=Gebruikers
+01:49:09 -- 6: a rename without a slash: ok 
+01:49:35    TIME pre-write.mjs without: median 901 ms (825, 980, 1145, 800, 901, 623)
+01:49:35    TIME after-page-write.mjs without: median 585 ms (622, 585, 498, 629, 574, 424)
+01:49:35    TIME pre-write.mjs with: median 1283 ms (1432, 1283, 1228, 1485, 1058, 1030)
+01:49:35    TIME after-page-write.mjs with: median 1035 ms (1267, 1030, 1035, 1051, 969, 857)
+01:49:35 -- time: ok 
+01:49:44 closed: closing: throwaway-11.15.0, Studio Pro pid 15448 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.15.0 (Studio Pro pid 15448); lock present: False
+01:49:46 checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite
