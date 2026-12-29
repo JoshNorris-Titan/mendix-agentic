@@ -106,3 +106,12 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - Medium: a write built from an older read drops a newer language unsaid; the put-back calls up to 11.15 can undo a wanted title change; a script removing a translation by its id gets no word.
 - 317's three criteria met. 318 #1 NOT met, #2 met.
 - After this round I rerun the probes (`review-317b`) myself and merge.
+
+## SPB-328 and SPB-327: fix round 2 done, my rerun passed, merged
+
+- Head 517a15c6. My rerun of the second reviewer's probes on it (scratchpad `verify328`): 16 of 16 save cases right, 40 of 40 timing cases, 15 of 15 names both ways, an Error box after the save stops the commit.
+- Live on 11.15.0 and 11.17.0 with a real mouse edit: suite changed X, person X_Cancel: refused, naming only X_Cancel, edit still unsaved. X_Cancel changed by both: saved and committed in 9 to 13 s, the answer says any edit of Josh's is in it.
+- **Known gap, accepted and in the changelog:** when the suite's document isn't open in a tab and a person has another one unsaved, the commit still waits 30 s and fails; nothing is saved and the answer names it. Same as before; the hold is the person's document, not the suite's. Looking every time would cost each such commit half a minute.
+- 327 settled: the remote's log entries carry the library's empty message while git.exe's own push says "push"; library loaded throughout; two pushes on 11.17.0 watched with a longest gap of 59 ms.
+- Final changelog fragment (REPLACES the earlier one):
+  > **Commits no longer time out behind a document a suite script changed (SPB-328).** Before a commit over Studio Pro's connection, open documents the suite changed are saved first, and the answer names them. If Studio Pro also has unsaved work the suite didn't make, nothing is saved and the commit is refused, naming it. If Studio Pro shows an error there, the commit is stopped with its text. When a changed document is open in a tab, the commit takes about half a minute longer, up to about four minutes on a very busy computer. If none is open, a person's own unsaved document can still hold the commit for 30 s; nothing is saved, and the answer names it. Projects need do nothing.
