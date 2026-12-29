@@ -725,7 +725,8 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
 - **The page guard watches it (SPB-317).** The page is kept before such a write and compared after it, its own settings and its title's languages included, and `role-visibility.mjs check` covers it. Run on
   11.12.6, 11.15.0 and 11.16.1; 11.12.2 not run. The put-back gives every value back but the grid's column styling, which its `pg_patch_page` call strips. It can take two rounds: a page it makes anew (its name was gone) has
   no roles, address, documentation or class, canvas width 800, autofocus off, and up to 11.15 a title in one language. The first run says to run it again with `--over-later-changes`, and that prints
-  the calls for them; sent, `check` finds no difference (11.12.6 and 11.15.0, `live5-*.txt`, `live6-*.txt`).
+  the calls for them; sent, `check` finds no difference (11.12.6, 11.15.0 and 11.16.1, `live5-*.txt`, `live6-*.txt`). After a button was given another microflow with `ped_update_document`
+  and the app was built again, `role-visibility.mjs check` named the button and its roles before and after (11.15.0, `live8-11.15.0.txt`). A page of an imported module can't be changed this way (`Module 'Administration' is not writeable`).
 - **What that costs:** on a page 0.7 to 1 s more before the write and 0.8 to 1.1 s after it (medians of 9 on each version, on the test app's page with a Data grid 2 and on a plain one). On any other document
   nothing before it and about 0.1 s after it; no page is read. Evidence: `planning/reviews/spb-317-evidence/`.
 
