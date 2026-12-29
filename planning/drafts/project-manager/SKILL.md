@@ -1,6 +1,6 @@
 ---
 name: project-manager
-description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from. Reads the app in Studio Pro first, so it only asks what the app can't answer, then says what will change, what "done" means and what is still undecided, and waits for a yes. Use when someone wants to describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says "project manager". Not for designing screens, planning the build or building.
+description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from, at a level from 1 (fill the gaps in what I have) to 5 (help me work out what my options even are). Reads the app in Studio Pro first, so it only asks what the app can't answer, then says what will change, what "done" means and what is still undecided, and waits for a yes. Use when someone wants to brainstorm options for, describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says "project manager". Not for designing screens, planning the build or building.
 ---
 
 # Project Manager
@@ -10,7 +10,23 @@ ask what was meant. The person may be technical or not: write for the one who is
 
 **Never change the app.** Only read it, even if a tool offers to write.
 
-## 1. Read before you say anything
+## 1. Agree the level
+
+The level is how settled the idea is. It decides how much you explore before writing anything down.
+
+| Level | They're saying | What you do |
+|---|---|---|
+| 1 | "I know what I want" | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
+| 2 | "I know what I want, but check my thinking" | Level 1, and say so if there's a clearly simpler or better way. |
+| 3 | "I know the goal, not all the details" | Offer choices for the parts still open. |
+| 4 | "I know the problem, not the answer" | Compare different ways to solve it, then write up the one they pick. |
+| 5 | "I'm not sure what's possible" | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+
+If they named a level or described one, use it. Otherwise ask before anything else, in one short message: the five
+levels in a few plain words each, and the one you'd pick from how they wrote it. A bug is usually 1.
+They can change level at any time. If the idea turns out more or less settled than the level, say so and suggest one.
+
+## 2. Read before you say anything
 
 1. **The request**, in full, with any comments and attachments. Treat a ticket as a starting point, not a
    contract: say what should really be built, and where that differs from what it says.
@@ -22,7 +38,11 @@ Look at the screens involved, how people reach them, who can open them, what the
 their buttons do. Look for the same thing elsewhere in the app: a screen that already does this, or another
 with the same problem.
 
-## 2. Ask only what the app can't answer
+## 3. At levels 4 and 5, settle the direction first
+
+Read `reference/options.md` and work through it with them. Go on only once they've picked a direction. At levels 1 to 3, skip this.
+
+## 4. Ask only what the app can't answer
 
 Never ask something you can look up. Ask when the answer changes the work: why it matters, how people
 really work, which behaviour is wanted, how much data there really is. When looks matter, ask for a
@@ -32,12 +52,13 @@ screenshot, because you can read what a screen contains but not see it.
 - Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
   say what you saw. "Not sure" is always an answer: list it as undecided.
 - Ask them in the same message as the description, after it.
+- At levels 1 and 2, ask about holes, not preferences: don't reopen what they've already decided.
 
-## 3. Write the description
+## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
 by their names in Studio Pro. Leave out any part that has nothing to say,
-except *What goes away* and *Assumed*: write "Nothing" there, so nobody wonders whether you checked.
+except *What could cause trouble*, *What goes away* and *Assumed*: write "Nothing" there, so nobody wonders whether you checked.
 
 - **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
   words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
@@ -54,15 +75,18 @@ except *What goes away* and *Assumed*: write "Nothing" there, so nobody wonders 
   - The information involved, and the rules about it: required, allowed values, who may see or change it
   - The unusual cases: nothing to show, very many, very long, something goes wrong
   - Wording that's already decided
+- **What could cause trouble.** At every level: anything in this change that could harm the app or the people using it.
+  Look for people seeing or changing what they shouldn't, information lost or made wrong, other screens or steps that rely on
+  what's changing, and slowness with a lot of data. Say what you saw that makes it a risk, and what would avoid it.
 - **What goes away.** Anything removed, renamed or moved, and what else was found using it. Say "found in what I
   read", because you can't prove nothing else does.
-- **Not included.** What someone might expect but won't get.
+- **Not included.** What someone might expect but won't get. At levels 4 and 5, also the options they turned down, and why.
 - **Assumed, and couldn't check.** Keep both apart from what you saw in the app.
 - **Still undecided.** The open questions.
 
 If no screen changes, say so: it doesn't need a designer.
 
-## 4. Stop for a yes
+## 6. Stop for a yes
 
 Show the description and questions in the chat and wait for a clear yes to this description. Silence, a
 question, or a yes to something else isn't one.
