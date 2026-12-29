@@ -68,6 +68,7 @@ ul.plain, ol.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max
 .panel > * { min-width: 0; }
 .mark { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .design { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.design.today { border-style: dashed; }
 .design-head { display: grid; gap: 6px; }
 .letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--accent); color: var(--surface); font-size: .9em; margin-right: 4px; }
 .frame-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #ffffff; -webkit-overflow-scrolling: touch; }
@@ -125,11 +126,11 @@ export const PAGE_SCRIPT = String.raw`
     }
   });
 
-  data.components.forEach(function (c) { c.designs.forEach(function (d) {
+  data.components.forEach(function (c) { (c.today ? [c.today] : []).concat(c.designs).forEach(function (d) {
     var slot = document.querySelector('.frame-slot[data-design="' + CSS.escape(d.key) + '"]');
     if (!slot) return;
     var f = document.createElement("iframe");
-    f.title = (c.name ? c.name + ", design " : "Design ") + d.id + ": " + d.title;
+    f.title = d === c.today ? (c.name ? c.name + ", " : "") + d.title : (c.name ? c.name + ", design " : "Design ") + d.id + ": " + d.title;
     f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
     f.style.height = d.minHeight + "px";
     f.setAttribute("loading", "eager");
@@ -181,6 +182,8 @@ export const PAGE_SCRIPT = String.raw`
         c.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
         lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
       }
+      var now = c.today ? val('[data-design-note="' + CSS.escape(c.today.key) + '"]') : "";
+      if (now) lines.push("Today's screen doesn't match the app: " + now);
       c.designs.forEach(function (d) {
         var n = val('[data-design-note="' + CSS.escape(d.key) + '"]');
         if (n) lines.push("Notes on design " + d.id + " (" + d.title + "): " + n);

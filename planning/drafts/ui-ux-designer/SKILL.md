@@ -25,7 +25,7 @@ open. Suggest 4 when the screen is new, used by many people or hard to change la
 Never use 5 without their yes. If it isn't clear, ask.
 
 **Start your first reply with the level**, in one line: which, why, and that they can change it. At levels 3 to 5, read
-`reference/levels-3-to-5.md` before drawing.
+all of `reference/levels-3-to-5.md` before planning or drawing: the table is only a summary.
 
 Never show more than eight designs in a tab unless they ask.
 
@@ -47,8 +47,7 @@ lower one for a small piece.
 
 ## 3. Draw it true to the app
 
-Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it (level 5 shows whole screens). It should be
-indistinguishable from the running app, not a mockup.
+Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it (level 5 shows whole screens).
 
 1. **Compile the app's theme.** This reads the app's folder (the one with its `.mpr` file; ask if you can't tell which) and
    writes only the `--out` file:
@@ -58,20 +57,35 @@ indistinguishable from the running app, not a mockup.
    - If it can't run, say so on the page in one plain line and use the last build's `deployment/web/theme.compiled.css`
      instead. If that's missing too, ask them to run the app once.
 2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
-   attributes, so the theme styles it as in the app.
-3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
-   name, an empty list) when that's what the design is about.
-4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
-5. **Mark what changes** with `data-ux-changed`.
+   attributes, so the theme styles it as in the app. Use what the app already has before inventing a style, and tell the person
+   about any new one.
+3. **Draw today's screen first,** then each design from it, so whatever isn't changing stays exact. Copy its widgets, classes, labels
+   and order from the app's last build: `deployment/web/pages/<Module>.<Page>.js`, and the layout it names under `layouts/`. Where
+   that and the live page differ, the live page is right. If there's no such file, use the live page alone. A new screen has no
+   "today".
+4. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
+   name, an empty list) when that's what the design is about. Use the same data in every design and in today's screen.
+5. **Write real words.** A button says what it does and keeps that name throughout. An error says how to fix it. No text that explains
+   the design inside the screen.
+6. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
+7. **Mark what changes** with `data-ux-changed`.
 
-Several designs must be real alternatives (where it lives, how a person finds it, how much it
-asks of them), not a recolour. Leave out any design that can't do what was asked.
+Add nothing they didn't ask for, except at level 5. Leave out any design that can't do what was asked.
+
+**Several designs must be real alternatives.** Before drawing, name the one idea behind each: where it lives, how a person finds it,
+or how much it asks of them. If two work the same way, replace one or drop it, and say so. A recolour isn't an alternative.
 
 ## 4. Show it on a page
 
 Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
-approval choice, in a tab for each component when there are several. The work folder is a new one in the current folder, never inside the Mendix app's own: use Documents
-instead. Open the page, give its full path, and stop.
+approval choice, in a tab for each component when there are several. Today's screen goes above the designs. The work folder is a
+new one in the current folder, never inside the Mendix app's own: use Documents instead.
+
+**Look before they do.** Run `scripts/look.mjs` (`page.md` says how) and look at every picture. Compare today's screen with the
+build's page, and each design with today's. Fix anything cut off, overlapping, unstyled or not working, one problem at a time, then look
+once more. If you couldn't look, tell them.
+
+Open the page, give its full path, and stop.
 
 ## 5. Rework it until there's a yes
 
@@ -80,9 +94,11 @@ They paste back the page's copied answers, or just reply in the chat. A yes in c
 - **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don't ask again,
   unless a note can't be done as they said or could be drawn more than one way: treat that as a redraw.
 - **They want a redraw, or mixed two designs:** show the one design you believe they described.
-- **None of these:** ask what was missing, then draw again at the same level.
+- **None of these, or a note you'd have to guess at:** ask what they saw and what they expected, then draw again at the same level.
+  Ruling out one design doesn't pick another.
+- **Today's screen is wrong:** fix it, and the same thing in every design.
 
 With several tabs, each is approved by itself. Leave approved tabs alone and rework the rest. If a change in one affects an
 approved one, say so and ask again about that one.
 
-Nothing gets built until they say yes. Then say where the page is and stop.
+A yes covers only what they've seen. Nothing gets built until they say yes. Then say where the page is and stop.

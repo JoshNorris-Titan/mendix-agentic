@@ -21,6 +21,7 @@ node "<this skill>/scripts/build-page.mjs" <work folder>/page.json <work folder>
   "summary": ["What will be different, in plain words."],
   "settled": [{ "topic": "Opens on", "answer": "Open orders" }],
   "designNote": "…",                       // optional line above the designs
+  "today": { "markup": "…", "frame": {}, "script": "", "css": "" },   // the screen as it is now; leave out for a new one
   "designs": [{
     "id": "A", "title": "A status filter on the list", "summary": "…", "recommended": true,
     "good": ["…"], "watchOut": ["…"],      // plain words; optional
@@ -37,7 +38,7 @@ node "<this skill>/scripts/build-page.mjs" <work folder>/page.json <work folder>
 }
 ```
 
-**Several components:** put `designs`, `questions` and `approved` inside each one instead of on the page. Each gets its own tab.
+**Several components:** put `today`, `designs`, `questions` and `approved` inside each one instead of on the page. Each gets its own tab.
 
 ```json
 "components": [
@@ -49,10 +50,22 @@ node "<this skill>/scripts/build-page.mjs" <work folder>/page.json <work folder>
 `name` is what the tab says, and `note` is an optional line above its designs. A tab they never opened is copied back as not
 approved.
 
+- `today` is shown above the designs. It can't be picked, but the person can say what doesn't match their app. Give it the same
+  `frame` and data as the designs, and no `data-ux-changed`.
 - Mark one design recommended when a tab has several, and exactly one option in each question. The page adds "None of these"
   and "Not sure" itself.
 - `frame.width` is in pixels, or `"auto"`. `pageClass` is the layout's and page's classes. `minHeight` leaves room for a pop-up.
 - `approved` needs a single design and no open questions: move the answers to `settled`.
+
+## Look at the designs
+
+```
+node "<this skill>/scripts/look.mjs" <work folder>/design.html <work folder>/pictures
+```
+
+It opens the built page's designs in a hidden Chrome, Edge or Brave, tries their clicks, and saves a picture of each state: as it opens,
+and after each click. Then it lists the pictures, any click that did nothing, and anything too wide for its frame. Open every
+picture and look. A click that does nothing is fine only when nothing in the design is meant to happen. If there's no such browser, it says so.
 
 ## Working clicks
 

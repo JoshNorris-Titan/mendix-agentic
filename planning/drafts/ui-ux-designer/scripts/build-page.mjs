@@ -64,7 +64,7 @@ const idOf = (x, fallback, what) => {
 // Several components: "components": [{ "name", "note", "designs", "questions", "approved" }]. One: the same fields on the page itself.
 const many = page.components !== undefined;
 if (many && (!Array.isArray(page.components) || !page.components.length || !page.components.every(isObj))) fail('"components" must be a list of objects, one per tab');
-if (many && ["designs", "questions", "approved", "designNote"].some((k) => page[k] !== undefined)) fail('with "components", each component carries its own "designs", "questions", "approved" and "note"; take them off the page itself');
+if (many && ["today", "designs", "questions", "approved", "designNote"].some((k) => page[k] !== undefined)) fail('with "components", each component carries its own "today", "designs", "questions", "approved" and "note"; take them off the page itself');
 const components = (many ? page.components : [{ ...page, name: "", note: page.designNote }]).map(readComponent);
 const tabbed = components.length > 1;
 {
@@ -94,6 +94,16 @@ for (const d of designs) {
     d.markup = d.markup.replace(/<script\b[\s\S]*?<\/script\s*>/gi, "");
     note(`design ${d.id}: a script tag in the markup was removed; put behaviour in "script"`);
   }
+}
+// Today's screen, shown above the designs: a view to compare with, never one to pick.
+let today = null;
+if (page.today !== undefined && page.today !== null) {
+  if (!isObj(page.today)) fail('"today" must be an object like a design');
+  if (!str(page.today.markup)) fail('"today" has no "markup"');
+  if (/<script\b/i.test(page.today.markup)) fail('"today" has a script tag in its markup; put behaviour in "script"');
+  if (/\bdata-ux-changed\b/.test(page.today.markup)) fail('"today" marks something data-ux-changed; nothing in it has changed');
+  if (ids.has("today")) fail('a design can\'t have the id "today"');
+  today = { ...page.today, id: "today", key: `t${ci}-today`, title: "Today's screen", label: `${at}today's screen`, isToday: true };
 }
 const recommendedDesigns = designs.filter((d) => d.recommended === true);
 if (recommendedDesigns.length > 1) fail("more than one design is marked recommended");
@@ -125,9 +135,9 @@ const designOpen = designs.length > 1;
 const approved = page.approved === true;
 if (approved && (designOpen || questions.length)) fail('"approved" is set but there are still open questions or more than one design: move each answered question to "settled" and keep only the picked design');
 pass(`${at}${designs.length} design(s), ${questions.length} open question(s)${approved ? ", approved" : ""}`);
-return { key: `t${ci}`, name, note: str(page.note), designs, questions, approved };
+return { key: `t${ci}`, name, note: str(page.note), today, designs, questions, approved };
 }
-const designs = components.flatMap((c) => c.designs);
+const designs = components.flatMap((c) => (c.today ? [c.today, ...c.designs] : c.designs));
 const allApproved = components.every((c) => c.approved);
 
 // ---- the theme -------------------------------------------------------------------------------------
@@ -220,7 +230,7 @@ function prepareCss(css) {
     // mx-name-* is the widget's name, and the theme rarely styles every Mendix structural class (row, tr, …): those are expected
     const missing = [...new Set(used.filter((c) => !known.has(c) && !/^mx-name-/.test(c)))];
     if (missing.length) note(`${d.label}: ${missing.length} class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);
-    if (!/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
+    if (!d.isToday && !/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
     if (/\bstyle\s*=/.test(d.markup)) note(`${d.label}: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut`);
   }
 }
@@ -236,7 +246,17 @@ const para = (t) => `<p>${esc(t)}</p>`;
 const list = (items) => `<ul class="plain">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 const settled = arr(page.settled).filter((s) => s && (str(s.topic) || str(s.answer)));
 const markBox = '<label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>';
-const designSection = ({ key, name, note, designs }) => `
+const todayArticle = (d) => !d ? "" : `
+    <article class="design today" id="design-${esc(d.key)}">
+      <header class="design-head">
+        <h3>Today's screen</h3>
+        <p>${esc(str(d.summary) || "How it looks now, to compare with. Drawn from the app, with sample data.")}</p>
+      </header>
+      <div class="frame-wrap"><div class="frame-slot" data-design="${esc(d.key)}"></div></div>
+      <p class="frame-error" data-error-for="${esc(d.key)}" hidden></p>
+      <textarea class="note" data-design-note="${esc(d.key)}" aria-label="Anything wrong with today's screen" placeholder="Does anything here not match your app? (optional)"></textarea>
+    </article>`;
+const designSection = ({ key, name, note, today, designs }) => `
   <section class="designs" aria-labelledby="h-design-${key}">
     <div class="sect-head">
       <h2 id="h-design-${key}">${tabbed ? esc(name) : designs.length > 1 ? "Designs" : "The design"}</h2>
@@ -245,6 +265,7 @@ const designSection = ({ key, name, note, designs }) => `
     <p class="muted">${esc(note || (designs.length > 1
       ? "Each design shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work. Pick one and say what you would change."
       : "This shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work."))}</p>
+    ${todayArticle(today)}
     ${designs.map((d) => `
     <article class="design" id="design-${esc(d.key)}">
       <header class="design-head">
@@ -354,7 +375,7 @@ ${PAGE_CSS}
     <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
   </section>
 </main>
-<script type="application/json" id="ux-data">${jsonForScript({ title: str(page.title), components: components.map((c) => ({ key: c.key, name: tabbed ? c.name : "", approved: c.approved, designs: designData(c.designs), questions: c.questions.map((q) => ({ id: q.id, text: str(q.text) })) })) })}</script>
+<script type="application/json" id="ux-data">${jsonForScript({ title: str(page.title), components: components.map((c) => ({ key: c.key, name: tabbed ? c.name : "", approved: c.approved, today: c.today ? designData([c.today])[0] : null, designs: designData(c.designs), questions: c.questions.map((q) => ({ id: q.id, text: str(q.text) })) })) })}</script>
 <script type="text/plain" id="ux-theme">${scriptSafe(themeCss)}</script>
 <script type="application/json" id="ux-fonts">${jsonForScript([...fontLinks])}</script>
 <script>
