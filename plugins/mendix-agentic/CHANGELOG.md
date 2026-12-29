@@ -1,5 +1,38 @@
 # Changelog
 
+## 3.8.0 (2026-12-28)
+
+**What a project must do:** nothing beyond the update and a new session. Restart every session open in the same workspace, so that all of them change the list of documents that owe an error check one at a time.
+
+**Commits behind an unsaved document (SPB-328)**
+- **Fixed:** a commit over Studio Pro's connection no longer times out after 30 s because a suite script changed a document that was open there. Before the commit, open documents the suite changed are saved, and the answer names them. An edit of your own in one of those documents is saved with it, and the answer says so.
+- If Studio Pro also has unsaved work the suite didn't make, nothing is saved, and the commit is refused with every such document named. If Studio Pro shows an error there, the commit is stopped with its text.
+- With a changed document open in a tab, the commit takes about half a minute longer, up to about four minutes on a very busy computer. Don't interrupt it.
+- Not covered: when none of the changed documents is open in a tab, your own unsaved document can still hold a commit for 30 s, as before. Nothing is saved, and the answer names it. On a fully loaded computer a commit can also take longer than Studio Pro's 30 s to answer; git is read afterwards, as before.
+
+**Page settings and titles (SPB-317, SPB-318)**
+- **Pages changed with `ped_update_document` are watched like any other page write**: kept before, compared after, put back by `page-guard.mjs revert`, and in `role-visibility.mjs check`. That covers the address, roles, class, pop-up size, name and title. A changed path that isn't compared is named. A snapshot before such a write is no longer needed, except for a change of roles, which can affect buttons on other pages. It adds about 2 s to each such write on a page; a `pg_patch_page` up to 11.16 takes about 1 s longer than before.
+- **A page title keeps its languages.** A write that would drop one is refused with the languages named, a script's on 11.17 and 11.18 too. One taken out on purpose, by its number or id, is named.
+- **Up to 11.15, any `pg_patch_page` leaves the page's title in `en_US` only**, even one that changes something else (seen on 11.12.6 and 11.15.0). Claude is told before it, and the check after it prints the calls that put the other languages back, keeping any new words. A title that isn't plain text is refused there, on a new page too. Titles that lost a language before this release are not found or repaired.
+- A put-back that `revert` printed passes these checks for an hour, sent exactly as printed; after that, run `revert` again. Calls sent from a shell with `mcp-call.mjs` pass no checks.
+
+**The list of documents that owe an error check (SPB-323, SPB-329)**
+- Several hooks writing it at once no longer lose entries. A write made while another program holds the list is kept beside it, and everything that reads the list counts it. If even that fails, Claude is told that the whole app owes a check.
+- When several subagents wrote the same document, each is stopped once for a clean check of it, then warned.
+- A clean check clears a write only when it was asked for after the write went out and came back. A write still held by the checks before it, or still on its way, stays on the list, and Claude is told to check again. One that timed out, or was stopped or declined at the permission prompt, counts as on its way for 20 s after that; one whose return was never noted, for 50 s. One that a hook refused holds nothing up.
+- The hook after an error check ends in time on a busy computer, also with many documents on the list. Before, it could go over its 30 s, and its answer was lost.
+
+**Starting and stopping the app (SPB-324, SPB-325)**
+- Studio Pro's debugger error box ("An error occurred while communicating with the debugger") is closed by `run-app.ps1`, `close-app.ps1`, `commit.mjs` and `revive.mjs`, and they say so. No other Error box is touched, and `revive.mjs --no-force` only names it. It didn't come up in the live tries on 11.17.0, so closing it was tried on stand-ins only.
+- A stop that another window gets in the way of, or that runs out of time, says whether the app stopped, or that it isn't known.
+- Copies in `session-starts/` and `session-set-aside/`, and old entries of `session-starts.json`, are removed 90 days after they were last kept, at the next recorded start of the app. Nothing goes that an unfinished ticket (parked, stopped and abandoned ones included) or an uncommitted change may need. A damaged file keeps everything, and a note names it.
+
+**Studio Pro's settings (SPB-333).** `set-mcp-port.mjs` and `set-run-config.mjs` wait up to 10 s while another program writes Studio Pro's settings. After that they say what holds them up and change nothing. The backup they make is complete also when Studio Pro is open.
+
+**Docs**
+- Claude making a Java action is now proven on 11.16.0 and 11.17.1 too, and `read-unit.mjs --ids` gives the full id a type parameter needs (SPB-316).
+- A push that a git hook refuses can still reach a remote in a local folder on 11.17.0: Studio Pro's own git library then writes it without running the hook. The suite asks the remote, so its answer is right. A server over the network wasn't tried (SPB-327).
+
 ## 3.7.0 (2026-12-28)
 
 **What a project must do:** nothing beyond the update and a new session, except where one of these fits:

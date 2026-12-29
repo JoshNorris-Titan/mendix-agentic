@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.2.0 (2026-12-28)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.8.0** (the dependency is now `^3.8.0`).
+
+**Claude makes the starter's Java actions (SPB-316):** where the Studio Pro connection can compile Java (11.16.0 and later), Claude makes, codes and compiles the starter's three Java actions itself, before Josh's first sitting, which no longer lists them. If one is refused, only that one goes to Josh. On older versions his steps A4 to A6 are unchanged. Tried on 11.16.0, 11.17.1 and a new app on 11.18.0, step by step; a whole new-app setup hasn't run this way yet.
+
+**Two new first unit tests** prove the root address and the object key actions. They haven't run in an app yet.
+
+**Fixed:** on a connection without `execute_handler`, the setup steps for the Java files name the script that can start the app there.
+
 ## 3.1.2 (2026-12-25)
 
 **What a project must do:** nothing by hand. **Needs mendix-agentic 3.6.0** (the dependency is now `^3.6.0`), which the upgrade brings.
