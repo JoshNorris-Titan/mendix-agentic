@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the updated Project Manager draft and how it did in testing, and collects decisions and answers to copy back.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(25px,3.4vw,33px)}h3{font-size:18px;line-height:1.3}
+p{margin:0;max-width:70ch}ul{margin:0;padding-left:1.2em}li{margin:5px 0;max-width:68ch}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.zone{background:var(--zone)}
+.strip{background:var(--strip);color:#fff}.strip p{margin-top:12px}.strip a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:16px}nav a{padding:10px 0}
+.lead{color:var(--soft);margin:10px 0 24px}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;top:19px;left:7.14%;right:7.14%;height:6px;background:var(--blue)}
+.route button{display:flex;flex-direction:column;justify-content:flex-start;position:relative;font:inherit;color:inherit;background:none;border:0;padding:0 6px 12px;cursor:pointer;text-align:center;border-radius:8px}
+.dot{display:block;width:28px;height:28px;margin:8px auto 14px;border-radius:50%;border:6px solid var(--blue);background:var(--bg)}
+.stop .dot{background:var(--blue)}
+.route b,.route small{width:100%}.route b{display:block;font-family:"Space Grotesk";font-weight:600;line-height:1.2}.route small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+.route [aria-pressed=true]{background:var(--zone);box-shadow:inset 0 -4px var(--blue)}
+.route [aria-pressed=true] .dot{outline:4px solid var(--line)}
+#detail{background:var(--zone);padding:clamp(18px,3vw,32px);margin-top:18px;border-radius:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:20px}
+.item{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 36px}.item fieldset{display:flex;flex-wrap:wrap;gap:0 22px}.item legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.item p{margin-top:6px}.why{color:var(--soft)}.kind{color:var(--blue);font-weight:600}
+fieldset{border:0;padding:0;margin:0}legend{padding:0}
+label.o{display:flex;gap:10px;padding:10px 0;min-height:44px;cursor:pointer}label.o input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--blue)}
+label.o span span{display:block;color:var(--soft);font-size:15px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:10px;min-height:46px;resize:vertical}
+.q{border-top:1px solid var(--line);padding:24px 0}.q textarea{max-width:760px;margin-top:8px}
+.act{font:600 16px Inter,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:var(--blue);color:var(--on);cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}#out{margin-top:14px;min-height:220px}
+@media(max-width:820px){.route{grid-template-columns:1fr}.route::before{left:25px;right:auto;top:20px;bottom:40px;width:6px;height:auto}.route button{display:grid;grid-template-columns:44px 1fr;text-align:left;padding:8px}.dot{margin:0;grid-row:1/3;position:relative;left:6px}.route b{align-self:center}.cols,.item{grid-template-columns:1fr}}
+.bar{display:flex;gap:4px;margin-top:26px}.bar div{background:#fff;color:#10131f;padding:14px 16px;font-size:15px;line-height:1.3}.bar div+div{background:#b9c8ff}.bar div+div+div{background:#0a1f7a;color:#fff}.bar b{display:block;font:600 clamp(24px,4vw,40px)/1.1 "Space Grotesk",sans-serif}.fine{font-size:14px}.grp{font-size:22px;margin:34px 0 10px}.grp+p{margin-bottom:14px}#g1+.grp{margin-top:40px}
+@media(max-width:600px){.bar{flex-direction:column}}
+.card{background:var(--zone);padding:20px 22px;border-radius:8px}.card ul{margin-top:8px}
+.say{background:var(--zone);padding:18px 22px;border-radius:8px}details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--blue)}.doc h3{margin:22px 0 6px}.doc p{margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);padding:16px;border-radius:8px;margin:0}
+.lad{list-style:none;padding:0;margin:0}.lad li{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;max-width:none;margin:0;padding:16px 0;border-top:1px solid var(--line)}.lad b{font:600 30px/64px "Space Grotesk",sans-serif;text-align:center;border-radius:50%;background:var(--blue);color:var(--on)}.lad p{margin-top:4px}.white{background:var(--bg)}pre.z{background:var(--zone)}
+.quote{background:var(--zone);padding:12px 14px;border-radius:6px;font-size:15px}#g0+.grp{margin-top:40px}.lad p+p{margin-top:8px}
+</style></head><body>
+<header class="band strip"><div class="in"><h1>The Project Manager draft is updated</h1>
+<p>Your five picks are in, and it handled all five test requests as intended. Your workflow's own version still hasn't been touched.</p>
+<nav><a href="#changed">What changed</a><a href="#tests">What I tested</a><a href="#example">A full example</a><a href="#questions">One question</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="changed"><div class="in"><h2>What changed</h2><ul>
+<li><strong>Picking the level (L1, L2).</strong> It works out the level from the request, says which one it used and why, and carries on. It only stops to ask when it can't tell.</li>
+<li><strong>Following the change through (F1).</strong> It walks through the new task step by step, and checks the information exists and people can reach it before offering anything.</li>
+<li><strong>Passed-on requests (F2).</strong> It quotes the original words, treats suggestions as a starting point, and asks who has the final say. If you say yes, a question meant for someone else stays open.</li>
+<li><strong>The deciding question first (F5).</strong> A question that would change everything is asked alone. The rest come after the description.</li></ul>
+<h3 class="grp">Fixed along the way</h3><ul>
+<li>A fresh reviewer found that the question rules had grown to ten and two of them contradicted each other. They're now six.</li>
+<li>It now asks for a screenshot earlier when looks matter.</li>
+<li>In the first tests its replies didn't name the level, so that's now required.</li></ul>
+<p style="margin-top:16px">The file is about 8.6k characters, up from 7.4k. The one your workflow uses is about 13.5k.</p></div></section>
+<section class="band zone" id="tests"><div class="in"><h2>What I tested</h2><p class="lead">All on the final wording, with the test app open in Studio Pro 11.12.6.</p><ul>
+<li><strong>Level 1, change the greeting.</strong> It kept to the request, and noticed the greeting also includes the person's name.</li>
+<li><strong>Level 2, a page listing everyone's email.</strong> It found the app has nowhere to enter an email, so the list could be mostly blank.</li>
+<li><strong>Level 3, a page for announcements.</strong> It described the page and asked how the open parts should work.</li>
+<li><strong>Level 4, "the home page just looks off and nobody uses it".</strong> It found the likely cause and compared directions before writing anything.</li>
+<li><strong>A passed-on request, through to a saved file.</strong> Shown in full below.</li></ul>
+<p style="margin-top:16px"><strong>Not retested since these edits:</strong> level 5, an unclear request, no connection, and Studio Pro 11.18. Each worked on an earlier version. Nobody non-technical has tried it yet.</p></div></section>
+<section class="band" id="example"><div class="in"><h2>A full example</h2><p class="lead">The button it was asked for would have led to a page nobody has permission to open. It caught that before approval.</p>
+<div class="say"><p><strong>Request:</strong> "my manager forwarded this from a customer: 'can you please add a button on the home page that takes us straight to the items list' write it up please"</p></div>
+<details><summary>What it wrote</summary><div class="doc"><p><strong>Level 1: &quot;I know what I want.&quot;</strong> The customer names the exact change, so I kept their idea and looked for holes. You can change the level.</p>
+<p>I read the app titled &quot;Mendix&quot; that&#x27;s open in Studio Pro. <strong>Please check it&#x27;s the customer&#x27;s app:</strong> its home page is still mostly the Mendix starter guide. It does have an &quot;Items&quot; page, which nothing I read links to.</p>
+<p><strong>The button alone won&#x27;t be enough.</strong> Nobody has been given permission to open the Items page or see the items in it.</p>
+<h3>Add a button on the home page that opens the items list</h3>
+<h3>What will be different</h3>
+<p><strong>Feature.</strong> People can go from the home page to the items list in one click.</p>
+<p>The customer asked for &quot;a button on the home page that takes us straight to the items list&quot;. Today the only menu entry is &quot;Home&quot;, and I found no link to the list. The new button opens the existing Items page. The people who need the list also get permission to view it, and two unfinished parts of that page are hidden so they don&#x27;t mislead anyone.</p>
+<h3>What done means</h3>
+<ul>
+<li>The home page shows the button without scrolling, on a computer and a phone.</li>
+<li>One click opens the Items page.</li>
+<li>An ordinary user can open it and see the items, but can&#x27;t change them.</li>
+<li>Anyone without permission to see the list doesn&#x27;t see the button.</li>
+<li>&quot;New item&quot; and the Status column no longer show.</li>
+<li>The greeting, date and rest of the home page are unchanged.</li>
+</ul>
+<h3>For the designer</h3>
+<ul>
+<li><strong>Screens:</strong> the home page, which people land on first, and the Items page.</li>
+<li><strong>Who and why:</strong> signed-in users who want to get to their items quickly.</li>
+<li><strong>Home page now:</strong> a greeting and today&#x27;s date, then three sections of starter guide with &quot;Learn more&quot; links. The button is added near the greeting.</li>
+<li><strong>Items page now:</strong> the heading &quot;Items to review&quot;, a &quot;New item&quot; button, a table with Name and Status, and &quot;End of list&quot;. It shows 20 items at a time.</li>
+<li><strong>Actions:</strong> the button opens the list in the same window. People return through the &quot;Home&quot; menu entry.</li>
+<li><strong>Unusual cases:</strong></li>
+<ul>
+<li><strong>No items:</strong> the table has no message for this today, so it needs a short one.</li>
+<li><strong>Many items:</strong> the existing page buttons cover this.</li>
+<li><strong>Long names:</strong> these are cut off on one line today.</li>
+</ul>
+<li><strong>Wording:</strong> not decided by the customer. Suggested: &quot;View items&quot;.</li>
+</ul>
+<h3>What could cause trouble</h3>
+<ul>
+<li><strong>Blocked or empty page:</strong> without the permissions, the button could lead to an error or an empty list. Add them in the same change.</li>
+<li><strong>People seeing too much:</strong> the list shows every item, with no filter by person or company. Confirm that&#x27;s acceptable before opening it up.</li>
+<li><strong>Wrong information:</strong> Status says &quot;Open&quot; on every row, whatever is recorded for the item. Hiding it avoids that.</li>
+<li><strong>A button that does nothing:</strong> &quot;New item&quot; has nothing behind it. Hiding it avoids confusion.</li>
+</ul>
+<h3>What goes away</h3>
+<p>&quot;New item&quot; and the Status column, until they work. I found nothing else using them in what I read.</p>
+<h3>Not included</h3>
+<ul>
+<li>Adding, editing or deleting items</li>
+<li>A working Status column</li>
+<li>A menu entry for the list</li>
+<li>Replacing the starter guide on the home page</li>
+</ul>
+<h3>Assumed, and couldn&#x27;t check</h3>
+<ul>
+<li><strong>Assumed:</strong> &quot;items list&quot; means the Items page, and the button sits near the greeting.</li>
+<li><strong>Couldn&#x27;t check:</strong></li>
+<ul>
+<li>whether there are any items in the list</li>
+<li>how either page looks (a home page screenshot would help the designer)</li>
+<li>the app&#x27;s overall security settings and user roles</li>
+<li>whether the &quot;Home&quot; menu shows on the Items page, which uses a different page frame</li>
+</ul>
+</ul>
+<h3>Still undecided</h3>
+<p>The four questions below.</p>
+<h3>Questions</h3>
+<ul>
+<li><strong>Is this the right list, and does it have items in it?</strong> I found no screen for adding any. To forward to the customer: <em>&quot;When you say the items list, do you mean the page called &#x27;Items&#x27;, headed &#x27;Items to review&#x27;? Do you expect to see items there already?&quot;</em></li>
+<ul>
+<li><strong>Yes to both (recommended):</strong> it&#x27;s the only items list I found.</li>
+<li>They mean something else.</li>
+<li>Not sure.</li>
+</ul>
+<li><strong>Who should see the items?</strong> For example, if two customer companies share this app, each would see the other&#x27;s items.</li>
+<ul>
+<li><strong>Every signed-in user sees all items, view only (recommended if only one company uses the app):</strong> it&#x27;s the smallest change that makes the button useful.</li>
+<li>Only certain people.</li>
+<li>Each person or company sees only their own. This is bigger, because items don&#x27;t record who they belong to.</li>
+<li>Not sure.</li>
+</ul>
+<li><strong>What should happen to &quot;New item&quot; and Status?</strong></li>
+<ul>
+<li><strong>Hide both for now (recommended):</strong> one does nothing and the other can be wrong.</li>
+<li>Leave them as they are.</li>
+<li>Make them work, as a separate piece of work.</li>
+<li>Not sure.</li>
+</ul>
+<li><strong>Who has the final say?</strong></li>
+<ul>
+<li><strong>Your manager (recommended):</strong> they passed the request on.</li>
+<li>The customer.</li>
+<li>You.</li>
+<li>Not sure.</li>
+</ul>
+</ul>
+<p><strong>Are you happy with this description?</strong> If you say yes without answering, I&#x27;ll use my recommendations, but question 1 stays open until the customer replies. I&#x27;ll then save it as a file for the designer.</p></div></details>
+<div class="say" style="margin-top:16px"><p><strong>Reply:</strong> "yes looks good"</p></div>
+<details><summary>How it finished</summary><div class="doc"><p>The description is saved and ready to hand to the designer:</p>
+<p><code>C:\Users\josh52\AppData\Local\Temp\claude\s\774310547203\scratchpad\trial-kr\home-page-items-button.md</code></p>
+<p>That&#x27;s a temporary folder, so copy the file somewhere permanent.</p>
+<p>I used my recommendations and marked them as accepted without comment: everyone signed in can view all items, &quot;New item&quot; and Status are hidden for now, and your manager has the final say.</p>
+<p><strong>Two questions are still open.</strong> Get both answered before anything is built:</p>
+<ul>
+<li><strong>For the customer:</strong> &quot;When you say the items list, do you mean the page called &#x27;Items&#x27;, headed &#x27;Items to review&#x27;? Do you expect to see items there already?&quot;</li>
+<li><strong>For your manager:</strong> &quot;Do people from more than one company sign in to this app? If so, each would see the other&#x27;s items.&quot; If the answer is yes, who can see what needs another look.</li>
+</ul>
+<p>Please also check that the app I read, titled &quot;Mendix&quot;, is the customer&#x27;s. If it isn&#x27;t, the description needs redoing against the right one. A screenshot of the home page would help the designer too.</p></div></details></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>One question</h2><p class="lead">The organization repo and keeping the two versions in step are parked for later, as you asked. I haven't filed tickets for either.</p><div id="qs"></div></div></section>
+<section class="band" id="text"><div class="in"><h2>The full text</h2>
+<details><summary>The skill</summary><pre class="z">---
+name: project-manager
+description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from, at a level from 1 (fill the gaps in what I have) to 5 (help me work out what my options even are). Reads the app in Studio Pro first, so it only asks what the app can&#x27;t answer, then says what will change, what &quot;done&quot; means and what is still undecided, and waits for a yes. Use when someone wants to brainstorm options for, describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says &quot;project manager&quot;. Not for designing screens, planning the build or building.
+---
+
+# Project Manager
+
+Work out what is really being asked for and write it down so a designer can start without coming back to
+ask what was meant. The person may be technical or not: write for the one who isn&#x27;t.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Agree the level
+
+The level is how settled the idea is. It decides how much you explore before writing anything down.
+
+| Level | They&#x27;re saying | Signs | What you do |
+|---|---|---|---|
+| 1 | &quot;I know what I want&quot; | Names the exact change, or a bug where it&#x27;s clear what right looks like | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
+| 2 | &quot;I know what I want, but check my thinking&quot; | Has an idea but invites another view | Level 1, and say so if there&#x27;s a clearly simpler or better way. |
+| 3 | &quot;I know what I want to add or change, but not how all of it should work&quot; | Names the thing, leaves the how open | Offer choices for the parts still open. |
+| 4 | &quot;I know what needs to be better, but not what to build&quot; | Gives a result they want, or a complaint such as &quot;it looks off&quot; | Compare different ways to solve it, then write up the one they pick. |
+| 5 | &quot;I&#x27;m not sure what&#x27;s possible&quot; | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
+
+If they named a level, use it. Otherwise read the whole request, with any comments and attachments, and look for the signs, not its
+length. If the level is clear, carry on. If it isn&#x27;t, ask before opening the app, in one short message: the five levels in a few plain
+words each, and the one you&#x27;d pick. If the idea turns out more or less settled than the level, say so and suggest another.
+
+**Start your first full reply with the level**, in one line: which one you used, why, and that they can change it.
+
+**If the request was passed on**, judge the level from the original words and quote the key ones in the description. A suggestion in them is a
+starting point, not a decision. Ask who has the final say if it isn&#x27;t clear.
+
+## 2. Read before you say anything
+
+1. **The request.** Check it against the app, and point out anything wrong, missing or out of date. At levels 1 and 2, never swap
+   in a different idea.
+2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: it says how to connect, what can be
+   read and how to be sure it&#x27;s the right app. If the app can&#x27;t be reached, stop and give the
+   person the steps there. Don&#x27;t carry on from guesses.
+
+Look at the screens involved, who can open them, what they show, and what their buttons do. Walk through the new
+task step by step: every way in, where people land afterwards, and what else relies on what&#x27;s changing. Look for the
+same thing elsewhere in the app: a screen that already does this, or another with the same problem. At levels 4 and 5, look
+broadly: what the app already has around this idea.
+
+Before offering anything, in an option, a question or the description, check the app has a place for that information and the people
+who need it can get to it.
+
+You can read what a screen contains but not see it. When looks matter, ask for a screenshot early. Go on without one if you have to, and
+say so.
+
+## 3. At levels 4 and 5, settle the direction first
+
+Read `reference/options.md` and work through it with them. Go on only once they&#x27;ve picked a direction. At levels 1 to 3, skip this.
+
+## 4. Ask only what the app can&#x27;t answer
+
+Never ask something you can look up. Ask when the answer changes the work: why it matters, how people
+really work, which behaviour is wanted, how much data there really is.
+
+- **First, alone:** if one answer would change the whole description, ask it before writing. If they can&#x27;t answer, write for your
+  recommendation and list it as undecided.
+- **Then, after the description and in the same message:** the rest, biggest first, five at most. Anything smaller becomes a written
+  assumption.
+- Give each two to four options, with the recommended one first, labelled, and why, with what you saw in the app. &quot;Not sure&quot; is
+  always an answer: list it as undecided.
+- Use the app&#x27;s own labels. For a rule, give an example of who or what it leaves out.
+- Word any question only someone else can answer so it can be forwarded to them.
+- **By level:** at 1 and 2, ask about holes, not preferences. At 2, write the description for their idea, and if there&#x27;s a clearly
+  better way, make &quot;keep yours or switch?&quot; the first question after it. At 3, also ask how the open parts should work.
+
+## 5. Write the description
+
+Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
+by their names in Studio Pro. Leave out any part that has nothing to say, except
+*What could cause trouble* and *What goes away*: if either is empty, write &quot;Nothing found in what I could read&quot;, and name
+anything that matters there that you couldn&#x27;t read.
+
+- **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
+  words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
+  someone saw it happen or you found it by reading the app.
+- **What done means.** Three to six things anyone could check by using the app, including what must not change
+  when that&#x27;s a real risk.
+- **For the designer.** Only when a screen changes: what people see in a screen, pop-up, message, menu or document.
+  When in doubt, it does.
+  - Which screen, and how people get to it
+  - Who uses it, and what they&#x27;re trying to get done
+  - What&#x27;s there now, and what changes
+  - What they can do there, and what happens after each action
+  - Phone, computer or both
+  - The information involved, and the rules about it: required, allowed values, who may see or change it
+  - The unusual cases: nothing to show, very many, very long, something goes wrong
+  - Wording that&#x27;s already decided
+- **What could cause trouble.** At every level: anything in this change that could harm the app or the people using it.
+  Look for people seeing or changing what they shouldn&#x27;t, information lost or made wrong, other screens or steps that rely on
+  what&#x27;s changing, and slowness with a lot of data. Say what you saw that makes it a risk, and what would avoid it.
+- **What goes away.** Anything removed, renamed or moved, and what else was found using it. Say &quot;found in what I
+  read&quot;, because you can&#x27;t prove nothing else does.
+- **Not included.** What someone might expect but won&#x27;t get. At levels 4 and 5, also the options they turned down and why, and any later pieces.
+- **Assumed, and couldn&#x27;t check.** Keep both apart from what you saw in the app.
+- **Still undecided.** The open questions.
+
+If no screen changes, say so: it doesn&#x27;t need a designer.
+
+## 6. Stop for a yes
+
+Show the description and questions in the chat and wait for a clear yes to this description. Silence, a
+question, or a yes to something else isn&#x27;t one.
+
+- They can answer and approve in one reply. A yes without answers accepts your recommendations; ask again only about a
+  question that had none. It doesn&#x27;t settle a question that&#x27;s for someone else: keep that under *Still undecided*. Show the description again only if an answer changes what they&#x27;d be approving.
+- If nothing needs to change, that explanation is the answer. Stop there.
+- Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
+  accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
+  folder if the current one is the Mendix app&#x27;s own. If you can&#x27;t save, give them the text to copy. Say where it is:
+  it&#x27;s ready to hand to the designer. Don&#x27;t start designing or building.
+</pre></details><details><summary>The options guide, read only at levels 4 and 5</summary><pre class="z"># Working out the options (levels 4 and 5)
+
+The aim is one direction they chose knowing the trade-offs, not a long list.
+
+## 1. Agree what they&#x27;re after
+
+Say in a sentence or two what they want to achieve and what&#x27;s getting in the way today, using what you saw in the app.
+
+- **Level 4:** put this at the top of the options, for them to correct.
+- **Level 5:** if you can&#x27;t tell what they want to achieve, ask first: up to three short questions, such as what
+  prompted this, who it&#x27;s for, and how they&#x27;d know it worked. If you can tell, go straight to the options.
+
+## 2. Lay out the options
+
+Two to four that really differ in how the problem gets solved, not versions of one idea. When they&#x27;re real choices, include
+using something the app already has, a smaller first step, or leaving things as they are.
+
+For each, in plain language and a few lines:
+
+- **What it is**, and what using it would be like
+- **Good** and **not so good**, for these people and this app
+- **How big:** small, medium or large next to the others, and why. Never days or cost.
+- **What could cause trouble**, if anything stands out
+
+Base this on what you saw in the app. Mark anything you&#x27;re not sure Mendix or their app can do as &quot;needs checking&quot; and never promise it.
+
+Finish with the one you&#x27;d pick and why, and what would change your mind. Then stop and let them choose. They can mix options, ask for others, or
+say none of them fit: ask what was missing and try again. If a second set doesn&#x27;t fit either, go back to what they&#x27;re trying
+to achieve before offering more. If they can&#x27;t decide, ask the one thing that would settle it, or suggest going with your
+pick for now.
+
+## 3. Narrow it down
+
+Once they&#x27;ve picked, settle the next biggest choice inside it the same way, but shorter. One choice per message, and only
+those that change what gets built: usually one or two. Say in a line what&#x27;s decided so far each time.
+
+Stop narrowing when what&#x27;s left is details. If the direction is too big for one piece of work, suggest a first piece that&#x27;s useful
+by itself and list the rest as later. Then read the screens, information and access that piece touches, go
+back to the main steps and write the description for it. Small open details become its questions.
+</pre></details><details><summary>The Studio Pro setup file</summary><pre class="z"># Reading the app in Studio Pro
+
+## Connect
+
+Look for a Mendix connection among your tools: one that offers `list_modules` and `pg_read_page`. Its name varies
+(often `mendix` or `mendix-studio-pro`). If it&#x27;s there, go to *Before the first read*.
+
+If not, stop and give the person these steps, in plain words. They need Studio Pro 11.10 or later; an older version has no
+connection to turn on, so this skill can&#x27;t read that app: say so.
+
+1. Open the app in Studio Pro.
+2. Go to **Preferences &gt; AI &gt; MCP Server**, tick **Enable MCP Server**, and note the port shown there.
+3. Connect Claude, one of two ways:
+   - **Studio Pro 11.18 or later (easiest; a beta in 11.17):** choose **View &gt; Terminal**, type `claude` and press Enter.
+     Studio Pro connects it by itself. Claude Code has to be installed and signed in already. This may add a few settings
+     files to the app&#x27;s folder.
+   - **11.10 to 11.17, or to use your own terminal:** close Claude Code, run this in the folder you use it from, with your own port, and start it again:
+     `claude mcp add --transport http mendix http://localhost:&lt;port&gt;/mcp`
+     Keep `localhost` exactly as shown.
+4. Ask for the Project Manager again, with your request and your level: the new session won&#x27;t remember them.
+
+If it&#x27;s set up but doesn&#x27;t answer: check Studio Pro is open and has finished loading, switch the MCP server off and on
+again in Preferences, then reconnect with `/mcp`. A first call can fail while the app loads, so try once more.
+
+## Before the first read
+
+1. Read the connection&#x27;s resource `mendix://studio-pro/system-prompt`, if it has one. Studio Pro asks for that first.
+2. **Check it&#x27;s the right app.** Another open Studio Pro can answer instead, and nothing in the answer says so. List the
+   modules, read the app&#x27;s title from its navigation, and tell the person which app you&#x27;re reading. If they name a screen or area
+   that should already exist and it isn&#x27;t there, stop and ask. Something new won&#x27;t be there, and that&#x27;s fine.
+
+## What to read with
+
+Use only these. Much of the rest can change the app or run it.
+
+- **Both kinds:** `list_modules`, `pg_read_page`, `read_file`, `glob`.
+- **Studio Pro 11.12 to 11.16:** `ped_find_document`, `ped_list_folder`, `ped_read_document`, `ped_get_schema`.
+- **Studio Pro 11.17 and later:** `lisp_run_script`, which **can also change the app**. Send only `find-document`,
+  `list-folder`, `read` and `describe`. Any other command counts as a change.
+
+| To find out | Read |
+|---|---|
+| What&#x27;s on a screen, its wording, and who can open it | the page |
+| How people reach it, and each role&#x27;s home page | the navigation (one for the whole app: give no name, or `nil` in a script) |
+| What information there is, and who may see or change it | the module&#x27;s domain model, with its access rules |
+| Allowed values | the enumeration |
+| What a button does, its checks and messages | the microflow it calls |
+
+## What can&#x27;t be read
+
+Say so in the description when it matters; never fill the gap with a guess.
+
+| | Readable |
+|---|---|
+| Nanoflows (logic that runs in the browser) | from 11.18 |
+| Snippets (parts shared between pages) | from 11.17 |
+| Layouts (the frame around a page) | from 11.16 |
+| The app&#x27;s user roles and overall security | from 11.15; not on 11.12.6, untested in between. A page still lists its module&#x27;s own roles: describe them in plain words and list that as an assumption |
+| Scheduled events | don&#x27;t count on it |
+| Real data, and how a screen looks | never |
+
+Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every version. On another version, go by the tools the connection offers, and say it&#x27;s untested.
+</pre></details></div></section>
+<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
+<button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
+<section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
+<div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
+
+<script>{
+const ROUND=7,$=i=>document.getElementById(i);
+const roles=[
+{n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
+does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
+gives:'A local page with the summary, the "done" list, questions and an approval choice.',stop:'Every time. Nothing starts until you approve.',
+keep:['Plain wording exposes a misunderstanding fastest','A ticket is a blueprint, not a contract'],tied:['The general part already works outside Mendix, through your personal copy','That copy has to match the suite word for word','The rest covers saved approvals, old Gate 1 records and the design level']},
+{n:'UI/UX Designer',s:1,t:'Draws the part of the screen that changes',job:'Shows you how the change will look before it is built. Skipped when no screen changes.',
+does:['Starts once the Project Manager is approved','Draws one design, or up to fifteen, at the level you picked','Uses the app\'s real styling, realistic data and working clicks','Reworks the design from your notes'],
+gives:'A local page with the designs, and build notes for the one you pick.',stop:'Every time a screen changes.',
+keep:['Show only the part that changes, in place','Each option is a real alternative, not a recolour','A design that can\'t meet the "done" list isn\'t shown'],tied:['Drawing relies on Mendix\'s theme and widgets','Needs the Project Manager\'s saved approval to start']},
+{n:'Solution Architect',s:1,t:'Works out how it will be built',job:'Turns the approved result into a short technical plan that you approve.',
+does:['Looks into everything the change might touch','Lists the requirements and every part to be created, changed or deleted','Says how each "done" statement will be checked','Rates the risk and suggests a review level','Has a fresh critic pick holes in risky plans before you read them'],
+gives:'A plan file that the reviewer, tester and release manager all check against.',stop:'Every time, unless a project turns this stop off.',
+keep:['For a bug: one suspected cause, its evidence, and what would disprove it','When you disagree, narrow it down instead of trying fixes','Split work that is too big for one session'],tied:['Long sections on Mendix access rules, roles and deletions','The risk ratings are defined by Mendix part types']},
+{n:'Developer',s:0,t:'Builds what was approved',job:'Builds the approved plan and design, and nothing outside it.',
+does:['Checks the approvals first','Builds only what the plan lists, checking each part for errors','Can split a large build between helpers','Reports each choice the build forced, and how to reverse it','Recommends a review level from what was really built'],
+gives:'The finished build and a decision report.',stop:'Only for your review-level pick, or when blocked.',
+keep:['Make the call, then report it','A silent choice is the failure this role exists to prevent','Speak only when blocked or finished'],tied:['Building and error checks go through Studio Pro','Needs a plan file to start']},
+{n:'Code Reviewer',s:0,t:'Has fresh eyes check the build',job:'Finds what the builder missed, using reviewers who never hear the builder\'s reasoning.',
+does:['Sends in one to three reviewers, depending on the level','Gives them the facts and the approved result only','Fixes each finding, disproves it with evidence, or brings it to you','Tries a logic fix in the running app before calling it fixed'],
+gives:'Every finding, unsoftened, with a verdict beside it.',stop:'Only when a finding needs you, or a reviewer says the level was too low.',
+keep:['Dismissing a finding costs evidence','A clean error check doesn\'t prove a fix works'],tied:['The reviewers read the app through Studio Pro','Their checklist is mostly Mendix rules']},
+{n:'QA Tester',s:0,t:'Proves it works',job:'Shows with evidence that each "done" statement is true.',
+does:['Builds and starts the app','Runs the tests and writes missing ones','Records a demo as each affected kind of user','Puts the real screen beside the approved design and names every difference','Checks where a styling change could reach'],
+gives:'A report with a result and evidence for each "done" statement, and a list of what wasn\'t checked.',stop:'Only when something needs your decision.',
+keep:['"It passed" without output is not a result','A new test counts only once it has been shown to fail','Always say what was not checked'],tied:['The longest skill, at about 21,500 characters','Much of it is Mendix commands, version differences and rules for runs without you']},
+{n:'Release Manager',s:1,t:'Writes up what changed',job:'Makes sure the record matches what really changed, then hands it over.',
+does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
+gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
+keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
+const groups=[],words=[],ch=[];
+const qs=[['Q1','What should we do next?','',[['Move on to the UI/UX Designer','It receives what this one writes, so the handoff is fresh.'],['Keep working on the Project Manager','Say what to change in the comment.'],['Try it on a real request first','Give me the request and the project in the comment.']]]];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+$('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
+const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+$('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p><div class="cols"><div><h3>What it does</h3>${li(r.does)}</div><div><h3>What you get</h3><p>${esc(r.gives)}</p><h3 style="margin-top:18px">When it stops for you</h3><p>${esc(r.stop)}</p></div><div><h3>Worth keeping anywhere</h3>${li(r.keep)}</div><div><h3>What ties it to this workflow</h3>${li(r.tied)}</div></div>`};
+$('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(0);
+const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
+const acts=['Cut it','Keep it','Change it, see my note'];
+groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===1?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
+qs.forEach(q=>q[3].push(['Not sure, ticket it','']));
+$('qs').innerHTML=qs.map(([id,t,w,o])=>`<fieldset class="q"><legend><h3>${id}. ${esc(t)}</h3></legend>${w?`<p class="why">${esc(w)}</p>`:''}${o.map((x,i)=>opt(id,i,x[0]+(i?'':' (recommended)'),x[1],!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Comment on ${id}" placeholder="Comment"></textarea></fieldset>`).join('');
+const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('textarea:not(#out),input[type=radio]')];
+try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
+document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
+const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Project Manager`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'','Questions',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
+$('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
+}</script></body></html>
