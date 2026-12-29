@@ -42,7 +42,7 @@ task step by step: every way in, where people land afterwards, and what else rel
 same thing elsewhere in the app: a screen that already does this, or another with the same problem. At levels 4 and 5, look
 broadly: what the app already has around this idea.
 
-Before offering anything, check the app has a place for that information and the people who need it can get to it. When looks
+Before offering anything, check the app already holds that information and the right people can reach it. If not, say that's part of the change. When looks
 matter, ask for a screenshot early, because you can't see the screen. If you go on without one, say so.
 
 ## 3. At levels 4 and 5, settle the direction first
@@ -51,32 +51,32 @@ Read `reference/options.md` and work through it with them. Go on only once they'
 
 ## 4. Ask only what the app can't answer
 
-Ask only if the answer changes what gets built, such as why it matters, how people really work, or how much data there really is.
+Ask only if the answer changes what gets built, such as how people really work or how much data there really is.
 Otherwise decide, say why, and list it as assumed.
 
 - **First, alone:** a question whose answer would change the whole description. If they can't answer, write for your
   recommendation and list it as undecided.
-- **Then, after the description and in the same message:** the rest, biggest first. Usually three, five at most. Hold back any that depend
-  on another answer.
+- **Then, after the description and in the same message:** the rest, biggest first. Usually three, five at most. If one
+  depends on another answer, ask it once that's settled, or list it as undecided.
 - Number them and letter the choices: two to four each, your recommendation first, labelled, and why, with what you saw in the app.
   Word each so "yes" means your recommendation. "Not sure" is always a choice: list it as undecided.
 - Use the app's own labels. For a rule, give an example of who or what it leaves out.
 - Word any question only someone else can answer so it can be forwarded to them.
-- **By level:** at 1 and 2, ask about holes, not preferences. At 2, write the description for their idea, and if there's a clearly
-  better way, make "switch, or keep yours?" the first question after it; a plain yes keeps theirs. At 3, also ask how the open parts should work.
+- **By level:** at 1 and 2, ask about holes, not preferences. At 2, if there's a clearly better way, ask "switch to it?"
+  first, alone; if they're not sure, write up theirs. At 3, also ask how the open parts should work.
 
 ## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, not
 by their Studio Pro names. Leave out any part that has nothing to say, except
 *What could cause trouble* and *What goes away*: if either is empty, write "Nothing found in what I could read", and name
-anything that matters there that you couldn't read.
+anything that matters there that you couldn't.
 
 - **What will be different.** Bug or feature, then a short paragraph (about 120 words at most) on what changes for the people
   using it and why. For a bug: what goes wrong now, and whether someone saw it happen or you found it by reading the app.
 - **What done means.** One to six things anyone could check by using the app, as few as the change needs, including what must not
-  change when that's a real risk. Reword any that could pass while the person still can't do what they asked for.
-- **For the designer.** Only when what people see changes: a screen, pop-up, message, menu or document. Say what it must do, not how
+  change when that's a real risk. Reword any that could pass while the real problem remains.
+- **For the designer.** Only when what people see changes (a screen, pop-up, message, menu or document); otherwise say it doesn't need a designer. Say what it must do, not how
   it should look. Pass on a layout idea as the person's suggestion, unless the look is what they asked for.
   - Which screen, and how people get to it
   - Who uses it, and what they're trying to get done
@@ -89,13 +89,10 @@ anything that matters there that you couldn't read.
 - **What could cause trouble.** At every level: people seeing or changing what they shouldn't, information lost or made wrong, other
   screens or steps that rely on what's changing, and slowness with a lot of data. Say what you saw that makes it a risk, and what
   would avoid it.
-- **What goes away.** Anything removed, renamed or moved, and what else was found using it. Say "found in what I
-  read".
+- **What goes away.** Anything removed, renamed or moved, and what else you found using it.
 - **Not included.** What someone might expect but won't get. At levels 4 and 5, also the options they turned down and why, and any later pieces.
 - **Assumed, and couldn't check.** Keep both apart from what you saw in the app.
 - **Still undecided.** Each open question, who can settle it, and what would change.
-
-If nothing people see changes, say it doesn't need a designer.
 
 ## 6. Stop for a yes
 
@@ -103,8 +100,9 @@ Show the description and questions in the chat, point out the one or two lines m
 this description. Silence, a question, or a yes to something else isn't one.
 
 - They can answer and approve in one reply. A yes without answers accepts your recommendations, but doesn't settle a question that's
-  for someone else: keep that under *Still undecided*. Show the description again only if an answer changes what they'd be approving.
-- If nothing needs to change, that explanation is the answer. Stop there.
+  for someone else: keep that under *Still undecided*. Otherwise work the answers in and save. Show
+  it again only if an answer changes the direction or raises a new question.
+- If nothing needs to change, say why and stop.
 - Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
   accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
   folder if the current one is the Mendix app's own. If you can't save, give them the text to copy. Say where it is, then
