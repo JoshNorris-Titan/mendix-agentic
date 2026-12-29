@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, proposes new design levels for the UI/UX Designer, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft with its new levels, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -46,16 +46,145 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>Plan: new levels for the UI/UX Designer</h1>
-<p>Levels 1 to 3 give as many designs as they do now. Level 4 puts more work into each design, and level 5 is free to rethink the screen. This is proposed wording: the draft hasn't changed yet.</p>
-<nav><a href="#levels">The five levels</a><a href="#plan">The plan</a><a href="#wording">The wording</a><a href="#questions">Two questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="levels"><div class="in"><h2>The five levels</h2><p class="lead">Levels 1 to 3 add more designs. Level 4 adds more care. Level 5 adds more freedom.</p><div class="tw"><table><thead><tr><th>Level</th><th>They're saying</th><th>Designs</th><th>What goes into them</th></tr></thead><tbody><tr><td>1</td><td>&quot;Draw what I described&quot;</td><td>1</td><td>Exactly as they said it. It points out a problem but doesn&#x27;t change the idea.</td></tr><tr><td>2</td><td>&quot;Show me a few ways&quot;</td><td>3 or 4</td><td>Real alternatives, not the same one in new colours.</td></tr><tr><td>3</td><td>&quot;Show me a good range&quot;</td><td>6 to 8</td><td>Designs that really work differently, drawn by helper agents. Unchanged.</td></tr><tr><td>4</td><td>&quot;This one matters, think it through&quot;</td><td>6 to 8</td><td>Weaker ideas are tried and dropped first, and each design is tested step by step.</td></tr><tr><td>5</td><td>&quot;Rethink it&quot;</td><td>6 to 8</td><td>Free to redesign the whole screen, or how several screens work together, not just the part that changes.</td></tr></tbody></table></div>
-<p style="margin-top:20px"><strong>What you'd notice:</strong> levels 3, 4 and 5 all give you six to eight designs to compare. Level 4's should have fewer problems for you to find. Level 5's should surprise you, and would usually mean a bigger build. I haven't tested either yet.</p></div></section>
-<section class="band zone" id="plan"><div class="in"><h2>The plan</h2><p class="lead">Nothing starts until you send this page back.</p><ul class="lad"><li><b>1</b><div><h3>Agree the wording</h3><p>You mark up the levels and answer two questions below.</p></div></li><li><b>2</b><div><h3>Put the levels in the draft</h3><p>The table and levels 1 to 3 go in the main file. The extra steps for levels 4 and 5 go in a separate file, read only when someone picks them. The main file is 3,650 characters now, and I&#x27;d keep it under about 5,000.</p></div></li><li><b>3</b><div><h3>Test that each level does its job</h3><p>I&#x27;d run the same made-up request on the throwaway app at levels 3, 4 and 5. Two fresh judges would compare them without knowing which is which: are level 4&#x27;s better made than 3&#x27;s, and are level 5&#x27;s clearly bolder while still doing the job? I&#x27;d also run one small request each at levels 1 and 2, to check they stay small.</p></div></li><li><b>4</b><div><h3>Cut what doesn&#x27;t earn its place</h3><p>If level 4 isn&#x27;t better than 3, or level 5 isn&#x27;t bolder than 4, I&#x27;d tell you and suggest a fix.</p></div></li><li><b>5</b><div><h3>Show you the results</h3><p>The real designs from each level go on this page side by side, so you can judge them yourself.</p></div></li></ul>
-<div class="cols"><div><h3>What could go wrong</h3><ul><li><strong>More effort might not show.</strong> Step 3 is there to catch that.</li><li><strong>Level 5 could design something too big to build.</strong> That's why each design has to say what changes beyond the request.</li><li><strong>The top levels could be slow or costly.</strong> I'll report how long each level took and how many agents it used.</li><li><strong>The skill could get bulky again.</strong> Levels 4 and 5 stay in their own file.</li></ul></div>
-<div><h3>Not part of this</h3><ul><li>Your workflow's own Designer keeps its four levels</li><li>The Project Manager stays as it is</li><li>Posting it anywhere</li></ul></div></div></div></section>
-<section class="band" id="wording"><div class="in"><h2>The wording</h2><p class="lead">The box under each is what I'd put in the skill. "Use it" is already picked.</p><h3 class="grp">Each level</h3><div id="g0"></div><h3 class="grp">How the level is chosen</h3><div id="g1"></div></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>Two questions</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
+<header class="band strip"><div class="in"><h1>The new levels are in the draft</h1>
+<p>Level 4 is the careful one and level 5 is the creative one. Your workflow's own Designer hasn't been touched.</p>
+<nav><a href="#levels">The five levels</a><a href="#five">How level 5 reads now</a><a href="#next">Not done yet</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="levels"><div class="in"><h2>The five levels</h2><div class="tw"><table><thead><tr><th>Level</th><th>They're saying</th><th>Designs</th><th>What goes into them</th></tr></thead><tbody><tr><td>1</td><td>&quot;Draw what I described&quot;</td><td>1</td><td>Exactly as they said it. It points out a problem but doesn&#x27;t change the idea.</td></tr><tr><td>2</td><td>&quot;Show me a few ways&quot;</td><td>3 or 4</td><td>Real alternatives, not the same one in new colours.</td></tr><tr><td>3</td><td>&quot;Show me a good range&quot;</td><td>6 to 8</td><td>Designs that really work differently, drawn by helper agents. Unchanged.</td></tr><tr><td>4</td><td>&quot;This one matters, think it through&quot;</td><td>6 to 8</td><td>Weaker ideas are tried and dropped first, and each design is tested step by step.</td></tr><tr><td>5</td><td>&quot;Rethink it&quot;</td><td>6 to 8</td><td>Free to redesign the whole screen, or how several screens work together, not just the part that changes.</td></tr></tbody></table></div>
+<p style="margin-top:20px">Levels 1 to 3 give as many designs as they do in your workflow today. The main file is 4,939 characters, up from 3,650. The details for levels 3 to 5 are in a second file of 3,015, read only when one of those is picked.</p></div></section>
+<section class="band zone" id="five"><div class="in"><h2>How level 5 reads now</h2><ul>
+<li><strong>It keeps the app's general theme:</strong> its colours, fonts and logo. The freedom is in the experience: what people see first, what they do next, and how much they have to do.</li>
+<li><strong>It can redesign the whole screen,</strong> or how several fit together, and move, merge or remove things.</li>
+<li><strong>One design stays close to today's screen,</strong> so there's something to compare the bold ones against.</li>
+<li><strong>If the designs could pass for level 3, it isn't done.</strong> I added this so it doesn't play safe.</li>
+<li><strong>It never runs without a yes,</strong> and each design says what goes beyond the request and what people would have to relearn.</li></ul></div></section>
+<section class="band" id="next"><div class="in"><h2>Not done yet</h2><ul>
+<li><strong>The test from the plan.</strong> No level has been run yet, so I can't say whether 4 is really better made than 3, or 5 really bolder. It would run the same request at levels 3, 4 and 5, small ones at 1 and 2, and use about 24 agents in all.</li>
+<li><strong>A fresh review</strong> of the wording by someone who hasn't seen this work.</li></ul></div></section>
+<section class="band zone" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre>---
+name: ui-ux-designer
+description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
+---
+
+# UI/UX Designer
+
+Show how the change will look, and rework it until there&#x27;s a clear yes. The person may be technical or not: write for the
+one who isn&#x27;t.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Agree the level
+
+| Level | They&#x27;re saying | Designs | What you do |
+|---|---|---|---|
+| 1 | &quot;Draw what I described&quot; | 1 | Draw it exactly as they described it. If something in it could cause trouble, say so beside the design and leave the design alone. |
+| 2 | &quot;Show me a few ways&quot; | 3 or 4 | Draw real alternatives yourself. |
+| 3 | &quot;Show me a good range&quot; | 6 to 8 | Helper agents draw them, from the smallest change that could work to a bolder rethink. |
+| 4 | &quot;This one matters, think it through&quot; | 6 to 8 | Level 3, with weaker ideas dropped first and every design worked through step by step. |
+| 5 | &quot;Rethink it&quot; | 6 to 8 | Be creative: redesign the whole screen, or how several fit together, in the app&#x27;s own theme. |
+
+If they named a level, use it. Otherwise pick 1 to 3 from how settled the look is: 1 when they&#x27;ve described it, 3 when it&#x27;s wide
+open. Suggest 4 when the screen is new, used by many people or hard to change later, and 5 when they&#x27;re open to a bigger redesign.
+Never use 5 without their yes. If it isn&#x27;t clear, ask.
+
+**Start your first reply with the level**, in one line: which, why, and that they can change it. At levels 3 to 5, read
+`reference/levels-3-to-5.md` before drawing.
+
+Never show more than eight designs at once unless they ask.
+
+## 2. Know what to draw
+
+Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn&#x27;t clear, ask before
+drawing.
+
+Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
+`reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
+reached, stop and give the person the steps there.
+
+## 3. Draw it true to the app
+
+Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it (level 5 shows whole screens). It should be
+indistinguishable from the running app, not a mockup.
+
+1. **Compile the app&#x27;s theme.** This reads the app&#x27;s folder (the one with its `.mpr` file; ask if you can&#x27;t tell which) and
+   writes only the `--out` file:
+   `node &quot;&lt;this skill&gt;/scripts/compile-theme.mjs&quot; --checkout &quot;&lt;app folder&gt;&quot; --module &lt;theme module&gt; --version &lt;Studio Pro version&gt; --out &lt;work folder&gt;/theme.css`
+   - The theme module is the app&#x27;s own one under `themesource/`.
+   - The version is `RuntimeVersion` in the app&#x27;s `deployment/model/metadata.json`.
+   - If it can&#x27;t run, say so on the page in one plain line and use the last build&#x27;s `deployment/web/theme.compiled.css`
+     instead. If that&#x27;s missing too, ask them to run the app once.
+2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
+   attributes, so the theme styles it as in the app.
+3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
+   name, an empty list) when that&#x27;s what the design is about.
+4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
+5. **Mark what changes** with `data-ux-changed`.
+
+Several designs must be real alternatives (where it lives, how a person finds it, how much it
+asks of them), not a recolour. Leave out any design that can&#x27;t do what was asked.
+
+## 4. Show it on a page
+
+Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
+approval choice. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
+instead. Open the page, give its full path, and stop.
+
+## 5. Rework it until there&#x27;s a yes
+
+They paste back the page&#x27;s copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
+
+- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don&#x27;t ask again,
+  unless a note can&#x27;t be done as they said or could be drawn more than one way: treat that as a redraw.
+- **They want a redraw, or mixed two designs:** show the one design you believe they described.
+- **None of these:** ask what was missing, then draw again at the same level.
+
+Nothing gets built until they say yes. Then say where the page is and stop.
+</pre></details><details><summary>Levels 3 to 5</summary><pre># Levels 3 to 5
+
+You need the live page&#x27;s read-out, the compiled theme and `widget-markup.md` first (section 3 of the skill).
+
+## How the helper agents work
+
+1. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
+   change that could work to a bolder rethink.
+2. **Three draw,** one per direction, two designs each. Tell each one what the others are doing, so it stays different.
+3. **Three check,** one per set: markup Mendix wouldn&#x27;t render, a design that can&#x27;t do what was asked, and the points below.
+
+Give each one only what it needs: what was asked, what&#x27;s already decided, the page&#x27;s read-out, the theme&#x27;s path, and the paths
+of `widget-markup.md` and `page.md`. They only read the app. Each drawer writes its designs as a JSON list in the form `page.md`
+gives for `designs`, to its own file in the work folder. Fix or drop what the checks find, then put the rest on the page and
+recommend one. If a helper returns nothing, run it again once, then say what&#x27;s missing. Without helper agents, do the same
+steps yourself.
+
+**Every design:** text easy to read against its background, a label on every field, colour never the only signal, everything
+usable by keyboard. It follows any screen or styling rules the project has written down.
+
+## Level 4: think it through
+
+Same helpers and number as level 3, with more care:
+
+- Before planning, look at how the app&#x27;s other screens handle the same job.
+- Rough out at least twelve ideas in a line each, and draw only the best six to eight.
+- Each drawer goes through its designs one step at a time as the person using them, and fixes whatever slows them down.
+- Show the awkward moments too: nothing there yet, a very long list, a mistake.
+
+## Level 5: rethink it
+
+The creative level. You may go much further than the request: the whole screen, how several screens fit together, and what gets
+moved, merged or removed.
+
+- **Keep the app&#x27;s general theme:** its colours, fonts and logo. The freedom is in the experience: what people see first, what they do
+  next, and how much they have to do.
+- **Start from what the person is trying to get done,** not from how the app does it today.
+- **Look outside before planning,** at how well-made products in and outside this field solve it. Never put the app&#x27;s or company&#x27;s
+  name in a search.
+- **Make the designs bold and very different from each other,** and show whole screens. A set that could pass for level 3 isn&#x27;t
+  done.
+- **One design stays close to today&#x27;s screen,** and says so, to compare the bold ones against.
+- **Every design still has to** do what was asked and be possible to build in Mendix. If you&#x27;re not sure it is, say so.
+- **Beside each design, say** what changes beyond the request, and what people would lose or have to relearn.
+- **Finish with a fresh critic:** one more agent, told only what the screen must do. It checks that each design works, not whether
+  it&#x27;s too bold. Fix what it finds without making the design tamer.
+</pre></details><div id="qs" hidden></div></div></section>
 <section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -63,7 +192,7 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=14,$=i=>document.getElementById(i);
+const ROUND=15,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -93,8 +222,7 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[["L1", "Level 1: exactly as described", "Same as today.", "One design, exactly as they described it. If something in it could cause trouble, say so beside the design and leave the design alone."], ["L2", "Level 2: a few ways to do it", "Same number as today.", "Three or four designs that are real alternatives: where it lives, how a person finds it, how much it asks of them."], ["L3", "Level 3: a good range", "Unchanged: the same number of designs and the same helper agents as today.", "Six to eight designs, drawn by helper agents, spread from the smallest change that could work to a bolder rethink."], ["L4", "Level 4: the same number, thought through", "Today this gives ten to fifteen. It would have level 3's number and helper agents, and the extra work goes into making the designs good.", "Look at how the app's other screens handle the same job. Rough out at least twelve ideas in a line each, and draw only the best six to eight. Go through each one step by step as the person using it, and fix whatever slows them down. Show the awkward moments too: nothing there yet, a very long list, a mistake."], ["L5", "Level 5: rethink it", "New. This is the creative level: it has permission to go much further than the request.", "You may redesign far more than the part that changes: the whole screen, how several screens fit together, what gets moved, merged or removed. Start from what the person is trying to get done, not from how the app does it today. Look at how well-made products in and outside this field solve it, without putting the app's or company's name in a search. Make the designs bold and very different from each other, and show the whole screen. Each must still do what was asked and be possible to build in Mendix. Beside each, say what changes beyond the request and what people would lose or have to relearn. Then have a fresh agent, told only what the screen must do, check that each one works, not whether it's too bold, and fix what it finds."]], [["H1", "Choose the level at the start", "Same as the Project Manager, so there is one way to learn. Levels 1 to 3 follow how many ways they want to see. Level 4 is for screens that matter more, and level 5 is for a rethink.", "If they named a level, use it. Otherwise pick 1 to 3 from how settled the look is (1 when they've described it, 3 when it's wide open), suggest 4 when the screen is new, used by many people, or hard to change later, and suggest 5 when they're open to a bigger redesign. Never use 5 without their yes. Start the first reply with the level, why, and that they can change it. If it isn't clear, ask."], ["H2", "Never go past eight unless asked", "This replaces the stopgap, \"one design unless they ask for more\".", "Never show more than eight designs at once unless they ask. If none fit, ask what was missing before drawing more."]]],words=[["Use it", "Leave it out"], ["Use it", "Leave it out"]],ch=groups.flat();
-const qs=[["Q1", "At level 5, how much of the app's look can change?", "The layout and how it works are open either way.", [["Keep the app's colours, fonts and logo", "It still feels like the same app, and the designs can use its real styling."], ["One or two of the designs may change the look too", "You'd see how far it could go, clearly marked."], ["Everything is open", "The most creative, but the result may not match the rest of the app."]]], ["Q2", "Should level 5 include one safer design?", "", [["Yes, one that stays close to today's screen", "Gives you something to compare the bold ones against."], ["No, make them all bold", "Level 4 already covers the safer ones."]]]];
+const groups=[],words=[],ch=[],qs=[];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
