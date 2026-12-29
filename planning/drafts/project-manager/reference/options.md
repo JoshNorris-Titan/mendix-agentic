@@ -25,7 +25,9 @@ For each, in plain language and a few lines:
 Base this on what you saw in the app. Mark anything you're not sure Mendix or their app can do as "needs checking" and never promise it.
 
 Finish with the one you'd pick and why, and what would change your mind. Then stop and let them choose. They can mix options, ask for others, or say
-none of them fit: ask what was missing and try again.
+none of them fit: ask what was missing and try again. If a second set doesn't fit
+either, go back to what they're trying to achieve before offering more. If they can't decide, ask the one thing that would settle it, or
+suggest going with your pick for now.
 
 ## 3. Narrow it down
 
@@ -33,5 +35,6 @@ Once they've picked, settle the next biggest choice inside it the same way, but 
 those that change what gets built: usually one or two. Say in a line what's decided so far each time.
 
 Stop narrowing when what's left is details. If the direction is too big for one piece of work, suggest a first piece that's useful
-by itself and list the rest as later. Then go back to the main steps and write the description for that piece. Small open details
+by itself and list the rest as later. Then read the screens,
+information and access that piece touches, go back to the main steps and write the description for it. Small open details
 become its questions.

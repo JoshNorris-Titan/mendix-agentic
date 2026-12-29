@@ -17,7 +17,7 @@ connection to turn on, so this skill can't read that app: say so.
    - **11.10 to 11.17, or to use your own terminal:** close Claude Code, run this in the folder you use it from, with your own port, and start it again:
      `claude mcp add --transport http mendix http://localhost:<port>/mcp`
      Keep `localhost` exactly as shown.
-4. Ask for the Project Manager again and paste your request: the new session won't remember it.
+4. Ask for the Project Manager again, with your request and your level: the new session won't remember them.
 
 If it's set up but doesn't answer: check Studio Pro is open and has finished loading, switch the MCP server off and on
 again in Preferences, then reconnect with `/mcp`. A first call can fail while the app loads, so try once more.
