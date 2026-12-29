@@ -22,23 +22,33 @@ The level is how settled the idea is. It decides how much you explore before wri
 | 4 | "I know what needs to be better, but not what to build" | Gives a result they want, or a complaint such as "it looks off" | Compare different ways to solve it, then write up the one they pick. |
 | 5 | "I'm not sure what's possible" | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down together to one piece of work. |
 
-If they named a level, use it. Otherwise read the request and look for the signs, not its length. If the level is clear, say in one line
-which you're using and that they can change it, then carry on. If it isn't, ask before opening the app, in one short message: the
-five levels in a few plain words each, and the one you'd pick. If the idea turns out more or less settled than the level, say
-so and suggest another.
+If they named a level, use it. Otherwise read the whole request, with any comments and attachments, and look for the signs, not its
+length. If the level is clear, carry on. If it isn't, ask before opening the app, in one short message: the five levels in a few plain
+words each, and the one you'd pick. If the idea turns out more or less settled than the level, say so and suggest another.
+
+**Start your first full reply with the level**, in one line: which one you used, why, and that they can change it.
+
+**If the request was passed on**, judge the level from the original words and quote the key ones in the description. A suggestion in them is a
+starting point, not a decision. Ask who has the final say if it isn't clear.
 
 ## 2. Read before you say anything
 
-1. **The request**, in full, with any comments and attachments. Check it against the app, and point out anything wrong, missing or
-   out of date. At levels 1 and 2, never swap in a different idea.
-   If it comes from someone else, keep their words, don't treat a suggestion in them as decided, and judge the level from them.
+1. **The request.** Check it against the app, and point out anything wrong, missing or out of date. At levels 1 and 2, never swap
+   in a different idea.
 2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: it says how to connect, what can be
    read and how to be sure it's the right app. If the app can't be reached, stop and give the
    person the steps there. Don't carry on from guesses.
 
 Look at the screens involved, who can open them, what they show, and what their buttons do. Walk through the new
 task step by step: every way in, where people land afterwards, and what else relies on what's changing. Look for the
-same thing elsewhere in the app: a screen that already does this, or another with the same problem. At levels 4 and 5, look broadly: what the app already has around this idea.
+same thing elsewhere in the app: a screen that already does this, or another with the same problem. At levels 4 and 5, look
+broadly: what the app already has around this idea.
+
+Before offering anything, in an option, a question or the description, check the app has a place for that information and the people
+who need it can get to it.
+
+You can read what a screen contains but not see it. When looks matter, ask for a screenshot early. Go on without one if you have to, and
+say so.
 
 ## 3. At levels 4 and 5, settle the direction first
 
@@ -47,29 +57,25 @@ Read `reference/options.md` and work through it with them. Go on only once they'
 ## 4. Ask only what the app can't answer
 
 Never ask something you can look up. Ask when the answer changes the work: why it matters, how people
-really work, which behaviour is wanted, how much data there really is. When looks matter, ask for a
-screenshot, because you can read what a screen contains but not see it.
+really work, which behaviour is wanted, how much data there really is.
 
-- If one answer would change the whole description, ask only that first. If the request was passed on and it isn't clear who
-  has the final say, ask that too.
-- Otherwise, biggest question first, five at most. Anything smaller becomes an assumption, written down.
-- Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
-  say what you saw. "Not sure" is always an answer: list it as undecided.
+- **First, alone:** if one answer would change the whole description, ask it before writing. If they can't answer, write for your
+  recommendation and list it as undecided.
+- **Then, after the description and in the same message:** the rest, biggest first, five at most. Anything smaller becomes a written
+  assumption.
+- Give each two to four options, with the recommended one first, labelled, and why, with what you saw in the app. "Not sure" is
+  always an answer: list it as undecided.
 - Use the app's own labels. For a rule, give an example of who or what it leaves out.
-- Before offering or promising something, check the information exists and the people who need it can get to it.
 - Word any question only someone else can answer so it can be forwarded to them.
-- Ask them in the same message as the description, after it.
-- At levels 1 and 2, ask about holes, not preferences: don't reopen what they've already decided.
-- At level 2, if there's a clearly better way, make it the first question: keep their idea, or switch. Write the description
-  for their idea.
-- At level 3, also ask how the open parts should work, not only what's missing.
+- **By level:** at 1 and 2, ask about holes, not preferences. At 2, write the description for their idea, and if there's a clearly
+  better way, make "keep yours or switch?" the first question after it. At 3, also ask how the open parts should work.
 
 ## 5. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
-by their names in Studio Pro. Leave out any part that has nothing to say,
-except *What could cause trouble*, *What goes away* and *Assumed*. If the first two are empty, write "Nothing found in what I
-could read", and name anything that matters there that you couldn't read.
+by their names in Studio Pro. Leave out any part that has nothing to say, except
+*What could cause trouble* and *What goes away*: if either is empty, write "Nothing found in what I could read", and name
+anything that matters there that you couldn't read.
 
 - **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
   words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
@@ -103,7 +109,7 @@ Show the description and questions in the chat and wait for a clear yes to this 
 question, or a yes to something else isn't one.
 
 - They can answer and approve in one reply. A yes without answers accepts your recommendations; ask again only about a
-  question that had none. Show the description again only if an answer changes what they'd be approving.
+  question that had none. It doesn't settle a question that's for someone else: keep that under *Still undecided*. Show the description again only if an answer changes what they'd be approving.
 - If nothing needs to change, that explanation is the answer. Stop there.
 - Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
   accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
