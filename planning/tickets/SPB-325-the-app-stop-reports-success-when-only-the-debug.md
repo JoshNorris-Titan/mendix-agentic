@@ -2,7 +2,7 @@
 id: SPB-325
 title: "The app stop reports success when only the debugger's error box is in the way"
 type: bug
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: 
@@ -20,7 +20,14 @@ Seen once on 11.12.9 during SPB-307: a debugger error box made run-app's stop re
 
 ## Acceptance criteria
 
-- [ ] The box is recognised, named and closed, or named with what to press
-- [ ] The stop says whether the app really stopped
+- [x] The box is recognised, named and closed, or named with what to press
+- [x] The stop says whether the app really stopped
 
 ## Notes
+
+**Closed 2026-12-28, evidence:**
+
+- #1: recognised, named and closed by `run-app.ps1`, `close-app.ps1`, `commit.mjs` and `revive.mjs`; `--no-force` only names it. **Shown on stand-ins only:** in three live stops on 11.17.0 the box never came up. `planning/reviews/spb-325-evidence/live-11.17.0.txt`.
+- #2: the stop says whether the app stopped, or that it isn't known; tests, and the live stops said so correctly.
+- Two fresh reviews, fixed.
+- Released in mendix-agentic 3.8.0 (commit 22d8f141, 2026-12-28), where every test passes: 2089 suite, 32 starter, 176 planning tools, none skipped.

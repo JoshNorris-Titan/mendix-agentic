@@ -2,7 +2,7 @@
 id: SPB-332
 title: "The approval page's browser tests run in every full run"
 type: chore
-status: in-progress
+status: done
 priority: P3
 epic: 
 estimate: 
@@ -20,7 +20,14 @@ Seven tests in role-pages.test.mjs skip because Node can't find Playwright, thou
 
 ## Acceptance criteria
 
-- [ ] The page tests find the screen-demo's own copy of Playwright without NODE_PATH, and all of them run
-- [ ] Where no copy is installed they still skip, with a reason that says so
+- [x] The page tests find the screen-demo's own copy of Playwright without NODE_PATH, and all of them run
+- [x] Where no copy is installed they still skip, with a reason that says so
 
 ## Notes
+
+**Closed 2026-12-28, evidence:**
+
+- #1: in the full run on the release commit they all ran: 0 skipped of 2089.
+- #2: a test covers the skip and its reason.
+- Reviewed with SPB-324.
+- Released in mendix-agentic 3.8.0 (commit 22d8f141, 2026-12-28), where every test passes: 2089 suite, 32 starter, 176 planning tools, none skipped.

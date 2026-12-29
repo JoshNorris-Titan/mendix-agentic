@@ -135,3 +135,10 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - Full run 2 on the corrected commit started.
 - Full run 2 on 247d3f14 (20:37 to 21:07): the same single failure, line-up test passed again. **Cause found, in the test only:** four tests of that file run at once in one process; the stand-in's late commit was a timer there, and a neighbour ("our fetch starts no clean-up") blocks the process (9.4 s measured), so the commit came after the 15 s look. SPB-328's new test in the file likely changed which ones overlap. With one forced 18 s block the old test fails with the same words and the fixed one passes (the commit now runs in its own process). No ticket needed.
 - Full run 3 on the fixed commit started.
+
+## Done (2026-12-28)
+
+- **Released:** mendix-agentic 3.8.0 and mendix-starter 3.2.0, both on 22d8f141; `release` moved, both tags pushed. Full run 3 on that commit: 2089 of 2089, 32 of 32, 176 of 176, 0 skipped.
+- **Closed:** SPB-316, 317, 318, 323, 324, 325, 327, 328, 329, 332, 333. **Filed:** SPB-334 (316's third criterion, on the next real new app), SPB-335 (a write held during a save can look saved), SPB-336 (find titles that lost languages on 11.12 to 11.15).
+- **SPB-330 not reopened:** Josh didn't answer; the line-up test passed in all three full runs, with nothing else running.
+- Worktrees, branches and the SPB-316 test app removed.
