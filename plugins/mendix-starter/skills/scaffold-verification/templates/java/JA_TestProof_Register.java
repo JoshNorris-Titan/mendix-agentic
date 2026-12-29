@@ -1,7 +1,7 @@
 // Core.JA_TestProof_Register — registers the test-proof endpoint when the test switch is on.
 //
-// Definition (Josh, Sitting A6; the connection refuses Java action create and update on
-// 11.15.0): no parameters, return type Boolean, folder `995. Unit Tests` (Core). Studio Pro
+// Definition (Claude's where the connection has compile_java, otherwise Josh's, Sitting A6;
+// scaffold-core-module/reference/java-helpers.md): no parameters, return type Boolean, folder `995. Unit Tests` (Core). Studio Pro
 // generates
 //   <checkout>\javasource\core\actions\JA_TestProof_Register.java
 // at the next build. Paste the block below between its BEGIN/END USER CODE markers; edit nothing

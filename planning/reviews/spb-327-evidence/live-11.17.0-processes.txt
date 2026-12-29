@@ -1,0 +1,3518 @@
+ 227s --- who writes a refused push
+ 229s Studio Pro's git library before the push: C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.View.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.Windows.dll, C:\Program Files\Mendix\11.17.0\modeler\LibGit2Sharp.dll, C:\Program Files\Mendix\11.17.0\modeler\runtimes\win-x64\native\git2-e632535.DLL
+ 278s push 1: guard 5.7 s, vc_push 30.0 s, timed out: YES
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: pushed: the server's main is at fb55ec2d8e, level with the checkout; Studio Pro note: MISSING. Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 280s push 1: on the server: YES; the hook: 18:47:10.770 pre-receive ran: cb75a6480de3677e07ee439b6a15201bc77fc375 fb55ec2d8eb605570f2cd113a8ab3ea0bad77af8 refs/heads/main 
+18:47:12.081 pre-receive ran: 76d246fe431706fe6732715c5eb2d280ad01e475 bbaea9d7108afedcb5c00efac34f031911cb2c95 refs/notes/mx_metadata
+ 280s the remote's own log of main: "cb75a6480de3677e07ee439b6a15201bc77fc375 fb55ec2d8eb605570f2cd113a8ab3ea0bad77af8 Joshua Norris <jnorris@titanconsulting.net> 1798505231 -0600\n"; the file's time 2026-12-29T00:47:11.164Z
+ 280s processes:
+18:46:55.258 end 8876 git.exe
+18:46:55.314 start 10236 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.314 start 2484 conhost.exe parent 10236 git.exe (Studio Pro's)
+18:46:55.359 start 5864 git.exe parent 10236 git.exe (Studio Pro's)
+18:46:55.388 end 9476 git-upload-pack.exe
+18:46:55.416 end 15184 git.exe
+18:46:55.448 start 19440 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.448 end 8856 git.exe
+18:46:55.448 end 10236 git.exe
+18:46:55.448 end 2484 conhost.exe
+18:46:55.448 end 5864 git.exe
+18:46:55.448 end 14436 git-upload-pack.exe
+18:46:55.467 start 22092 conhost.exe parent 19440 git.exe (Studio Pro's)
+18:46:55.512 start 16756 git.exe parent 19440 git.exe (Studio Pro's)
+18:46:55.512 end 22096 git.exe
+18:46:55.526 end 16576 git.exe
+18:46:55.526 end 12640 git.exe
+18:46:55.542 end 5960 git-upload-pack.exe
+18:46:55.558 end 15432 git.exe
+18:46:55.607 end 19440 git.exe
+18:46:55.607 end 16756 git.exe
+18:46:55.607 end 22092 conhost.exe
+18:46:55.607 end 19060 git.exe
+18:46:55.623 end 6692 git.exe
+18:46:55.639 end 4136 git.exe
+18:46:55.668 end 12864 git.exe
+18:46:55.706 end 10280 git.exe
+18:46:55.733 end 15124 git.exe
+18:46:55.763 end 2572 git.exe
+18:46:55.779 start 12476 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.779 end 19576 git.exe
+18:46:55.797 start 20404 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.797 start 9508 conhost.exe parent 12476 git.exe (Studio Pro's)
+18:46:55.797 start 15128 conhost.exe parent 20404 git.exe (Studio Pro's)
+18:46:55.850 start 19972 git.exe parent 12476 git.exe (Studio Pro's)
+18:46:55.878 start 3684 git.exe parent 20404 git.exe (Studio Pro's)
+18:46:55.878 end 16612 git.exe
+18:46:55.878 end 18868 git.exe
+18:46:55.927 end 6896 git.exe
+18:46:55.970 start 14400 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.970 start 20640 conhost.exe parent 14400 git.exe (Studio Pro's)
+18:46:55.970 end 9508 conhost.exe
+18:46:55.970 end 7272 git.exe
+18:46:55.970 end 3684 git.exe
+18:46:55.970 end 19972 git.exe
+18:46:55.970 end 12476 git.exe
+18:46:55.984 start 21068 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:55.984 end 15128 conhost.exe
+18:46:55.984 end 20404 git.exe
+18:46:55.984 end 1144 git.exe
+18:46:56.004 start 18860 conhost.exe parent 21068 git.exe (Studio Pro's)
+18:46:56.004 start 14988 git.exe parent 14400 git.exe (Studio Pro's)
+18:46:56.004 end 16596 git.exe
+18:46:56.049 start 21420 git.exe parent 21068 git.exe (Studio Pro's)
+18:46:56.049 end 21268 git.exe
+18:46:56.063 end 20152 git.exe
+18:46:56.097 end 14740 git.exe
+18:46:56.111 end 14988 git.exe
+18:46:56.111 end 14400 git.exe
+18:46:56.127 end 13412 git.exe
+18:46:56.127 end 20640 conhost.exe
+18:46:56.127 end 21420 git.exe
+18:46:56.143 start 10720 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.143 end 21068 git.exe
+18:46:56.143 end 18860 conhost.exe
+18:46:56.160 start 17468 conhost.exe parent 10720 git.exe (Studio Pro's)
+18:46:56.160 end 20328 git.exe
+18:46:56.192 start 14824 git.exe parent 10720 git.exe (Studio Pro's)
+18:46:56.237 end 19560 git-upload-pack.exe
+18:46:56.237 end 8196 git.exe
+18:46:56.259 start 12848 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.259 end 14824 git.exe
+18:46:56.259 end 10720 git.exe
+18:46:56.259 end 17468 conhost.exe
+18:46:56.289 start 6116 conhost.exe parent 12848 git.exe (Studio Pro's)
+18:46:56.289 end 12292 git.exe
+18:46:56.319 start 18612 git.exe parent 12848 git.exe (Studio Pro's)
+18:46:56.380 end 18612 git.exe
+18:46:56.396 start 16160 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.396 end 12848 git.exe
+18:46:56.396 end 6116 conhost.exe
+18:46:56.412 start 536 conhost.exe parent 16160 git.exe (Studio Pro's)
+18:46:56.428 end 10736 git.exe
+18:46:56.459 start 5112 git.exe parent 16160 git.exe (Studio Pro's)
+18:46:56.459 end 4864 git.exe
+18:46:56.459 end 6928 git.exe
+18:46:56.459 end 17788 git-upload-pack.exe
+18:46:56.459 end 7276 git.exe
+18:46:56.507 end 16804 git.exe
+18:46:56.522 end 16280 git.exe
+18:46:56.554 start 20148 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.554 end 5112 git.exe
+18:46:56.554 end 16160 git.exe
+18:46:56.554 end 536 conhost.exe
+18:46:56.570 start 4144 conhost.exe parent 20148 git.exe (Studio Pro's)
+18:46:56.588 start 4732 git.exe parent 20148 git.exe (Studio Pro's)
+18:46:56.588 end 2756 git.exe
+18:46:56.588 end 948 git.exe
+18:46:56.588 end 16652 git.exe
+18:46:56.665 end 18360 git.exe
+18:46:56.683 start 9604 git.exe parent 4732 git.exe (Studio Pro's)
+18:46:56.683 end 8500 git.exe
+18:46:56.683 end 13800 git.exe
+18:46:56.715 end 4732 git.exe
+18:46:56.715 end 9604 git.exe
+18:46:56.729 start 8392 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.729 end 20148 git.exe
+18:46:56.729 end 4144 conhost.exe
+18:46:56.745 start 6504 conhost.exe parent 8392 git.exe (Studio Pro's)
+18:46:56.778 start 15912 git.exe parent 8392 git.exe (Studio Pro's)
+18:46:56.778 start 21788 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.778 end 22436 git.exe
+18:46:56.792 start 2832 conhost.exe parent 21788 git.exe (Studio Pro's)
+18:46:56.808 end 11488 git.exe
+18:46:56.808 end 14320 git.exe
+18:46:56.839 start 12480 git.exe parent 21788 git.exe (Studio Pro's)
+18:46:56.856 end 15912 git.exe
+18:46:56.871 start 3460 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:56.871 start 15960 conhost.exe parent 3460 git.exe (Studio Pro's)
+18:46:56.871 end 20764 git.exe
+18:46:56.871 end 6504 conhost.exe
+18:46:56.871 end 8392 git.exe
+18:46:56.909 end 2916 git.exe
+18:46:56.934 start 15372 git.exe parent 3460 git.exe (Studio Pro's)
+18:46:56.934 end 12480 git.exe
+18:46:56.934 end 21788 git.exe
+18:46:56.934 end 18592 git.exe
+18:46:56.952 end 2832 conhost.exe
+18:46:57.023 start 16192 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.023 end 15372 git.exe
+18:46:57.023 end 20692 git.exe
+18:46:57.023 end 3460 git.exe
+18:46:57.045 start 14424 conhost.exe parent 16192 git.exe (Studio Pro's)
+18:46:57.045 end 15960 conhost.exe
+18:46:57.045 end 5424 git-upload-pack.exe
+18:46:57.078 start 13628 git.exe parent 16192 git.exe (Studio Pro's)
+18:46:57.078 end 20088 git.exe
+18:46:57.098 end 1532 git.exe
+18:46:57.140 end 18872 git-upload-pack.exe
+18:46:57.157 start 15040 sh.exe parent 13628 git.exe (Studio Pro's)
+18:46:57.157 end 18208 git.exe
+18:46:57.170 end 11004 git.exe
+18:46:57.204 start 22280 git-upload-pack.exe parent 15040 sh.exe (Studio Pro's)
+18:46:57.204 start 18368 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.218 start 22196 conhost.exe parent 18368 git.exe (Studio Pro's)
+18:46:57.265 start 19088 git.exe parent 13628 git.exe (Studio Pro's)
+18:46:57.265 start 17804 git.exe parent 18368 git.exe (Studio Pro's)
+18:46:57.314 end 19088 git.exe
+18:46:57.330 end 22280 git-upload-pack.exe
+18:46:57.330 end 18748 git-upload-pack.exe
+18:46:57.330 end 15040 sh.exe
+18:46:57.344 end 13628 git.exe
+18:46:57.364 end 16192 git.exe
+18:46:57.364 end 7692 git.exe
+18:46:57.407 start 7776 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.407 start 22252 conhost.exe parent 7776 git.exe (Studio Pro's)
+18:46:57.407 end 14424 conhost.exe
+18:46:57.407 end 18464 git.exe
+18:46:57.407 end 5692 git-upload-pack.exe
+18:46:57.425 start 18188 git.exe parent 7776 git.exe (Studio Pro's)
+18:46:57.439 end 18368 git.exe
+18:46:57.439 end 17804 git.exe
+18:46:57.455 end 22196 conhost.exe
+18:46:57.489 end 8336 git.exe
+18:46:57.502 end 16364 git.exe
+18:46:57.534 start 18920 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.534 end 22252 conhost.exe
+18:46:57.534 end 7776 git.exe
+18:46:57.534 end 18188 git.exe
+18:46:57.552 start 20964 conhost.exe parent 18920 git.exe (Studio Pro's)
+18:46:57.552 end 2400 git.exe
+18:46:57.552 end 19732 git.exe
+18:46:57.552 end 17052 git-upload-pack.exe
+18:46:57.568 end 19716 git.exe
+18:46:57.583 start 16900 git.exe parent 18920 git.exe (Studio Pro's)
+18:46:57.583 end 16728 git.exe
+18:46:57.602 start 14540 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.631 start 8240 conhost.exe parent 14540 git.exe (Studio Pro's)
+18:46:57.631 end 15808 git.exe
+18:46:57.661 start 6028 git.exe parent 14540 git.exe (Studio Pro's)
+18:46:57.661 end 16900 git.exe
+18:46:57.677 start 21544 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.677 start 13764 conhost.exe parent 21544 git.exe (Studio Pro's)
+18:46:57.677 end 18920 git.exe
+18:46:57.677 end 20964 conhost.exe
+18:46:57.711 end 13188 git.exe
+18:46:57.729 start 16484 git.exe parent 21544 git.exe (Studio Pro's)
+18:46:57.729 end 19640 git.exe
+18:46:57.760 start 11448 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.760 end 14540 git.exe
+18:46:57.760 end 6028 git.exe
+18:46:57.772 start 15984 conhost.exe parent 11448 git.exe (Studio Pro's)
+18:46:57.772 end 8240 conhost.exe
+18:46:57.772 end 13152 git.exe
+18:46:57.788 start 17764 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.837 start 19236 conhost.exe parent 17764 git.exe (Studio Pro's)
+18:46:57.837 start 19808 git.exe parent 11448 git.exe (Studio Pro's)
+18:46:57.837 end 21544 git.exe
+18:46:57.837 end 16484 git.exe
+18:46:57.852 start 12600 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:57.852 end 13764 conhost.exe
+18:46:57.868 start 20004 conhost.exe parent 12600 git.exe (Studio Pro's)
+18:46:57.868 start 19992 git.exe parent 17764 git.exe (Studio Pro's)
+18:46:57.868 end 14460 git.exe
+18:46:57.884 end 14664 git.exe
+18:46:57.914 start 4056 git.exe parent 12600 git.exe (Studio Pro's)
+18:46:57.914 end 3424 git.exe
+18:46:57.951 end 19808 git.exe
+18:46:57.978 end 19236 conhost.exe
+18:46:57.978 end 11448 git.exe
+18:46:57.978 end 15984 conhost.exe
+18:46:57.978 end 19992 git.exe
+18:46:57.978 end 17764 git.exe
+18:46:57.994 end 2476 git.exe
+18:46:58.010 end 18760 git.exe
+18:46:58.043 end 4056 git.exe
+18:46:58.043 end 12600 git.exe
+18:46:58.073 start 1128 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:58.073 start 2084 conhost.exe parent 1128 git.exe (Studio Pro's)
+18:46:58.073 end 20004 conhost.exe
+18:46:58.073 end 14640 git.exe
+18:46:58.086 end 3184 git.exe
+18:46:58.086 end 20236 git.exe
+18:46:58.102 start 16972 git.exe parent 1128 git.exe (Studio Pro's)
+18:46:58.102 end 15888 git.exe
+18:46:58.136 end 13620 git.exe
+18:46:58.152 end 18332 git.exe
+18:46:58.181 start 21488 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:58.181 end 2084 conhost.exe
+18:46:58.181 end 16972 git.exe
+18:46:58.181 end 1128 git.exe
+18:46:58.197 start 13976 conhost.exe parent 21488 git.exe (Studio Pro's)
+18:46:58.231 start 17288 git.exe parent 21488 git.exe (Studio Pro's)
+18:46:58.231 end 4028 git.exe
+18:46:58.231 end 22208 git.exe
+18:46:58.265 end 16140 git.exe
+18:46:58.265 end 14792 git-upload-pack.exe
+18:46:58.292 start 572 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:58.292 end 21488 git.exe
+18:46:58.292 end 17288 git.exe
+18:46:58.312 start 11916 conhost.exe parent 572 git.exe (Studio Pro's)
+18:46:58.312 end 21120 git.exe
+18:46:58.312 end 13976 conhost.exe
+18:46:58.340 start 11844 git.exe parent 572 git.exe (Studio Pro's)
+18:46:58.340 end 18536 git.exe
+18:46:58.372 end 1952 git.exe
+18:46:58.419 end 572 git.exe
+18:46:58.419 end 11844 git.exe
+18:46:58.435 end 11916 conhost.exe
+18:46:58.501 end 18436 git.exe
+18:46:58.548 end 13172 git.exe
+18:46:58.593 end 17516 git.exe
+18:46:58.674 end 1960 git-upload-pack.exe
+18:46:58.674 end 11948 git.exe
+18:46:58.674 end 4612 git.exe
+18:46:58.688 end 11220 git.exe
+18:46:58.720 end 20804 git.exe
+18:46:58.771 end 3240 git.exe
+18:46:58.771 end 15344 git.exe
+18:46:58.785 start 18968 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:58.785 end 17712 git.exe
+18:46:58.798 start 17428 conhost.exe parent 18968 git.exe (Studio Pro's)
+18:46:58.798 end 13864 git.exe
+18:46:58.830 start 7576 git.exe parent 18968 git.exe (Studio Pro's)
+18:46:58.847 end 6556 git.exe
+18:46:58.862 end 22384 git.exe
+18:46:58.910 end 7576 git.exe
+18:46:58.910 end 17428 conhost.exe
+18:46:58.910 end 19660 git.exe
+18:46:58.910 end 18968 git.exe
+18:46:58.989 end 20600 git.exe
+18:46:58.989 end 8724 git-upload-pack.exe
+18:46:59.009 end 12956 git-upload-pack.exe
+18:46:59.023 end 15780 git.exe
+18:46:59.068 end 17664 git.exe
+18:46:59.115 end 9064 git.exe
+18:46:59.193 end 12700 git.exe
+18:46:59.209 end 19416 git-upload-pack.exe
+18:46:59.227 end 17216 git.exe
+18:46:59.259 end 16808 git.exe
+18:46:59.273 end 8388 git.exe
+18:46:59.289 end 1124 git.exe
+18:46:59.322 start 3648 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:59.322 end 7632 git.exe
+18:46:59.353 start 20220 conhost.exe parent 3648 git.exe (Studio Pro's)
+18:46:59.353 end 15248 git.exe
+18:46:59.368 start 3556 git.exe parent 3648 git.exe (Studio Pro's)
+18:46:59.433 end 20452 git.exe
+18:46:59.433 end 11604 git.exe
+18:46:59.433 end 18156 git.exe
+18:46:59.496 end 21228 git.exe
+18:46:59.511 end 3556 git.exe
+18:46:59.526 end 3648 git.exe
+18:46:59.564 end 20220 conhost.exe
+18:46:59.564 end 12836 git.exe
+18:46:59.608 end 10184 git.exe
+18:46:59.608 end 13056 git-upload-pack.exe
+18:46:59.622 end 16428 git.exe
+18:46:59.638 end 9668 git.exe
+18:46:59.656 start 11356 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:59.656 end 21112 git.exe
+18:46:59.685 start 3544 conhost.exe parent 11356 git.exe (Studio Pro's)
+18:46:59.685 end 10376 git.exe
+18:46:59.717 start 11512 git.exe parent 11356 git.exe (Studio Pro's)
+18:46:59.717 end 5812 git.exe
+18:46:59.780 start 20164 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:59.796 start 16752 conhost.exe parent 20164 git.exe (Studio Pro's)
+18:46:59.796 start 21512 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:46:59.796 end 11356 git.exe
+18:46:59.796 end 11512 git.exe
+18:46:59.796 end 3544 conhost.exe
+18:46:59.811 start 7200 conhost.exe parent 21512 git.exe (Studio Pro's)
+18:46:59.811 end 3964 git.exe
+18:46:59.835 end 7160 git.exe
+18:46:59.861 start 20744 git.exe parent 20164 git.exe (Studio Pro's)
+18:46:59.861 start 15792 git.exe parent 21512 git.exe (Studio Pro's)
+18:46:59.878 end 4452 git.exe
+18:46:59.890 end 6648 git.exe
+18:46:59.905 end 11188 git.exe
+18:46:59.922 end 20744 git.exe
+18:46:59.937 end 16752 conhost.exe
+18:46:59.937 end 20164 git.exe
+18:46:59.937 end 21528 git.exe
+18:46:59.955 end 16476 git.exe
+18:46:59.985 end 15792 git.exe
+18:46:59.985 end 21512 git.exe
+18:46:59.985 end 7200 conhost.exe
+18:47:00.034 end 17728 git.exe
+18:47:00.034 end 13968 git.exe
+18:47:00.034 end 14888 git.exe
+18:47:00.114 end 20340 git.exe
+18:47:00.114 end 17512 git.exe
+18:47:00.114 end 12152 git.exe
+18:47:00.127 end 5232 git-receive-pack.exe
+18:47:00.146 end 4656 git.exe
+18:47:00.146 end 12608 git.exe
+18:47:00.193 end 16600 git.exe
+18:47:00.207 end 17416 git.exe
+18:47:00.254 end 12104 git.exe
+18:47:00.254 end 19304 git.exe
+18:47:00.271 end 14996 git.exe
+18:47:00.316 end 16916 git.exe
+18:47:00.332 end 15424 git.exe
+18:47:00.332 end 3824 git.exe
+18:47:00.352 end 20092 git.exe
+18:47:00.352 end 19948 git.exe
+18:47:00.352 end 16100 git-receive-pack.exe
+18:47:00.412 end 19556 git.exe
+18:47:00.475 end 17952 git.exe
+18:47:00.523 end 2380 git.exe
+18:47:00.603 end 15976 git.exe
+18:47:00.633 end 11484 git.exe
+18:47:00.665 end 3444 git.exe
+18:47:00.699 end 12888 git.exe
+18:47:00.712 end 21932 git.exe
+18:47:00.728 end 19528 git.exe
+18:47:00.744 end 6448 git.exe
+18:47:00.744 end 19996 git.exe
+18:47:00.762 end 6008 git.exe
+18:47:00.778 start 2588 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:00.793 start 5892 conhost.exe parent 2588 git.exe (Studio Pro's)
+18:47:00.793 end 8212 git.exe
+18:47:00.793 end 17644 git.exe
+18:47:00.839 start 16936 git.exe parent 2588 git.exe (Studio Pro's)
+18:47:00.839 end 18496 git.exe
+18:47:00.855 end 19788 git.exe
+18:47:00.888 end 17200 git.exe
+18:47:00.918 end 2588 git.exe
+18:47:00.918 end 16936 git.exe
+18:47:00.918 end 5892 conhost.exe
+18:47:00.969 end 22172 git.exe
+18:47:00.969 end 14760 git-upload-pack.exe
+18:47:00.983 end 14700 git.exe
+18:47:01.033 end 11196 git.exe
+18:47:01.065 end 9024 git.exe
+18:47:01.110 end 22440 git.exe
+18:47:01.157 end 21704 git.exe
+18:47:01.189 end 20608 git.exe
+18:47:01.221 end 10028 git.exe
+18:47:01.268 end 3836 git-upload-pack.exe
+18:47:01.268 end 16352 git.exe
+18:47:01.268 end 10144 git.exe
+18:47:01.315 end 14024 git.exe
+18:47:01.315 end 11652 git.exe
+18:47:01.361 end 7732 git.exe
+18:47:01.378 end 2632 git.exe
+18:47:01.410 end 16576 git.exe
+18:47:01.424 end 22048 git.exe
+18:47:01.424 end 7268 git.exe
+18:47:01.473 end 22212 git.exe
+18:47:01.520 end 15660 git.exe
+18:47:01.534 end 1164 git.exe
+18:47:01.552 start 19932 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:01.567 start 21244 conhost.exe parent 19932 git.exe (Studio Pro's)
+18:47:01.599 start 7280 git.exe parent 19932 git.exe (Studio Pro's)
+18:47:01.599 end 4724 git.exe
+18:47:01.614 end 12984 git.exe
+18:47:01.727 end 13296 git.exe
+18:47:01.727 end 19576 git-upload-pack.exe
+18:47:01.727 end 3328 git.exe
+18:47:01.741 end 14252 git.exe
+18:47:01.741 end 13828 git-upload-pack.exe
+18:47:01.755 end 7280 git.exe
+18:47:01.755 end 3740 git.exe
+18:47:01.755 end 19932 git.exe
+18:47:01.773 end 21244 conhost.exe
+18:47:01.797 start 18896 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:01.797 start 8076 conhost.exe parent 18896 git.exe (Studio Pro's)
+18:47:01.797 end 8524 git.exe
+18:47:01.834 end 20696 git.exe
+18:47:01.852 start 7976 git.exe parent 18896 git.exe (Studio Pro's)
+18:47:01.868 end 20552 git.exe
+18:47:01.881 end 9508 git.exe
+18:47:01.930 end 18896 git.exe
+18:47:01.930 end 7976 git.exe
+18:47:01.944 end 8076 conhost.exe
+18:47:01.959 end 21452 git.exe
+18:47:01.959 end 21320 git.exe
+18:47:02.009 start 13940 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:02.009 start 17252 conhost.exe parent 13940 git.exe (Studio Pro's)
+18:47:02.009 end 22300 git.exe
+18:47:02.009 end 18440 git.exe
+18:47:02.057 start 15408 git.exe parent 13940 git.exe (Studio Pro's)
+18:47:02.106 end 768 git.exe
+18:47:02.138 end 17344 git.exe
+18:47:02.156 start 12596 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:02.156 end 17252 conhost.exe
+18:47:02.156 end 13940 git.exe
+18:47:02.156 end 15408 git.exe
+18:47:02.187 start 21812 conhost.exe parent 12596 git.exe (Studio Pro's)
+18:47:02.187 end 10524 git.exe
+18:47:02.213 start 17468 git.exe parent 12596 git.exe (Studio Pro's)
+18:47:02.213 end 6548 git.exe
+18:47:02.294 end 2500 git.exe
+18:47:02.294 end 11352 git.exe
+18:47:02.310 end 17468 git.exe
+18:47:02.310 end 12596 git.exe
+18:47:02.323 end 21812 conhost.exe
+18:47:02.371 end 21664 git.exe
+18:47:02.419 end 21836 git.exe
+18:47:02.419 end 14908 git.exe
+18:47:02.437 end 22416 git.exe
+18:47:02.515 end 12512 git.exe
+18:47:02.611 end 16908 git-upload-pack.exe
+18:47:02.626 end 16664 git.exe
+18:47:02.641 end 11000 git.exe
+18:47:02.707 end 14256 git.exe
+18:47:02.768 end 15692 git.exe
+18:47:02.785 start 14284 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:02.808 start 22360 conhost.exe parent 14284 git.exe (Studio Pro's)
+18:47:02.881 start 19504 git.exe parent 14284 git.exe (Studio Pro's)
+18:47:02.881 end 3796 git.exe
+18:47:02.960 end 4732 git-upload-pack.exe
+18:47:02.990 end 22360 conhost.exe
+18:47:02.990 end 22072 git.exe
+18:47:02.990 end 14284 git.exe
+18:47:02.990 end 19504 git.exe
+18:47:03.053 end 15912 git.exe
+18:47:03.053 end 3392 git.exe
+18:47:03.053 end 13656 git.exe
+18:47:03.132 end 21892 git.exe
+18:47:03.243 end 10920 git.exe
+18:47:03.243 end 2976 git-upload-pack.exe
+18:47:03.256 end 21788 node.exe
+18:47:03.448 end 7360 git-upload-pack.exe
+18:47:03.448 end 8932 git.exe
+18:47:03.508 end 19612 git.exe
+18:47:03.561 end 13628 git.exe
+18:47:03.621 end 5032 git.exe
+18:47:03.636 end 16192 node.exe
+18:47:03.668 end 17472 git.exe
+18:47:03.713 end 17808 git.exe
+18:47:03.747 end 17804 node.exe
+18:47:03.761 end 6732 git.exe
+18:47:03.777 start 21680 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:03.777 start 15052 conhost.exe parent 21680 git.exe (Studio Pro's)
+18:47:03.811 start 21816 git.exe parent 21680 git.exe (Studio Pro's)
+18:47:03.811 end 22252 git.exe
+18:47:03.894 end 19716 git.exe
+18:47:03.954 start 18768 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:03.954 start 6460 conhost.exe parent 18768 git.exe (Studio Pro's)
+18:47:03.954 end 21680 git.exe
+18:47:03.954 end 21816 git.exe
+18:47:03.954 end 15052 conhost.exe
+18:47:03.954 end 21360 git.exe
+18:47:04.005 start 4168 git.exe parent 18768 git.exe (Studio Pro's)
+18:47:04.035 end 14152 git.exe
+18:47:04.094 end 17248 git.exe
+18:47:04.094 end 6460 conhost.exe
+18:47:04.094 end 18768 git.exe
+18:47:04.094 end 4168 git.exe
+18:47:04.173 end 14540 git.exe
+18:47:04.203 end 20296 git.exe
+18:47:04.223 end 5576 git.exe
+18:47:04.300 end 17632 git.exe
+18:47:04.345 end 12004 git.exe
+18:47:04.409 end 17316 git.exe
+18:47:04.440 end 5280 git.exe
+18:47:04.504 end 5248 git.exe
+18:47:04.550 end 15888 git.exe
+18:47:04.597 end 9248 git.exe
+18:47:04.645 end 14668 git.exe
+18:47:04.694 end 11016 git.exe
+18:47:04.742 end 16972 node.exe
+18:47:04.792 start 18536 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:04.821 start 8052 conhost.exe parent 18536 git.exe (Studio Pro's)
+18:47:04.837 start 15316 git.exe parent 18536 git.exe (Studio Pro's)
+18:47:04.837 end 14780 git.exe
+18:47:04.933 end 15316 git.exe
+18:47:04.933 end 14820 git.exe
+18:47:04.933 end 18536 git.exe
+18:47:04.946 end 8052 conhost.exe
+18:47:04.995 end 19872 git.exe
+18:47:05.058 end 3292 git.exe
+18:47:05.074 end 14852 git.exe
+18:47:05.090 end 2536 git.exe
+18:47:05.214 end 12656 git.exe
+18:47:05.214 end 7404 git.exe
+18:47:05.214 end 11432 git.exe
+18:47:05.214 end 21072 git.exe
+18:47:05.374 end 7472 git.exe
+18:47:05.374 end 20376 git.exe
+18:47:05.453 end 17548 git.exe
+18:47:05.453 end 13356 git-upload-pack.exe
+18:47:05.524 end 4948 git.exe
+18:47:05.524 end 14128 git.exe
+18:47:05.672 end 12700 git.exe
+18:47:05.672 end 9808 git-upload-pack.exe
+18:47:05.672 end 13716 git.exe
+18:47:05.690 end 21876 git.exe
+18:47:05.751 end 16824 git.exe
+18:47:05.783 start 14592 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:05.799 start 21592 conhost.exe parent 14592 git.exe (Studio Pro's)
+18:47:05.830 end 21840 git.exe
+18:47:05.830 end 19424 git.exe
+18:47:05.848 start 21484 git.exe parent 14592 git.exe (Studio Pro's)
+18:47:05.848 end 14500 git.exe
+18:47:05.871 start 14604 conhost.exe parent 3648 git.exe (Studio Pro's)
+18:47:05.918 start 18164 git.exe parent 3648 git.exe (Studio Pro's)
+18:47:05.918 end 15280 git.exe
+18:47:05.943 end 14592 git.exe
+18:47:05.943 end 21484 git.exe
+18:47:05.943 end 21592 conhost.exe
+18:47:05.990 end 18164 git.exe
+18:47:05.990 end 3648 git.exe
+18:47:05.990 end 21708 git.exe
+18:47:06.004 end 14604 conhost.exe
+18:47:06.053 end 9668 git.exe
+18:47:06.115 end 15252 git.exe
+18:47:06.147 end 3964 git.exe
+18:47:06.178 start 12412 git.exe parent 11356 git.exe (Studio Pro's)
+18:47:06.210 end 9152 git.exe
+18:47:06.227 start 7532 git-remote-https.exe parent 12412 git.exe (Studio Pro's)
+18:47:06.227 end 21476 git.exe
+18:47:06.335 end 21500 git.exe
+18:47:06.400 end 22204 git.exe
+18:47:06.430 end 21512 git.exe
+18:47:06.462 end 13480 git.exe
+18:47:06.512 end 22412 git.exe
+18:47:06.526 end 10484 git.exe
+18:47:06.526 end 12744 git.exe
+18:47:06.623 end 12440 git.exe
+18:47:06.732 end 9356 git.exe
+18:47:06.783 start 19304 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:06.812 start 17956 sh.exe parent 7532 git-remote-https.exe (Studio Pro's)
+18:47:06.812 start 3400 conhost.exe parent 19304 git.exe (Studio Pro's)
+18:47:06.853 start 17276 git.exe parent 19304 git.exe (Studio Pro's)
+18:47:06.878 start 5640 GitCredentialMxEnv.exe parent 17956 sh.exe (Studio Pro's)
+18:47:06.878 end 14868 git.exe
+18:47:06.955 end 17276 git.exe
+18:47:06.955 end 19304 git.exe
+18:47:06.968 end 3400 conhost.exe
+18:47:06.985 start 19888 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:07.000 start 4368 conhost.exe parent 19888 git.exe (Studio Pro's)
+18:47:07.017 end 18636 git.exe
+18:47:07.017 end 1288 git.exe
+18:47:07.017 end 11372 git.exe
+18:47:07.049 start 18096 git.exe parent 19888 git.exe (Studio Pro's)
+18:47:07.065 end 5640 GitCredentialMxEnv.exe
+18:47:07.081 end 17956 sh.exe
+18:47:07.208 end 18096 git.exe
+18:47:07.208 end 19888 git.exe
+18:47:07.208 end 18384 git-upload-pack.exe
+18:47:07.208 end 4368 conhost.exe
+18:47:07.221 end 16528 git.exe
+18:47:07.221 end 18648 git.exe
+18:47:07.221 end 16372 git.exe
+18:47:07.331 end 12452 git.exe
+18:47:07.395 end 19988 git.exe
+18:47:07.443 end 13904 git.exe
+18:47:07.507 end 3444 git.exe
+18:47:07.601 end 19528 git.exe
+18:47:07.601 end 17584 git.exe
+18:47:07.773 end 5216 git-upload-pack.exe
+18:47:07.773 end 13100 git.exe
+18:47:07.901 start 16724 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:07.901 start 6032 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:07.933 start 3204 conhost.exe parent 6032 git.exe (Studio Pro's)
+18:47:07.933 start 7528 conhost.exe parent 16724 git.exe (Studio Pro's)
+18:47:07.933 start 14516 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:07.933 start 6824 conhost.exe parent 14516 git.exe (Studio Pro's)
+18:47:07.947 start 13696 git.exe parent 16724 git.exe (Studio Pro's)
+18:47:07.967 start 15632 git.exe parent 6032 git.exe (Studio Pro's)
+18:47:07.996 start 684 git.exe parent 14516 git.exe (Studio Pro's)
+18:47:08.077 end 3204 conhost.exe
+18:47:08.077 end 15632 git.exe
+18:47:08.077 end 13696 git.exe
+18:47:08.077 end 7528 conhost.exe
+18:47:08.077 end 6032 git.exe
+18:47:08.077 end 16724 git.exe
+18:47:08.111 start 13772 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.111 start 9456 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.111 end 684 git.exe
+18:47:08.111 end 21984 git-upload-pack.exe
+18:47:08.111 end 6824 conhost.exe
+18:47:08.111 end 14516 git.exe
+18:47:08.140 start 8580 conhost.exe parent 13772 git.exe (Studio Pro's)
+18:47:08.140 start 21012 conhost.exe parent 9456 git.exe (Studio Pro's)
+18:47:08.140 end 18404 git.exe
+18:47:08.174 start 21304 git.exe parent 13772 git.exe (Studio Pro's)
+18:47:08.174 start 6808 git.exe parent 9456 git.exe (Studio Pro's)
+18:47:08.218 end 8756 git.exe
+18:47:08.250 start 17660 sh.exe parent 7532 git-remote-https.exe (Studio Pro's)
+18:47:08.250 end 21304 git.exe
+18:47:08.250 end 13772 git.exe
+18:47:08.263 end 8580 conhost.exe
+18:47:08.282 start 16352 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.282 start 10144 conhost.exe parent 16352 git.exe (Studio Pro's)
+18:47:08.282 end 1320 git.exe
+18:47:08.282 end 6808 git.exe
+18:47:08.282 end 9456 git.exe
+18:47:08.282 end 21012 conhost.exe
+18:47:08.315 start 13728 GitCredentialMxEnv.exe parent 17660 sh.exe (Studio Pro's)
+18:47:08.344 start 18700 git.exe parent 16352 git.exe (Studio Pro's)
+18:47:08.376 end 22272 git.exe
+18:47:08.428 start 21496 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.428 end 10144 conhost.exe
+18:47:08.428 end 18700 git.exe
+18:47:08.428 end 16352 git.exe
+18:47:08.455 start 10564 conhost.exe parent 21496 git.exe (Studio Pro's)
+18:47:08.455 end 17660 sh.exe
+18:47:08.455 end 13728 GitCredentialMxEnv.exe
+18:47:08.488 start 6624 git.exe parent 21496 git.exe (Studio Pro's)
+18:47:08.488 start 15484 git.exe parent 11356 git.exe (Studio Pro's)
+18:47:08.566 start 20832 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.566 end 21496 git.exe
+18:47:08.566 end 6624 git.exe
+18:47:08.566 end 10564 conhost.exe
+18:47:08.580 start 3696 conhost.exe parent 20832 git.exe (Studio Pro's)
+18:47:08.598 end 7532 git-remote-https.exe
+18:47:08.598 end 15484 git.exe
+18:47:08.632 start 21080 git.exe parent 20832 git.exe (Studio Pro's)
+18:47:08.632 end 12412 git.exe
+18:47:08.632 end 11356 git.exe
+18:47:08.632 end 21520 git.exe
+18:47:08.712 start 14876 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.712 end 21080 git.exe
+18:47:08.712 end 17876 git.exe
+18:47:08.712 end 20832 git.exe
+18:47:08.712 end 3696 conhost.exe
+18:47:08.742 start 12544 conhost.exe parent 14876 git.exe (Studio Pro's)
+18:47:08.771 start 14076 git.exe parent 14876 git.exe (Studio Pro's)
+18:47:08.788 start 21852 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.788 start 19576 conhost.exe parent 21852 git.exe (Studio Pro's)
+18:47:08.788 end 7132 git.exe
+18:47:08.788 end 4724 git.exe
+18:47:08.817 end 16260 git.exe
+18:47:08.850 start 12024 git.exe parent 21852 git.exe (Studio Pro's)
+18:47:08.902 start 3740 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:08.902 end 14076 git.exe
+18:47:08.902 end 14876 git.exe
+18:47:08.929 start 17744 conhost.exe parent 3740 git.exe (Studio Pro's)
+18:47:08.929 end 12544 conhost.exe
+18:47:08.944 end 12024 git.exe
+18:47:08.964 end 21852 git.exe
+18:47:08.999 start 7280 git.exe parent 3740 git.exe (Studio Pro's)
+18:47:08.999 end 19576 conhost.exe
+18:47:08.999 end 21248 git.exe
+18:47:09.060 start 1452 git.exe parent 7280 git.exe (Studio Pro's)
+18:47:09.090 start 7272 sh.exe parent 19932 git.exe (Studio Pro's)
+18:47:09.105 end 21308 git.exe
+18:47:09.105 end 20244 git.exe
+18:47:09.105 end 1452 git.exe
+18:47:09.137 end 3740 git.exe
+18:47:09.137 end 7280 git.exe
+18:47:09.137 end 17744 conhost.exe
+18:47:09.154 start 18896 git-upload-pack.exe parent 7272 sh.exe (Studio Pro's)
+18:47:09.247 end 19932 git.exe
+18:47:09.247 end 7272 sh.exe
+18:47:09.247 end 18896 git-upload-pack.exe
+18:47:09.268 start 15136 conhost.exe parent 12476 git.exe (Studio Pro's)
+18:47:09.348 start 21452 git.exe parent 12476 git.exe (Studio Pro's)
+18:47:09.348 end 22180 git.exe
+18:47:09.379 end 8512 git.exe
+18:47:09.515 end 21452 git.exe
+18:47:09.533 end 12476 git.exe
+18:47:09.533 end 15136 conhost.exe
+18:47:09.564 end 22372 git.exe
+18:47:09.564 end 5308 git.exe
+18:47:09.752 end 21968 git.exe
+18:47:09.752 end 19868 git.exe
+18:47:09.787 start 17536 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:09.787 start 14100 conhost.exe parent 17536 git.exe (Studio Pro's)
+18:47:09.834 start 14824 git.exe parent 17536 git.exe (Studio Pro's)
+18:47:09.926 end 17536 git.exe
+18:47:09.926 end 14824 git.exe
+18:47:09.926 end 14100 conhost.exe
+18:47:10.039 end 17468 node.exe
+18:47:10.071 end 5908 git.exe
+18:47:10.088 start 4992 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:10.122 start 7276 conhost.exe parent 4992 git.exe (Studio Pro's)
+18:47:10.168 start 22224 git.exe parent 4992 git.exe (Studio Pro's)
+18:47:10.168 end 21836 git.exe
+18:47:10.278 start 536 sh.exe parent 22224 git.exe (Studio Pro's)
+18:47:10.278 end 13464 git.exe
+18:47:10.337 start 6928 git-receive-pack.exe parent 536 sh.exe (Studio Pro's)
+18:47:10.358 start 12208 git.exe parent 22224 git.exe (Studio Pro's)
+18:47:10.415 start 18360 git.exe parent 6928 git-receive-pack.exe (Studio Pro's)
+18:47:10.415 end 12208 git.exe
+18:47:10.435 end 21256 git-upload-pack.exe
+18:47:10.435 end 19960 git.exe
+18:47:10.550 start 4160 git.exe parent 6928 git-receive-pack.exe (Studio Pro's)
+18:47:10.550 end 18360 git.exe
+18:47:10.576 start 14420 git.exe parent 4160 git.exe (Studio Pro's)
+18:47:10.606 end 14420 git.exe
+18:47:10.606 end 14660 git.exe
+18:47:10.672 start 16996 sh.exe parent 6928 git-receive-pack.exe (Studio Pro's)
+18:47:10.672 end 4160 git.exe
+18:47:10.734 start 11488 sh.exe parent 16996 sh.exe (Studio Pro's)
+18:47:10.766 start 8392 date.exe parent 11488 sh.exe (Studio Pro's)
+18:47:10.766 end 22360 git.exe
+18:47:10.794 start 11988 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:10.794 start 17300 sh.exe parent 16996 sh.exe (Studio Pro's)
+18:47:10.794 start 1820 conhost.exe parent 11988 git.exe (Studio Pro's)
+18:47:10.794 end 8392 date.exe
+18:47:10.794 end 11488 sh.exe
+18:47:10.810 start 22148 sh.exe parent 17300 sh.exe (Studio Pro's)
+18:47:10.830 start 8508 git.exe parent 11988 git.exe (Studio Pro's)
+18:47:10.858 start 2392 sh.exe parent 17300 sh.exe (Studio Pro's)
+18:47:10.858 start 4252 cat.exe parent 22148 sh.exe (Studio Pro's)
+18:47:10.858 end 4608 git.exe
+18:47:10.890 end 22148 sh.exe
+18:47:10.906 start 13916 tr.exe parent 2392 sh.exe (Studio Pro's)
+18:47:10.906 end 4252 cat.exe
+18:47:10.922 end 13916 tr.exe
+18:47:10.937 end 2392 sh.exe
+18:47:10.937 end 8508 git.exe
+18:47:10.956 end 17300 sh.exe
+18:47:10.956 end 16996 sh.exe
+18:47:10.956 end 4384 git.exe
+18:47:10.989 start 22200 git.exe parent 6928 git-receive-pack.exe (Studio Pro's)
+18:47:10.989 end 1820 conhost.exe
+18:47:10.989 end 11988 git.exe
+18:47:11.050 end 22200 git.exe
+18:47:11.066 end 19916 git.exe
+18:47:11.101 end 536 sh.exe
+18:47:11.101 end 6928 git-receive-pack.exe
+18:47:11.101 end 4992 git.exe
+18:47:11.101 end 22224 git.exe
+18:47:11.101 end 7276 conhost.exe
+18:47:11.180 start 5868 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:11.180 end 20724 git.exe
+18:47:11.180 end 1532 git-upload-pack.exe
+18:47:11.180 end 5192 git.exe
+18:47:11.206 start 22280 conhost.exe parent 5868 git.exe (Studio Pro's)
+18:47:11.287 start 21492 git.exe parent 5868 git.exe (Studio Pro's)
+18:47:11.287 end 16172 git.exe
+18:47:11.471 start 22520 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:11.511 start 21184 conhost.exe parent 22520 git.exe (Studio Pro's)
+18:47:11.511 end 19612 git.exe
+18:47:11.539 start 5032 git.exe parent 22520 git.exe (Studio Pro's)
+18:47:11.539 end 5868 git.exe
+18:47:11.539 end 21492 git.exe
+18:47:11.572 start 15628 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:11.572 start 8944 conhost.exe parent 15628 git.exe (Studio Pro's)
+18:47:11.572 end 22280 conhost.exe
+18:47:11.630 start 5696 git.exe parent 15628 git.exe (Studio Pro's)
+18:47:11.662 start 18604 sh.exe parent 5032 git.exe (Studio Pro's)
+18:47:11.691 start 19664 git-receive-pack.exe parent 18604 sh.exe (Studio Pro's)
+18:47:11.704 end 8020 git.exe
+18:47:11.704 end 15636 git.exe
+18:47:11.722 start 8352 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:11.722 end 15628 git.exe
+18:47:11.722 end 5696 git.exe
+18:47:11.737 start 6732 conhost.exe parent 8352 git.exe (Studio Pro's)
+18:47:11.737 start 4148 git.exe parent 5032 git.exe (Studio Pro's)
+18:47:11.737 end 8944 conhost.exe
+18:47:11.769 start 17052 git.exe parent 8352 git.exe (Studio Pro's)
+18:47:11.784 start 22356 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:11.784 start 18684 git.exe parent 19664 git-receive-pack.exe (Studio Pro's)
+18:47:11.801 start 19732 conhost.exe parent 22356 git.exe (Studio Pro's)
+18:47:11.801 end 4148 git.exe
+18:47:11.835 start 17236 git.exe parent 22356 git.exe (Studio Pro's)
+18:47:11.849 end 9496 git.exe
+18:47:11.864 end 17052 git.exe
+18:47:11.883 start 21684 git.exe parent 19664 git-receive-pack.exe (Studio Pro's)
+18:47:11.883 end 8352 git.exe
+18:47:11.883 end 18684 git.exe
+18:47:11.913 end 17236 git.exe
+18:47:11.913 end 6732 conhost.exe
+18:47:11.945 start 18488 git.exe parent 21684 git.exe (Studio Pro's)
+18:47:11.945 end 22356 git.exe
+18:47:11.977 end 21684 git.exe
+18:47:11.977 end 19732 conhost.exe
+18:47:11.977 end 18488 git.exe
+18:47:11.992 end 19716 git.exe
+18:47:12.006 start 12356 sh.exe parent 19664 git-receive-pack.exe (Studio Pro's)
+18:47:12.038 start 12172 sh.exe parent 12356 sh.exe (Studio Pro's)
+18:47:12.055 end 12696 git.exe
+18:47:12.070 start 18916 date.exe parent 12172 sh.exe (Studio Pro's)
+18:47:12.089 start 14416 sh.exe parent 12356 sh.exe (Studio Pro's)
+18:47:12.089 end 12172 sh.exe
+18:47:12.089 end 18916 date.exe
+18:47:12.105 end 21816 node.exe
+18:47:12.119 start 6460 sh.exe parent 14416 sh.exe (Studio Pro's)
+18:47:12.150 start 8328 sh.exe parent 14416 sh.exe (Studio Pro's)
+18:47:12.150 start 2456 cat.exe parent 6460 sh.exe (Studio Pro's)
+18:47:12.183 start 17076 tr.exe parent 8328 sh.exe (Studio Pro's)
+18:47:12.218 end 14416 sh.exe
+18:47:12.218 end 17076 tr.exe
+18:47:12.218 end 2456 cat.exe
+18:47:12.218 end 13376 git.exe
+18:47:12.218 end 6460 sh.exe
+18:47:12.218 end 8328 sh.exe
+18:47:12.248 start 6028 git.exe parent 19664 git-receive-pack.exe (Studio Pro's)
+18:47:12.248 end 12356 sh.exe
+18:47:12.274 start 4748 git.exe parent 6028 git.exe (Studio Pro's)
+18:47:12.274 end 9876 git.exe
+18:47:12.290 end 18768 node.exe
+18:47:12.306 end 22328 git.exe
+18:47:12.322 start 21188 git.exe parent 4748 git.exe (Studio Pro's)
+18:47:12.368 end 6968 git.exe
+18:47:12.448 end 16484 git.exe
+18:47:12.480 end 21328 git-upload-pack.exe
+18:47:12.496 end 21312 git.exe
+18:47:12.568 end 14964 git.exe
+18:47:12.568 end 14460 git.exe
+18:47:12.654 start 14640 git.exe parent 4748 git.exe (Studio Pro's)
+18:47:12.654 end 21188 git.exe
+18:47:12.654 end 16508 git.exe
+18:47:12.685 end 18424 git-receive-pack.exe
+18:47:12.698 end 14640 git.exe
+18:47:12.698 end 17244 git.exe
+18:47:12.781 start 8888 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:12.811 start 15220 conhost.exe parent 8888 git.exe (Studio Pro's)
+18:47:12.811 end 20808 git.exe
+18:47:12.826 start 5248 git.exe parent 8888 git.exe (Studio Pro's)
+18:47:12.874 end 4748 git.exe
+18:47:12.874 end 6028 git.exe
+18:47:12.907 end 19664 git-receive-pack.exe
+18:47:12.921 start 18332 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:12.921 end 5032 git.exe
+18:47:12.921 end 21184 conhost.exe
+18:47:12.921 end 8888 git.exe
+18:47:12.921 end 22520 git.exe
+18:47:12.921 end 5248 git.exe
+18:47:12.921 end 18604 sh.exe
+18:47:12.938 start 18116 conhost.exe parent 18332 git.exe (Studio Pro's)
+18:47:12.938 end 15220 conhost.exe
+18:47:12.953 end 21572 git.exe
+18:47:12.970 start 16472 git.exe parent 18332 git.exe (Studio Pro's)
+18:47:13.049 end 13272 git.exe
+18:47:13.075 start 8332 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:13.075 start 21336 conhost.exe parent 8332 git.exe (Studio Pro's)
+18:47:13.075 end 18116 conhost.exe
+18:47:13.075 end 18332 git.exe
+18:47:13.075 end 16472 git.exe
+18:47:13.111 end 13524 git.exe
+18:47:13.128 start 17288 git.exe parent 8332 git.exe (Studio Pro's)
+18:47:13.128 end 2332 git.exe
+18:47:13.240 end 21336 conhost.exe
+18:47:13.240 end 8332 git.exe
+18:47:13.240 end 17288 git.exe
+18:47:13.272 end 17028 git-upload-pack.exe
+18:47:13.272 end 14780 git.exe
+18:47:13.347 end 572 git-upload-pack.exe
+18:47:13.347 end 22256 git.exe
+18:47:13.510 end 18056 git.exe
+18:47:13.559 start 12568 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:13.559 end 21612 git.exe
+18:47:13.591 start 16348 conhost.exe parent 12568 git.exe (Studio Pro's)
+18:47:13.618 start 13304 git.exe parent 12568 git.exe (Studio Pro's)
+18:47:13.638 end 21056 git.exe
+18:47:13.763 end 13304 git.exe
+18:47:13.763 end 12568 git.exe
+18:47:13.763 end 16348 conhost.exe
+18:47:13.777 start 17084 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:13.777 end 11220 git-upload-pack.exe
+18:47:13.777 end 5756 git.exe
+18:47:13.794 start 17516 conhost.exe parent 17084 git.exe (Studio Pro's)
+18:47:13.824 start 6380 git.exe parent 17084 git.exe (Studio Pro's)
+18:47:13.905 start 7892 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:13.905 start 14088 conhost.exe parent 7892 git.exe (Studio Pro's)
+18:47:13.905 end 6380 git.exe
+18:47:13.937 end 12804 git.exe
+18:47:13.937 end 17084 git.exe
+18:47:13.937 end 17516 conhost.exe
+18:47:13.953 start 20540 git.exe parent 7892 git.exe (Studio Pro's)
+18:47:14.014 end 5196 git.exe
+18:47:14.014 end 20540 git.exe
+18:47:14.030 start 17888 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:14.030 start 12900 conhost.exe parent 17888 git.exe (Studio Pro's)
+18:47:14.030 end 14088 conhost.exe
+18:47:14.030 end 7892 git.exe
+18:47:14.062 start 13864 git.exe parent 17888 git.exe (Studio Pro's)
+18:47:14.080 end 16292 git.exe
+18:47:14.143 end 11032 git.exe
+18:47:14.157 end 12900 conhost.exe
+18:47:14.157 end 13864 git.exe
+18:47:14.157 end 17888 git.exe
+18:47:14.253 end 15348 git.exe
+18:47:14.253 end 17548 git.exe
+18:47:14.408 end 3828 git.exe
+18:47:14.408 end 3632 git-upload-pack.exe
+18:47:14.586 end 9168 git-upload-pack.exe
+18:47:14.601 end 17964 git.exe
+18:47:14.647 end 17340 git.exe
+18:47:14.695 end 13920 git.exe
+18:47:14.742 end 17332 git.exe
+18:47:14.791 start 11864 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:14.809 start 1540 conhost.exe parent 11864 git.exe (Studio Pro's)
+18:47:14.841 start 12856 git.exe parent 11864 git.exe (Studio Pro's)
+18:47:14.900 end 1540 conhost.exe
+18:47:14.900 end 11864 git.exe
+18:47:14.900 end 12856 git.exe
+18:47:15.057 end 12508 git.exe
+18:47:15.104 end 16616 git.exe
+18:47:15.170 end 5768 git.exe
+18:47:15.264 end 16220 git-upload-pack.exe
+18:47:15.280 end 18880 git.exe
+18:47:15.280 end 14604 node.exe
+18:47:15.626 end 15792 git.exe
+18:47:15.677 end 19896 git.exe
+18:47:15.736 end 19452 git.exe
+18:47:15.786 start 13432 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:15.800 start 21404 conhost.exe parent 13432 git.exe (Studio Pro's)
+18:47:15.851 start 13176 git.exe parent 13432 git.exe (Studio Pro's)
+18:47:15.894 end 13880 git.exe
+18:47:15.894 end 19380 git-upload-pack.exe
+18:47:15.912 end 13176 git.exe
+18:47:15.912 end 13432 git.exe
+18:47:15.926 end 21404 conhost.exe
+18:47:16.229 end 16916 git.exe
+18:47:16.274 end 17416 git.exe
+18:47:16.338 end 16128 git.exe
+18:47:16.431 end 5640 git-upload-pack.exe
+18:47:16.431 end 13204 git.exe
+18:47:16.560 end 18096 git.exe
+18:47:16.608 end 8764 git.exe
+18:47:16.672 end 2296 git.exe
+18:47:16.717 end 13212 git.exe
+18:47:16.778 start 17476 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:16.795 start 1624 conhost.exe parent 17476 git.exe (Studio Pro's)
+18:47:16.829 start 15376 git.exe parent 17476 git.exe (Studio Pro's)
+18:47:16.841 end 5656 git.exe
+18:47:16.841 end 20196 git.exe
+18:47:16.892 end 15376 git.exe
+18:47:16.892 end 17476 git.exe
+18:47:16.892 end 1624 conhost.exe
+18:47:17.001 end 17144 git-upload-pack.exe
+18:47:17.017 end 10960 git.exe
+18:47:17.175 end 11224 git-upload-pack.exe
+18:47:17.192 end 12888 git.exe
+18:47:17.240 end 18248 git.exe
+18:47:17.285 end 19788 git.exe
+18:47:17.331 end 17200 git.exe
+18:47:17.443 start 7528 netsh.exe parent 6032 node.exe (Studio Pro's)
+18:47:17.553 start 20420 NETSTAT.EXE parent 6032 node.exe (Studio Pro's)
+18:47:17.553 end 7528 netsh.exe
+18:47:17.584 start 19704 git.exe parent 6032 node.exe (Studio Pro's)
+18:47:17.584 end 20420 NETSTAT.EXE
+18:47:17.631 start 21704 git.exe parent 6032 node.exe (Studio Pro's)
+18:47:17.631 end 19704 git.exe
+18:47:17.679 start 20436 git.exe parent 6032 node.exe (Studio Pro's)
+18:47:17.679 end 21704 git.exe
+18:47:17.727 end 20436 git.exe
+18:47:17.743 start 18800 git.exe parent 6032 node.exe (Studio Pro's)
+18:47:17.776 start 12876 sh.exe parent 18800 git.exe (Studio Pro's)
+18:47:17.776 start 13276 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:17.790 start 6056 conhost.exe parent 13276 git.exe (Studio Pro's)
+18:47:17.810 start 9016 git-upload-pack.exe parent 12876 sh.exe (Studio Pro's)
+18:47:17.849 start 9176 git.exe parent 13276 git.exe (Studio Pro's)
+18:47:17.849 end 18800 git.exe
+18:47:17.849 end 9016 git-upload-pack.exe
+18:47:17.849 end 12876 sh.exe
+18:47:17.868 end 6032 node.exe
+18:47:17.902 end 9176 git.exe
+18:47:17.902 end 6056 conhost.exe
+18:47:17.902 end 13276 git.exe
+18:47:18.090 start 20324 netsh.exe parent 10236 node.exe (Studio Pro's)
+18:47:18.186 end 20324 netsh.exe
+18:47:18.199 start 12240 NETSTAT.EXE parent 10236 node.exe (Studio Pro's)
+18:47:18.217 start 11356 git.exe parent 10236 node.exe (Studio Pro's)
+18:47:18.217 end 12240 NETSTAT.EXE
+18:47:18.265 start 21732 git.exe parent 10236 node.exe (Studio Pro's)
+18:47:18.265 end 11356 git.exe
+18:47:18.314 start 16532 git.exe parent 10236 node.exe (Studio Pro's)
+18:47:18.314 end 21732 git.exe
+18:47:18.374 start 20832 git.exe parent 10236 node.exe (Studio Pro's)
+18:47:18.374 end 16532 git.exe
+18:47:18.422 start 7532 sh.exe parent 20832 git.exe (Studio Pro's)
+18:47:18.454 start 3936 git-upload-pack.exe parent 7532 sh.exe (Studio Pro's)
+18:47:18.470 end 3936 git-upload-pack.exe
+18:47:18.488 end 7532 sh.exe
+18:47:18.488 end 20832 git.exe
+18:47:18.549 end 10236 node.exe
+18:47:18.644 end 18168 git.exe
+18:47:18.689 end 13424 git.exe
+18:47:18.737 end 21804 git.exe
+18:47:18.785 start 8032 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:18.804 start 7204 conhost.exe parent 8032 git.exe (Studio Pro's)
+18:47:18.804 end 3972 git.exe
+18:47:18.834 start 20696 git.exe parent 8032 git.exe (Studio Pro's)
+18:47:18.895 end 7204 conhost.exe
+18:47:18.895 end 8032 git.exe
+18:47:18.895 end 20696 git.exe
+18:47:18.929 start 16612 git.exe parent 7280 git.exe (Studio Pro's)
+18:47:18.946 end 16612 git.exe
+18:47:18.961 end 7280 git.exe
+18:47:19.173 end 20084 git-upload-pack.exe
+18:47:19.173 end 12864 git.exe
+18:47:19.244 end 9508 node.exe
+18:47:19.371 end 20308 git.exe
+18:47:19.371 end 768 git-upload-pack.exe
+18:47:19.418 end 15956 git.exe
+18:47:19.481 end 14368 git.exe
+18:47:19.527 end 9116 git.exe
+18:47:19.575 end 14824 git.exe
+18:47:19.636 end 19604 git.exe
+18:47:19.784 start 17296 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:19.802 start 6116 conhost.exe parent 17296 git.exe (Studio Pro's)
+18:47:19.829 start 20492 git.exe parent 17296 git.exe (Studio Pro's)
+18:47:19.863 end 19636 git-upload-pack.exe
+18:47:19.863 end 19072 git.exe
+18:47:19.908 end 17296 git.exe
+18:47:19.908 end 6116 conhost.exe
+18:47:19.908 end 20492 git.exe
+18:47:20.176 end 16716 git.exe
+18:47:20.350 end 4144 git.exe
+18:47:20.781 start 7748 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:20.808 start 19232 conhost.exe parent 7748 git.exe (Studio Pro's)
+18:47:20.828 start 6320 git.exe parent 7748 git.exe (Studio Pro's)
+18:47:20.885 end 18592 git.exe
+18:47:20.885 end 19232 conhost.exe
+18:47:20.885 end 7748 git.exe
+18:47:20.885 end 6320 git.exe
+18:47:20.935 end 16464 git.exe
+18:47:20.985 end 4984 git.exe
+18:47:21.046 end 14184 git.exe
+18:47:21.158 end 22200 git.exe
+18:47:21.174 end 1468 git.exe
+18:47:21.238 end 536 node.exe
+18:47:21.251 start 16036 sh.exe parent 3460 git.exe (Studio Pro's)
+18:47:21.284 start 18500 git-upload-pack.exe parent 16036 sh.exe (Studio Pro's)
+18:47:21.329 end 3460 git.exe
+18:47:21.329 end 18500 git-upload-pack.exe
+18:47:21.329 end 16036 sh.exe
+18:47:21.504 end 2904 git-upload-pack.exe
+18:47:21.521 end 19448 git.exe
+18:47:21.521 end 4564 git.exe
+18:47:21.582 end 5696 git.exe
+18:47:21.631 end 14424 node.exe
+18:47:21.631 end 12688 git.exe
+18:47:21.755 end 19468 git.exe
+18:47:21.791 start 18468 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:21.804 start 12696 conhost.exe parent 18468 git.exe (Studio Pro's)
+18:47:21.822 start 9236 sh.exe parent 19732 git.exe (Studio Pro's)
+18:47:21.840 start 12172 git.exe parent 18468 git.exe (Studio Pro's)
+18:47:21.900 start 15052 git-upload-pack.exe parent 9236 sh.exe (Studio Pro's)
+18:47:21.930 end 18468 git.exe
+18:47:21.930 end 9236 sh.exe
+18:47:21.930 end 15052 git-upload-pack.exe
+18:47:21.930 end 12172 git.exe
+18:47:21.930 end 12696 conhost.exe
+18:47:21.930 end 19732 git.exe
+18:47:21.930 end 22356 node.exe
+18:47:22.118 end 14988 node.exe
+18:47:22.150 end 16900 node.exe
+18:47:22.546 end 19640 git.exe
+18:47:22.609 end 12380 git.exe
+18:47:22.656 end 5280 git.exe
+18:47:22.701 end 20808 git.exe
+18:47:22.785 start 13428 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:22.806 start 6012 conhost.exe parent 13428 git.exe (Studio Pro's)
+18:47:22.832 start 8888 git.exe parent 13428 git.exe (Studio Pro's)
+18:47:22.832 end 19244 git.exe
+18:47:22.832 end 15888 git.exe
+18:47:22.861 end 17804 node.exe
+18:47:22.894 end 8888 git.exe
+18:47:22.909 end 6012 conhost.exe
+18:47:22.909 end 13428 git.exe
+18:47:23.003 end 2140 git.exe
+18:47:23.003 end 13272 git-upload-pack.exe
+18:47:23.175 end 17288 git-upload-pack.exe
+18:47:23.175 end 10928 git.exe
+18:47:23.242 end 13488 git.exe
+18:47:23.286 end 10380 git.exe
+18:47:23.496 end 20728 git.exe
+18:47:23.541 end 4108 git.exe
+18:47:23.588 end 20412 git.exe
+18:47:23.651 end 9480 git.exe
+18:47:23.746 end 13028 git.exe
+18:47:23.762 end 14148 git.exe
+18:47:23.779 start 16736 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:23.798 start 17896 conhost.exe parent 16736 git.exe (Studio Pro's)
+18:47:23.815 start 14720 git.exe parent 16736 git.exe (Studio Pro's)
+18:47:23.815 end 10040 git.exe
+18:47:23.872 end 14396 git.exe
+18:47:23.902 end 16736 git.exe
+18:47:23.902 end 14720 git.exe
+18:47:23.902 end 17896 conhost.exe
+18:47:23.937 end 17760 git.exe
+18:47:23.967 end 17084 node.exe
+18:47:24.027 end 15800 git-upload-pack.exe
+18:47:24.027 end 17688 git.exe
+18:47:24.236 end 17168 git.exe
+18:47:24.269 end 17548 git.exe
+18:47:24.330 end 17432 git.exe
+18:47:24.364 end 8272 git.exe
+18:47:24.380 end 18320 git.exe
+18:47:24.786 start 19000 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:24.805 start 7948 conhost.exe parent 19000 git.exe (Studio Pro's)
+18:47:24.821 start 21924 git.exe parent 19000 git.exe (Studio Pro's)
+18:47:24.882 end 19000 git.exe
+18:47:24.882 end 21924 git.exe
+18:47:24.896 end 7948 conhost.exe
+18:47:25.787 start 12764 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:25.803 start 17456 conhost.exe parent 12764 git.exe (Studio Pro's)
+18:47:25.836 start 21144 git.exe parent 12764 git.exe (Studio Pro's)
+18:47:25.897 end 12764 git.exe
+18:47:25.897 end 17456 conhost.exe
+18:47:25.897 end 21144 git.exe
+18:47:26.641 start 14736 conhost.exe parent 11512 bash.exe (Studio Pro's)
+18:47:26.690 end 13176 node.exe
+18:47:26.784 start 21148 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:26.802 start 15896 conhost.exe parent 21148 git.exe (Studio Pro's)
+18:47:26.833 start 12540 git.exe parent 21148 git.exe (Studio Pro's)
+18:47:26.877 end 12540 git.exe
+18:47:26.877 end 15896 conhost.exe
+18:47:26.877 end 21148 git.exe
+18:47:27.115 end 17276 node.exe
+18:47:27.782 start 20164 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:27.802 start 20716 conhost.exe parent 20164 git.exe (Studio Pro's)
+18:47:27.814 start 17032 git.exe parent 20164 git.exe (Studio Pro's)
+18:47:27.880 end 17032 git.exe
+18:47:27.906 end 20716 conhost.exe
+18:47:27.906 end 20164 git.exe
+18:47:28.779 start 8972 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:28.794 start 18524 conhost.exe parent 8972 git.exe (Studio Pro's)
+18:47:28.816 start 14760 git.exe parent 8972 git.exe (Studio Pro's)
+18:47:28.875 end 14760 git.exe
+18:47:28.886 end 18524 conhost.exe
+18:47:28.886 end 8972 git.exe
+18:47:29.407 end 20436 node.exe
+18:47:29.645 end 16352 node.exe
+18:47:29.785 start 15504 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:29.803 start 16468 conhost.exe parent 15504 git.exe (Studio Pro's)
+18:47:29.817 start 2828 git.exe parent 15504 git.exe (Studio Pro's)
+18:47:29.879 end 15504 git.exe
+18:47:29.879 end 2828 git.exe
+18:47:29.879 end 16468 conhost.exe
+18:47:30.069 end 20256 git.exe
+18:47:30.117 end 9736 git.exe
+18:47:30.151 end 20324 node.exe
+18:47:30.185 end 15864 git.exe
+18:47:30.230 end 17876 git.exe
+18:47:30.279 end 15660 git.exe
+18:47:30.323 end 13124 git.exe
+18:47:30.373 end 10280 git.exe
+18:47:30.502 end 9892 git.exe
+18:47:30.521 end 12984 git.exe
+18:47:30.521 end 19116 git-upload-pack.exe
+18:47:30.547 start 2552 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:30.565 start 19412 cat.exe parent 2552 bash.exe (Studio Pro's)
+18:47:30.581 start 21800 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:30.581 end 2552 bash.exe
+18:47:30.581 end 19412 cat.exe
+18:47:30.612 start 13228 grep.exe parent 21800 bash.exe (Studio Pro's)
+18:47:30.612 end 17480 git.exe
+18:47:30.628 end 21800 bash.exe
+18:47:30.660 start 21896 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:30.660 end 13228 grep.exe
+18:47:30.693 start 16612 git.exe parent 21896 bash.exe (Studio Pro's)
+18:47:30.802 start 14784 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:30.802 start 8176 conhost.exe parent 14784 git.exe (Studio Pro's)
+18:47:30.865 start 12476 git.exe parent 14784 git.exe (Studio Pro's)
+18:47:30.865 end 3740 conhost.exe
+18:47:30.927 end 12476 git.exe
+18:47:30.927 end 14784 git.exe
+18:47:30.927 end 8176 conhost.exe
+18:47:30.942 end 16612 git.exe
+18:47:30.942 end 21896 bash.exe
+18:47:30.961 start 19868 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:30.973 start 4740 git.exe parent 19868 bash.exe (Studio Pro's)
+18:47:31.076 start 14220 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.076 end 4740 git.exe
+18:47:31.076 end 15408 node.exe
+18:47:31.076 end 19868 bash.exe
+18:47:31.099 start 7808 git.exe parent 14220 bash.exe (Studio Pro's)
+18:47:31.290 start 13420 git.exe parent 7808 git.exe (Studio Pro's)
+18:47:31.354 end 12512 git.exe
+18:47:31.354 end 13420 git.exe
+18:47:31.371 start 1724 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.371 end 14220 bash.exe
+18:47:31.371 end 7808 git.exe
+18:47:31.401 start 18508 git.exe parent 1724 bash.exe (Studio Pro's)
+18:47:31.419 end 10824 git.exe
+18:47:31.449 end 18508 git.exe
+18:47:31.467 start 19588 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.467 end 1724 bash.exe
+18:47:31.483 start 12292 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.483 start 21812 git.exe parent 19588 bash.exe (Studio Pro's)
+18:47:31.483 end 18032 git.exe
+18:47:31.516 start 4428 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.516 start 16444 grep.exe parent 12292 bash.exe (Studio Pro's)
+18:47:31.562 start 15716 cut.exe parent 4428 bash.exe (Studio Pro's)
+18:47:31.562 end 12292 bash.exe
+18:47:31.562 end 12348 git.exe
+18:47:31.592 end 4428 bash.exe
+18:47:31.608 end 21812 git.exe
+18:47:31.608 end 19588 bash.exe
+18:47:31.623 start 22144 bash.exe parent 11512 bash.exe (Studio Pro's)
+18:47:31.623 end 16444 grep.exe
+18:47:31.623 end 15716 cut.exe
+18:47:31.657 start 5856 tail.exe parent 22144 bash.exe (Studio Pro's)
+18:47:31.686 end 19184 git.exe
+18:47:31.686 end 2660 git.exe
+18:47:31.686 end 22144 bash.exe
+18:47:31.704 end 14736 conhost.exe
+18:47:31.704 end 11512 bash.exe
+18:47:31.704 end 5856 tail.exe
+18:47:31.801 start 17044 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:31.801 start 13988 conhost.exe parent 17044 git.exe (Studio Pro's)
+18:47:31.801 end 4732 git.exe
+18:47:31.862 start 9448 git.exe parent 17044 git.exe (Studio Pro's)
+18:47:31.913 end 17852 git.exe
+18:47:31.913 end 22064 git.exe
+18:47:31.941 end 13988 conhost.exe
+18:47:31.941 end 17044 git.exe
+18:47:31.941 end 9448 git.exe
+18:47:32.096 end 15144 git.exe
+18:47:32.147 end 19800 git.exe
+18:47:32.178 start 12768 git.exe parent 6504 git.exe (Studio Pro's)
+18:47:32.208 end 12768 git.exe
+18:47:32.208 end 6504 git.exe
+18:47:32.223 end 3392 git.exe
+18:47:32.223 end 18308 git.exe
+18:47:32.243 start 3324 conhost.exe parent 22148 git.exe (Studio Pro's)
+18:47:32.265 start 3232 git.exe parent 22148 git.exe (Studio Pro's)
+18:47:32.287 end 20468 git-receive-pack.exe
+18:47:32.287 end 2304 git.exe
+18:47:32.307 end 14320 git.exe
+18:47:32.319 end 3232 git.exe
+18:47:32.341 end 3324 conhost.exe
+18:47:32.341 end 22148 git.exe
+18:47:32.463 end 5560 git.exe
+18:47:32.463 end 2916 git.exe
+18:47:32.603 end 13556 git.exe
+18:47:32.776 start 20724 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:32.794 start 14624 conhost.exe parent 20724 git.exe (Studio Pro's)
+18:47:32.812 start 5884 git.exe parent 20724 git.exe (Studio Pro's)
+18:47:32.873 start 19356 git.exe parent 22224 node.exe (Studio Pro's)
+18:47:32.873 start 20692 powershell.exe parent 15912 powershell.exe (Studio Pro's)
+18:47:32.873 end 5884 git.exe
+18:47:32.902 end 20724 git.exe
+18:47:32.902 end 14624 conhost.exe
+18:47:32.954 end 22224 node.exe
+18:47:32.954 end 19356 git.exe
+18:47:33.203 start 8020 git.exe parent 5868 node.exe (Studio Pro's)
+18:47:33.203 end 20692 powershell.exe
+18:47:33.249 end 15912 powershell.exe
+18:47:33.249 end 8020 git.exe
+18:47:33.267 end 5868 node.exe
+18:47:33.393 end 18188 node.exe
+18:47:33.566 end 18076 git.exe
+18:47:33.786 start 12496 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:33.802 start 18916 conhost.exe parent 12496 git.exe (Studio Pro's)
+18:47:33.818 start 21344 git.exe parent 21684 node.exe (Studio Pro's)
+18:47:33.833 start 20796 git.exe parent 12496 git.exe (Studio Pro's)
+18:47:33.880 end 21344 git.exe
+18:47:33.897 end 21684 node.exe
+18:47:33.912 end 20796 git.exe
+18:47:33.927 end 18916 conhost.exe
+18:47:33.927 end 12496 git.exe
+18:47:34.041 end 18920 node.exe
+18:47:34.167 start 14988 git.exe parent 20640 node.exe (Studio Pro's)
+18:47:34.213 end 14988 git.exe
+18:47:34.235 start 9876 git.exe parent 20640 node.exe (Studio Pro's)
+18:47:34.259 end 18468 powershell.exe
+18:47:34.284 start 14416 sh.exe parent 9876 git.exe (Studio Pro's)
+18:47:34.310 start 20800 git-upload-pack.exe parent 14416 sh.exe (Studio Pro's)
+18:47:34.324 end 20800 git-upload-pack.exe
+18:47:34.342 end 14416 sh.exe
+18:47:34.342 end 9876 git.exe
+18:47:34.342 end 20640 node.exe
+18:47:34.562 end 13536 git-upload-pack.exe
+18:47:34.562 end 16264 git.exe
+18:47:34.784 start 12248 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:34.802 start 5428 conhost.exe parent 12248 git.exe (Studio Pro's)
+18:47:34.818 start 14924 git.exe parent 12248 git.exe (Studio Pro's)
+18:47:34.895 end 12248 git.exe
+18:47:34.895 end 14924 git.exe
+18:47:34.895 end 5428 conhost.exe
+18:47:34.928 end 11448 node.exe
+18:47:35.212 start 14132 conhost.exe parent 13628 tasklist.exe (Studio Pro's)
+18:47:35.329 end 14132 conhost.exe
+18:47:35.329 end 13628 tasklist.exe
+18:47:35.525 start 13524 conhost.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:35.778 start 10380 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:35.794 start 13972 conhost.exe parent 10380 git.exe (Studio Pro's)
+18:47:35.826 start 19984 git.exe parent 10380 git.exe (Studio Pro's)
+18:47:35.873 end 19984 git.exe
+18:47:35.873 end 10380 git.exe
+18:47:35.889 end 13972 conhost.exe
+18:47:36.192 start 5340 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:36.286 start 4108 cvtres.exe parent 5340 csc.exe (Studio Pro's)
+18:47:36.317 end 4108 cvtres.exe
+18:47:36.317 end 5340 csc.exe
+18:47:36.381 start 20412 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:36.381 end 15316 powershell.exe
+18:47:36.476 start 9480 cvtres.exe parent 20412 csc.exe (Studio Pro's)
+18:47:36.506 end 9480 cvtres.exe
+18:47:36.522 end 20412 csc.exe
+18:47:36.571 start 20228 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:36.666 start 17624 conhost.exe parent 4748 node.exe (Studio Pro's)
+18:47:36.683 start 16700 cvtres.exe parent 20228 csc.exe (Studio Pro's)
+18:47:36.730 end 20228 csc.exe
+18:47:36.730 end 16700 cvtres.exe
+18:47:36.780 start 7788 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:36.780 start 12656 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:36.810 start 14720 conhost.exe parent 12656 git.exe (Studio Pro's)
+18:47:36.842 start 20540 git.exe parent 12656 git.exe (Studio Pro's)
+18:47:36.842 start 19296 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:36.925 start 19652 cvtres.exe parent 7788 csc.exe (Studio Pro's)
+18:47:36.925 start 15800 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:36.925 end 19296 git.exe
+18:47:36.925 end 20540 git.exe
+18:47:36.950 end 14720 conhost.exe
+18:47:36.950 end 12656 git.exe
+18:47:36.950 end 19652 cvtres.exe
+18:47:36.950 end 7788 csc.exe
+18:47:36.982 start 19100 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:36.982 end 15800 git.exe
+18:47:37.002 start 14944 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:37.047 start 21384 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:37.047 end 19100 git.exe
+18:47:37.095 start 15936 cvtres.exe parent 14944 csc.exe (Studio Pro's)
+18:47:37.095 end 21384 git.exe
+18:47:37.117 start 17364 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:37.140 end 15936 cvtres.exe
+18:47:37.140 end 14944 csc.exe
+18:47:37.156 start 7688 git.exe parent 4748 node.exe (Studio Pro's)
+18:47:37.156 end 17364 git.exe
+18:47:37.219 start 18484 node.exe parent 4748 node.exe (Studio Pro's)
+18:47:37.219 end 7688 git.exe
+18:47:37.237 start 19136 conhost.exe parent 18484 node.exe (Studio Pro's)
+18:47:37.314 start 6556 git.exe parent 18484 node.exe (Studio Pro's)
+18:47:37.314 start 14108 conhost.exe parent 6556 git.exe (Studio Pro's)
+18:47:37.364 start 4716 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:37.409 start 18672 sh.exe parent 6556 git.exe (Studio Pro's)
+18:47:37.458 start 4612 git-upload-pack.exe parent 18672 sh.exe (Studio Pro's)
+18:47:37.458 start 20200 cvtres.exe parent 4716 csc.exe (Studio Pro's)
+18:47:37.491 end 20200 cvtres.exe
+18:47:37.491 end 4612 git-upload-pack.exe
+18:47:37.491 end 18672 sh.exe
+18:47:37.520 start 13168 powershell.exe parent 4748 node.exe (Studio Pro's)
+18:47:37.520 end 4716 csc.exe
+18:47:37.520 end 14108 conhost.exe
+18:47:37.520 end 6556 git.exe
+18:47:37.520 end 18484 node.exe
+18:47:37.520 end 19136 conhost.exe
+18:47:37.538 start 9064 conhost.exe parent 13168 powershell.exe (Studio Pro's)
+18:47:37.568 start 2112 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:37.681 start 1668 cvtres.exe parent 2112 csc.exe (Studio Pro's)
+18:47:37.711 end 1668 cvtres.exe
+18:47:37.725 end 2112 csc.exe
+18:47:37.794 start 9632 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:37.794 start 12700 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:37.821 start 9808 conhost.exe parent 12700 git.exe (Studio Pro's)
+18:47:37.859 start 17612 git.exe parent 12700 git.exe (Studio Pro's)
+18:47:37.918 start 19472 cvtres.exe parent 9632 csc.exe (Studio Pro's)
+18:47:37.918 end 17612 git.exe
+18:47:37.918 end 9808 conhost.exe
+18:47:37.918 end 12700 git.exe
+18:47:37.945 end 19472 cvtres.exe
+18:47:37.945 end 9632 csc.exe
+18:47:38.009 end 19240 git.exe
+18:47:38.028 start 16768 csc.exe parent 16972 powershell.exe (Studio Pro's)
+18:47:38.074 end 20392 git.exe
+18:47:38.121 start 9028 csc.exe parent 13168 powershell.exe (Studio Pro's)
+18:47:38.121 end 22516 git.exe
+18:47:38.137 start 12520 cvtres.exe parent 16768 csc.exe (Studio Pro's)
+18:47:38.166 end 12520 cvtres.exe
+18:47:38.181 end 16768 csc.exe
+18:47:38.181 end 11864 git.exe
+18:47:38.213 start 2316 cvtres.exe parent 9028 csc.exe (Studio Pro's)
+18:47:38.263 end 9028 csc.exe
+18:47:38.263 end 2316 cvtres.exe
+18:47:38.326 start 1980 csc.exe parent 13168 powershell.exe (Studio Pro's)
+18:47:38.403 end 12824 git.exe
+18:47:38.436 start 17656 cvtres.exe parent 1980 csc.exe (Studio Pro's)
+18:47:38.448 end 17656 cvtres.exe
+18:47:38.466 end 1980 csc.exe
+18:47:38.513 start 4888 csc.exe parent 13168 powershell.exe (Studio Pro's)
+18:47:38.545 end 13524 conhost.exe
+18:47:38.562 end 16972 powershell.exe
+18:47:38.626 start 3768 cvtres.exe parent 4888 csc.exe (Studio Pro's)
+18:47:38.646 end 3768 cvtres.exe
+18:47:38.671 end 21484 git.exe
+18:47:38.671 end 14836 git.exe
+18:47:38.671 end 4888 csc.exe
+18:47:38.740 start 5412 csc.exe parent 13168 powershell.exe (Studio Pro's)
+18:47:38.740 end 21708 git.exe
+18:47:38.784 start 7296 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:38.821 start 17692 conhost.exe parent 7296 git.exe (Studio Pro's)
+18:47:38.821 end 3244 git.exe
+18:47:38.848 start 11980 git.exe parent 7296 git.exe (Studio Pro's)
+18:47:38.848 start 16320 cvtres.exe parent 5412 csc.exe (Studio Pro's)
+18:47:38.893 end 5412 csc.exe
+18:47:38.893 end 16320 cvtres.exe
+18:47:38.911 end 7296 git.exe
+18:47:38.911 end 11980 git.exe
+18:47:38.926 end 17692 conhost.exe
+18:47:38.940 end 12756 git.exe
+18:47:39.019 end 14604 git.exe
+18:47:39.101 end 15356 git.exe
+18:47:39.150 end 10472 git.exe
+18:47:39.196 end 13504 git.exe
+18:47:39.241 end 2244 git.exe
+18:47:39.306 end 7712 git.exe
+18:47:39.367 end 17456 git.exe
+18:47:39.464 end 5740 git.exe
+18:47:39.509 end 5812 git.exe
+18:47:39.588 end 19292 git.exe
+18:47:39.636 start 15792 powershell.exe parent 4748 node.exe (Studio Pro's)
+18:47:39.636 end 13168 powershell.exe
+18:47:39.636 end 9064 conhost.exe
+18:47:39.656 start 20424 conhost.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:39.656 end 20672 git.exe
+18:47:39.733 end 16168 git.exe
+18:47:39.778 start 1416 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:39.800 start 4176 conhost.exe parent 1416 git.exe (Studio Pro's)
+18:47:39.829 start 2792 git.exe parent 1416 git.exe (Studio Pro's)
+18:47:39.829 end 22352 git.exe
+18:47:39.922 end 2792 git.exe
+18:47:39.922 end 1416 git.exe
+18:47:39.922 end 4176 conhost.exe
+18:47:39.939 end 11460 git.exe
+18:47:39.997 end 18600 git.exe
+18:47:40.066 end 12448 git.exe
+18:47:40.130 end 19656 git.exe
+18:47:40.187 end 20840 git.exe
+18:47:40.220 start 15260 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:40.284 end 17592 git.exe
+18:47:40.316 start 19064 cvtres.exe parent 15260 csc.exe (Studio Pro's)
+18:47:40.347 end 15908 git.exe
+18:47:40.347 end 19064 cvtres.exe
+18:47:40.347 end 15260 csc.exe
+18:47:40.410 start 5972 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:40.410 end 15160 git.exe
+18:47:40.491 end 19132 git.exe
+18:47:40.506 start 17588 cvtres.exe parent 5972 csc.exe (Studio Pro's)
+18:47:40.538 end 5972 csc.exe
+18:47:40.538 end 17588 cvtres.exe
+18:47:40.570 end 6204 git.exe
+18:47:40.602 start 18128 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:40.617 end 17956 cvtres.exe
+18:47:40.617 end 22132 git.exe
+18:47:40.684 start 11848 cvtres.exe parent 18128 csc.exe (Studio Pro's)
+18:47:40.710 end 20732 git.exe
+18:47:40.710 end 11848 cvtres.exe
+18:47:40.725 end 18128 csc.exe
+18:47:40.758 end 12104 git.exe
+18:47:40.775 start 14968 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:40.793 start 19968 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:40.822 start 12532 conhost.exe parent 19968 git.exe (Studio Pro's)
+18:47:40.822 end 20748 git.exe
+18:47:40.838 start 19168 git.exe parent 19968 git.exe (Studio Pro's)
+18:47:40.903 start 16752 cvtres.exe parent 14968 csc.exe (Studio Pro's)
+18:47:40.903 end 14272 git.exe
+18:47:40.917 end 19168 git.exe
+18:47:40.931 end 12532 conhost.exe
+18:47:40.931 end 19968 git.exe
+18:47:40.931 end 16752 cvtres.exe
+18:47:40.947 end 14968 csc.exe
+18:47:40.980 start 17032 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:40.980 end 15748 git.exe
+18:47:41.028 end 16124 git.exe
+18:47:41.086 end 20664 git.exe
+18:47:41.106 start 18648 cvtres.exe parent 17032 csc.exe (Studio Pro's)
+18:47:41.136 end 18648 cvtres.exe
+18:47:41.136 end 15740 git.exe
+18:47:41.153 end 17032 csc.exe
+18:47:41.200 end 6764 git.exe
+18:47:41.264 start 6796 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:41.264 end 21412 git.exe
+18:47:41.324 end 15548 git.exe
+18:47:41.342 start 20856 cvtres.exe parent 6796 csc.exe (Studio Pro's)
+18:47:41.370 end 20856 cvtres.exe
+18:47:41.388 end 6796 csc.exe
+18:47:41.388 end 2656 git.exe
+18:47:41.436 start 17004 csc.exe parent 15792 powershell.exe (Studio Pro's)
+18:47:41.454 end 19628 git.exe
+18:47:41.516 end 10960 git.exe
+18:47:41.532 start 15648 cvtres.exe parent 17004 csc.exe (Studio Pro's)
+18:47:41.581 end 15648 cvtres.exe
+18:47:41.581 end 17004 csc.exe
+18:47:41.581 end 316 git.exe
+18:47:41.630 end 6008 git.exe
+18:47:41.658 end 14940 git.exe
+18:47:41.687 end 18248 git.exe
+18:47:41.706 end 13100 git.exe
+18:47:41.788 start 22228 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:41.788 end 6376 git.exe
+18:47:41.788 end 14644 git.exe
+18:47:41.819 start 5892 conhost.exe parent 22228 git.exe (Studio Pro's)
+18:47:41.850 start 11632 git.exe parent 22228 git.exe (Studio Pro's)
+18:47:41.958 end 11632 git.exe
+18:47:41.958 end 22228 git.exe
+18:47:41.958 end 5892 conhost.exe
+18:47:41.958 end 18292 git.exe
+18:47:41.958 end 7716 git.exe
+18:47:42.052 end 4188 git.exe
+18:47:42.116 end 20312 git.exe
+18:47:42.134 end 21700 git.exe
+18:47:42.134 end 20420 git.exe
+18:47:42.209 end 13772 git.exe
+18:47:42.289 start 8876 git-upload-pack.exe parent 9456 sh.exe (Studio Pro's)
+18:47:42.305 end 6808 git.exe
+18:47:42.321 end 8876 git-upload-pack.exe
+18:47:42.321 end 9456 sh.exe
+18:47:42.335 end 13380 git.exe
+18:47:42.352 end 19104 git.exe
+18:47:42.419 end 4192 git.exe
+18:47:42.462 end 15988 git.exe
+18:47:42.511 end 19836 git.exe
+18:47:42.543 end 18700 git-upload-pack.exe
+18:47:42.543 end 928 git.exe
+18:47:42.573 end 19324 git.exe
+18:47:42.607 end 2908 git.exe
+18:47:42.637 end 17124 git.exe
+18:47:42.668 end 13668 git.exe
+18:47:42.716 end 22216 git.exe
+18:47:42.731 end 8256 git.exe
+18:47:42.794 start 21432 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:42.794 start 5476 conhost.exe parent 21432 git.exe (Studio Pro's)
+18:47:42.794 end 18712 git.exe
+18:47:42.810 end 7268 git.exe
+18:47:42.857 start 12240 git.exe parent 21432 git.exe (Studio Pro's)
+18:47:42.877 end 21276 git.exe
+18:47:42.936 end 12240 git.exe
+18:47:42.936 end 5476 conhost.exe
+18:47:42.936 end 21432 git.exe
+18:47:42.952 end 13892 git.exe
+18:47:42.952 end 12412 git.exe
+18:47:43.013 end 16576 git.exe
+18:47:43.013 end 16532 git.exe
+18:47:43.078 end 7532 cvtres.exe
+18:47:43.096 end 19060 git.exe
+18:47:43.096 end 16288 git.exe
+18:47:43.155 end 3936 git.exe
+18:47:43.173 end 20832 git.exe
+18:47:43.204 end 21016 git.exe
+18:47:43.204 end 20424 conhost.exe
+18:47:43.218 end 4748 node.exe
+18:47:43.218 end 17624 conhost.exe
+18:47:43.218 end 15792 powershell.exe
+18:47:43.236 end 14252 git.exe
+18:47:43.268 end 10564 cvtres.exe
+18:47:43.268 end 21064 git.exe
+18:47:43.297 end 19092 git.exe
+18:47:43.361 end 18216 git.exe
+18:47:43.392 end 10236 git.exe
+18:47:43.392 end 8948 git.exe
+18:47:43.426 start 22220 cvtres.exe parent 18368 csc.exe (Studio Pro's)
+18:47:43.426 end 22304 git.exe
+18:47:43.440 end 22220 cvtres.exe
+18:47:43.440 end 1080 git.exe
+18:47:43.456 end 18368 csc.exe
+18:47:43.470 end 14556 git.exe
+18:47:43.487 end 21248 git.exe
+18:47:43.533 end 21556 git.exe
+18:47:43.564 end 7708 git.exe
+18:47:43.596 end 13876 git.exe
+18:47:43.614 end 20552 git.exe
+18:47:43.628 end 15784 git.exe
+18:47:43.661 end 2644 git.exe
+18:47:43.675 end 1452 git.exe
+18:47:43.707 end 14472 git.exe
+18:47:43.772 end 20032 git.exe
+18:47:43.786 start 7272 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:43.804 start 19932 conhost.exe parent 7272 git.exe (Studio Pro's)
+18:47:43.820 start 12476 git.exe parent 7272 git.exe (Studio Pro's)
+18:47:43.820 end 12420 git.exe
+18:47:43.840 start 18120 cvtres.exe parent 9508 csc.exe (Studio Pro's)
+18:47:43.865 end 18120 cvtres.exe
+18:47:43.884 end 17308 git.exe
+18:47:43.884 end 12476 git.exe
+18:47:43.884 end 7272 git.exe
+18:47:43.884 end 9508 csc.exe
+18:47:43.897 end 19932 conhost.exe
+18:47:43.912 end 14976 git.exe
+18:47:43.946 end 21944 git.exe
+18:47:44.024 start 9116 git.exe parent 7204 git.exe (Studio Pro's)
+18:47:44.040 end 9116 git.exe
+18:47:44.056 end 7204 git.exe
+18:47:44.151 end 20940 git.exe
+18:47:44.151 end 7644 git.exe
+18:47:44.167 start 20448 git-upload-pack.exe parent 15408 sh.exe (Studio Pro's)
+18:47:44.199 end 15408 sh.exe
+18:47:44.199 end 20448 git-upload-pack.exe
+18:47:44.213 end 10268 git.exe
+18:47:44.274 end 19548 git.exe
+18:47:44.274 end 9408 git.exe
+18:47:44.324 end 20308 git.exe
+18:47:44.369 end 728 git-upload-pack.exe
+18:47:44.387 end 14220 git.exe
+18:47:44.387 end 16596 git.exe
+18:47:44.432 end 18776 git.exe
+18:47:44.451 end 6116 git.exe
+18:47:44.497 end 12512 git.exe
+18:47:44.512 end 13036 git.exe
+18:47:44.560 end 19964 git.exe
+18:47:44.560 end 13364 git.exe
+18:47:44.623 end 19960 git.exe
+18:47:44.673 end 21812 git.exe
+18:47:44.686 end 13704 git.exe
+18:47:44.686 end 14072 git.exe
+18:47:44.733 end 16584 git.exe
+18:47:44.733 end 15716 git.exe
+18:47:44.781 start 15352 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:44.799 start 22144 conhost.exe parent 15352 git.exe (Studio Pro's)
+18:47:44.799 end 4144 git.exe
+18:47:44.799 end 21472 git.exe
+18:47:44.834 start 2660 git.exe parent 15352 git.exe (Studio Pro's)
+18:47:44.864 end 17512 git.exe
+18:47:44.864 end 7528 conhost.exe
+18:47:44.864 end 22068 git.exe
+18:47:44.910 end 2660 git.exe
+18:47:44.945 end 1816 git.exe
+18:47:44.945 end 22144 conhost.exe
+18:47:44.945 end 21456 git.exe
+18:47:44.945 end 15352 git.exe
+18:47:45.004 start 17044 conhost.exe parent 9448 powershell.exe (Studio Pro's)
+18:47:45.004 end 17148 git.exe
+18:47:45.036 end 16368 git.exe
+18:47:45.065 end 13988 git.exe
+18:47:45.113 end 14932 git.exe
+18:47:45.128 end 12388 git.exe
+18:47:45.175 end 21600 git.exe
+18:47:45.191 end 19512 git.exe
+18:47:45.238 end 12488 git.exe
+18:47:45.238 end 3392 git.exe
+18:47:45.262 start 20460 conhost.exe parent 12480 powershell.exe (Studio Pro's)
+18:47:45.317 end 18972 git.exe
+18:47:45.317 end 15144 git.exe
+18:47:45.381 end 5996 git.exe
+18:47:45.395 end 22148 git.exe
+2817 looks in 50 s, the longest gap 59 ms
+
+ 281s Studio Pro's git library after push 1: C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.View.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.Windows.dll, C:\Program Files\Mendix\11.17.0\modeler\LibGit2Sharp.dll, C:\Program Files\Mendix\11.17.0\modeler\runtimes\win-x64\native\git2-e632535.DLL
+ 329s push 2: guard 5.4 s, vc_push 30.0 s, timed out: YES
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the push on main passed the suite's checks. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: pushed: the server's main is at e0a15a2f38, level with the checkout; Studio Pro note: MISSING. Studio Pro took it for not sent and showed a box, which is closed now; its note may not be on the server until the next push. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 331s push 2: on the server: YES; the hook: 18:48:01.600 pre-receive ran: fb55ec2d8eb605570f2cd113a8ab3ea0bad77af8 e0a15a2f386b29fed318612a36e09bd55b06744c refs/heads/main 
+18:48:03.021 pre-receive ran: 76d246fe431706fe6732715c5eb2d280ad01e475 bbaea9d7108afedcb5c00efac34f031911cb2c95 refs/notes/mx_metadata
+ 331s the remote's own log of main: "fb55ec2d8eb605570f2cd113a8ab3ea0bad77af8 e0a15a2f386b29fed318612a36e09bd55b06744c Joshua Norris <jnorris@titanconsulting.net> 1798505282 -0600\n"; the file's time 2026-12-29T00:48:02.006Z
+ 331s processes:
+18:47:47.284 end 20128 git.exe
+18:47:47.333 end 8204 git.exe
+18:47:47.349 end 19664 git-upload-pack.exe
+18:47:47.365 end 17244 git.exe
+18:47:47.382 end 16364 git.exe
+18:47:47.410 end 4148 git.exe
+18:47:47.426 end 20668 git.exe
+18:47:47.445 end 17652 git.exe
+18:47:47.492 end 13628 git.exe
+18:47:47.537 end 21184 git.exe
+18:47:47.568 end 22188 git.exe
+18:47:47.584 end 22520 git.exe
+18:47:47.620 end 21920 git.exe
+18:47:47.650 end 15884 git.exe
+18:47:47.664 end 5000 git.exe
+18:47:47.697 end 4168 git.exe
+18:47:47.726 end 17684 git.exe
+18:47:47.745 end 2820 git.exe
+18:47:47.778 start 17284 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:47.795 start 20216 conhost.exe parent 17284 git.exe (Studio Pro's)
+18:47:47.823 start 17140 git.exe parent 17284 git.exe (Studio Pro's)
+18:47:47.847 end 15300 git.exe
+18:47:47.886 end 8772 git.exe
+18:47:47.886 end 13548 git.exe
+18:47:47.918 end 17140 git.exe
+18:47:47.918 end 20216 conhost.exe
+18:47:47.918 end 17284 git.exe
+18:47:47.934 end 10380 git.exe
+18:47:47.981 end 22140 git.exe
+18:47:48.028 end 15668 git-upload-pack.exe
+18:47:48.046 end 9148 git.exe
+18:47:48.060 end 10204 git.exe
+18:47:48.127 end 19764 git.exe
+18:47:48.204 end 14412 git.exe
+18:47:48.233 end 17384 git.exe
+18:47:48.233 end 6076 git-upload-pack.exe
+18:47:48.249 end 2964 git.exe
+18:47:48.283 end 21640 git.exe
+18:47:48.360 end 7892 git.exe
+18:47:48.405 end 9648 git.exe
+18:47:48.455 end 17500 git.exe
+18:47:48.612 end 14720 git.exe
+18:47:48.645 end 20156 git.exe
+18:47:48.645 end 4444 git.exe
+18:47:48.788 start 21160 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:48.788 end 20016 git.exe
+18:47:48.788 end 20656 git.exe
+18:47:48.805 start 15020 conhost.exe parent 21160 git.exe (Studio Pro's)
+18:47:48.821 end 7128 git.exe
+18:47:48.835 start 20200 git.exe parent 21160 git.exe (Studio Pro's)
+18:47:48.853 end 7096 git.exe
+18:47:48.865 end 5368 git.exe
+18:47:48.897 end 15020 conhost.exe
+18:47:48.897 end 21160 git.exe
+18:47:48.897 end 20200 git.exe
+18:47:48.918 end 13052 git.exe
+18:47:48.931 end 7872 git.exe
+18:47:48.978 end 14036 git.exe
+18:47:49.026 end 20596 git.exe
+18:47:49.026 end 3744 git-upload-pack.exe
+18:47:49.042 end 10996 git.exe
+18:47:49.090 end 20376 git.exe
+18:47:49.153 end 5128 git.exe
+18:47:49.200 end 6852 git.exe
+18:47:49.200 end 14228 git.exe
+18:47:49.262 end 13604 git.exe
+18:47:49.311 end 13080 git.exe
+18:47:49.374 end 19792 git.exe
+18:47:49.406 end 12700 git.exe
+18:47:49.422 end 13716 git.exe
+18:47:49.451 end 17216 git.exe
+18:47:49.484 end 16808 git.exe
+18:47:49.514 end 21864 git.exe
+18:47:49.532 end 13788 git.exe
+18:47:49.581 end 15588 git.exe
+18:47:49.611 end 19424 git-upload-pack.exe
+18:47:49.627 end 11604 git.exe
+18:47:49.643 end 21592 git.exe
+18:47:49.692 end 17600 git.exe
+18:47:49.738 end 16972 git.exe
+18:47:49.783 start 13860 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:49.783 end 14592 git.exe
+18:47:49.804 start 16580 conhost.exe parent 13860 git.exe (Studio Pro's)
+18:47:49.833 start 15984 git.exe parent 13860 git.exe (Studio Pro's)
+18:47:49.896 end 13860 git.exe
+18:47:49.896 end 16580 conhost.exe
+18:47:49.896 end 9664 git.exe
+18:47:49.896 end 15984 git.exe
+18:47:49.896 end 11980 git.exe
+18:47:49.943 end 16220 git.exe
+18:47:50.006 end 13328 git.exe
+18:47:50.084 end 2244 git.exe
+18:47:50.102 end 17456 git.exe
+18:47:50.148 end 3620 git.exe
+18:47:50.148 end 14380 git.exe
+18:47:50.196 end 19340 git.exe
+18:47:50.210 end 19292 git.exe
+18:47:50.241 end 12016 git.exe
+18:47:50.400 end 6960 git-upload-pack.exe
+18:47:50.400 end 17400 git.exe
+18:47:50.433 end 16544 git.exe
+18:47:50.657 end 21512 git.exe
+18:47:50.657 end 21768 git.exe
+18:47:50.782 start 2040 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:50.782 end 7160 git.exe
+18:47:50.798 start 14232 conhost.exe parent 2040 git.exe (Studio Pro's)
+18:47:50.814 end 15272 git.exe
+18:47:50.814 end 10484 git.exe
+18:47:50.831 start 16916 git.exe parent 2040 git.exe (Studio Pro's)
+18:47:50.890 end 14868 git.exe
+18:47:50.890 end 16916 git.exe
+18:47:50.890 end 2040 git.exe
+18:47:50.890 end 14232 conhost.exe
+18:47:50.939 end 2280 git.exe
+18:47:51.003 end 13020 git.exe
+18:47:51.003 end 19132 git.exe
+18:47:51.050 end 11024 git.exe
+18:47:51.082 end 6204 git.exe
+18:47:51.098 end 16100 git.exe
+18:47:51.128 end 22132 git.exe
+18:47:51.179 end 20628 git.exe
+18:47:51.210 end 14200 git-upload-pack.exe
+18:47:51.210 end 2452 git.exe
+18:47:51.241 end 20520 git.exe
+18:47:51.291 end 19372 git.exe
+18:47:51.352 end 14968 git.exe
+18:47:51.398 end 5760 git.exe
+18:47:51.398 end 21316 git.exe
+18:47:51.459 end 22088 git.exe
+18:47:51.509 end 20344 git.exe
+18:47:51.557 end 17032 git.exe
+18:47:51.588 end 22444 git.exe
+18:47:51.605 end 11228 git.exe
+18:47:51.650 end 3444 git.exe
+18:47:51.697 end 1624 git.exe
+18:47:51.762 end 21932 git.exe
+18:47:51.778 start 17004 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:51.778 end 10960 git.exe
+18:47:51.793 start 15132 conhost.exe parent 17004 git.exe (Studio Pro's)
+18:47:51.809 start 8388 git.exe parent 17004 git.exe (Studio Pro's)
+18:47:51.809 end 2696 git.exe
+18:47:51.825 end 15648 git.exe
+18:47:51.870 end 14940 git.exe
+18:47:51.887 end 17004 git.exe
+18:47:51.887 end 8388 git.exe
+18:47:51.887 end 15132 conhost.exe
+18:47:51.887 end 17120 git.exe
+18:47:51.951 end 17020 git.exe
+18:47:51.999 end 9060 git-upload-pack.exe
+18:47:51.999 end 15900 git.exe
+18:47:52.015 end 3384 git.exe
+18:47:52.061 end 17964 git.exe
+18:47:52.140 end 16812 git.exe
+18:47:52.188 end 4188 git.exe
+18:47:52.253 end 21700 git.exe
+18:47:52.253 end 20420 git.exe
+18:47:52.299 end 11928 git.exe
+18:47:52.455 end 11196 git.exe
+18:47:52.489 end 16592 git.exe
+18:47:52.506 end 18792 git.exe
+18:47:52.568 end 6440 git.exe
+18:47:52.661 end 6792 git-upload-pack.exe
+18:47:52.661 end 13728 git.exe
+18:47:52.698 start 12640 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:52.698 start 19580 conhost.exe parent 12640 git.exe (Studio Pro's)
+18:47:52.726 start 7156 git.exe parent 12640 git.exe (Studio Pro's)
+18:47:52.726 end 5512 git.exe
+18:47:52.726 end 9736 git.exe
+18:47:52.777 end 12300 git.exe
+18:47:52.777 end 9424 git.exe
+18:47:52.805 start 19084 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:52.805 start 3936 conhost.exe parent 19084 git.exe (Studio Pro's)
+18:47:52.841 start 13480 git.exe parent 19084 git.exe (Studio Pro's)
+18:47:52.876 end 15660 git.exe
+18:47:52.900 start 4944 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:52.900 end 12640 git.exe
+18:47:52.900 end 19580 conhost.exe
+18:47:52.900 end 7156 git.exe
+18:47:52.920 start 13460 conhost.exe parent 4944 git.exe (Studio Pro's)
+18:47:52.949 end 13480 git.exe
+18:47:52.977 start 6624 git.exe parent 4944 git.exe (Studio Pro's)
+18:47:52.977 end 17812 git.exe
+18:47:52.977 end 19084 git.exe
+18:47:52.977 end 3936 conhost.exe
+18:47:52.977 end 2708 git.exe
+18:47:52.977 end 17116 git.exe
+18:47:53.056 start 752 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:53.056 end 4944 git.exe
+18:47:53.056 end 6624 git.exe
+18:47:53.056 end 1196 git.exe
+18:47:53.056 end 13460 conhost.exe
+18:47:53.074 start 20268 conhost.exe parent 752 git.exe (Studio Pro's)
+18:47:53.106 start 17540 git.exe parent 752 git.exe (Studio Pro's)
+18:47:53.135 end 19092 git.exe
+18:47:53.214 end 17540 git.exe
+18:47:53.214 end 8948 git.exe
+18:47:53.214 end 752 git.exe
+18:47:53.214 end 20268 conhost.exe
+18:47:53.277 end 18368 git.exe
+18:47:53.277 end 19412 git.exe
+18:47:53.356 end 21800 git.exe
+18:47:53.356 end 20864 git.exe
+18:47:53.438 end 19212 git.exe
+18:47:53.438 end 22180 git.exe
+18:47:53.460 end 6736 git.exe
+18:47:53.518 end 15128 git.exe
+18:47:53.580 end 18176 git.exe
+18:47:53.646 end 7368 git.exe
+18:47:53.706 end 3584 git.exe
+18:47:53.768 end 6628 git.exe
+18:47:53.784 start 15944 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:53.784 end 19868 git.exe
+18:47:53.804 start 19636 conhost.exe parent 15944 git.exe (Studio Pro's)
+18:47:53.804 end 14860 git-upload-pack.exe
+18:47:53.818 end 10464 git.exe
+18:47:53.849 start 22416 git.exe parent 15944 git.exe (Studio Pro's)
+18:47:53.865 end 2932 git.exe
+18:47:53.912 end 13420 git.exe
+18:47:53.926 end 22416 git.exe
+18:47:53.926 end 19636 conhost.exe
+18:47:53.926 end 15944 git.exe
+18:47:53.958 end 12848 git.exe
+18:47:53.991 end 11616 git.exe
+18:47:54.042 end 20932 git.exe
+18:47:54.042 end 2500 git.exe
+18:47:54.102 end 19128 git.exe
+18:47:54.163 end 10828 git.exe
+18:47:54.163 end 16908 git.exe
+18:47:54.227 end 21472 git.exe
+18:47:54.309 end 1100 git.exe
+18:47:54.355 end 7528 git-upload-pack.exe
+18:47:54.355 end 9500 git.exe
+18:47:54.404 end 12060 git.exe
+18:47:54.468 end 2660 git.exe
+18:47:54.577 end 13988 git.exe
+18:47:54.624 end 12768 git.exe
+18:47:54.642 end 18836 git.exe
+18:47:54.735 end 14420 git.exe
+18:47:54.783 start 5928 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:54.799 start 8692 conhost.exe parent 5928 git.exe (Studio Pro's)
+18:47:54.833 start 2916 git.exe parent 5928 git.exe (Studio Pro's)
+18:47:54.833 end 22312 git.exe
+18:47:54.910 start 15960 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:54.910 end 6644 git.exe
+18:47:54.910 end 2916 git.exe
+18:47:54.910 end 5928 git.exe
+18:47:54.910 end 8692 conhost.exe
+18:47:54.929 start 22404 conhost.exe parent 15960 git.exe (Studio Pro's)
+18:47:54.972 start 1820 git.exe parent 15960 git.exe (Studio Pro's)
+18:47:54.990 end 13400 git.exe
+18:47:55.071 end 4252 git.exe
+18:47:55.098 end 15960 git.exe
+18:47:55.098 end 1820 git.exe
+18:47:55.098 end 22404 conhost.exe
+18:47:55.116 end 20040 git.exe
+18:47:55.184 end 7972 git.exe
+18:47:55.211 start 22412 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:55.241 start 16632 conhost.exe parent 22412 git.exe (Studio Pro's)
+18:47:55.257 end 5884 git.exe
+18:47:55.313 start 18756 git.exe parent 22412 git.exe (Studio Pro's)
+18:47:55.341 end 22408 git.exe
+18:47:55.378 end 18756 git.exe
+18:47:55.403 start 20692 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:55.403 start 3372 conhost.exe parent 20692 git.exe (Studio Pro's)
+18:47:55.403 end 16632 conhost.exe
+18:47:55.403 end 22412 git.exe
+18:47:55.449 start 2896 git.exe parent 20692 git.exe (Studio Pro's)
+18:47:55.449 end 13004 git-upload-pack.exe
+18:47:55.449 end 5732 git.exe
+18:47:55.526 end 20692 git.exe
+18:47:55.526 end 2896 git.exe
+18:47:55.526 end 3372 conhost.exe
+18:47:55.590 end 4608 git.exe
+18:47:55.605 end 7704 git.exe
+18:47:55.732 end 18344 git.exe
+18:47:55.746 end 12772 git.exe
+18:47:55.746 end 12196 git.exe
+18:47:55.780 start 16896 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:55.825 start 22288 conhost.exe parent 16896 git.exe (Studio Pro's)
+18:47:55.825 end 21536 git.exe
+18:47:55.872 start 10288 git.exe parent 16896 git.exe (Studio Pro's)
+18:47:55.872 end 20964 git.exe
+18:47:55.937 end 16896 git.exe
+18:47:55.937 end 10288 git.exe
+18:47:55.949 end 22288 conhost.exe
+18:47:55.949 end 14152 git.exe
+18:47:55.969 end 19356 git.exe
+18:47:56.029 end 4692 git.exe
+18:47:56.093 end 8324 git.exe
+18:47:56.144 end 19768 git.exe
+18:47:56.204 end 16704 git.exe
+18:47:56.204 end 15636 git.exe
+18:47:56.270 end 9876 git.exe
+18:47:56.315 end 4548 git.exe
+18:47:56.333 end 14416 git.exe
+18:47:56.394 end 21544 git.exe
+18:47:56.394 end 20640 git.exe
+18:47:56.457 end 21024 git.exe
+18:47:56.473 end 18236 git.exe
+18:47:56.538 end 17152 git.exe
+18:47:56.601 end 5428 git.exe
+18:47:56.616 end 16484 git.exe
+18:47:56.616 end 13724 git-upload-pack.exe
+18:47:56.666 end 20128 git.exe
+18:47:56.744 end 19852 git.exe
+18:47:56.790 start 15888 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:56.790 end 9936 git.exe
+18:47:56.790 end 14616 git.exe
+18:47:56.819 start 4148 conhost.exe parent 15888 git.exe (Studio Pro's)
+18:47:56.851 start 13628 git.exe parent 15888 git.exe (Studio Pro's)
+18:47:56.851 end 22084 git.exe
+18:47:56.869 end 20272 git.exe
+18:47:56.930 end 4148 conhost.exe
+18:47:56.930 end 13628 git.exe
+18:47:56.930 end 15888 git.exe
+18:47:56.948 end 5576 git.exe
+18:47:56.962 end 16336 git.exe
+18:47:57.010 end 22188 git.exe
+18:47:57.022 end 17816 git.exe
+18:47:57.106 end 5000 git.exe
+18:47:57.106 end 14964 git.exe
+18:47:57.106 end 4184 git.exe
+18:47:57.185 end 13128 git.exe
+18:47:57.231 start 22140 git-upload-pack.exe parent 17284 sh.exe (Studio Pro's)
+18:47:57.248 end 9836 git.exe
+18:47:57.279 end 17284 sh.exe
+18:47:57.279 end 22140 git-upload-pack.exe
+18:47:57.310 end 13552 git.exe
+18:47:57.380 end 6436 git.exe
+18:47:57.435 end 10204 git.exe
+18:47:57.498 end 22500 git.exe
+18:47:57.548 end 19276 git.exe
+18:47:57.548 end 13348 git-upload-pack.exe
+18:47:57.561 end 13484 git.exe
+18:47:57.594 end 836 git.exe
+18:47:57.656 end 6604 git.exe
+18:47:57.718 end 13636 git.exe
+18:47:57.766 end 14412 git.exe
+18:47:57.801 start 3904 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:57.801 start 6692 conhost.exe parent 3904 git.exe (Studio Pro's)
+18:47:57.801 end 20008 git.exe
+18:47:57.854 start 13836 git.exe parent 3904 git.exe (Studio Pro's)
+18:47:57.883 end 12556 git.exe
+18:47:57.922 end 6692 conhost.exe
+18:47:57.922 end 13836 git.exe
+18:47:57.922 end 3904 git.exe
+18:47:58.001 end 17688 git-upload-pack.exe
+18:47:58.001 end 14720 git.exe
+18:47:58.051 end 1348 git.exe
+18:47:58.051 end 12312 git.exe
+18:47:58.083 end 20304 git.exe
+18:47:58.128 end 22316 git.exe
+18:47:58.192 end 15800 git.exe
+18:47:58.192 end 5368 git.exe
+18:47:58.239 end 21160 git.exe
+18:47:58.304 end 4612 git.exe
+18:47:58.304 end 13052 git.exe
+18:47:58.352 end 7932 git.exe
+18:47:58.429 end 17432 git.exe
+18:47:58.509 end 4844 git.exe
+18:47:58.540 end 18444 git.exe
+18:47:58.590 end 20540 git.exe
+18:47:58.637 start 10996 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:58.637 start 1508 conhost.exe parent 10996 git.exe (Studio Pro's)
+18:47:58.655 end 21604 git.exe
+18:47:58.688 start 21612 git.exe parent 10996 git.exe (Studio Pro's)
+18:47:58.717 end 9224 git.exe
+18:47:58.777 end 14428 git.exe
+18:47:58.793 start 13080 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:58.793 end 21612 git.exe
+18:47:58.809 start 18008 conhost.exe parent 13080 git.exe (Studio Pro's)
+18:47:58.809 end 10996 git.exe
+18:47:58.809 end 1508 conhost.exe
+18:47:58.825 start 20544 git.exe parent 13080 git.exe (Studio Pro's)
+18:47:58.857 end 13604 git.exe
+18:47:58.890 end 13080 git.exe
+18:47:58.890 end 20544 git.exe
+18:47:58.890 end 18008 conhost.exe
+18:47:58.925 end 13920 git.exe
+18:47:58.967 end 19792 git.exe
+18:47:59.019 end 12700 git.exe
+18:47:59.100 end 18156 git.exe
+18:47:59.145 end 15968 git.exe
+18:47:59.207 end 2316 git.exe
+18:47:59.252 end 3048 git.exe
+18:47:59.335 end 13028 git.exe
+18:47:59.378 end 11032 git.exe
+18:47:59.445 end 10860 git.exe
+18:47:59.478 start 18532 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.507 start 2332 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.507 start 20804 conhost.exe parent 18532 git.exe (Studio Pro's)
+18:47:59.507 start 15876 conhost.exe parent 2332 git.exe (Studio Pro's)
+18:47:59.529 start 11844 git.exe parent 18532 git.exe (Studio Pro's)
+18:47:59.558 start 21388 git.exe parent 2332 git.exe (Studio Pro's)
+18:47:59.558 end 21120 git.exe
+18:47:59.604 end 21484 git.exe
+18:47:59.604 end 11844 git.exe
+18:47:59.604 end 20804 conhost.exe
+18:47:59.604 end 18532 git.exe
+18:47:59.637 start 21088 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.637 end 21388 git.exe
+18:47:59.637 end 2332 git.exe
+18:47:59.637 end 15876 conhost.exe
+18:47:59.670 start 21596 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.670 start 21228 conhost.exe parent 21088 git.exe (Studio Pro's)
+18:47:59.670 start 15224 conhost.exe parent 21596 git.exe (Studio Pro's)
+18:47:59.670 end 14744 git.exe
+18:47:59.706 start 12168 git.exe parent 21088 git.exe (Studio Pro's)
+18:47:59.706 start 15356 git.exe parent 21596 git.exe (Studio Pro's)
+18:47:59.706 end 15984 cvtres.exe
+18:47:59.744 end 16220 git.exe
+18:47:59.790 start 22112 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.790 start 9152 conhost.exe parent 22112 git.exe (Studio Pro's)
+18:47:59.790 end 21228 conhost.exe
+18:47:59.790 end 15356 git.exe
+18:47:59.790 end 12168 git.exe
+18:47:59.790 end 15224 conhost.exe
+18:47:59.790 end 21088 git.exe
+18:47:59.790 end 21596 git.exe
+18:47:59.823 start 6412 git.exe parent 22112 git.exe (Studio Pro's)
+18:47:59.904 start 988 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.904 start 14808 conhost.exe parent 988 git.exe (Studio Pro's)
+18:47:59.904 start 9072 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:47:59.904 start 8724 conhost.exe parent 9072 git.exe (Studio Pro's)
+18:47:59.904 end 9152 conhost.exe
+18:47:59.904 end 22112 git.exe
+18:47:59.904 end 6412 git.exe
+18:47:59.965 start 16312 git.exe parent 988 git.exe (Studio Pro's)
+18:47:59.965 start 2284 git.exe parent 9072 git.exe (Studio Pro's)
+18:47:59.965 end 2244 git.exe
+18:48:00.015 end 14808 conhost.exe
+18:48:00.015 end 988 git.exe
+18:48:00.015 end 16312 git.exe
+18:48:00.015 end 2284 git.exe
+18:48:00.043 start 14836 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:00.043 start 16428 conhost.exe parent 14836 git.exe (Studio Pro's)
+18:48:00.043 end 9072 git.exe
+18:48:00.043 end 8724 conhost.exe
+18:48:00.059 start 3768 git.exe parent 14836 git.exe (Studio Pro's)
+18:48:00.122 start 13880 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:00.122 end 3768 git.exe
+18:48:00.122 end 16428 conhost.exe
+18:48:00.122 end 14836 git.exe
+18:48:00.140 start 13844 conhost.exe parent 13880 git.exe (Studio Pro's)
+18:48:00.152 start 19452 git.exe parent 13880 git.exe (Studio Pro's)
+18:48:00.203 end 14028 git.exe
+18:48:00.203 end 11912 git.exe
+18:48:00.232 end 13880 git.exe
+18:48:00.232 end 19452 git.exe
+18:48:00.232 end 13844 conhost.exe
+18:48:00.345 end 22352 git.exe
+18:48:00.357 end 21112 git.exe
+18:48:00.408 end 8384 git.exe
+18:48:00.469 end 5808 git.exe
+18:48:00.515 end 21148 git.exe
+18:48:00.612 end 3400 git.exe
+18:48:00.657 end 14868 git.exe
+18:48:00.725 end 20840 git.exe
+18:48:00.770 end 19304 git.exe
+18:48:00.801 start 13748 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:00.801 start 16952 conhost.exe parent 13748 git.exe (Studio Pro's)
+18:48:00.833 start 17088 git.exe parent 13748 git.exe (Studio Pro's)
+18:48:00.833 end 9628 git.exe
+18:48:00.911 end 5640 git.exe
+18:48:00.911 end 16952 conhost.exe
+18:48:00.911 end 17088 git.exe
+18:48:00.911 end 13748 git.exe
+18:48:00.975 end 16100 git.exe
+18:48:01.028 end 21056 git.exe
+18:48:01.087 end 21980 git.exe
+18:48:01.117 end 15424 git.exe
+18:48:01.133 end 18384 git.exe
+18:48:01.166 start 19556 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:01.184 start 18300 conhost.exe parent 19556 git.exe (Studio Pro's)
+18:48:01.184 end 22276 git.exe
+18:48:01.211 start 20520 git.exe parent 19556 git.exe (Studio Pro's)
+18:48:01.211 end 2452 git.exe
+18:48:01.257 end 19656 git.exe
+18:48:01.290 start 20744 sh.exe parent 20520 git.exe (Studio Pro's)
+18:48:01.310 end 14968 git.exe
+18:48:01.325 start 5656 git-receive-pack.exe parent 20744 sh.exe (Studio Pro's)
+18:48:01.325 end 2296 git-upload-pack.exe
+18:48:01.353 end 7400 git.exe
+18:48:01.369 start 14120 git.exe parent 20520 git.exe (Studio Pro's)
+18:48:01.390 start 8112 git.exe parent 5656 git-receive-pack.exe (Studio Pro's)
+18:48:01.390 end 13744 git.exe
+18:48:01.419 end 20960 git.exe
+18:48:01.419 end 14120 git.exe
+18:48:01.433 start 17144 git.exe parent 5656 git-receive-pack.exe (Studio Pro's)
+18:48:01.433 end 8112 git.exe
+18:48:01.448 end 21412 git.exe
+18:48:01.464 start 6796 git.exe parent 17144 git.exe (Studio Pro's)
+18:48:01.496 end 6796 git.exe
+18:48:01.513 end 11064 git.exe
+18:48:01.526 end 21932 git.exe
+18:48:01.526 end 17144 git.exe
+18:48:01.526 end 6180 git.exe
+18:48:01.542 start 10444 sh.exe parent 5656 git-receive-pack.exe (Studio Pro's)
+18:48:01.559 end 10960 git.exe
+18:48:01.574 start 19788 sh.exe parent 10444 sh.exe (Studio Pro's)
+18:48:01.590 start 12052 date.exe parent 19788 sh.exe (Studio Pro's)
+18:48:01.605 start 19436 sh.exe parent 10444 sh.exe (Studio Pro's)
+18:48:01.605 end 19788 sh.exe
+18:48:01.605 end 12052 date.exe
+18:48:01.622 start 17112 sh.exe parent 19436 sh.exe (Studio Pro's)
+18:48:01.654 start 19288 sh.exe parent 19436 sh.exe (Studio Pro's)
+18:48:01.654 start 18648 cat.exe parent 17112 sh.exe (Studio Pro's)
+18:48:01.654 end 18152 git.exe
+18:48:01.670 start 16028 tr.exe parent 19288 sh.exe (Studio Pro's)
+18:48:01.670 end 18648 cat.exe
+18:48:01.684 end 18348 git.exe
+18:48:01.684 end 17112 sh.exe
+18:48:01.684 end 19288 sh.exe
+18:48:01.684 end 16028 tr.exe
+18:48:01.716 start 14644 git.exe parent 5656 git-receive-pack.exe (Studio Pro's)
+18:48:01.716 end 19436 sh.exe
+18:48:01.716 end 10444 sh.exe
+18:48:01.732 end 18284 git.exe
+18:48:01.732 end 17964 git.exe
+18:48:01.747 start 11632 git.exe parent 14644 git.exe (Studio Pro's)
+18:48:01.781 start 84 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:01.781 start 3660 git.exe parent 11632 git.exe (Studio Pro's)
+18:48:01.781 start 21700 conhost.exe parent 84 git.exe (Studio Pro's)
+18:48:01.796 end 528 git.exe
+18:48:01.796 end 17200 git.exe
+18:48:01.796 end 18496 git.exe
+18:48:01.812 start 20180 git.exe parent 84 git.exe (Studio Pro's)
+18:48:01.875 end 3660 git.exe
+18:48:01.889 start 12876 git.exe parent 11632 git.exe (Studio Pro's)
+18:48:01.907 end 21700 conhost.exe
+18:48:01.907 end 8876 git.exe
+18:48:01.907 end 20180 git.exe
+18:48:01.907 end 84 git.exe
+18:48:01.925 end 316 git.exe
+18:48:01.925 end 17644 git-receive-pack.exe
+18:48:01.925 end 11928 git.exe
+18:48:01.936 end 12876 git.exe
+18:48:01.971 end 10144 git.exe
+18:48:01.971 end 11632 git.exe
+18:48:01.971 end 14644 git.exe
+18:48:01.987 end 20744 sh.exe
+18:48:01.987 end 20520 git.exe
+18:48:01.987 end 19556 git.exe
+18:48:01.987 end 5656 git-receive-pack.exe
+18:48:02.004 end 18300 conhost.exe
+18:48:02.017 start 16488 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:02.033 start 19848 conhost.exe parent 16488 git.exe (Studio Pro's)
+18:48:02.033 end 14024 git.exe
+18:48:02.079 start 12852 git.exe parent 16488 git.exe (Studio Pro's)
+18:48:02.111 end 2828 git.exe
+18:48:02.235 start 20324 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:02.235 start 21432 conhost.exe parent 20324 git.exe (Studio Pro's)
+18:48:02.235 end 19848 conhost.exe
+18:48:02.235 end 16488 git.exe
+18:48:02.235 end 12852 git.exe
+18:48:02.235 end 21792 git.exe
+18:48:02.302 start 15432 git.exe parent 20324 git.exe (Studio Pro's)
+18:48:02.329 end 18528 git.exe
+18:48:02.380 end 16284 git.exe
+18:48:02.435 start 5376 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:02.435 start 2192 conhost.exe parent 5376 git.exe (Studio Pro's)
+18:48:02.435 end 20324 git.exe
+18:48:02.435 end 15432 git.exe
+18:48:02.435 end 21432 conhost.exe
+18:48:02.481 end 8120 git.exe
+18:48:02.507 start 10480 git.exe parent 5376 git.exe (Studio Pro's)
+18:48:02.543 start 7156 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:02.571 start 12640 conhost.exe parent 7156 git.exe (Studio Pro's)
+18:48:02.571 end 10480 git.exe
+18:48:02.584 start 19896 git.exe parent 7156 git.exe (Studio Pro's)
+18:48:02.584 end 2192 conhost.exe
+18:48:02.584 end 5376 git.exe
+18:48:02.633 end 21752 git-upload-pack.exe
+18:48:02.633 end 9720 git.exe
+18:48:02.663 start 9476 sh.exe parent 19896 git.exe (Studio Pro's)
+18:48:02.678 end 9856 git.exe
+18:48:02.678 end 17876 git.exe
+18:48:02.696 end 22124 git.exe
+18:48:02.708 start 13164 git-receive-pack.exe parent 9476 sh.exe (Studio Pro's)
+18:48:02.756 start 13460 git.exe parent 19896 git.exe (Studio Pro's)
+18:48:02.773 start 14396 git.exe parent 13164 git-receive-pack.exe (Studio Pro's)
+18:48:02.773 end 16760 git.exe
+18:48:02.788 start 12024 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:02.788 start 21356 conhost.exe parent 12024 git.exe (Studio Pro's)
+18:48:02.788 end 13460 git.exe
+18:48:02.836 start 6224 git.exe parent 12024 git.exe (Studio Pro's)
+18:48:02.850 start 4600 git.exe parent 13164 git-receive-pack.exe (Studio Pro's)
+18:48:02.850 end 17648 git.exe
+18:48:02.850 end 14396 git.exe
+18:48:02.867 end 17856 git.exe
+18:48:02.897 start 19412 git.exe parent 4600 git.exe (Studio Pro's)
+18:48:02.897 end 6224 git.exe
+18:48:02.897 end 21356 conhost.exe
+18:48:02.897 end 12024 git.exe
+18:48:02.931 start 2644 sh.exe parent 13164 git-receive-pack.exe (Studio Pro's)
+18:48:02.931 end 19412 git.exe
+18:48:02.931 end 4600 git.exe
+18:48:02.931 end 20268 git.exe
+18:48:02.998 start 22180 sh.exe parent 2644 sh.exe (Studio Pro's)
+18:48:02.998 end 15784 git.exe
+18:48:03.025 start 3996 date.exe parent 22180 sh.exe (Studio Pro's)
+18:48:03.025 end 22180 sh.exe
+18:48:03.042 start 15124 sh.exe parent 2644 sh.exe (Studio Pro's)
+18:48:03.042 end 3996 date.exe
+18:48:03.042 end 2060 git.exe
+18:48:03.056 start 19884 sh.exe parent 15124 sh.exe (Studio Pro's)
+18:48:03.087 start 840 sh.exe parent 15124 sh.exe (Studio Pro's)
+18:48:03.087 start 12596 cat.exe parent 19884 sh.exe (Studio Pro's)
+18:48:03.087 end 19560 git.exe
+18:48:03.108 start 19584 tr.exe parent 840 sh.exe (Studio Pro's)
+18:48:03.108 end 12596 cat.exe
+18:48:03.108 end 10248 git.exe
+18:48:03.108 end 19884 sh.exe
+18:48:03.139 start 5112 git.exe parent 13164 git-receive-pack.exe (Studio Pro's)
+18:48:03.139 end 19584 tr.exe
+18:48:03.139 end 2644 sh.exe
+18:48:03.139 end 840 sh.exe
+18:48:03.139 end 15124 sh.exe
+18:48:03.168 end 16300 git.exe
+18:48:03.183 end 5112 git.exe
+18:48:03.201 start 14976 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:03.201 end 19896 git.exe
+18:48:03.201 end 7156 git.exe
+18:48:03.201 end 13164 git-receive-pack.exe
+18:48:03.201 end 9476 sh.exe
+18:48:03.201 end 9116 git.exe
+18:48:03.217 start 14708 conhost.exe parent 14976 git.exe (Studio Pro's)
+18:48:03.217 end 12640 conhost.exe
+18:48:03.264 start 4864 git.exe parent 14976 git.exe (Studio Pro's)
+18:48:03.264 end 8196 git.exe
+18:48:03.292 end 12476 git-upload-pack.exe
+18:48:03.292 end 5004 git.exe
+18:48:03.324 end 18440 git.exe
+18:48:03.324 end 4864 git.exe
+18:48:03.342 start 18716 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:03.342 start 20684 conhost.exe parent 18716 git.exe (Studio Pro's)
+18:48:03.342 end 14976 git.exe
+18:48:03.342 end 14708 conhost.exe
+18:48:03.369 start 16492 git.exe parent 18716 git.exe (Studio Pro's)
+18:48:03.389 end 20308 git.exe
+18:48:03.435 end 18716 git.exe
+18:48:03.435 end 22416 git.exe
+18:48:03.435 end 16492 git.exe
+18:48:03.464 end 20684 conhost.exe
+18:48:03.464 end 5908 git.exe
+18:48:03.526 end 6276 git.exe
+18:48:03.544 end 10976 git.exe
+18:48:03.591 end 19128 git.exe
+18:48:03.605 end 4428 git.exe
+18:48:03.656 end 14700 git.exe
+18:48:03.669 end 1056 git.exe
+18:48:03.737 end 4368 git.exe
+18:48:03.786 start 8756 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:03.786 start 15168 conhost.exe parent 8756 git.exe (Studio Pro's)
+18:48:03.786 end 18220 git.exe
+18:48:03.786 end 16752 git.exe
+18:48:03.786 end 524 git.exe
+18:48:03.828 start 13876 git.exe parent 8756 git.exe (Studio Pro's)
+18:48:03.846 end 5856 git.exe
+18:48:03.921 end 15168 conhost.exe
+18:48:03.921 end 8756 git.exe
+18:48:03.921 end 13660 git.exe
+18:48:03.921 end 13876 git.exe
+18:48:03.970 end 8212 git.exe
+18:48:03.970 end 20820 git-upload-pack.exe
+18:48:03.970 end 16628 git.exe
+18:48:04.038 end 15352 git.exe
+18:48:04.114 end 6548 git.exe
+18:48:04.195 end 22144 git.exe
+18:48:04.195 end 8744 git.exe
+18:48:04.195 end 12488 git-upload-pack.exe
+18:48:04.243 start 17232 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:04.274 start 3068 conhost.exe parent 17232 git.exe (Studio Pro's)
+18:48:04.305 start 4992 git.exe parent 17232 git.exe (Studio Pro's)
+18:48:04.305 end 19596 git.exe
+18:48:04.305 end 6608 git.exe
+18:48:04.365 end 17260 git.exe
+18:48:04.401 end 22504 git.exe
+18:48:04.442 end 3068 conhost.exe
+18:48:04.442 end 4992 git.exe
+18:48:04.442 end 17232 git.exe
+18:48:04.492 end 18972 git.exe
+18:48:04.553 end 4252 git.exe
+18:48:04.553 end 12480 git.exe
+18:48:04.585 start 20468 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:04.585 start 19916 conhost.exe parent 20468 git.exe (Studio Pro's)
+18:48:04.604 end 22116 git.exe
+18:48:04.634 start 15072 git.exe parent 20468 git.exe (Studio Pro's)
+18:48:04.634 end 3232 git.exe
+18:48:04.663 end 18192 git.exe
+18:48:04.696 start 19940 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:04.696 start 9320 conhost.exe parent 19940 git.exe (Studio Pro's)
+18:48:04.696 end 20468 git.exe
+18:48:04.696 end 18088 git.exe
+18:48:04.696 end 19916 conhost.exe
+18:48:04.696 end 15072 git.exe
+18:48:04.744 start 22408 git.exe parent 19940 git.exe (Studio Pro's)
+18:48:04.775 start 16632 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:04.794 start 18204 conhost.exe parent 16632 git.exe (Studio Pro's)
+18:48:04.823 start 1532 git.exe parent 16632 git.exe (Studio Pro's)
+18:48:04.823 end 19940 git.exe
+18:48:04.823 end 9320 conhost.exe
+18:48:04.823 end 3984 git-upload-pack.exe
+18:48:04.823 end 22408 git.exe
+18:48:04.839 end 5316 git.exe
+18:48:04.870 end 16632 git.exe
+18:48:04.870 end 1532 git.exe
+18:48:04.870 end 16912 git.exe
+18:48:04.885 end 18204 conhost.exe
+18:48:05.077 end 14448 git.exe
+18:48:05.077 end 22068 git.exe
+18:48:05.139 end 3372 tasklist.exe
+18:48:05.204 end 16696 git.exe
+18:48:05.204 end 16684 git.exe
+18:48:05.220 end 8472 git.exe
+18:48:05.252 end 2344 git.exe
+18:48:05.282 end 18344 git.exe
+18:48:05.313 end 12196 git.exe
+18:48:05.333 end 18076 git.exe
+18:48:05.390 end 20796 git.exe
+18:48:05.406 end 13408 git-upload-pack.exe
+18:48:05.406 end 9656 git.exe
+18:48:05.457 end 14844 git.exe
+18:48:05.502 end 20372 git.exe
+18:48:05.553 end 8588 git.exe
+18:48:05.614 end 22032 git.exe
+18:48:05.646 end 5260 git.exe
+18:48:05.666 end 18488 git.exe
+18:48:05.706 end 6612 git.exe
+18:48:05.724 end 9876 git.exe
+18:48:05.753 end 20336 git.exe
+18:48:05.769 end 15480 git.exe
+18:48:05.790 start 21584 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:05.802 start 9696 conhost.exe parent 21584 git.exe (Studio Pro's)
+18:48:05.835 start 14460 git.exe parent 21584 git.exe (Studio Pro's)
+18:48:05.835 end 1680 git.exe
+18:48:05.881 end 14788 git-upload-pack.exe
+18:48:05.881 end 19384 git.exe
+18:48:05.881 end 17556 git.exe
+18:48:05.897 end 9696 conhost.exe
+18:48:05.897 end 21584 git.exe
+18:48:05.897 end 14460 git.exe
+18:48:05.945 end 20356 git.exe
+18:48:05.945 end 21668 git.exe
+18:48:06.008 end 8964 git.exe
+18:48:06.054 end 20128 git.exe
+18:48:06.054 end 16484 git.exe
+18:48:06.054 end 5916 git.exe
+18:48:06.117 end 19544 git.exe
+18:48:06.169 end 19664 git.exe
+18:48:06.183 end 20292 git.exe
+18:48:06.211 end 5236 git.exe
+18:48:06.229 end 15888 git.exe
+18:48:06.277 end 22188 git.exe
+18:48:06.277 end 20240 git.exe
+18:48:06.277 end 15884 git.exe
+18:48:06.340 end 16512 git.exe
+18:48:06.340 end 4980 git-receive-pack.exe
+18:48:06.356 end 14196 git.exe
+18:48:06.356 end 18240 git.exe
+18:48:06.403 end 12980 git.exe
+18:48:06.466 end 13128 git.exe
+18:48:06.527 end 480 git.exe
+18:48:06.593 end 21628 git.exe
+18:48:06.593 end 17404 git.exe
+18:48:06.639 end 13552 git.exe
+18:48:06.639 end 12796 git.exe
+18:48:06.704 end 10204 git.exe
+18:48:06.704 end 14440 git.exe
+18:48:06.784 start 19276 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:06.798 start 2852 conhost.exe parent 19276 git.exe (Studio Pro's)
+18:48:06.798 end 14100 git-upload-pack.exe
+18:48:06.818 end 18536 git.exe
+18:48:06.830 start 16652 git.exe parent 19276 git.exe (Studio Pro's)
+18:48:06.859 end 15956 git.exe
+18:48:06.895 end 19276 git.exe
+18:48:06.895 end 7152 git.exe
+18:48:06.895 end 16652 git.exe
+18:48:06.908 end 2852 conhost.exe
+18:48:07.110 end 13060 git.exe
+18:48:07.110 end 9492 git.exe
+18:48:07.110 end 10928 git.exe
+18:48:07.175 end 5340 git.exe
+18:48:07.221 end 6692 git.exe
+18:48:07.254 end 3304 git.exe
+18:48:07.270 end 14412 git.exe
+18:48:07.318 end 17632 git.exe
+18:48:07.332 end 14144 git-upload-pack.exe
+18:48:07.332 end 13488 git.exe
+18:48:07.380 end 18424 git.exe
+18:48:07.380 end 17996 git.exe
+18:48:07.428 end 6732 git.exe
+18:48:07.477 end 12312 git.exe
+18:48:07.494 end 1280 git.exe
+18:48:07.523 end 19828 git.exe
+18:48:07.541 end 8104 git.exe
+18:48:07.574 end 18652 git.exe
+18:48:07.592 end 17464 git.exe
+18:48:07.635 end 7096 git.exe
+18:48:07.650 end 16260 git.exe
+18:48:07.699 end 17424 git.exe
+18:48:07.744 end 11948 git.exe
+18:48:07.744 end 14036 git.exe
+18:48:07.762 end 20760 git.exe
+18:48:07.775 start 8272 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:07.793 start 7932 conhost.exe parent 8272 git.exe (Studio Pro's)
+18:48:07.827 start 17168 git.exe parent 8272 git.exe (Studio Pro's)
+18:48:07.827 end 7872 git.exe
+18:48:07.903 end 14360 git.exe
+18:48:07.903 end 17168 git.exe
+18:48:07.903 end 7932 conhost.exe
+18:48:07.903 end 8272 git.exe
+18:48:07.953 end 20596 git.exe
+18:48:07.953 end 21604 git-upload-pack.exe
+18:48:07.953 end 8300 git.exe
+18:48:08.015 end 7472 git.exe
+18:48:08.060 end 17796 git.exe
+18:48:08.107 end 15284 git-upload-pack.exe
+18:48:08.107 end 8664 git.exe
+18:48:08.126 end 9224 git.exe
+18:48:08.141 start 7244 cvtres.exe parent 10996 csc.exe (Studio Pro's)
+18:48:08.155 end 10996 csc.exe
+18:48:08.155 end 7244 cvtres.exe
+18:48:08.173 end 564 git.exe
+18:48:08.173 end 17332 git.exe
+18:48:08.222 end 13920 git.exe
+18:48:08.239 end 20116 git.exe
+18:48:08.284 end 20192 git.exe
+18:48:08.366 end 21876 git.exe
+18:48:08.411 end 15588 git.exe
+18:48:08.472 end 14580 git.exe
+18:48:08.535 end 9112 git.exe
+18:48:08.585 end 6656 git.exe
+18:48:08.633 end 3244 git.exe
+18:48:08.681 end 3648 git.exe
+18:48:08.791 start 14604 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:08.809 start 22484 conhost.exe parent 14604 git.exe (Studio Pro's)
+18:48:08.842 start 8264 git.exe parent 14604 git.exe (Studio Pro's)
+18:48:08.870 end 16220 git.exe
+18:48:08.901 end 22484 conhost.exe
+18:48:08.901 end 14604 git.exe
+18:48:08.901 end 8264 git.exe
+18:48:09.089 end 18940 git.exe
+18:48:09.105 end 14332 git.exe
+18:48:09.216 end 3768 git.exe
+18:48:09.234 end 13500 git.exe
+18:48:09.280 end 17728 git.exe
+18:48:09.326 end 19452 git.exe
+18:48:09.389 end 18680 git.exe
+18:48:09.452 end 12440 git.exe
+18:48:09.499 end 21148 git.exe
+18:48:09.548 end 14868 git.exe
+18:48:09.596 end 10360 git.exe
+18:48:09.640 end 12956 git.exe
+18:48:09.689 end 17276 git.exe
+18:48:09.751 end 17864 git.exe
+18:48:09.784 start 15424 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:09.802 start 15732 conhost.exe parent 15424 git.exe (Studio Pro's)
+18:48:09.802 end 20412 git.exe
+18:48:09.832 start 4452 git.exe parent 15424 git.exe (Studio Pro's)
+18:48:09.896 end 19740 git.exe
+18:48:09.910 end 15424 git.exe
+18:48:09.910 end 15732 conhost.exe
+18:48:09.910 end 4452 git.exe
+18:48:09.955 end 460 git.exe
+18:48:10.021 end 18024 git.exe
+18:48:10.070 end 11224 git.exe
+18:48:10.117 end 17528 git.exe
+18:48:10.161 end 15132 git.exe
+18:48:10.227 end 9952 git.exe
+18:48:10.272 end 15060 git.exe
+18:48:10.320 end 18648 node.exe
+18:48:10.352 end 15852 git.exe
+18:48:10.399 end 3668 git.exe
+18:48:10.413 start 9024 git.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.448 end 12452 git.exe
+18:48:10.460 end 9024 git.exe
+18:48:10.478 start 13700 netsh.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.526 end 21704 git.exe
+18:48:10.573 end 4192 git.exe
+18:48:10.589 start 16460 NETSTAT.EXE parent 10444 node.exe (Studio Pro's)
+18:48:10.589 end 13700 netsh.exe
+18:48:10.607 end 16460 NETSTAT.EXE
+18:48:10.622 start 84 git.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.622 end 13812 git.exe
+18:48:10.668 start 17644 git.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.668 end 84 git.exe
+18:48:10.683 end 18348 git.exe
+18:48:10.715 start 316 git.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.715 end 17644 git.exe
+18:48:10.780 start 16788 git.exe parent 10444 node.exe (Studio Pro's)
+18:48:10.780 start 17032 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:10.780 end 316 git.exe
+18:48:10.796 start 1304 conhost.exe parent 17032 git.exe (Studio Pro's)
+18:48:10.830 start 10744 sh.exe parent 16788 git.exe (Studio Pro's)
+18:48:10.830 start 15068 git.exe parent 17032 git.exe (Studio Pro's)
+18:48:10.860 start 1664 git-upload-pack.exe parent 10744 sh.exe (Studio Pro's)
+18:48:10.891 end 1664 git-upload-pack.exe
+18:48:10.891 end 10744 sh.exe
+18:48:10.891 end 16788 git.exe
+18:48:10.891 end 18584 git.exe
+18:48:10.891 end 1304 conhost.exe
+18:48:10.891 end 17032 git.exe
+18:48:10.891 end 15068 git.exe
+18:48:10.919 end 20520 cvtres.exe
+18:48:10.919 end 10444 node.exe
+18:48:11.001 end 15972 git.exe
+18:48:11.046 end 16360 git.exe
+18:48:11.095 end 2640 git.exe
+18:48:11.095 end 19976 git.exe
+18:48:11.095 end 16468 git.exe
+18:48:11.173 end 21988 git.exe
+18:48:11.271 end 19752 git.exe
+18:48:11.271 end 14436 git.exe
+18:48:11.290 end 3032 git.exe
+18:48:11.290 end 21532 git.exe
+18:48:11.338 end 21276 git.exe
+18:48:11.382 start 13268 sh.exe parent 20324 git.exe (Studio Pro's)
+18:48:11.398 end 7268 git.exe
+18:48:11.416 start 20832 git-upload-pack.exe parent 13268 sh.exe (Studio Pro's)
+18:48:11.443 end 20832 git-upload-pack.exe
+18:48:11.443 end 13268 sh.exe
+18:48:11.461 end 13300 git.exe
+18:48:11.461 end 20324 git.exe
+18:48:11.522 end 13480 git.exe
+18:48:11.573 end 19396 git.exe
+18:48:11.620 end 2632 git-upload-pack.exe
+18:48:11.636 end 17812 git.exe
+18:48:11.636 end 18712 git.exe
+18:48:11.705 end 5964 git.exe
+18:48:11.705 end 18216 git.exe
+18:48:11.744 end 19880 git.exe
+18:48:11.744 end 16192 git.exe
+18:48:11.778 start 14992 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:11.794 start 20268 conhost.exe parent 14992 git.exe (Studio Pro's)
+18:48:11.810 start 19412 git.exe parent 14992 git.exe (Studio Pro's)
+18:48:11.810 end 1632 git.exe
+18:48:11.827 end 21356 git.exe
+18:48:11.857 start 13608 cvtres.exe parent 17540 csc.exe (Studio Pro's)
+18:48:11.890 end 17540 csc.exe
+18:48:11.890 end 13608 cvtres.exe
+18:48:11.890 end 19412 git.exe
+18:48:11.890 end 20268 conhost.exe
+18:48:11.890 end 13884 git.exe
+18:48:11.890 end 14992 git.exe
+18:48:11.932 end 19520 git.exe
+18:48:11.997 end 14784 git.exe
+18:48:12.014 end 7368 git.exe
+18:48:12.043 end 15580 git.exe
+18:48:12.062 end 19604 git.exe
+18:48:12.075 end 840 cvtres.exe
+18:48:12.106 end 19584 git.exe
+18:48:12.106 end 14484 git.exe
+18:48:12.154 end 14556 git.exe
+18:48:12.219 end 11000 git.exe
+18:48:12.219 end 21072 git-upload-pack.exe
+18:48:12.219 end 19868 git.exe
+18:48:12.265 end 18764 git.exe
+18:48:12.313 end 13164 git.exe
+18:48:12.393 end 7132 git.exe
+18:48:12.393 end 19896 git.exe
+18:48:12.441 end 8196 git.exe
+18:48:12.455 end 2932 git.exe
+18:48:12.486 end 21896 git.exe
+18:48:12.520 end 15676 git.exe
+18:48:12.565 start 19500 git-upload-pack.exe parent 4864 sh.exe (Studio Pro's)
+18:48:12.599 end 18440 git.exe
+18:48:12.599 end 19500 git-upload-pack.exe
+18:48:12.599 end 4864 sh.exe
+18:48:12.599 end 14220 git.exe
+18:48:12.648 end 5824 git.exe
+18:48:12.710 end 12848 git.exe
+18:48:12.757 end 10524 git.exe
+18:48:12.789 start 20524 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:12.789 end 10828 git.exe
+18:48:12.813 start 6984 conhost.exe parent 20524 git.exe (Studio Pro's)
+18:48:12.836 start 19988 git.exe parent 20524 git.exe (Studio Pro's)
+18:48:12.836 end 12292 git.exe
+18:48:12.902 end 6984 conhost.exe
+18:48:12.902 end 20948 git.exe
+18:48:12.902 end 19988 git.exe
+18:48:12.902 end 20524 git.exe
+18:48:12.961 end 14700 git.exe
+18:48:12.994 end 12560 git.exe
+18:48:12.994 end 16936 git-upload-pack.exe
+18:48:13.166 end 21852 git.exe
+18:48:13.166 end 18220 git.exe
+18:48:13.166 end 13800 git.exe
+18:48:13.215 end 11552 git.exe
+18:48:13.261 end 9644 git.exe
+18:48:13.310 end 12060 git.exe
+18:48:13.310 end 22360 git.exe
+18:48:13.360 end 2832 git.exe
+18:48:13.360 end 13988 git.exe
+18:48:13.360 end 15996 git-upload-pack.exe
+18:48:13.420 end 17836 git.exe
+18:48:13.485 end 10200 git.exe
+18:48:13.548 end 8868 git.exe
+18:48:13.548 end 6608 git.exe
+18:48:13.597 end 1544 git.exe
+18:48:13.611 end 19568 git.exe
+18:48:13.660 end 19728 git.exe
+18:48:13.660 end 7952 git.exe
+18:48:13.707 end 8508 git.exe
+18:48:13.752 end 10052 git.exe
+18:48:13.752 end 3068 git-upload-pack.exe
+18:48:13.770 end 17128 git.exe
+18:48:13.788 start 14320 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:13.801 start 15656 conhost.exe parent 14320 git.exe (Studio Pro's)
+18:48:13.818 start 18052 git.exe parent 14320 git.exe (Studio Pro's)
+18:48:13.818 end 22064 git.exe
+18:48:13.882 end 18052 git.exe
+18:48:13.882 end 22404 git.exe
+18:48:13.896 end 15656 conhost.exe
+18:48:13.896 end 14320 git.exe
+18:48:13.896 end 15072 NETSTAT.EXE
+18:48:13.925 end 15620 git.exe
+18:48:13.943 end 20348 git.exe
+18:48:13.989 end 22200 git.exe
+18:48:13.989 end 8740 git.exe
+18:48:14.037 end 22224 git.exe
+18:48:14.055 end 6720 git.exe
+18:48:14.100 end 13492 git.exe
+18:48:14.147 end 17968 git.exe
+18:48:14.147 end 5292 git.exe
+18:48:14.147 end 848 git-upload-pack.exe
+18:48:14.196 end 21492 git.exe
+18:48:14.243 end 18748 git.exe
+18:48:14.256 end 16816 git.exe
+18:48:14.291 end 20740 git.exe
+18:48:14.304 end 15680 git.exe
+18:48:14.354 end 7420 git.exe
+18:48:14.369 end 22020 git.exe
+18:48:14.400 end 16696 git.exe
+18:48:14.432 end 8472 git.exe
+18:48:14.479 end 18208 git.exe
+18:48:14.495 end 8248 git.exe
+18:48:14.510 end 13908 git.exe
+18:48:14.540 end 16188 git.exe
+18:48:14.621 end 18332 git.exe
+18:48:14.652 end 11048 git-upload-pack.exe
+18:48:14.652 end 21536 git.exe
+18:48:14.671 end 13556 git.exe
+18:48:14.715 end 22040 git.exe
+18:48:14.778 start 8324 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:14.778 end 16024 git.exe
+18:48:14.794 start 13040 conhost.exe parent 8324 git.exe (Studio Pro's)
+18:48:14.827 start 20608 git.exe parent 8324 git.exe (Studio Pro's)
+18:48:14.841 end 18920 git-upload-pack.exe
+18:48:14.857 end 19200 git.exe
+18:48:14.903 end 8324 git.exe
+18:48:14.903 end 13040 conhost.exe
+18:48:14.903 end 20608 git.exe
+18:48:14.920 end 5260 git.exe
+18:48:14.965 end 17236 git.exe
+18:48:14.983 end 15636 git.exe
+18:48:15.014 end 7324 git.exe
+18:48:15.236 end 10936 git.exe
+18:48:15.254 end 6460 git.exe
+18:48:15.362 start 5916 git.exe parent 9696 git.exe (Studio Pro's)
+18:48:15.362 end 14508 git.exe
+18:48:15.392 end 5916 git.exe
+18:48:15.392 end 9696 git.exe
+18:48:15.428 end 21360 git.exe
+18:48:15.457 end 15396 git.exe
+18:48:15.473 end 19544 git.exe
+18:48:15.508 end 19664 git.exe
+18:48:15.523 end 3172 git.exe
+18:48:15.587 end 6028 git.exe
+18:48:15.587 end 18772 git.exe
+18:48:15.587 end 16336 git-upload-pack.exe
+18:48:15.648 end 20808 git.exe
+18:48:15.696 end 4168 git.exe
+18:48:15.759 end 21312 git.exe
+18:48:15.775 start 9756 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:15.791 start 21900 conhost.exe parent 9756 git.exe (Studio Pro's)
+18:48:15.807 start 16248 git.exe parent 9756 git.exe (Studio Pro's)
+18:48:15.807 end 14964 git.exe
+18:48:15.869 end 17780 git.exe
+18:48:15.885 end 16248 git.exe
+18:48:15.885 end 21900 conhost.exe
+18:48:15.885 end 9756 git.exe
+18:48:15.915 end 17404 git.exe
+18:48:15.933 end 21628 git.exe
+18:48:15.964 end 16900 git.exe
+18:48:15.982 end 8772 git.exe
+18:48:16.011 end 10204 git.exe
+18:48:16.027 end 6112 git.exe
+18:48:16.090 end 16368 git.exe
+18:48:16.104 end 14188 git-upload-pack.exe
+18:48:16.104 end 18124 git.exe
+18:48:16.142 end 16652 git.exe
+18:48:16.201 end 19232 git.exe
+18:48:16.248 end 12628 git.exe
+18:48:16.299 end 6848 git.exe
+18:48:16.359 end 17452 git.exe
+18:48:16.406 end 17568 git.exe
+18:48:16.422 end 20008 git.exe
+18:48:16.453 end 14720 git.exe
+18:48:16.487 end 11544 git.exe
+18:48:16.533 end 20992 git.exe
+18:48:16.549 end 4640 git.exe
+18:48:16.609 end 19524 git.exe
+18:48:16.641 end 1348 git-upload-pack.exe
+18:48:16.641 end 16196 git.exe
+18:48:16.657 end 13172 git.exe
+18:48:16.722 end 7436 git.exe
+18:48:16.753 end 17828 git.exe
+18:48:16.767 end 19272 git.exe
+18:48:16.785 start 10280 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:16.801 start 17424 conhost.exe parent 10280 git.exe (Studio Pro's)
+18:48:16.816 start 20760 git.exe parent 10280 git.exe (Studio Pro's)
+18:48:16.816 end 9892 git.exe
+18:48:16.832 end 21280 git.exe
+18:48:16.866 end 3608 git.exe
+18:48:16.898 end 17424 conhost.exe
+18:48:16.898 end 20760 git.exe
+18:48:16.898 end 3744 git.exe
+18:48:16.898 end 10280 git.exe
+18:48:16.941 end 13052 git.exe
+18:48:16.960 end 22520 git.exe
+18:48:17.022 end 12996 git.exe
+18:48:17.035 end 12900 git.exe
+18:48:17.035 end 20428 git.exe
+18:48:17.084 end 12656 git.exe
+18:48:17.115 end 6556 git.exe
+18:48:17.179 end 17084 git.exe
+18:48:17.179 end 6236 git-upload-pack.exe
+18:48:17.179 end 21564 git.exe
+18:48:17.353 end 14852 git.exe
+18:48:17.353 end 18008 git-upload-pack.exe
+18:48:17.353 end 15284 git.exe
+18:48:17.416 end 12572 git.exe
+18:48:17.446 end 564 git.exe
+18:48:17.511 end 1060 git.exe
+18:48:17.591 end 16348 git.exe
+18:48:17.591 end 360 git.exe
+18:48:17.691 end 13752 git.exe
+18:48:17.750 end 15280 git.exe
+18:48:17.806 start 17548 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:17.806 start 12524 conhost.exe parent 17548 git.exe (Studio Pro's)
+18:48:17.833 start 20024 git.exe parent 17548 git.exe (Studio Pro's)
+18:48:17.833 end 17304 git.exe
+18:48:17.860 end 3048 git.exe
+18:48:17.926 end 15604 git.exe
+18:48:17.926 end 20024 git.exe
+18:48:17.926 end 17548 git.exe
+18:48:17.926 end 12524 conhost.exe
+18:48:17.956 end 1088 git.exe
+18:48:18.012 end 572 git.exe
+18:48:18.034 end 3544 git.exe
+18:48:18.065 start 21708 sh.exe parent 15876 git.exe (Studio Pro's)
+18:48:18.081 end 12048 git.exe
+18:48:18.099 start 6856 git-upload-pack.exe parent 21708 sh.exe (Studio Pro's)
+18:48:18.129 end 15876 git.exe
+18:48:18.129 end 21708 sh.exe
+18:48:18.129 end 6856 git-upload-pack.exe
+18:48:18.142 end 20416 git.exe
+18:48:18.198 end 7256 git.exe
+18:48:18.257 end 21476 git.exe
+18:48:18.257 end 15984 node.exe
+18:48:18.305 end 14604 git.exe
+18:48:18.366 end 18224 git.exe
+18:48:18.427 end 14772 git.exe
+18:48:18.472 end 9072 git.exe
+18:48:18.535 end 8724 git.exe
+18:48:18.535 end 13404 git.exe
+18:48:18.605 end 8436 git.exe
+18:48:18.605 end 14808 git.exe
+18:48:18.669 end 4888 git.exe
+18:48:18.684 end 9064 git.exe
+18:48:18.744 end 3768 git.exe
+18:48:18.802 start 14804 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:18.802 start 17720 conhost.exe parent 14804 git.exe (Studio Pro's)
+18:48:18.823 end 22204 git-upload-pack.exe
+18:48:18.823 end 13632 git.exe
+18:48:18.823 end 15196 git.exe
+18:48:18.841 start 21768 git.exe parent 14804 git.exe (Studio Pro's)
+18:48:18.935 end 12912 git.exe
+18:48:18.935 end 21768 git.exe
+18:48:18.935 end 14804 git.exe
+18:48:18.965 end 17720 conhost.exe
+18:48:18.998 end 12440 git.exe
+18:48:19.044 end 5808 git.exe
+18:48:19.079 end 11908 git.exe
+18:48:19.131 end 18072 git.exe
+18:48:19.152 end 7892 git.exe
+18:48:19.170 end 20840 git.exe
+18:48:19.235 end 22420 git.exe
+18:48:19.344 end 17932 git.exe
+18:48:19.344 end 19176 git.exe
+18:48:19.344 end 9648 git.exe
+18:48:19.499 end 9628 git-upload-pack.exe
+18:48:19.517 end 6380 git.exe
+18:48:19.565 end 14260 git.exe
+18:48:19.565 end 16392 git.exe
+18:48:19.629 end 19132 git.exe
+18:48:19.675 end 22088 git.exe
+18:48:19.709 end 21168 git.exe
+18:48:19.709 end 624 git-upload-pack.exe
+18:48:19.752 end 11576 git.exe
+18:48:19.769 end 4452 git.exe
+18:48:19.785 start 22152 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:19.801 start 15548 conhost.exe parent 22152 git.exe (Studio Pro's)
+18:48:19.825 start 14880 git.exe parent 22152 git.exe (Studio Pro's)
+18:48:19.825 end 9852 git.exe
+18:48:19.825 end 15732 git.exe
+18:48:19.897 end 4476 git.exe
+18:48:19.897 end 11064 git.exe
+18:48:19.911 end 14880 git.exe
+18:48:19.911 end 15548 conhost.exe
+18:48:19.911 end 22152 git.exe
+18:48:19.959 end 11224 git.exe
+18:48:19.959 end 15076 git.exe
+18:48:20.003 end 6796 git.exe
+18:48:20.003 end 19996 git.exe
+18:48:20.054 end 17528 git.exe
+18:48:20.099 end 15752 git.exe
+18:48:20.099 end 21560 git-upload-pack.exe
+18:48:20.119 end 16616 git.exe
+18:48:20.147 end 21528 git.exe
+18:48:20.243 end 14664 git.exe
+18:48:20.307 end 3828 git.exe
+18:48:20.372 end 22004 git.exe
+18:48:20.450 end 19748 git.exe
+18:48:20.465 end 8876 git.exe
+18:48:20.499 end 13812 git.exe
+18:48:20.545 end 8388 git.exe
+18:48:20.606 end 8380 git.exe
+18:48:20.638 end 316 git.exe
+18:48:20.673 end 19380 git.exe
+18:48:20.720 end 1664 git.exe
+18:48:20.765 end 12532 git.exe
+18:48:20.783 start 18300 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:20.803 start 9016 conhost.exe parent 18300 git.exe (Studio Pro's)
+18:48:20.815 start 18792 git.exe parent 18300 git.exe (Studio Pro's)
+18:48:20.830 end 19168 git.exe
+18:48:20.893 end 18792 git.exe
+18:48:20.893 end 18300 git.exe
+18:48:20.893 end 15972 git.exe
+18:48:20.909 end 9016 conhost.exe
+18:48:20.938 end 9380 git.exe
+18:48:21.001 end 13728 git.exe
+18:48:21.068 end 9744 git.exe
+18:48:21.129 end 128 git.exe
+18:48:21.145 end 22216 git.exe
+18:48:21.179 end 12888 git.exe
+18:48:21.195 end 19848 cvtres.exe
+18:48:21.195 end 22228 git.exe
+18:48:21.256 end 9828 git.exe
+18:48:21.274 end 7968 git.exe
+18:48:21.322 end 21080 git.exe
+18:48:21.322 end 2192 git.exe
+18:48:21.387 end 20324 git.exe
+18:48:21.447 end 6156 git.exe
+18:48:21.447 end 17876 git.exe
+18:48:21.447 end 20884 git.exe
+18:48:21.512 start 17868 cvtres.exe parent 5376 csc.exe (Studio Pro's)
+18:48:21.527 end 17868 cvtres.exe
+18:48:21.539 end 5376 csc.exe
+18:48:21.589 end 7124 git-upload-pack.exe
+18:48:21.604 end 22092 git.exe
+18:48:21.618 end 13828 git.exe
+18:48:21.650 start 22252 cvtres.exe parent 12024 csc.exe (Studio Pro's)
+18:48:21.682 end 22252 cvtres.exe
+18:48:21.699 end 12024 csc.exe
+18:48:21.764 end 21320 git-upload-pack.exe
+18:48:21.778 start 19412 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:21.778 end 19880 git.exe
+18:48:21.796 start 14992 conhost.exe parent 19412 git.exe (Studio Pro's)
+18:48:21.816 start 21800 git.exe parent 19412 git.exe (Studio Pro's)
+18:48:21.841 end 13424 git.exe
+18:48:21.841 end 22180 git.exe
+18:48:21.841 end 14216 git.exe
+18:48:21.969 end 19520 git.exe
+18:48:21.969 end 17744 git.exe
+18:48:21.987 end 21800 git.exe
+18:48:21.987 end 19412 git.exe
+18:48:21.987 end 14992 conhost.exe
+18:48:22.033 end 15128 git.exe
+18:48:22.096 end 18688 git.exe
+18:48:22.157 end 7056 git.exe
+18:48:22.189 start 1144 cvtres.exe parent 2644 csc.exe (Studio Pro's)
+18:48:22.207 end 1144 cvtres.exe
+18:48:22.207 end 20448 git.exe
+18:48:22.223 end 2644 csc.exe
+18:48:22.254 end 22096 git.exe
+18:48:22.301 end 21460 git.exe
+18:48:22.348 end 16776 git.exe
+18:48:22.395 end 14968 git.exe
+18:48:22.442 end 21980 git.exe
+18:48:22.506 end 15676 git.exe
+18:48:22.553 end 19932 git.exe
+18:48:22.598 end 9428 git.exe
+18:48:22.660 end 2500 git.exe
+18:48:22.725 end 10524 git.exe
+18:48:22.756 end 10828 git.exe
+18:48:22.789 start 18096 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:22.789 end 19420 git.exe
+18:48:22.805 start 19988 conhost.exe parent 18096 git.exe (Studio Pro's)
+18:48:22.821 end 21472 git.exe
+18:48:22.855 start 15560 git.exe parent 18096 git.exe (Studio Pro's)
+18:48:22.892 end 8896 git.exe
+18:48:22.918 end 19476 git.exe
+18:48:22.930 end 15560 git.exe
+18:48:22.930 end 18096 git.exe
+18:48:22.930 end 19988 conhost.exe
+18:48:22.964 end 2380 git.exe
+18:48:22.996 end 20916 git.exe
+18:48:23.024 end 8580 git.exe
+18:48:23.074 end 17792 git.exe
+18:48:23.103 end 14736 git.exe
+18:48:23.103 end 22360 git.exe
+18:48:23.137 end 5720 git.exe
+18:48:23.196 end 21324 git.exe
+18:48:23.230 end 15996 git-upload-pack.exe
+18:48:23.243 end 15268 git.exe
+18:48:23.243 end 3392 git.exe
+18:48:23.325 end 8500 git.exe
+18:48:23.372 end 6204 git.exe
+18:48:23.402 end 15688 git-upload-pack.exe
+18:48:23.402 end 17460 git.exe
+18:48:23.418 end 9196 git.exe
+18:48:23.452 end 3564 git.exe
+18:48:23.468 end 6608 git.exe
+18:48:23.500 end 18968 git.exe
+18:48:23.642 end 21032 git.exe
+18:48:23.721 end 948 git.exe
+18:48:23.766 end 22184 git.exe
+18:48:23.784 start 4236 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:23.799 start 11468 conhost.exe parent 4236 git.exe (Studio Pro's)
+18:48:23.818 start 22148 git.exe parent 4236 git.exe (Studio Pro's)
+18:48:23.831 end 3368 git.exe
+18:48:23.881 end 4252 git.exe
+18:48:23.881 end 16060 git.exe
+18:48:23.896 end 11468 conhost.exe
+18:48:23.896 end 22148 git.exe
+18:48:23.896 end 4236 git.exe
+18:48:23.928 end 19492 git.exe
+18:48:23.946 end 15656 git.exe
+18:48:24.021 start 22280 git.exe parent 15072 git.exe (Studio Pro's)
+18:48:24.021 end 15620 git.exe
+18:48:24.041 end 22280 git.exe
+18:48:24.055 end 15072 git.exe
+18:48:24.098 end 22200 git.exe
+18:48:24.098 end 19940 git.exe
+18:48:24.169 end 11004 git.exe
+18:48:24.195 end 22224 git.exe
+18:48:24.233 end 4496 git.exe
+18:48:24.233 end 1532 git.exe
+18:48:24.293 end 18204 git.exe
+18:48:24.339 end 16816 git-upload-pack.exe
+18:48:24.339 end 5732 git.exe
+18:48:24.354 end 22068 git.exe
+18:48:24.400 end 22248 git.exe
+18:48:24.447 end 14424 git.exe
+18:48:24.496 end 14372 git.exe
+18:48:24.526 end 15628 git.exe
+18:48:24.544 end 17052 git.exe
+18:48:24.590 end 19716 git.exe
+18:48:24.607 end 17716 git.exe
+18:48:24.640 end 1472 git.exe
+18:48:24.652 end 20784 git.exe
+18:48:24.700 end 21616 git.exe
+18:48:24.719 end 12932 git.exe
+18:48:24.765 end 11048 git.exe
+18:48:24.765 end 3684 git.exe
+18:48:24.780 start 15640 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:24.796 start 1336 conhost.exe parent 15640 git.exe (Studio Pro's)
+18:48:24.811 start 16328 git.exe parent 15640 git.exe (Studio Pro's)
+18:48:24.811 end 16584 git.exe
+18:48:24.825 end 22240 git.exe
+18:48:24.874 end 16328 git.exe
+18:48:24.892 end 1336 conhost.exe
+18:48:24.892 end 15640 git.exe
+18:48:24.892 end 20372 git.exe
+18:48:24.892 end 19200 git.exe
+18:48:24.952 end 12064 git.exe
+18:48:24.999 end 2756 git.exe
+18:48:24.999 end 7776 git.exe
+18:48:24.999 end 16608 git.exe
+18:48:25.095 end 20400 git.exe
+18:48:25.144 end 21516 git.exe
+18:48:25.173 end 8240 git.exe
+18:48:25.193 end 12344 git.exe
+18:48:25.222 end 18252 git.exe
+18:48:25.236 end 19140 git.exe
+18:48:25.267 end 20800 git.exe
+18:48:25.346 end 3052 git.exe
+18:48:25.381 end 21584 git.exe
+18:48:25.427 end 8432 git.exe
+18:48:25.427 end 20356 git.exe
+18:48:25.491 end 14508 git.exe
+18:48:25.601 end 15188 git.exe
+18:48:25.601 end 13868 git.exe
+18:48:25.639 end 14640 git.exe
+18:48:25.669 end 21024 git.exe
+18:48:25.811 start 14816 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:25.811 start 16864 conhost.exe parent 14816 git.exe (Studio Pro's)
+18:48:25.811 end 20296 git.exe
+18:48:25.839 start 11448 git.exe parent 14816 git.exe (Studio Pro's)
+18:48:25.839 end 8888 git.exe
+18:48:25.839 end 19204 git.exe
+18:48:25.892 end 2820 git.exe
+18:48:25.919 end 11448 git.exe
+18:48:25.919 end 17736 git.exe
+18:48:25.919 end 14816 git.exe
+18:48:25.919 end 16864 conhost.exe
+18:48:25.949 end 17684 git.exe
+18:48:25.965 end 21052 git.exe
+18:48:26.030 end 4184 git.exe
+18:48:26.059 end 14040 git.exe
+18:48:26.089 end 16080 git.exe
+18:48:26.109 end 18200 git.exe
+18:48:26.139 end 13972 git.exe
+18:48:26.169 end 16956 git.exe
+18:48:26.200 end 19328 git.exe
+18:48:26.234 end 21996 git.exe
+18:48:26.250 end 6676 git.exe
+18:48:26.298 end 8772 git.exe
+18:48:26.329 end 16900 git.exe
+18:48:26.329 end 19872 git.exe
+18:48:26.345 end 19764 git.exe
+18:48:26.391 end 16416 git.exe
+18:48:26.457 end 18832 git.exe
+18:48:26.470 end 15872 git.exe
+18:48:26.504 end 16512 git.exe
+18:48:26.534 end 16652 cvtres.exe
+18:48:26.567 end 6684 git.exe
+18:48:26.583 end 17852 git.exe
+18:48:26.616 end 20172 git.exe
+18:48:26.630 end 20460 git.exe
+18:48:26.678 end 1816 git.exe
+18:48:26.678 end 10116 git.exe
+18:48:26.723 end 18460 git.exe
+18:48:26.757 end 11968 git.exe
+18:48:26.789 start 6360 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:26.789 end 6692 git.exe
+18:48:26.805 start 11544 conhost.exe parent 6360 git.exe (Studio Pro's)
+18:48:26.805 end 21428 git.exe
+18:48:26.821 start 2616 git.exe parent 6360 git.exe (Studio Pro's)
+18:48:26.837 end 3304 git.exe
+18:48:26.868 end 15832 git.exe
+18:48:26.899 end 2616 git.exe
+18:48:26.899 end 6360 git.exe
+18:48:26.899 end 17632 git.exe
+18:48:26.899 end 11544 conhost.exe
+18:48:26.931 end 22316 git.exe
+18:48:26.947 end 6732 git.exe
+18:48:26.994 end 2064 git.exe
+18:48:27.027 end 3324 git.exe
+18:48:27.027 end 16196 git.exe
+18:48:27.058 end 2916 git.exe
+18:48:27.104 end 17464 git.exe
+18:48:27.168 end 12312 git.exe
+18:48:27.216 end 11948 git.exe
+18:48:27.264 end 3240 git.exe
+18:48:27.264 end 3632 git.exe
+18:48:27.312 end 16052 git.exe
+18:48:27.326 end 1972 git.exe
+18:48:27.358 end 15344 git.exe
+18:48:27.436 end 20376 git.exe
+18:48:27.452 end 17168 cvtres.exe
+18:48:27.466 end 12424 git.exe
+18:48:27.500 end 8252 git.exe
+18:48:27.533 end 10572 git.exe
+18:48:27.597 end 17768 git.exe
+18:48:27.707 end 19388 git.exe
+18:48:27.707 end 17796 git.exe
+18:48:27.736 end 20596 git.exe
+18:48:27.736 end 8664 git.exe
+18:48:27.788 start 20544 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:27.801 start 19792 conhost.exe parent 20544 git.exe (Studio Pro's)
+18:48:27.837 start 11164 git.exe parent 20544 git.exe (Studio Pro's)
+18:48:27.837 end 22364 git.exe
+18:48:27.900 start 7720 git.exe parent 7244 git.exe (Studio Pro's)
+18:48:27.900 end 16164 git.exe
+18:48:27.925 end 19792 conhost.exe
+18:48:27.925 end 11164 git.exe
+18:48:27.925 end 20544 git.exe
+18:48:27.925 end 7244 git.exe
+18:48:27.925 end 7720 git.exe
+18:48:27.989 end 4696 git.exe
+18:48:28.034 end 3476 git.exe
+18:48:28.050 end 12328 git.exe
+18:48:28.100 end 17220 git.exe
+18:48:28.148 end 14716 git.exe
+18:48:28.179 end 22256 git.exe
+18:48:28.211 end 20024 git.exe
+18:48:28.225 end 11916 git.exe
+18:48:28.258 end 1952 git.exe
+18:48:28.276 end 1540 git.exe
+18:48:28.326 start 11980 conhost.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.326 end 7296 git.exe
+18:48:28.326 end 5052 git.exe
+18:48:28.385 end 18880 git.exe
+18:48:28.403 end 15248 git.exe
+18:48:28.450 end 10992 git.exe
+18:48:28.484 start 15224 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.484 end 14592 git.exe
+18:48:28.512 start 14604 conhost.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:28.512 end 15356 git.exe
+18:48:28.532 start 14772 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.532 end 15224 git.exe
+18:48:28.532 end 16320 git.exe
+18:48:28.609 end 14772 git.exe
+18:48:28.609 end 5412 git.exe
+18:48:28.609 end 19340 git.exe
+18:48:28.622 start 988 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.671 end 9152 git.exe
+18:48:28.671 end 14332 git.exe
+18:48:28.685 start 14836 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.685 end 988 git.exe
+18:48:28.731 end 21500 git.exe
+18:48:28.747 start 13500 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.747 end 14836 git.exe
+18:48:28.781 start 2736 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:28.795 start 940 conhost.exe parent 2736 git.exe (Studio Pro's)
+18:48:28.813 start 15208 git.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.813 end 13500 git.exe
+18:48:28.813 end 19744 git.exe
+18:48:28.831 start 3140 git.exe parent 2736 git.exe (Studio Pro's)
+18:48:28.831 end 1416 git.exe
+18:48:28.831 end 16476 git.exe
+18:48:28.906 start 22424 node.exe parent 16580 node.exe (Studio Pro's)
+18:48:28.906 end 15208 git.exe
+18:48:28.921 start 9100 conhost.exe parent 22424 node.exe (Studio Pro's)
+18:48:28.921 end 3140 git.exe
+18:48:28.921 end 2736 git.exe
+18:48:28.921 end 940 conhost.exe
+18:48:28.921 end 3880 git.exe
+18:48:28.938 end 17604 git.exe
+18:48:28.989 start 4176 git.exe parent 22424 node.exe (Studio Pro's)
+18:48:28.989 end 21512 git.exe
+18:48:28.989 end 15880 git.exe
+18:48:29.001 start 5808 conhost.exe parent 4176 git.exe (Studio Pro's)
+18:48:29.048 end 17416 git.exe
+18:48:29.064 end 12448 git.exe
+18:48:29.082 start 12956 sh.exe parent 4176 git.exe (Studio Pro's)
+18:48:29.112 start 18084 git-upload-pack.exe parent 12956 sh.exe (Studio Pro's)
+18:48:29.128 end 3400 git.exe
+18:48:29.147 end 18084 git-upload-pack.exe
+18:48:29.147 end 12956 sh.exe
+18:48:29.147 end 4176 git.exe
+18:48:29.147 end 5808 conhost.exe
+18:48:29.179 start 16928 powershell.exe parent 16580 node.exe (Studio Pro's)
+18:48:29.179 start 17592 conhost.exe parent 16928 powershell.exe (Studio Pro's)
+18:48:29.179 end 9100 conhost.exe
+18:48:29.179 end 22424 node.exe
+18:48:29.206 end 17384 git.exe
+18:48:29.226 start 19044 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:29.272 end 12672 git.exe
+18:48:29.334 start 13212 cvtres.exe parent 19044 csc.exe (Studio Pro's)
+18:48:29.334 end 21232 git.exe
+18:48:29.349 end 19132 git.exe
+18:48:29.349 end 17088 git.exe
+18:48:29.349 end 13212 cvtres.exe
+18:48:29.365 end 19044 csc.exe
+18:48:29.396 end 5864 git-receive-pack.exe
+18:48:29.396 end 20352 git.exe
+18:48:29.428 start 15172 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:29.428 end 22388 git.exe
+18:48:29.490 end 17588 git.exe
+18:48:29.506 start 11812 cvtres.exe parent 15172 csc.exe (Studio Pro's)
+18:48:29.545 end 15172 csc.exe
+18:48:29.545 end 11812 cvtres.exe
+18:48:29.545 end 5760 git.exe
+18:48:29.571 end 456 git.exe
+18:48:29.571 end 15732 git.exe
+18:48:29.587 start 4476 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:29.621 end 9852 git.exe
+18:48:29.650 end 18024 git.exe
+18:48:29.666 start 17748 csc.exe parent 16928 powershell.exe (Studio Pro's)
+18:48:29.666 end 17584 git.exe
+18:48:29.683 start 17120 cvtres.exe parent 4476 csc.exe (Studio Pro's)
+18:48:29.714 end 17120 cvtres.exe
+18:48:29.714 end 4476 csc.exe
+18:48:29.714 end 22444 git.exe
+18:48:29.745 end 6180 git.exe
+18:48:29.763 start 19996 cvtres.exe parent 17748 csc.exe (Studio Pro's)
+18:48:29.763 end 2076 git.exe
+18:48:29.779 start 17688 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:29.779 start 13788 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:29.808 start 15452 conhost.exe parent 13788 git.exe (Studio Pro's)
+18:48:29.808 end 19996 cvtres.exe
+18:48:29.830 end 17748 csc.exe
+18:48:29.830 end 15132 git.exe
+18:48:29.857 start 17880 git.exe parent 13788 git.exe (Studio Pro's)
+18:48:29.893 end 14864 git.exe
+18:48:29.921 start 18156 cvtres.exe parent 17688 csc.exe (Studio Pro's)
+18:48:29.921 start 19288 csc.exe parent 16928 powershell.exe (Studio Pro's)
+18:48:29.967 end 18156 cvtres.exe
+18:48:29.967 end 13788 git.exe
+18:48:29.967 end 15452 conhost.exe
+18:48:29.967 end 17880 git.exe
+18:48:29.967 end 20804 git.exe
+18:48:29.985 end 17688 csc.exe
+18:48:29.999 end 7948 git.exe
+18:48:30.029 start 13056 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:30.029 start 16028 cvtres.exe parent 19288 csc.exe (Studio Pro's)
+18:48:30.029 end 7248 git.exe
+18:48:30.076 end 16028 cvtres.exe
+18:48:30.092 end 19288 csc.exe
+18:48:30.092 end 18244 git.exe
+18:48:30.111 end 6448 git.exe
+18:48:30.139 start 17200 csc.exe parent 16928 powershell.exe (Studio Pro's)
+18:48:30.139 start 22004 cvtres.exe parent 13056 csc.exe (Studio Pro's)
+18:48:30.187 end 22004 cvtres.exe
+18:48:30.187 end 21048 git.exe
+18:48:30.203 end 13056 csc.exe
+18:48:30.228 end 3828 git.exe
+18:48:30.286 end 13772 git.exe
+18:48:30.298 end 8876 git.exe
+18:48:30.298 end 17200 csc.exe
+18:48:30.298 end 15400 git.exe
+18:48:30.335 end 10028 git.exe
+18:48:30.363 start 3152 csc.exe parent 16928 powershell.exe (Studio Pro's)
+18:48:30.363 start 14120 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:30.408 end 17976 git.exe
+18:48:30.424 start 16788 conhost.exe parent 14644 tasklist.exe (Studio Pro's)
+18:48:30.455 start 12532 cvtres.exe parent 3152 csc.exe (Studio Pro's)
+18:48:30.455 start 13592 cvtres.exe parent 14120 csc.exe (Studio Pro's)
+18:48:30.471 end 12532 cvtres.exe
+18:48:30.484 end 13592 cvtres.exe
+18:48:30.484 end 3152 csc.exe
+18:48:30.504 end 14120 csc.exe
+18:48:30.519 end 14644 tasklist.exe
+18:48:30.519 end 16788 conhost.exe
+18:48:30.531 end 10444 git.exe
+18:48:30.531 end 20736 git.exe
+18:48:30.549 start 18404 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:30.596 end 8228 git.exe
+18:48:30.644 end 10880 git.exe
+18:48:30.662 start 14316 cvtres.exe parent 18404 csc.exe (Studio Pro's)
+18:48:30.662 end 14024 git.exe
+18:48:30.690 end 14316 cvtres.exe
+18:48:30.690 end 18404 csc.exe
+18:48:30.710 end 15972 git.exe
+18:48:30.724 end 20196 git.exe
+18:48:30.739 start 19976 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:30.771 end 2640 git.exe
+18:48:30.787 start 8856 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:30.787 end 17992 git.exe
+18:48:30.802 start 6440 conhost.exe parent 8856 git.exe (Studio Pro's)
+18:48:30.822 start 21192 cvtres.exe parent 19976 csc.exe (Studio Pro's)
+18:48:30.854 start 12888 git.exe parent 8856 git.exe (Studio Pro's)
+18:48:30.854 end 21192 cvtres.exe
+18:48:30.854 end 12748 git.exe
+18:48:30.883 end 12852 git.exe
+18:48:30.883 end 19976 csc.exe
+18:48:30.897 end 12888 git.exe
+18:48:30.897 end 8856 git.exe
+18:48:30.911 end 6440 conhost.exe
+18:48:30.911 end 8256 git.exe
+18:48:30.933 end 17660 git.exe
+18:48:30.963 start 928 csc.exe parent 6412 powershell.exe (Studio Pro's)
+18:48:31.014 end 22164 git.exe
+18:48:31.014 end 7268 git.exe
+18:48:31.093 start 19060 cvtres.exe parent 928 csc.exe (Studio Pro's)
+18:48:31.093 end 2592 git.exe
+18:48:31.093 end 18620 git.exe
+18:48:31.119 end 928 csc.exe
+18:48:31.119 end 19060 cvtres.exe
+18:48:31.148 end 2708 git.exe
+18:48:31.182 end 17592 conhost.exe
+18:48:31.182 end 16928 powershell.exe
+18:48:31.198 start 16532 powershell.exe parent 16580 node.exe (Studio Pro's)
+18:48:31.198 start 19396 conhost.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:31.198 end 14900 git.exe
+18:48:31.198 end 13216 git.exe
+18:48:31.247 end 16756 git.exe
+18:48:31.296 end 7124 git.exe
+18:48:31.356 end 10868 git.exe
+18:48:31.418 end 13344 git.exe
+18:48:31.546 end 14604 conhost.exe
+18:48:31.546 end 6412 powershell.exe
+18:48:31.609 end 20268 git.exe
+18:48:31.692 end 19520 git.exe
+18:48:31.703 start 14824 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:31.781 start 7056 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:31.801 start 14176 conhost.exe parent 7056 git.exe (Studio Pro's)
+18:48:31.814 start 14484 cvtres.exe parent 14824 csc.exe (Studio Pro's)
+18:48:31.830 start 18860 git.exe parent 7056 git.exe (Studio Pro's)
+18:48:31.854 end 10328 git.exe
+18:48:31.854 end 14484 cvtres.exe
+18:48:31.854 end 19560 git.exe
+18:48:31.878 end 14824 csc.exe
+18:48:31.943 start 4928 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:31.943 end 18860 git.exe
+18:48:31.943 end 7056 git.exe
+18:48:31.943 end 14176 conhost.exe
+18:48:31.943 end 2644 git.exe
+18:48:32.007 end 1144 node.exe
+18:48:32.007 end 7204 git.exe
+18:48:32.053 start 16600 cvtres.exe parent 4928 csc.exe (Studio Pro's)
+18:48:32.069 end 16600 cvtres.exe
+18:48:32.069 end 18472 git.exe
+18:48:32.085 end 4928 csc.exe
+18:48:32.118 end 12868 git.exe
+18:48:32.147 start 13320 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:32.147 end 17112 git.exe
+18:48:32.167 end 22372 git.exe
+18:48:32.191 end 3968 git.exe
+18:48:32.228 start 9728 cvtres.exe parent 13320 csc.exe (Studio Pro's)
+18:48:32.228 end 8196 git.exe
+18:48:32.287 end 9728 cvtres.exe
+18:48:32.287 end 13320 csc.exe
+18:48:32.305 end 14708 git.exe
+18:48:32.305 end 16160 git.exe
+18:48:32.354 start 20824 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:32.354 end 7820 git.exe
+18:48:32.397 end 19500 git.exe
+18:48:32.431 end 18032 git.exe
+18:48:32.462 start 2500 cvtres.exe parent 20824 csc.exe (Studio Pro's)
+18:48:32.462 end 20308 git.exe
+18:48:32.492 end 2500 cvtres.exe
+18:48:32.508 end 20932 git.exe
+18:48:32.508 end 20824 csc.exe
+18:48:32.540 end 16444 git.exe
+18:48:32.556 start 19420 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:32.650 start 20900 cvtres.exe parent 19420 csc.exe (Studio Pro's)
+18:48:32.650 end 16352 git.exe
+18:48:32.666 end 12292 git.exe
+18:48:32.666 end 20900 cvtres.exe
+18:48:32.682 end 19420 csc.exe
+18:48:32.746 end 8312 git.exe
+18:48:32.763 start 12492 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:32.778 start 19988 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:32.794 start 16752 conhost.exe parent 19988 git.exe (Studio Pro's)
+18:48:32.846 start 8580 git.exe parent 19988 git.exe (Studio Pro's)
+18:48:32.889 start 4816 cvtres.exe parent 12492 csc.exe (Studio Pro's)
+18:48:32.889 end 8580 git.exe
+18:48:32.901 end 4816 cvtres.exe
+18:48:32.901 end 19988 git.exe
+18:48:32.901 end 16752 conhost.exe
+18:48:32.921 end 12492 csc.exe
+18:48:32.967 end 9604 git.exe
+18:48:32.967 end 14324 git.exe
+18:48:32.989 start 14848 csc.exe parent 16532 powershell.exe (Studio Pro's)
+18:48:33.051 end 4376 git.exe
+18:48:33.080 start 13140 cvtres.exe parent 14848 csc.exe (Studio Pro's)
+18:48:33.109 end 12488 git.exe
+18:48:33.109 end 13140 cvtres.exe
+18:48:33.125 end 14848 csc.exe
+18:48:33.188 end 15688 git.exe
+18:48:33.254 end 4732 git.exe
+18:48:33.314 end 11780 git.exe
+18:48:33.380 end 18016 git.exe
+18:48:33.430 end 5996 git.exe
+18:48:33.487 end 14320 git.exe
+18:48:33.532 end 4252 git.exe
+18:48:33.602 end 16060 git.exe
+18:48:33.645 end 16184 git.exe
+18:48:33.708 end 10356 git.exe
+18:48:33.724 start 18088 cvtres.exe parent 19916 csc.exe (Studio Pro's)
+18:48:33.740 end 18088 cvtres.exe
+18:48:33.758 end 2444 git.exe
+18:48:33.758 end 19916 csc.exe
+18:48:33.791 start 4616 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:33.802 start 8740 conhost.exe parent 4616 git.exe (Studio Pro's)
+18:48:33.822 end 19196 git.exe
+18:48:33.852 start 16632 git.exe parent 4616 git.exe (Studio Pro's)
+18:48:33.882 end 7052 git.exe
+18:48:33.911 end 16632 git.exe
+18:48:33.911 end 4616 git.exe
+18:48:33.925 end 8740 conhost.exe
+18:48:33.960 end 5192 git.exe
+18:48:34.050 end 7008 git.exe
+18:48:34.103 end 5292 git.exe
+18:48:34.154 start 14448 cvtres.exe parent 20692 csc.exe (Studio Pro's)
+18:48:34.184 end 5488 git.exe
+18:48:34.210 end 14448 cvtres.exe
+18:48:34.248 end 19776 git.exe
+18:48:34.248 end 20692 csc.exe
+18:48:34.339 end 22068 git.exe
+18:48:34.402 end 18872 git.exe
+18:48:34.454 end 20740 git.exe
+18:48:34.518 end 8932 git.exe
+18:48:34.561 end 17884 git.exe
+18:48:34.601 end 19396 conhost.exe
+18:48:34.601 end 16532 powershell.exe
+18:48:34.627 end 21816 git.exe
+18:48:34.627 end 11980 conhost.exe
+18:48:34.627 end 16580 node.exe
+18:48:34.688 end 8020 git.exe
+18:48:34.688 end 5868 git.exe
+18:48:34.756 end 17716 git.exe
+18:48:34.784 start 21684 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:34.784 end 18076 git.exe
+18:48:34.798 start 12932 conhost.exe parent 21684 git.exe (Studio Pro's)
+18:48:34.817 end 16188 git.exe
+18:48:34.832 start 16764 git.exe parent 21684 git.exe (Studio Pro's)
+18:48:34.910 end 21684 git.exe
+18:48:34.910 end 16764 git.exe
+18:48:34.910 end 3684 git.exe
+18:48:34.910 end 12932 conhost.exe
+18:48:34.975 end 13704 git.exe
+18:48:35.020 end 12496 git.exe
+18:48:35.067 end 19732 git.exe
+18:48:35.115 end 20708 git.exe
+18:48:35.180 end 14624 git.exe
+18:48:35.224 end 11172 git.exe
+18:48:35.285 end 7032 git.exe
+18:48:35.337 end 12696 git.exe
+18:48:35.379 end 7776 git.exe
+18:48:35.427 end 16492 git.exe
+18:48:35.603 end 7324 git.exe
+18:48:35.783 start 10936 git.exe parent 20712 studiopro.exe (Studio Pro's)
+18:48:35.783 start 4916 conhost.exe parent 10936 git.exe (Studio Pro's)
+18:48:35.828 start 19864 git.exe parent 10936 git.exe (Studio Pro's)
+18:48:35.828 end 1680 git.exe
+18:48:35.828 end 13324 git.exe
+18:48:35.888 end 19864 git.exe
+18:48:35.888 end 21544 git.exe
+18:48:35.888 end 10936 git.exe
+18:48:35.888 end 4916 conhost.exe
+18:48:35.951 end 19852 git.exe
+18:48:35.996 end 14356 git.exe
+18:48:36.062 end 12500 git.exe
+18:48:36.111 end 11552 git.exe
+18:48:36.157 end 12164 git.exe
+18:48:36.205 end 16936 git.exe
+18:48:36.252 end 8964 git.exe
+18:48:36.300 end 4056 git.exe
+18:48:36.350 end 19544 git.exe
+18:48:36.397 end 4148 git.exe
+18:48:36.444 end 18772 git.exe
+18:48:36.488 end 4636 git.exe
+18:48:36.552 end 5000 git.exe
+18:48:36.582 end 20272 git.exe
+18:48:36.600 end 14816 cvtres.exe
+18:48:36.645 end 8052 git.exe
+18:48:36.711 end 19012 git.exe
+18:48:36.757 end 15300 git.exe
+2888 looks in 50 s, the longest gap 48 ms
+
+ 332s Studio Pro's git library after push 2: C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.View.dll, C:\Program Files\Mendix\11.17.0\modeler\Mendix.Modeler.VersionControl.Git.Windows.dll, C:\Program Files\Mendix\11.17.0\modeler\LibGit2Sharp.dll, C:\Program Files\Mendix\11.17.0\modeler\runtimes\win-x64\native\git2-e632535.DLL
+ 333s git.exe's own push, let in, in the same log: "e0a15a2f386b29fed318612a36e09bd55b06744c 5d5f98f91a1ce68dff90713acd079549094ab172 Joshua Norris <jnorris@titanconsulting.net> 1798505318 -0600\tpush\n"
+ 334s put back: hook false, logs false, setting ""

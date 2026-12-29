@@ -4,7 +4,7 @@
 # windows. Presses through UI Automation: no mouse, no key, so no input lock. Ends when -Stop exists, or after 15 minutes.
 # Prints one line for each box it declined.
 param([Parameter(Mandatory)][string]$Mpr, [Parameter(Mandatory)][string]$Stop)
-if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-b)?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
+if ($Mpr -notmatch '\\throwaway-\d+\.\d+\.\d+(-[bc])?\\Throwaway\.mpr$') { [Console]::Error.WriteLine("REFUSED: $Mpr isn't a version's test app"); exit 2 }
 . (Join-Path $PSScriptRoot '..\..\..\plugins\mendix-agentic\skills\autonomous\scripts\uia.ps1')
 $UiaHungWaitSec = 0
 $id = (Get-Content -LiteralPath "$Mpr.lock" -Raw | ConvertFrom-Json).ProcessId
@@ -15,6 +15,8 @@ while (-not (Test-Path -LiteralPath $Stop) -and (Get-Date) -lt $until -and -not 
   try {
     $wins = @(Find-Uia $AE::RootElement $Kids (Cond $AE::ProcessIdProperty $p.Id) "Studio Pro's windows" -tries 1)
     $wins += @(foreach ($w in @($wins)) { Find-Uia $w $Kids (Cond $AE::ControlTypeProperty $CT::Window) 'its dialogs' -tries 1 })
+    # and one opened inside another of its windows (SPB-242), such as Rebase
+    $wins += @(foreach ($w in @($wins)) { if ([long](Read-Uia $w NativeWindowHandle) -ne [long]$p.MainWindowHandle) { Get-InnerWindows $w -tries 1 } })
     $box = $wins | Where-Object { (Read-Uia $_ Name) -eq 'Sign In' } | Select-Object -First 1
     if ($box) {
       $c = Find-Uia $box $Desc (New-Object Windows.Automation.AndCondition((Cond $AE::ControlTypeProperty $CT::Button), (Cond $AE::NameProperty 'Cancel'))) 'its Cancel' -First -tries 1

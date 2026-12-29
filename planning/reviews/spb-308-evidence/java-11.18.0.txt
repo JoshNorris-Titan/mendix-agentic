@@ -1,0 +1,86 @@
+02:02:28 Studio Pro 11.18.0: opened in 75 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+02:02:28 -- module Core: ok Created module Core
+02:02:29 -- constant Core.CONST_IsTestEnv: ok made
+02:02:29 -- describe JavaActions$JavaAction: ok ((constructor JavaActions$JavaAction (slot name :type string :doc "The name of the Java Action document. Must start with JA_. Use camelcasing for the rest of the name.") (optional-slot returnName :type (optional string) :default "ReturnValueName" :doc "This variable holds the return value of the Java Action. CRITICAL: include when returnType.type is not Void. CRITICAL: starts with an uppercase letter.") (optional-slot returnType :type (object-with (slot type :type (enum "Object" "List" "Enumeration" "Boolean" "Date and time" "Decimal" "Integer/Long" "String" "Void")) (optional-slot entity :type (optional (reference by-name DomainModels$Entity)) :doc "Only include when type is Object or List. Mutually exclusive with the typeParameter") (optional-slot enumeration :type (optional (reference by-name Enumerations$Enumeration)) :doc "Only include when type is Enumeration") (optional-slot typeParameter :type (optional string) :doc "This is the name of the typeParameter in the typeParameters list. CRITICAL: only include when type is Object or List. Mutually exclusive with the entity. CRITICAL: including a type parameter here means it must be created via the typeParameters argument.")) :default (:type "Void" :entity nil :enumeration nil :typeParameter nil)) (optional-slot documentation :type (optional string) :doc "Include a human readable description of the Java Action") (optional-slot typeParameters :type (optional (list-of string)) :doc "A list of type parameters, created by a list of names CRITICAL: can only contain letters, numbers, and underscores. CRITICAL: must start with an uppercase letter. CRITICAL: must be unique within the containing code action.") (optional-slot toolBoxInformation :type (optional (object-with (slot category :type string :doc "Which toolbox category to display this action in") (optional-slot caption :type (optional string) :doc "Caption that descripes the code action"))) :doc "Use to add this action to the microflow editors toolbox. Only include when requested by user.") :call (JavaAction name returnName? returnType? documentation? typeParameters? toolBoxInformation?) :doc "Java Action document: a Java method that can used as an action in microflows."))
+02:02:29 -- describe JavaActions$JavaActionParameter: ok ((constructor JavaActions$JavaActionParameter (slot name :type string :doc "The parameter name. CRITICAL: must be unique within the parameters of the Java Action. Critical: start with an uppercase letter.") (optional-slot type :type (optional (object-with (slot type :type (enum "Entity" "Microflow" "Object" "List" "Enumeration" "Boolean" "Date and time" "Decimal" "Integer/Long" "String" "String template" "Export mapping" "Import mapping")) (optional-slot entity :type (optional (reference by-name DomainModels$Entity)) :doc "Only include when type is Object or List. Mutually exclusive with the typeParameter") (optional-slot enumeration :type (optional (reference by-name Enumerations$Enumeration)) :doc "Only include when type is Enumeration") (optional-slot typeParameterId :type (optional string) :doc "This is the GUID $ID of the typeParameter in the typeParameters list. CRITICAL: Only include when type is Object or List. Mutually exclusive with the entity. CRITICAL: including a type parameter here means it must exist in the typeParameters of the Java Action.") (optional-slot grammar :type (optional (enum "Text" "Sql")) :default "Text" :doc "Only include when type is String template. Determines how the template editor highlights the content."))) :doc "The type of the parameter. CRITICAL: include an entity of typeParameter when type is Object or List. CRITICAL: include an enumeration when type is Enumeration") (optional-slot category :type (optional string) :doc "Use categories to group related parameters") (optional-slot description :type (optional string) :doc "Short human readable description") (optional-slot isRequired :type (optional boolean) :default true :doc "Set to false for an optional parameter") :call (JavaActionParameter name type? category? description? isRequired?) :doc "Parameter of a Java Action"))
+02:02:29 -- describe Microflows$JavaActionCallAction: ok ((constructor Microflows$JavaActionCallAction (optional-slot errorHandlingType :type (enum "Rollback" "Custom" "CustomWithoutRollBack" "Continue" "Abort") :default "Rollback") (optional-slot javaAction :type (optional (reference by-name JavaActions$JavaAction)) :default "") (optional-slot queueSettings :type (optional (element Queues$QueueSettings)) :default nil) (optional-slot parameterMappings :type (list-of (element Microflows$JavaActionParameterMapping)) :default ()) (optional-slot useReturnVariable :type boolean :default true) (optional-slot outputVariableName :type string :default "") :call (JavaActionCallAction errorHandlingType? javaAction? queueSettings? parameterMappings? useReturnVariable? outputVariableName?) :doc "Action that invokes a Java action.") (constructor Queues$QueueSettings (optional-slot queue :type (optional (reference by-name Queues$Queue)) :default "") (optional-slot retry :type (optional (element Queues$QueueRetry)) :default nil) :call (QueueSettings queue? retry?)) (constructor Microflows$JavaActionParameterMapping (slot parameter :type (reference by-name JavaActions$JavaActionParameter) :doc "The Java action parameter to map to.") (optional-slot parameterValue :type (element Microflows$CodeActionParameterValue) :default (Microflows$BasicCodeActionParameterValue :argument "") :doc "The value to pass to this parameter.") :call (JavaActionParameterMapping parameter parameterValue?) :doc "Parameter mapping for a Java action call.") (abstract Queues$QueueRetry :available-children ((Queues$QueueExponentialRetry "") (Queues$QueueFixedRetry ""))) (abstract Microflows$CodeActionParameterValue :available-children ((Microflows$CustomBlobDocumentCodeActionParameterValue "Custom action parameter value that references a custom blob document.") (Microflows$BasicCodeActionParameterValue "Expression-based custom action parameter value representing a basic/primitive value.") (Microflows$EntityTypeCodeActionParameterValue "Expression-based custom action parameter value that references an entity type.") (Microflows$MicroflowParameterValue "A code action parameter value that references a microflow.") (Microflows$ExportMappingParameterValue "Custom action parameter value that references an export mapping.") (Microflows$ImportMappingParameterValue "Custom action parameter value that references an import mapping.") (Authentication$AuthenticationParameterValue "") (Microflows$StringTemplateParameterValue "Custom action parameter value that references a string template.") (Nanoflows$NanoflowParameterValue "")) :doc "Base class for representing the value passed as a custom action parameter."))
+02:02:30 -- create JA_GetApplicationRootUrl: ok Created Core.JA_GetApplicationRootUrl
+02:02:30 JA_GetApplicationRootUrl in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetApplicationRootUrl","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_GetApplicationRootUrl","documentation":"Starter step","excluded":false,"exportLevel":"API","actionDefaultReturnName":"Result"}
+02:02:30 -- create JA_GetObjectKey: ok Created Core.JA_GetObjectKey
+02:02:31 -- its parameter, by (id �) of the read: FAIL lisp_run_script: ('("error: expected string, found (id ...)")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>')
+02:02:31 -- its parameter, by its full id as text: ok ("success")
+02:02:31 JA_GetObjectKey in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetObjectKey","actionTypeParameters":[{"$Type":"CodeActions$TypeParameter","name":"RecordType"}],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[{"$Type":"JavaActions$JavaActionParameter","$QualifiedName":"Core.JA_GetObjectKey.Record","actionParameterType":{"$Type":"CodeActions$BasicParameterType","type":{"$Type":"CodeActions$ParameterizedEntityType","typeParameter":"2bb020ba-0c86-46dc-b95c-93e8bec7cc97"}},"name":"Record","description":"","category":"","isRequired":true}],"name":"JA_GetObjectKey","documentation":"Starter step","excluded":false,"exportLevel":"API","actionDefaultReturnName":"Result"}
+02:02:32 -- create JA_TestProof_Register: ok Created Core.JA_TestProof_Register
+02:02:32 JA_TestProof_Register in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_TestProof_Register","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$BooleanType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_TestProof_Register","documentation":"Starter step","excluded":false,"exportLevel":"API","actionDefaultReturnName":"Result"}
+02:02:38 java files after the create: no folder
+02:02:45 -- compile_java, before any start: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.18.0\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+C:\Users\josh52\Mendix\throwaway-11.18.0\javasource\feedbackmodule\actions\XSS_Sanitizer.java:15: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+C:\Users\josh52\Mendix\throwaway-11.18.0\javasource\unittesting\actions\AssertUsingExpression.java:18: error: package unittesting.proxies does not exist
+import unittesting.proxies.Assertion;
+                          ^
+C:\Users\josh52\Mendix\throwaway-11.18.0\javasource\unittesting\actions\AssertUsingExpression.java:19: error: package unit
+02:02:45 java files after that: no folder
+02:03:28 app-run : exit 0 RUN       sent (try 1); Studio Pro says http://localhost:8235/
+BUILD     fresh files under deployment/ (30 s after run)
+RUNNING   after 30 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8235/login.html -> 200
+URL=http://localhost:8235/
+02:03:28 java files after a start: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+02:03:28 -- stop: ok App stopped successfully.
+02:03:36 -- user code of JA_GetApplicationRootUrl: ok 3 lines; fields: 
+02:03:36 -- user code of JA_GetObjectKey: ok 5 lines; fields: private final IMendixObject Record;
+02:03:36 -- user code of JA_TestProof_Register: ok 8 lines; fields: 
+02:03:41 -- compile_java, with the starter's code: ok Compilation succeeded.
+
+Compilation successful.
+02:03:44 -- a mistake in the code is reported: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.18.0\javasource\core\actions\JA_GetApplicationRootUrl.java:29: error: cannot find symbol
+		Strin url = com.mendix.core.Core.getConfiguration().getApplicationRootUrl();
+		^
+  symbol:   class Strin
+  location: class JA_GetApplicationRootUrl
+1 error
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compile' (registered in build file 'build.gradle').
+> Compilation failed; see the compiler outpu
+02:03:48 -- compile_java, put right: ok Compilation succeeded.
+
+Compilation successful.
+02:03:53 -- the flow: ok built
+02:03:53 FLOW (read-result (Microflows$Microflow Core.ASU_Proof :depth 3) (Microflow (id "c9ad") (DataTypes$BooleanType (id "08ef")) "ASU_Proof" "proof" false ((SequenceFlow (id "5981") (id "0088") (id "55f9") 1 3 (BezierCurve (id "8f8a") (15 0) (-30 0)) () false) (SequenceFlow (id "9026") (id "55f9") (id "6295") 1 3 (BezierCurve (id "0401") (30 0) (-30 0)) () false) (SequenceFlow (id "9e68") (id "6295") (id "dcf5") 1 3 (BezierCurve (id "0682") (30 0) (-30 0)) () false) (SequenceFlow (id "2bc0") (id "dcf5") (id "6aef") 1 3 (BezierCurve (id "5792") (30 0) (-30 0)) () false) (SequenceFlow (id "5a8f") (id "6aef") (id "743b") 1 3 (BezierCurve (id "4b66") (30 0) (-30 0)) () false) (SequenceFlow (id "7028") (id "743b") (id "b4e8") 1 3 (BezierCurve (id "654e") (30 0) (-15 0)) () false)) false "" () ((StartEvent (id "0088") (-50 0) (20 20)) (ActionActivity (id "55f9") (90 0) (120 60) (CreateObjectAction (id "1852") "Rollback" () false "No" "MyFirstModule.Order" "Rec") false "" true "Default" "") (ActionActivity (id "6295") (280 0) (120 60) (LogMessageAction (id "98e1") "Rollback" "Info" "'x'" (stub StringTemplate (id "96df")) false) false "" true "Default" "") (ActionActivity (id "dcf5") (470 0) (120 60
+02:03:53 SCRIPT (update Microflows$Microflow Core.ASU_Proof (set (id "6295") :action (JavaActionCallAction :javaAction "Core.JA_GetApplicationRootUrl" :outputVariableName "Url" :parameterMappings ())) (set (id "dcf5") :action (JavaActionCallAction :javaAction "Core.JA_GetObjectKey" :outputVariableName "Key" :parameterMappings ((JavaActionParameterMapping "Core.JA_GetObjectKey.Record" (BasicCodeActionParameterValue "$Rec"))))) (set (id "6aef") :action (JavaActionCallAction :javaAction "Core.JA_TestProof_Register" :outputVariableName "Registered" :parameterMappings ())))
+02:03:54 -- the three calls, over the connection: ok ("success" "success" "success")
+02:03:54 -- the log line's arguments, and an end that is true only if all three gave their value (false stops the app from starting): ok set
+02:04:14 -- checks: ok The app contains: 0 errors. 
+02:04:14 -- start-up flow: ok Core.ASU_Proof
+02:04:19 the end: $Url != empty and startsWith($Url, 'http') and $Key != empty and length($Key) > 5 and $Registered
+02:05:16 app-run : exit 0  isn't a failure, so watching the build
+RUN       sent (try 1)
+SAVED: Studio Pro asked to save Microflow 'Core.ASU_Proof' before it ran the app; answered Save and continue
+BUILD     fresh files under deployment/ (38 s after run)
+RUNNING   after 48 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8235/login.html -> 200
+URL=http://localhost:8235/
+02:05:16 -- the log: ok [Info] Test-proof endpoint registered at /test-proof/unit-tests (local only).
+02:05:16 -- GET test-proof/unit-tests: ok 404 
+02:05:16 -- GET nothing-here/x: ok 404 
+02:05:16 -- stop: ok App stopped successfully.
+02:05:22 closed: closing: throwaway-11.18.0, Studio Pro pid 13776 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 13776); lock present: False
+02:05:24 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,25 @@
+  52s 11.12.2 opened in 52 s; tools: pg_read_page, pg_patch_page, search_mendix_knowledge_base, read_skill, glob, read_file, write_file, install_marketplace_module, ped_read_document, ped_get_schema, ped_create_document, ped_create_module, ped_update_document, ped_check_errors, ped_find_document, ped_list_folder, list_modules
+  65s connection write, before a save: NOT on disk after 8 s
+  65s git: clean
+  65s --- 1. the review's green
+  77s gate-result.mjs code-reviewer green exit 1 in 12 s:
+save-app.ps1 -ForCommit: not confirmed: saved by File > Save All, but whether a commit still asks about unsaved documents couldn't be found out: Studio Pro has a window open (Progress)
+note: the app couldn't be saved first (not confirmed: saved by File > Save All, but whether a commit still asks about unsaved documents couldn't be found out: Studio Pro has a window open (Progress)). If Studio Pro still counts a document as unsaved, the next start, close or commit saves it, and commit.mjs then refuses: record the review again, and QA after it
+T-301 Code Reviewer: red: saved only now, not reviewed: mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit. Review it again, then record the result again (files 5213be30a8)
+  77s recorded: red: saved only now, not reviewed: mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit. Review it again, then record the result again
+  77s after it: ON DISK (1a\84\1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit 14:30:57.880; now 14:31:03.073)
+  77s git: M Throwaway.mpr,  M mprcontents/1a/84/1a84c027-2ad9-4fea-9af0-a9645d0ffda5.mxunit
+  77s 
+  77s --- 2. again
+  99s gate-result.mjs code-reviewer green exit 1 in 21 s:
+save-app.ps1 -ForCommit: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in C:\Users\josh52\Mendix\throwaway-11.12.2\Throwaway.mpr declined a Sign In box
+T-301 Code Reviewer: red: saved only now, not reviewed: .gitignore (Studio Pro adds its own lines to it when its Commit window opens). Review it again, then record the result again (files 6a4cbe778f)
+  99s recorded: red: saved only now, not reviewed: .gitignore (Studio Pro adds its own lines to it when its Commit window opens). Review it again, then record the result again
+ 104s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 104s NOT AS WANTED
+ 108s ui settle
+
+ 115s closing: throwaway-11.12.2, Studio Pro pid 2960 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.2 (Studio Pro pid 2960); lock present: False
+ 119s checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,6 @@
+param($Name,$Studio)
+Add-Type 'using System;using System.Runtime.InteropServices;public class Q{[DllImport("kernel32.dll",SetLastError=true,CharSet=CharSet.Unicode)]public static extern IntPtr OpenJobObject(uint a,bool i,string n);[DllImport("kernel32.dll")]public static extern bool QueryInformationJobObject(IntPtr j,int c,byte[] b,int s,IntPtr r);public static int E(){return Marshal.GetLastWin32Error();}}'
+$j=[Q]::OpenJobObject(4,$false,$Name);$e=[Q]::E();$all=@(Get-CimInstance Win32_Process);$n=@{};foreach($p in $all){$n[[int]$p.ProcessId]=$p}
+$m=@();$count=-1;if($j -ne [IntPtr]::Zero){$b=New-Object byte[] 65544;$null=[Q]::QueryInformationJobObject($j,1,$b,48,0);$count=[BitConverter]::ToInt32($b,40);$null=[Q]::QueryInformationJobObject($j,3,$b,65544,0);for($i=0;$i -lt [BitConverter]::ToInt32($b,4);$i++){$k=[int][BitConverter]::ToInt64($b,8+8*$i);$m+="$($n[$k].Name) $k"}}
+$sp=@();$grow=@([int]$Studio);if($n[[int]$Studio].Name -eq 'studiopro.exe'){$sp+="studiopro.exe $Studio";while($grow){$grow=@($all|?{$_.ParentProcessId -in $grow -and $_.ProcessId -ne 0}|%{$sp+="$($_.Name) $($_.ProcessId)";[int]$_.ProcessId})}}
+@{count=$count;error=$e;members=$m;studio=$sp;java=@($all|?{$_.Name -match '^java' -and $_.CommandLine -match 'throwaway-11\.12\.6\W'}|%{"$($_.Name) $($_.ProcessId)"})}|ConvertTo-Json -Compress

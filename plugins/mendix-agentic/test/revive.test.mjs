@@ -121,12 +121,12 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
   const mpr = "C:/Apps/demo/main/Demo.mpr";
   const sp = (pid, ver, file) => ({ pid, exe: `C:/Program Files/Mendix/${ver}/modeler/studiopro.exe`, cmd: `"studiopro.exe" "${file}"` });
   // the lock's pid reused by a Studio Pro on another app: not the holder, and it blocks the reopen (on a version that
-  // isn't side by side, launch.mjs SIDE_BY_SIDE_VERSIONS; 11.12.2 here, since 11.12.6 is side by side from SPB-093)
-  let r = sortOut([sp(4242, "11.12.2", "C:/Apps/other/Other.mpr")], { pid: 4242, mpr, version: "11.12.2" });
+  // isn't side by side, launch.mjs SIDE_BY_SIDE_VERSIONS; 11.12.99 here, one with no row, since every version with one is)
+  let r = sortOut([sp(4242, "11.12.99", "C:/Apps/other/Other.mpr")], { pid: 4242, mpr, version: "11.12.99" });
   assert.equal(r.holder, null);
-  assert.match(r.problems[0], /another Studio Pro 11\.12\.2 is open \(pid 4242\)/);
-  // the real holder (slashes and case differ), beside an 11.12.2 one: fine
-  r = sortOut([sp(4242, "11.12.6", String.raw`c:\apps\demo\main\demo.mpr`), sp(7, "11.12.2", "C:/x/X.mpr")], { pid: 4242, mpr, version: "11.12.6" });
+  assert.match(r.problems[0], /another Studio Pro 11\.12\.99 is open \(pid 4242\)/);
+  // the real holder (slashes and case differ), beside an 11.12.99 one: fine
+  r = sortOut([sp(4242, "11.12.6", String.raw`c:\apps\demo\main\demo.mpr`), sp(7, "11.12.99", "C:/x/X.mpr")], { pid: 4242, mpr, version: "11.12.6" });
   assert.equal(r.holder.pid, 4242);
   assert.deepEqual(r.problems, []);
   // one whose version can't be read
@@ -137,7 +137,7 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
   assert.equal(r.holder.pid, 4242);
   assert.deepEqual(r.problems, []);
   // the app open in another version: not closed, refused once
-  r = sortOut([sp(4242, "11.12.2", mpr)], { pid: 4242, mpr, version: "11.12.6" });
+  r = sortOut([sp(4242, "11.12.99", mpr)], { pid: 4242, mpr, version: "11.12.6" });
   assert.equal(r.holder, null);
   assert.equal(r.problems.length, 1);
   assert.match(r.problems[0], /open in another Studio Pro version \(pid 4242/);
@@ -146,7 +146,8 @@ test("only a studiopro whose command line names this .mpr is the holder; other S
 test("the running Studio Pros are read from PowerShell's JSON (one, several, none, or a failure)", async () => {
   const { studioPros } = await load();
   const out = (stdout, status = 0) => () => ({ status, stdout });
-  assert.deepEqual(studioPros(out(String.raw`{"pid":1,"exe":"C:\\a.exe","cmd":"x"}`)), [{ pid: 1, exe: "C:\\a.exe", cmd: "x", ws: 0 }]);
+  assert.deepEqual(studioPros(out(String.raw`{"pid":1,"exe":"C:\\a.exe","cmd":"x","started":"134423831116577810"}`)), [{ pid: 1, exe: "C:\\a.exe", cmd: "x", ws: 0, started: "134423831116577810" }]);
+  assert.equal(studioPros(out('{"pid":1,"started":""}'))[0].started, null, "not known");
   assert.equal(studioPros(out('[{"pid":1,"exe":null,"cmd":null},{"pid":2,"exe":"e","cmd":"c"}]')).length, 2);
   assert.deepEqual(studioPros(out("")), []);
   assert.equal(studioPros(out("", 1)), null);
@@ -310,8 +311,9 @@ test("the worst case the docs quote is the one revive.mjs adds up", async () => 
   assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`about ${plain} minutes,\\n// ${model} with --model-service`));
   // a hands-off run's close (REOPEN_STEPS_S.close) comes before the reopen's limit: the header says what it adds
   const handsOff = Math.round(reviveWorstCaseS({ handsOff: true }) / 60);
-  assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`for a session Josh drives \\(the starter's path\\); a hands-off run's own close comes first and adds ${handsOff - plain} \\(about ${handsOff}\\)`));
-  assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`a hands-off run's own close adds ${handsOff - plain}`));
+  assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`for a session Josh drives \\(the starter's path\\); a hands-off run's own close comes first and adds ${handsOff - plain} \\(about ${handsOff};`));
+  const both = Math.round(reviveWorstCaseS({ handsOff: true, modelService: true }) / 30) / 2; assert.match(fs.readFileSync(REVIVE, "utf8"), new RegExp(`about ${both} with\\n// --model-service`));
+  assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`a hands-off run's own close adds ${handsOff - plain}, about ${both} with both`));
   assert.match(doc("mendix-agentic", "skills", "open-studio-pro", "SKILL.md"), new RegExp(`about ${plain} minutes \\(${model} with \`--model-service\``));
   assert.match(doc("mendix-starter", "skills", "scaffold-model-structure", "SKILL.md"), new RegExp(`up to about ${plain} minutes with every wait at its limit`));
   assert.match(doc("mendix-starter", "skills", "scaffold-workspace", "SKILL.md"), new RegExp(`at worst about ${model};`));
@@ -324,7 +326,7 @@ test("--no-force: the close step asks only; a target still open is left running 
   const { spawn } = await import("node:child_process");
   const crypto = await import("node:crypto");
   const s = closeScript(4242, { polite: true });
-  assert.ok(s.indexOf("NOT-CLOSED") > s.indexOf("CloseMainWindow") && s.indexOf("NOT-CLOSED") < s.indexOf("taskkill"), "it gives up before any force-stop");
+  assert.ok(s.indexOf("NOT-CLOSED") > s.indexOf("Close-AnsweringSave $p") && s.indexOf("NOT-CLOSED") < s.indexOf("taskkill"), "it gives up before any force-stop");
   const target = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120000)"], { windowsHide: true, stdio: "ignore" });
   try {
     const said = [];

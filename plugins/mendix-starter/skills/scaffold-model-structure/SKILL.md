@@ -9,7 +9,8 @@ description: Set up a new Mendix app's model architecture, step 3 of the Mendix 
 
 Runs after the workspace (step 1) and the connection re-test (step 2). Writes to the app go
 through the `studio-pro-authoring` rules: prove the app, find before create, schema every time,
-error check after the last write to each document. Writes save themselves on 11.15; nothing is
+error check after the last write to each document. Where a write doesn't save itself, the suite's
+after-write note gives the save command: run it at once. Nothing is
 committed during setup. Setup itself never commits: the first commit comes after setup, in the next
 session, through the suite's `version-control` skill (or by Josh).
 
@@ -38,15 +39,16 @@ defaults).
    one message**: `ped_create_module`, then, from the workspace root,
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/suite.mjs" skills/open-studio-pro/scripts/revive.mjs`,
    as a background command (Bash with run_in_background), then wait for it to finish before the
-   next module: a restart can take up to about 46 minutes with every wait at its limit, longer than any command
+   next module: a restart can take up to about 48 minutes with every wait at its limit, longer than any command
    timeout, and cutting it short can leave Studio Pro closed. Never start a second one while it runs.
    It prints `answering` at once when Studio Pro is fine. When Studio Pro has gone silent
    (11.12.6 did, twice, right after a new app's third module) it closes Studio Pro,
-   force-stopping it if it won't close, and opens the app again on the same port. That takes
+   answering Save if it asks to save, and opens the app again on the same port. It force-stops it only
+   if it doesn't answer or has no window left; one that answers but stays open is left open and named. That takes
    2 to 4 minutes, and the session's connection picks it up by itself. Record a restart in
    `work/setup.md` and carry on with the next module. Exit 1 means it couldn't bring Studio Pro
-   back (or wouldn't close it, because the app couldn't be reopened, or another agent holds the
-   input lock): park the step (`park.mjs`) with its output. Use it only here: anywhere else,
+   back (or wouldn't close it, because the app couldn't be reopened, it still answers but
+   something holds it open, or another agent holds the input lock): park the step (`park.mjs`) with its output. Use it only here: anywhere else,
    a silent Studio Pro is reported to Josh, not restarted.
 3. **The new-app leftovers are Sitting A1** (`new-mendix-project/reference/manual-steps.md`):
    the connection has no delete. Josh points the Responsive home page at `Core.Entry` if it
@@ -125,18 +127,20 @@ on. Creating the empty folders by hand is optional and never asked for.
    `Core.CONST_IsTestEnv` in folder `998. Configuration`; a read shows type Boolean, default
    `False`, `exposedToClient` false, documentation set.
 3. **Error check.** `ped_check_errors` on `Core.CONST_IsTestEnv` returns `No errors found.` The
-   argument depends on the version (read the tool's own input schema): where it takes `filters`
-   (11.15 and later), `filters.documentNamePrefix: "Core.CONST_IsTestEnv"`; where it takes
-   `documents` (11.12.x), `documents: [{documentType: "Constants$Constant", documentName:
-   "Core.CONST_IsTestEnv"}]`. On 11.12.x `filters` is refused as an input error.
+   call depends on what the connection takes (its tools, and the tool's own input schema): where it takes `filters`,
+   `filters.documentNamePrefix: "Core.CONST_IsTestEnv"`; where it takes
+   `documents`, `documents: [{documentType: "Constants$Constant", documentName:
+   "Core.CONST_IsTestEnv"}]`. Where it has `lisp_run_script`
+   instead, `(check-errors :type Constants$Constant :document Core.CONST_IsTestEnv)`, which answers `No problems found` for a
+   wrong name too, so read the constant in the same script.
 4. **Structure record.** `docs/model-structure.md` exists and has no `{{` placeholders left.
 5. **Naming rules set.** `.claude/mendix-project.json` has `"naming": { "rules": "starter" }`,
    so the reviewer applies the starter naming rules.
 6. **Nothing at a module root.** `ped_list_folder` on Main and Core lists no documents other
    than the singletons (domain model, module settings, module security).
 7. **Leftovers gone (Sitting A1).** `list_modules` shows no `MyFirstModule` and no
-   `ZZ_ConnTest`; the whole-app error check is clean (11.15: `ped_check_errors` with no filter;
-   11.12.x: `mx-check.mjs`, `mx check` on the saved model; `new-mendix-project/reference/manual-steps.md` →
+   `ZZ_ConnTest`; the whole-app error check is clean (the form for this connection, one being
+   `mx-check.mjs`, `mx check` on the saved model: `new-mendix-project/reference/manual-steps.md` →
    *The whole-app error check*). Parked until Sitting A is done.
 
 Record each result in `work/setup.md` and carry on.

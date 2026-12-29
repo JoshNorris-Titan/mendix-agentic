@@ -12,7 +12,7 @@
 //            (an array of ped_update_document arguments: send them in order, one call each,
 //            re-reading before the first). Without --out both are printed.
 // --version  the Studio Pro version the payloads are for (else the workspace's studioProVersion). It picks the
-//            return type's shape: an object on 11.12.x, a string on 11.15 (SPB-055); and positions: relativeMiddlePoint
+//            return type's shape: an object or a string, by the version's returnType (SPB-055); and positions: relativeMiddlePoint
 //            on 11.12.2 and 11.12.6, x and y on 11.15.0 (SPB-056, SPB-134). A version with no row in
 //            lib/studio-pro-versions.mjs is asked whether it takes scripts; if not, it is refused, exit 2, and
 //            --version with a proven one builds that one's shape. On 11.12.2 a retrieve with a range
@@ -299,7 +299,7 @@ if (!opts.compare && queuedCalls(spec.steps).length) {
 
 // ---- A connection that takes scripts (11.17) ------------------------------------------------
 if (viaScript) {
-  if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on 11.17 check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
+  if (opts.compare) stop(2, "--compare reads the 11.15 shapes; on a script connection check the flow with check-errors and read it with (read (Microflows$Microflow Module.Name :depth 8)).");
   const write = (file, text, what) => {
     if (opts.out) { mkdirSync(String(opts.out), { recursive: true }); writeFileSync(join(String(opts.out), file), text); console.log(`${what.padEnd(9)} ${join(String(opts.out), file)}`); }
     else console.log(text);
@@ -331,7 +331,7 @@ if (viaScript) {
         console.log("NEXT      send it with lisp_run_script; its last form is the error check");
       } else stop(2, `${set} of the flow's ${acts.length} activities have an action: the first update didn't finish. Read the flow and correct it by hand.`);
     }
-  } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+  } catch (e) { stop(2, `CAN'T BUILD the script: ${e.message}`); }
   process.exit(0);
 }
 const outline = { documents: [{ documentType: "Microflows$Microflow", moduleName: spec.module, documentName: spec.name, ...(spec.folder ? { folderPath: spec.folder } : {}), documentContent: content }] };

@@ -1,0 +1,52 @@
+Studio Pro 11.17.0, opened in 62 s
+made: 30 flows MF_Twin_<n> in Administration/AAA_Noise; MF_Twin at the root of FeedbackModule (Marketplace) and in MyFirstModule/Exports; a folder MF_Twin in MyFirstModule; a folder MyFirstModule in Administration
+error-free ids: 0300dd4b-f355-4551-a9e6-cdf062591792 d527f283-5561-45a7-9643-f4f2633397b0
+
+$ convert-flow MyFirstModule.MF_Twin nanoflow (exit 0, 82 s)
+saved: nothing was unsaved
+searched the App Explorer for 'MF_Twin'
+right-clicked the App Explorer row 'MF_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.MF_Twin
+done
+read back: MyFirstModule.NF_Twin is a new nanoflow (b3cfc584-ec89-4a83-b955-02d6b69a630f); the microflow MyFirstModule.MF_Twin is gone; no other flow changed
+
+$ convert-flow MyFirstModule.NF_Twin microflow (exit 0, 81 s)
+saved: nothing was unsaved
+searched the App Explorer for 'NF_Twin'
+right-clicked the App Explorer row 'NF_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.NF_Twin
+done
+read back: MyFirstModule.MF_Twin is a new microflow (c236386c-3262-4407-82e1-b84b83923f1d); the nanoflow MyFirstModule.NF_Twin is gone; no other flow changed
+
+$ convert-flow FeedbackModule.MF_Twin nanoflow (exit 0, 85 s)
+saved: nothing was unsaved
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'MF_Twin'
+right-clicked the App Explorer row 'MF_Twin' under 'FeedbackModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on FeedbackModule.MF_Twin
+done
+read back: FeedbackModule.NF_Twin is a new nanoflow (a7472c5e-bf6d-4aa8-9700-fde3f12679c7); the microflow FeedbackModule.MF_Twin is gone; no other flow changed
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+
+$ convert-flow FeedbackModule.NF_Twin microflow (exit 0, 90 s)
+saved: nothing was unsaved
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'NF_Twin'
+right-clicked the App Explorer row 'NF_Twin' under 'FeedbackModule' (found by search; still selected)
+invoked 'Convert to microflow' on FeedbackModule.NF_Twin
+done
+read back: FeedbackModule.MF_Twin is a new microflow (ec535c63-0253-4595-a616-0220d7f3c02f); the nanoflow FeedbackModule.NF_Twin is gone; no other flow changed
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+
+MyFirstModule.SUB_Order_Target is called by ACT_Order_Caller:
+
+$ convert-flow MyFirstModule.SUB_Order_Target nanoflow (exit 3, 52 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Order_Target'
+right-clicked the App Explorer row 'SUB_Order_Target' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Order_Target
+usages warning 'Warning': There is one place where microflow SUB_Order_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | ACT_Order_Caller | Call microflow activity 'SUB_Order_Target' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+every flow is as before: true
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

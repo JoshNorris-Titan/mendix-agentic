@@ -1,0 +1,10 @@
+08:07:30 main 12436 mid 8248 holder 16988 worker 3796; doing ctrlc
+08:07:31 attach True sent True
+08:07:53 main exit 1
+08:07:53 end left: 
+08:07:54 end json fail | it was stopped by hand, after the ticket's run and before the judging was done | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.6
+08:07:54 end state: .claude git-locks hands-off-last; lock False
+08:07:54 restore exit 0 : nothing to put back 
+08:07:54 restored left: 
+08:07:54 restored json fail | it was stopped by hand, after the ticket's run and before the judging was done | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.6
+08:07:54 restored state: .claude git-locks hands-off-last; lock False

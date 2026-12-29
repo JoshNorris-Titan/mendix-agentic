@@ -1,0 +1,47 @@
+2026-12-25T01:45:58.201Z screen SPB-299 waiting for 14252 MAIN-suite
+2026-12-25T01:58:42.530Z screen SPB-299 start: node --no-warnings tidy.mjs 11.17.0 compile.mjs 11.17.0
+ 118s opened: 0 source files changed
+ 140s mcp-call.mjs 7833 compile_java {} -> exit 0
+      Compilation failed
+      
+      C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+      import com.mendix.webui.CustomJavaAction;
+                             ^
+        symbol:   class CustomJavaAction
+        location: package com.mendix.webui
+      C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\XSS_Sanitizer.java:15: error: cannot find symbol
+      import com.mendix.webui.CustomJavaAction;
+                             ^
+        symbol:   class CustomJavaAction
+        location: package com.mendix.webui
+      2 errors
+      
+      FAILURE: Build failed with an exception.
+      
+      * What went wrong:
+      Execution failed for task ':compile' (registered in build file 'build.gradle').
+      > Compilation failed; see the compiler output below.
+        C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+        import com.mendix.webui.CustomJavaAction;
+                               ^
+          symbol:   class CustomJavaAction
+          location: package com.mendix.webui
+        C:\Users\josh52\Mendix\throwaway-11.17.0\javasource\feedbackmodule\actions\XSS_Sanitizer.java:15: error: cannot find symbol
+        import com.mendix.webui.CustomJavaAction;
+                               ^
+          symbol:   class CustomJavaAction
+          location: package com.mendix.webui
+        2 errors
+      
+      * Try:
+      > Check your code and dependencies to fix the compilation error(s)
+      > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+      
+      BUILD FAILED in 9s
+ 140s after compile_java: 0 source files changed
+ 150s 10 s later: 0
+ 151s 
+ 162s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8233/
+ 167s no warning is open
+ 178s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+2026-12-25T02:01:40.954Z screen SPB-299 end, exit 0

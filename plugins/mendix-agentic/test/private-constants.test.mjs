@@ -291,7 +291,8 @@ test("on the 11.17 route (noteOnly) missing values are notes and nothing is refu
     const r = check(f, { noteOnly: true });
     assert.equal(r.refuse, false); assert.equal(r.missing.length, 2);
     assert.ok(r.lines.every((l) => /^note:/.test(l)), r.lines.join("\n"));
-    assert.match(r.lines[0], /not refused on this route: whether Studio Pro's commit over its connection \(vc_commit, 11\.17\) refuses an app with errors is unproven/);
+    assert.doesNotMatch(r.lines.join("\n"), /refuses the commit/, "it goes ahead here");
+    assert.match(r.lines[0], /a commit over Studio Pro's connection \(vc_commit\) isn't stopped by these: .*Commit window instead, that one stops at them/);
     assert.match(r.lines.join("\n"), /note: - Core\.CONST_TestAccountPassword: no value is stored/);
   } finally { f.done(); }
 });
@@ -385,7 +386,7 @@ test("the command line: exit 1 naming them, 0 once Studio Pro-style values are t
   } finally { f.done(); }
 });
 
-test("direct-vc: a vc_commit (11.17, refusal over errors unproven) gets the constants as notes, never a denial; a push isn't checked", () => {
+test("direct-vc: a vc_commit, which asks nothing, gets the constants as notes, never a denial; a push isn't checked", () => {
   const f = fixture();
   try {
     const { ws } = workspace(f);
@@ -404,7 +405,7 @@ test("direct-vc: a vc_commit (11.17, refusal over errors unproven) gets the cons
     const r = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(r.ok, true, r.reason);
     const said = r.notes.join("\n");
-    assert.match(said, /not refused on this route: whether Studio Pro's commit over its connection \(vc_commit, 11\.17\) refuses an app with errors is unproven/);
+    assert.match(said, /a commit over Studio Pro's connection \(vc_commit\) isn't stopped by these: .*Commit window instead, that one stops at them/);
     assert.match(said, /PRIVATE CONSTANTS WITHOUT A VALUE.*'Default'/);
     assert.match(said, /Core\.CONST_TestAccountPassword: no value is stored/);
     assert.match(said, /How to fix/);
@@ -416,7 +417,7 @@ test("direct-vc: a vc_commit (11.17, refusal over errors unproven) gets the cons
     const unsure = checkBefore({ handler: "vc_commit", payload: { message: "TT-1: totals" }, project, signIn: absent, privates });
     assert.equal(unsure.ok, true, unsure.reason);
     assert.ok(unsure.notes.some((n) => /disagree on the active run configuration/.test(n)), unsure.notes.join("; "));
-    assert.ok(!unsure.notes.some((n) => /not refused on this route/.test(n)), "nothing missing for sure, so no route note");
+    assert.ok(!unsure.notes.some((n) => /isn't stopped by these/.test(n)), "nothing missing for sure, so no route note");
     let called = false;
     fs.writeFileSync(path.join(app, "x.txt"), "x"); git(app, "add", "-A"); git(app, "commit", "-q", "-m", "local");
     const push = checkBefore({ handler: "vc_push", payload: {}, project, signIn: absent, privates: () => { called = true; return { checked: true, missing: [{ constant: "A.B", why: "none" }], lines: ["x"] }; } });
@@ -439,7 +440,7 @@ test("vc.mjs commit: refused naming the constants before anything is done, and t
   let sp;
   const passDir = fs.mkdtempSync(path.join(os.tmpdir(), "spb125-pass-"));
   try {
-    const w = workspace(f, { version: "11.15.0" });
+    const w = workspace(f, { version: "11.14.0" });
     const app = path.dirname(f.mpr);
     const g = gitIn(app);
     g("init", "-q", "-b", "main"); g("config", "user.email", "t@example.com"); g("config", "user.name", "T");
@@ -449,7 +450,7 @@ test("vc.mjs commit: refused naming the constants before anything is done, and t
     g("remote", "add", "origin", bare); g("push", "-q", "-u", "origin", "main");
     fs.writeFileSync(path.join(app, "changed.txt"), "a change to commit");
     // the version the fixture app says it was saved by
-    makeSettings(w.settings, "11.15.0", { [f.mpr]: {} });
+    makeSettings(w.settings, "11.14.0", { [f.mpr]: {} });
     sp = fakeStudioPro(w.ws);
     fs.writeFileSync(`${f.mpr}.lock`, JSON.stringify({ ProcessId: sp.pid }));
     const env = { ...w.env, MENDIX_VC_PASS_DIR: passDir, CLAUDE_PROJECT_DIR: "" };
@@ -467,7 +468,7 @@ test("vc.mjs commit: refused naming the constants before anything is done, and t
       assert.doesNotMatch(r.stdout, /Doing:/, "refused before announcing anything");
       assert.equal(g("rev-parse", "HEAD"), before);
       assert.equal(pass.wasSpent("m-125", "commit"), false, "the ask is given back");
-      // on 11.17's commit over the connection (no combine), the same gaps are notes: Studio Pro's refusal is unproven there
+      // on 11.17's commit over the connection (no combine), the same gaps are notes: it goes ahead over them there
       const src = fs.readFileSync(VC, "utf8");
       assert.match(src, /privateConstantsFirst\("committed", !!conn && behind === 0\)/);
       assert.match(src, /if \(r\.refuse\) refuse\(/);
@@ -475,12 +476,12 @@ test("vc.mjs commit: refused naming the constants before anything is done, and t
   } finally { await stopChild(sp); removeTemp(passDir); f.done(); }
 });
 
-test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio Pro's window commit); a note on 11.17 (vc_commit); the git route isn't checked", { skip: !WIN }, () => {
+test("commit.mjs --via studio-pro: refused naming the constants on 11.14 (Studio Pro's window commit); a note on 11.17 (vc_commit); the git route isn't checked", { skip: !WIN }, () => {
   const f = fixture();
   try {
     const w = workspace(f, { extra: { mcpPort: 7799, autonomous: { app: "run", reviewPort: 8898 } } });
     const setVersion = (v) => fs.writeFileSync(path.join(w.ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Run", checkout: "app", mpr: "App.mpr", mcpPort: 7799, studioProVersion: v, autonomous: { app: "run", reviewPort: 8898 } }));
-    setVersion("11.15.0");
+    setVersion("11.14.0");
     fs.mkdirSync(path.join(w.ws, "work", "plans"), { recursive: true });
     fs.writeFileSync(path.join(w.ws, "work", "plans", "T-1.md"), "# T-1 — a title\n\n**Mirror:** skipped\n");
     const state = path.join(w.ws, ".claude", "state", "autonomous");
@@ -500,7 +501,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio
     const bare = path.join(w.ws, "origin.git");
     execFileSync("git", ["init", "-q", "--bare", "-b", "main", bare]);
     g("remote", "add", "origin", bare); g("push", "-q", "origin", "ticket/T-1", "refs/notes/mx_metadata");
-    makeSettings(w.settings, "11.15.0", { [f.mpr]: {} });
+    makeSettings(w.settings, "11.14.0", { [f.mpr]: {} });
     const before = g("rev-parse", "HEAD");
     const r = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
     assert.equal(r.status, 1, r.stdout + r.stderr);
@@ -511,7 +512,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio
     setVersion("11.17.0");
     makeSettings(w.settings, "11.17.0", { [f.mpr]: {} });
     const n = spawnSync("node", [COMMIT, "--via", "studio-pro"], { cwd: w.ws, encoding: "utf8", env });
-    assert.match(n.stdout, /note: not refused on this route/, n.stdout + n.stderr);
+    assert.match(n.stdout, /note: a commit over Studio Pro's connection/, n.stdout + n.stderr);
     assert.match(n.stdout, /note: - Core\.CONST_TestAccountPassword: no value is stored/);
     assert.doesNotMatch(n.stderr, /REFUSED: PRIVATE CONSTANTS/);
     assert.equal(g("rev-parse", "HEAD"), before);
@@ -522,7 +523,7 @@ test("commit.mjs --via studio-pro: refused naming the constants on 11.15 (Studio
   } finally { f.done(); }
 });
 
-test("the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 90 s", () => {
+test("the two outside calls (which spelling is open, DPAPI) are capped at 10 s each, well inside the guard hook's 120 s", () => {
   assert.ok(LOOK_TIMEOUT_MS <= 10000);
   const hooks = JSON.parse(fs.readFileSync(path.join(PLUGIN, "hooks", "hooks.json"), "utf8"));
   const guard = JSON.stringify(hooks).match(/guard-handlers[^}]*?"timeout":\s*(\d+)/);

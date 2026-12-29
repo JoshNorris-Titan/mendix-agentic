@@ -1,0 +1,97 @@
+2026-12-25T12:15:22.438Z suite commit 2202b1ec
+== talon-1118-proof
+  checkout:   C:\Users\josh52\Mendix\talon-1118-proof\main (branch upgrade/studio-pro-11.18.0; the project's is main)
+  model:      C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr (last saved by Studio Pro 11.18.0)
+  studio pro: C:/Program Files/Mendix/11.18.0/modeler/studiopro.exe
+  mcp port:   7861
+  arguments:  (none)
+  model svc:  127.0.0.1:8861 (a new token for talon-1118-proof at launch)
+  free RAM:   9.8 GB (needs 1.5 GB)
+  WARN  the checkout is on branch upgrade/studio-pro-11.18.0, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+port: {"version":"11.18.0","before":7835,"after":7861,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-25T12-15-24-485Z.bak"}
+model service: 127.0.0.1:8861, token in C:\Users\josh52\AppData\Local\mendix-agentic\talon-1118-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: talon-1118-proof is held by studiopro pid 16284 (46 s after the launch)
+mcp: {"port":7861,"server":"mendix-studio-pro 11.18.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+opened in 55 s, pid 16284
+PASS  which-app: the port serves this copy (1 s): == talon-1118-proof: C:\Users\josh52\Mendix\talon-1118-proof\main
+  ok    main is open in Studio Pro, pid 16284
+  ok    port 7861 is served by that same Studio Pro
+PROVEN
+PASS  upgrade.mjs opened (71 s): OPENED   nothing was refreshed within a minute. If git status shows a change later that nobody made, run opened again
+# talon-1118-proof
+== ports ==
+  ok    ports mcpPort 7861, autonomous.reviewPort 8961, autonomous.modelPort 8861, localAppUrl 8080 are unique and not reserved
+== connection settings ==
+  ok    mendix server -> http://localhost:7861/mcp
+== widgets ==
+  ok    widgets: the suite's default: hand-built tables (grid-tables.md); set standardMendixMode to true for Mendix's own widgets
+== checkout ==
+  ok    mpr: Talon Scheduler.mpr
+  ok    no agent settings inside the checkout
+  WARN  the checkout is on branch upgrade/studio-pro-11.18.0, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+== git ask rules ==
+  WARN  .claude/settings.json is missing 12 of the suite's 12 git ask rules (permissions.ask): Bash(git reset:*), PowerShell(git reset:*), Bash(git checkout:*), PowerShell(git checkout:*), Bash(git restore:*), PowerShell(git restore:*), Bash(git clean:*), PowerShell(git clean:*), Bash(git stash:*), PowerShell(git stash:*), Bash(git switch:*), PowerShell(git switch:*). Only this shared file counts, because it is what everyone working in the project gets: rules in .claude/settings.local.json or user settings don't. Run the upgrade (upgrade-suite) to add them; it keeps what the project already has
+== Claude Code trust ==
+  --    C:/Users/josh52/Mendix/talon-1118-proof is treated as a proof copy by its folder name ("talon-1118-proof"), so it isn't trusted in Claude Code and the project's permissions.allow doesn't apply to a hands-off session there. If it's a real project, set "trustWorkspace": true in .claude/mendix-project.json
+== Windows ==
+  ok    no Windows question is open on the screen
+== app ==
+  ok    main is open in Studio Pro, pid 16284
+  ok    port 7861 is served by that same Studio Pro
+2 warning(s).
+PASS  workspace-doctor (2 s): exit 1
+PASS  session start (0 s): exit 0, 5888 characters
+tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+PASS  lists modules (0 s): 11 modules
+PASS  reads Microflows$Microflow Main.ASU_App_OnStartup (1 s): 3874 characters
+(the read's text is left out: it is the project's own logic)
+PASS  reads Microflows$Microflow Core.SUB_Password_IsLongEnough (0 s): 2761 characters
+PASS  reads Microflows$Microflow Core.ACT_TestData_Seed_Releases (0 s): 6966 characters
+(the read's text is left out: it is the project's own logic)
+PASS  reads Microflows$Nanoflow Core.NACT_FocusMain (1 s): 2364 characters
+PASS  reads Microflows$Rule (finds) (0 s): 22 characters
+PASS  reads DomainModels$DomainModel Main (1 s): 133510 characters
+PASS  reads DomainModels$DomainModel Core (0 s): 18374 characters
+PASS  reads Security$ModuleSecurity Main (1 s): 773 characters
+PASS  reads Settings$ProjectSettings nil (1 s): 5122 characters
+PASS  finds the microflows of Main (0 s): 14 names
+PASS  finds the microflows of Core (0 s): 84 names
+PASS  finds the microflows of UnitTesting (0 s): 33 names
+FAIL  reads page Main.Release_Overview: MCP error -32602: Input validation error: Invalid arguments for tool pg_read_page: Invalid input: expected string, received undefined at moduleName
+FAIL  reads page Core.Entry: MCP error -32602: Input validation error: Invalid arguments for tool pg_read_page: Invalid input: expected string, received undefined at moduleName
+CLEAN      Main  (asked again)
+CLEAN      Core
+CLEAN      UnitTesting
+CLEAN      FeedbackModule
+{"checked":4,"clean":4,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"Main","status":"CLEAN","errors":0,"checkId":null},{"doc":"Core","status":"CLEAN","errors":0,"checkId":null},{"doc":"UnitTesting","status":"CLEAN","errors":0,"checkId":null},{"doc":"FeedbackModule","status":"CLEAN","errors":0,"checkId":null}]}
+PASS  check-all, per module (9 s): exit 0
+MX        C:/Program Files/Mendix/11.18.0/modeler/mx.exe (the Studio Pro install folder) check "C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr"
+NOTE: this checked the saved model only: on 11.18.0 every connection write is on disk, but an edit not yet saved in Studio Pro (Josh's own included) isn't in it. Save everything first (save-app.ps1).
+CLEAN     0 errors (mx check, 8 s)
+PASS  mx-check on the saved app (16 s)
+git status: clean
+close-app.ps1: exit 0 closed: talon-1118-proof (studiopro pid 16284); lock present: False
+still open: false
+which-app: the port serves this copy: pass
+upgrade.mjs opened: pass
+workspace-doctor: pass
+session start: pass
+lists modules: pass
+reads Microflows$Microflow Main.ASU_App_OnStartup: pass
+reads Microflows$Microflow Core.SUB_Password_IsLongEnough: pass
+reads Microflows$Microflow Core.ACT_TestData_Seed_Releases: pass
+reads Microflows$Nanoflow Core.NACT_FocusMain: pass
+reads Microflows$Rule (finds): pass
+reads DomainModels$DomainModel Main: pass
+reads DomainModels$DomainModel Core: pass
+reads Security$ModuleSecurity Main: pass
+reads Settings$ProjectSettings nil: pass
+finds the microflows of Main: pass
+finds the microflows of Core: pass
+finds the microflows of UnitTesting: pass
+reads page Main.Release_Overview: FAIL
+reads page Core.Entry: FAIL
+check-all, per module: pass
+mx-check on the saved app: pass

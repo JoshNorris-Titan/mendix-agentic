@@ -1,0 +1,16 @@
+set-aside ℹ pass 38 ℹ fail 0 
+app-run ℹ pass 3 ℹ fail 0 
+input-lock ℹ pass 18 ℹ fail 0 
+roles ℹ pass 28 ℹ fail 0 
+unit-gate ℹ pass 16 ℹ fail 0 
+side-repos ℹ pass 11 ℹ fail 0 
+private-constants ℹ pass 21 ℹ fail 0 
+vc-connection ℹ pass 15 ℹ fail 0 
+instruction-texts ℹ pass 4 ℹ fail 0 
+studio-pro-versions ℹ pass 6 ℹ fail 0 
+hooks ℹ pass 46 ℹ fail 0 
+handlers ℹ pass 2 ℹ fail 0 
+hands-off-1117 ℹ pass 5 ℹ fail 0 
+config-missing-block ℹ pass 7 ℹ fail 0 
+guard-vc ℹ pass 33 ℹ fail 0 
+commit-window-left-open ℹ pass 10 ℹ fail 0 

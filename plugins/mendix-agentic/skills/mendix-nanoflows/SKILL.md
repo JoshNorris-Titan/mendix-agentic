@@ -1,17 +1,28 @@
 ---
 name: mendix-nanoflows
-description: Create or edit a Mendix nanoflow when authoring goes through the Studio Pro MCP server, which cannot read or write nanoflows at all. Routes the work through a microflow the MCP server CAN author, then uses Studio Pro's own Convert to nanoflow / Convert to microflow to flip it back, with a pre-flight that catches the flows this must never be attempted on. Use whenever a ticket needs a new NACT_/NDS_/NOCH_/NSUB_ flow, or a change to any existing nanoflow.
+description: Create or edit a Mendix nanoflow or rule when authoring goes through the Studio Pro MCP server. On Studio Pro 11.18 the server reads and writes them itself. On 11.12 to 11.17 it cannot, so this routes the work through a microflow the MCP server CAN author, then uses Studio Pro's own Convert to nanoflow / Convert to microflow to flip it back, with a pre-flight that catches the flows this must never be attempted on. Use whenever a ticket needs a new NACT_/NDS_/NOCH_/NSUB_ flow, or a change to any existing nanoflow.
 ---
 
 # Editing and creating Mendix nanoflows through the MCP server
 
-**Studio Pro 11.17 doesn't reach nanoflows either**: they aren't among its script tool's document types
-(`mendix://studio-pro/system-prompt`, *Supported document types*). The route below holds unchanged; build the
-stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says.
+## Which route
 
-## Why this exists
+| Studio Pro | Make or change a nanoflow | A rule |
+|---|---|---|
+| **11.18** | **Over the connection**, like a microflow: `studio-pro-authoring/reference/studio-pro-11.18.md`, *Nanoflows and rules*. No conversion, JavaScript actions and calls to other nanoflows included | the same |
+| 11.17 | The route below; build the stand-in microflow as `studio-pro-authoring/reference/studio-pro-11.17.md` says | Josh in Studio Pro |
+| 11.12 to 11.16 | The route below | Josh in Studio Pro |
 
-The Studio Pro MCP server cannot touch nanoflows. Verified against a live 11.12.2 model:
+On a newer version ask the connection: where `(find-document Microflows$Nanoflow <Module>)` answers with a list, use the
+connection. Where it says "is not a document type", use the route below.
+
+On 11.18 convert (`convert-flow.mjs`, below) only when an existing flow has to change kind. Never convert a nanoflow there just
+to edit it. What a nanoflow may hold (*Constraints*, below) applies on both routes; over the connection Studio Pro refuses a
+step the flow can't hold when you create it.
+
+## Why the other route exists
+
+Before 11.18 the Studio Pro MCP server cannot touch nanoflows. Verified against a live 11.12.2 model:
 
 | Tool | `Microflows$Nanoflow` |
 |---|---|
@@ -56,17 +67,22 @@ refuses: Path C), presses Convert, saves again and reads the saved model back. E
 |---|---|---|
 | 0 | converted, and the read-back confirms the new flow exists, the old one is gone and no other flow appeared or went | carry on |
 | 3 | Studio Pro warned that some usages can't be re-pointed. It pressed **Show usages**, never Convert; each usage is printed as `USAGE: ...` and **nothing was converted** | stop, give Josh the usage list, ask how to handle them |
-| 1 | refused, or failed (the message says which; "the convert was invoked" means check the model before retrying; "other flows changed too" names them: report it, don't retry) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
+| 1 | refused, or failed (the message says which; "Convert was pressed" means check the model before retrying; "other flows changed too" names them: report it, don't retry) | if it couldn't reach Studio Pro or the App Explorer (not open, the row not found), fall back to asking Josh to right-click; otherwise report it |
 
 It finds the document with the App Explorer's own search box, which opens every closed group
 and folder on the way, so a flow in a **Marketplace module** (under the App's closed
-*Marketplace modules* group) or a closed folder converts like any other (SPB-034). The box gets
-its text back afterwards, but the groups and folders the search opened stay open. If the search
+*Marketplace modules* group) or a closed folder converts like any other (SPB-034). On 11.18.0 an imported module
+is read-only and its menu holds no Convert until Josh turns off *Imported module* in the module's settings; then it converts both ways (SPB-308). The box gets
+its text back afterwards; the groups and folders the search opened stay open (on 11.17 they
+close again, all but the ones around the selected flow). If the search
 doesn't bring the flow up under its module, it opens the module's row instead, as before. Only
 the App Explorer's own rows are used, paged from the top when a module or flow is below the
 first screen. Before it presses Convert it checks that the row it right-clicked is still that
 flow, selected and under that module; if the App Explorer changed under the pointer it closes
-the menu and converts nothing ("Not converting: ..."). It prints the row it right-clicked. For a Marketplace module it prints a `WARNING:` line before and after: the
+the menu and converts nothing ("Not converting: ..."). On Studio Pro 11.17 it goes by the flow's own id in the
+model, so a folder or another flow of the same name is never taken (SPB-292). It prints the row it right-clicked. It brings Studio Pro to the front and uses the mouse, so
+leave the machine alone meanwhile: a window that comes in front closes the menu, and the script then takes the front again and
+opens it anew (three tries in all). With one of Studio Pro's own windows open (a question, properties) it stops at once and leaves that window as it is. For a Marketplace module it prints a `WARNING:` line before and after: the
 conversion changes the module's own copy, and updating the module from the Marketplace replaces
 its documents and undoes it. Pass that warning on to Josh in your report, and record the
 conversion so it can be redone after an update.
@@ -185,7 +201,6 @@ become a nanoflow:
 
 - Call Java action
 - Download file, Show home page, Synchronize to device
-- Log message
 - Send email
 - Generate document
 - Call ML model
@@ -195,6 +210,9 @@ become a nanoflow:
 - All workflow activities
 - External object activities: Send external object, Delete external object
 - The **Error event** — nanoflows have Start, End, Continue and Break only
+
+**Log message: avoid it too.** On 11.18.0 it does convert, and the nanoflow checks clean, but its log node name is lost: after
+converting back to a microflow the step's `node` has to be set again (until then it is an error, CE0098).
 
 **Activities that only a nanoflow can hold** — never add these to a proxy microflow, and treat
 them as round-trip blockers in an existing nanoflow: Call JavaScript action, Call nanoflow,

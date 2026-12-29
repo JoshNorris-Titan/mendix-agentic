@@ -167,7 +167,7 @@ const DRIVE_FORMS = [
   // launch-core.ps1's steps that act on Studio Pro: starting it, and setting its version's MCP port
   /\bStart-AppInStudioPro\b|\bSet-VersionPort\b/,
   // the suite's UI helpers, wherever a command can start: a line, after ; { ( | = or return
-  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front)\b/,
+  /(?:^|[;{(|=]|\breturn\b)[ \t]*(?:Invoke-Menu|Press|Set-Text|Click-At|Click-El|Assert-Front|Close-AnsweringSave)\b/,
   // open-studio-pro.ps1 doesn't take the lock (Josh runs it at the keyboard), so running it unattended is driving
   /\bopen-studio-pro\.ps1\b/,
   // review round 2: .NET's Process.Start of Studio Pro; WMI/CIM process methods (Terminate); importing open-on-start's
@@ -295,12 +295,18 @@ const REGISTRY = {
   [`${AUTO}probe-background.ps1`]: { kind: "entry" },
   [`${AUTO}run-app.ps1`]: { kind: "entry" },
   [`${AUTO}save-app.ps1`]: { kind: "entry" },
+  [`${AUTO}run-question.ps1`]: { kind: "entry" },
   [`${AUTO}sp-commit.ps1`]: { kind: "entry" },
   [`${AUTO}sp-merge.ps1`]: { kind: "entry" },
   [`${AUTO}ui.ps1`]: { kind: "locks-on-load" },
   [`${AUTO}run-app-ui.ps1`]: { kind: "locks-on-load" },
   // SPB-118: the bounded UI Automation helpers ui.ps1, run-app-ui.ps1, close-app.ps1 and lib/sign-in-box.ps1 load
   [`${AUTO}uia.ps1`]: { kind: "library" },
+  // SPB-303: asks Studio Pro to close and answers its save question; close-app.ps1 and closeStep call it under the lock
+  [`${AUTO}close-save.ps1`]: { kind: "library" },
+  // defines the type and the two members only; whoever calls CloseMainWindow() has the lock, and is listed for that call
+  [`${AUTO}main-window.ps1`]: { kind: "not-studio-pro", proof: "it defines a type and two members, and drives nothing by itself",
+    allow: ['static extern bool PostMessage(', 'public static bool Close(IntPtr h)', "if ($this.PSBase.ProcessName -eq 'studiopro') { [UiaMainWindow]::Close("] },
   [`${OSP}launch-core.ps1`]: { kind: "library" },
   // builds the locked launch's PowerShell (close step included) and runs nothing itself: its text is order-checked
   [`${OSP}locked-launch.mjs`]: { kind: "builder" },
@@ -317,10 +323,10 @@ const REGISTRY = {
     kind: "node-entry", launcher: "OPEN", allowFunctions: Array.of("closeScript"),
     // the launcher's name in the dry run's message
     allowLines: Array.of('const launcher = handsOff ? "autonomous/scripts/open-app.ps1" : "open-studio-pro.ps1";'),
-    locked: Array.of("lockedLaunch(OPEN,ws,{closePid:holder?holder.pid:null,polite})"), // polite: --no-force (SPB-097)
+    locked: Array.of("lockedLaunch(OPEN,ws,{closePid:holder?holder.pid:null,started:holder?.started,polite})"), // polite: --no-force (SPB-097)
     calls: Array.of(
       /^run\("powershell",\["-NoProfile","-Command",ps\],\{encoding:"utf8",timeout:30000\}\)$/, // studioPros(): a read-only process list (its text is scanned)
-      /^execFile\("powershell",\["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",enc\],\{windowsHide:true,timeout:120000\},\(err,stdout\)=>resolve\(String\(stdout\|\|""\)\)\)$/, // closeScript, checked below
+      /^execFile\("powershell",\["-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-EncodedCommand",enc\],\{windowsHide:true,timeout:CLOSE_S\.limit\*1000\},\(err,stdout\)=>resolve\(String\(stdout\|\|""\)\)\)$/, // closeScript, checked below
       /^spawnSync\("powershell",\["-NoProfile","-File",OPEN_RUN\],\{cwd:ws,env:\{\.\.\.process\.env,MENDIX_WORKSPACE:ws\},encoding:"utf8",timeout:REOPEN_TIMEOUT_MS\}\)$/, // open-app.ps1, an entry that takes the lock itself
       /^spawnSync\("powershell",locked\.args,\{env:\{\.\.\.process\.env,\.\.\.locked\.env\},encoding:"utf8",timeout:REOPEN_TIMEOUT_MS,windowsHide:true\}\)$/,
     ),
@@ -336,6 +342,10 @@ const REGISTRY = {
     kind: "not-studio-pro", proof: "$tp = New-Object Diagnostics.ProcessStartInfo 'node'",
     allow: Array.of("try { $tproc.Kill() } catch {}"),
   },
+  // asks whether the process that left a temporary file is still there (signal 0), and stops nothing
+  "lib/shared-file.mjs": { kind: "not-studio-pro", proof: 'if (e.code === "ESRCH") try { fs.rmSync(', allow: Array.of("process.kill(Number(pid), 0)") },
+  // SPB-294: taskkill on the git child it started itself, at that command's time limit
+  "lib/net-git.mjs": { kind: "not-studio-pro", proof: 'const c = spawn("git", ["-C", cwd, ...args]', allow: Array.of('execFileSync("taskkill", ["/PID", String(c.pid), "/T", "/F"]') },
   // taskkill on the upgrade's own `claude plugin` child at its timeout
   "skills/upgrade-suite/scripts/upgrade.mjs": { kind: "not-studio-pro", proof: 'spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', allow: Array.of('spawnSync("taskkill", ["/pid", String(pid), "/T", "/F"]', 'else process.kill(-pid, "SIGKILL");') },
 };
@@ -461,7 +471,7 @@ test("every file in the plugin that drives Studio Pro is listed, and each listin
   }
   // locked-launch.mjs's own PowerShell takes the lock before the launcher runs and releases it in a finally
   const ll = await import(pathToFileURL(path.join(ROOT, OSP, "locked-launch.mjs")).href);
-  for (const s of Array.of(ll.lockedLaunchScript(), ll.lockedLaunchScript({ withTestLock: true }), ll.lockedLaunchScript({ withClose: true }))) {
+  for (const s of Array.of(ll.lockedLaunchScript(), ll.lockedLaunchScript({ withTestLock: true }), ll.lockedLaunchScript({ withClose: true }), ll.lockedLaunchScript({ withClose: true, polite: true }))) {
     const take = s.indexOf("Assert-UiInputLock"), launch = s.indexOf("& $env:");
     assert.ok(take > 0 && take < launch && /\n\} finally \{ Exit-UiInputLock \}$/.test(s), s);
     assert.deepEqual(lockOrderProblems(s), [], s);
@@ -490,10 +500,10 @@ test("the registry's own checks: a new drive in a listed file, and node-entry ca
     // review round 2 (review-twins2/sc m1, m10)
     "a drive inside the text an allowed call runs (m1)": real.replace("const ps = \"@(Get-CimInstance", "const ps = \"Get-Process studiopro | Stop-Process -Force; @(Get-CimInstance"),
     "cmd.exe running the launcher (m10)": real + "\nexport const sneaky = (dir) => execFile(\"cmd.exe\", [\"/c\", `powershell -NoProfile -File \"${path.join(HERE, \"open-studio-pro.ps1\")}\" -Workspace \"${dir}\"`]);\n",
-    "a lockName option": real.replace("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite })", "lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite, lockName: \"Global\\\\agentic-input-test-x\" })"),
+    "a lockName option": real.replace("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite })", "lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite, lockName: \"Global\\\\agentic-input-test-x\" })"),
     "a call with more options than its listed shape": real.replace("{ env: { ...process.env, ...locked.env }, encoding: \"utf8\", timeout: REOPEN_TIMEOUT_MS, windowsHide: true }", "{ env: { ...process.env, ...locked.env }, encoding: \"utf8\", timeout: REOPEN_TIMEOUT_MS, windowsHide: true, shell: true }"),
   })) assert.ok(nodeEntryProblems(bad, entry).length, name);
-  assert.ok(real.includes("const ps = \"@(Get-CimInstance") && real.includes("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, polite })"), "the mutations above change something");
+  assert.ok(real.includes("const ps = \"@(Get-CimInstance") && real.includes("lockedLaunch(OPEN, ws, { closePid: holder ? holder.pid : null, started: holder?.started, polite })"), "the mutations above change something");
 });
 
 // The rule's own check, one case per form the old check missed (its earlier "Known limits" list): each sample
@@ -701,7 +711,7 @@ test("the order check judges the main body: a helper defined above it may drive 
   assert.ok(bad.search(DRIVES) >= 0);
 });
 
-// revive.mjs's close step (CloseMainWindow, then taskkill /T /F) holds the lock. The target here is a windowless
+// revive.mjs's close step (Close-AnsweringSave, then taskkill /T /F) holds the lock. The target here is a windowless
 // node process this test starts, never a Studio Pro.
 const REVIVE = path.join(ROOT, "skills", "open-studio-pro", "scripts", "revive.mjs");
 const loadRevive = () => import(pathToFileURL(REVIVE).href);
@@ -711,7 +721,7 @@ const isAlive = (pid) => { try { process.kill(pid, 0); return true; } catch { re
 test("revive's close step takes the lock before it closes or kills anything and releases it after", async () => {
   const { closeScript } = await loadRevive();
   const s = closeScript(4242);
-  const take = s.indexOf("Assert-UiInputLock"), close = s.indexOf("CloseMainWindow"), kill = s.indexOf("taskkill");
+  const take = s.indexOf("Assert-UiInputLock"), close = s.indexOf("Close-AnsweringSave $p"), kill = s.indexOf("taskkill");
   assert.ok(take > 0 && take < close && close < kill, "lock, then close, then force-stop");
   assert.match(s, /\} finally \{ Exit-UiInputLock \}$/);
   assert.match(s, /\. '[^']*autonomous\\scripts\\input-lock\.ps1'/);
@@ -754,15 +764,15 @@ test("revive's close step: input lock held by another agent -> nothing is closed
   } finally { holder.kill(); target.kill(); fs.rmSync(ready, { force: true }); }
 });
 
-test("revive's close step: lock free -> it closes (here force-stops) the target and releases the lock", { skip: !win, timeout: 120000 }, async () => {
+test("revive's close step: lock free -> it goes ahead, leaves a program whose windows were never seen, and releases the lock", { skip: !win, timeout: 120000 }, async () => {
   const { closeStudioPro } = await loadRevive();
   const name = `Global\\agentic-input-test-${crypto.randomUUID().replace(/-/g, "")}`;
   const target = dummy();
   try {
     const said = [];
     const ok = await closeStudioPro(target.pid, (m) => said.push(m), { lockName: name, waitSeconds: 2 });
-    assert.equal(ok, true, said.join("\n"));
-    assert.match(said.join("\n"), /force-stopped: studiopro pid \d+/);
+    assert.equal(ok, false, said.join("\n"));
+    assert.match(said.join("\n"), /didn't close: no window of it can be seen from here/); assert.equal(isAlive(target.pid), true, "no window says nothing about it");
     const r = ps(`$m = New-Object System.Threading.Mutex($false, '${name}'); try { $g = $m.WaitOne(0); if ($g) { $m.ReleaseMutex() }; "free=$g" } catch [System.Threading.AbandonedMutexException] { 'abandoned' }`);
     assert.equal(r.out.trim(), "free=True", "released, not left held or abandoned");
   } finally { target.kill(); }

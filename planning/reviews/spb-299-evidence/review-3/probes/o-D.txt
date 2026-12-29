@@ -1,0 +1,29 @@
+
+###### D
+-- damaged { exit 1
+   not open: run
+   REFUSED: nothing to commit, but ticket/T-1 has commits here that aren't on the remote, and the note of the one this script made is damaged or of another commit (C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-kD0RYM\.claude\state\autonomous\tickets\T-1-commit.json), so nothing was pushed:
+   635b158 T-1: a title
+   Park, which keeps them
+-- park? exit 0
+   
+-- damaged null exit 1
+   not open: run
+   REFUSED: nothing to commit, but ticket/T-1 has commits here that aren't on the remote, and the note of the one this script made is damaged or of another commit (C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-qFwxcx\.claude\state\autonomous\tickets\T-1-commit.json), so nothing was pushed:
+   7b664c1 T-1: a title
+   Park, which keeps them
+-- damaged [] exit 1
+   not open: run
+   REFUSED: nothing to commit, but ticket/T-1 has commits here that aren't on the remote, and the note of the one this script made is damaged or of another commit (C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-HZ4jPv\.claude\state\autonomous\tickets\T-1-commit.json), so nothing was pushed:
+   b665125 T-1: a title
+   Park, which keeps them
+-- damaged {"parent":5} exit 1
+   not open: run
+   REFUSED: nothing to commit, but ticket/T-1 has commits here that aren't on the remote, and the note of the one this script made is damaged or of another commit (C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-RTdebe\.claude\state\autonomous\tickets\T-1-commit.json), so nothing was pushed:
+   5c4b29a T-1: a title
+   Park, which keeps them
+-- damaged {"sha":null} exit 1
+   not open: run
+   REFUSED: nothing to commit, but ticket/T-1 has commits here that aren't on the remote, and the note of the one this script made is damaged or of another commit (C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-EG2tEX\.claude\state\autonomous\tickets\T-1-commit.json), so nothing was pushed:
+   7f947f6 T-1: a title
+   Park, which keeps them

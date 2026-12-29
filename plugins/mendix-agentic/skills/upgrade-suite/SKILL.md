@@ -6,7 +6,7 @@ description: Move this project to the newest mendix-agentic release and show wha
 # Upgrade the suite
 
 A project stays on the suite version it installed until it is upgraded here. The session start
-says when a newer release is out; this is the one step that moves the project to it.
+says when a newer release is out, or that only the starter is behind; this is the one step that moves the project to it.
 
 1. **See what it would do** (changes nothing):
 

@@ -1,0 +1,141 @@
+22:10:15 Studio Pro 11.15.0: opened in 84 s; tools: execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+22:10:25 -- copy ZZ_Grid: ok 
+22:10:31 -- copy ZZ_T: ok 
+22:10:32    27859 characters; keys title, layout, parameters, variables, widgets; title "Accounts"; appearance undefined; roles undefined
+22:10:32 -- pg_read_page: ok read
+22:10:32 -- ped_read_document {"paths":["/title"]}: ok {"folderPath":"","results":[{"path":"/title","result":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","$stub":true},{"$Type":"Texts$Translation","$stub":true}]}}]}
+22:10:33 -- ped_read_document {"paths":["/title"],"depth":3}: ok {"folderPath":"","results":[{"path":"/title","result":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","languageCode":"en_US","text":"Accounts"},{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Gebruikers"}]}}]}
+22:10:33 -- ped_read_document {"paths":["/title/translations/0","/title/translations/1"]}: ok {"folderPath":"","results":[{"path":"/title/translations/0","result":{"$Type":"Texts$Translation","languageCode":"en_US","text":"Accounts"}},{"path":"/title/translations/1","result":{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Gebruikers"}}]}
+22:10:33 -- ped_read_document, its own settings by path: ok {"folderPath":"","results":[{"path":"/documentation","result":""},{"path":"/excluded","result":false},{"path":"/canvasWidth","result":1200},{"path":"/canvasHeight","result":600},{"path":"/popupCloseAction","result":""},{"path":"/popupWidth","result":0},{"path":"/popupHeight","result":0},{"path":"/popupResizable","result":true},{"path":"/markAsUsed","result":false},{"path":"/url","result":""},{"path":"/autofocus","result":"DesktopOnly"},{"path":"/allowedRoles","result":["MyFirstModule.User"]},{"path":"/appearance/class","result":"page-tabs page-tabs-fullwidth"},{"path":"/appearance/style","result":""},{"path":"/appearance/dynamicClasses","result":""}]}
+22:10:35 == address: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/url","operation":{"type":"set","value":"zz-grid"}}]}
+22:10:35    before (1551 ms): passes (no word)
+22:10:37 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:10:38    after (1240 ms): Page check on MyFirstModule.ZZ_Grid after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- PAGE: the page's own url was "", now "zz-grid"
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-34-734Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-34-734Z.json" prints what to send.
+22:10:40 == pop-up width and class: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/popupWidth","operation":{"type":"set","value":640}},{"path":"/appearance/class","operation":{"type":"set","value":"zz"}}]}
+22:10:40    before (1580 ms): passes (no word)
+22:10:42 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:10:43    after (1044 ms): Page check on MyFirstModule.ZZ_Grid after this write: 2 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- PAGE: the page's own popupWidth was 0, now 640
+- PAGE: the page's own appearance.class was "page-tabs page-tabs-fullwidth", now "zz"
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-39-009Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-39-009Z.json" prints what to send.
+22:10:45 == a role added: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"add","value":"MyFirstModule.Manager"}}]}
+22:10:45    before (1485 ms): passes (no word)
+22:10:46 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:10:48    after (1589 ms): Page check on MyFirstModule.ZZ_Grid after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- VISIBILITY: (page): its visibility settings changed (roles MyFirstModule.User -> MyFirstModule.Manager, MyFirstModule.User)
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-44-116Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-44-116Z.json" prints what to send.
+22:10:49 == a role taken away: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"remove","index":0}}]}
+22:10:49    before (1195 ms): passes (no word)
+22:10:50 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:10:51    after (1321 ms): Page check on MyFirstModule.ZZ_Grid after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- VISIBILITY: (page): its visibility settings changed (roles MyFirstModule.Manager, MyFirstModule.User -> MyFirstModule.Manager)
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-48-477Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-48-477Z.json" prints what to send.
+22:10:52 == a widget removed: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/layoutCall/arguments/0/widgets","operation":{"type":"remove","index":0}}]}
+22:10:52    before (1103 ms): passes (no word)
+22:10:54 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:10:55    after (1047 ms): Page check on MyFirstModule.ZZ_Grid after this write: 4 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- LOST: container1 (DivContainer) is no longer on the page
+- LOST: layoutGrid1 (LayoutGrid) is no longer on the page
+- LOST: label1 (DynamicText) is no longer on the page
+- LOST: label2 (DynamicText) is no longer on the page
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-51-892Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-51-892Z.json" prints what to send.
+22:10:55 records of MyFirstModule.ZZ_Grid: 5
+22:10:56 page-guard check, against the first record: exit 1
+== MyFirstModule.ZZ_Grid: live page vs .claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-34-734Z.json (2026-12-28T22:10:34.734Z)
+  LOST       container1 (DivContainer) is no longer on the page
+  LOST       layoutGrid1 (LayoutGrid) is no longer on the page
+  LOST       label1 (DynamicText) is no longer on the page
+  LOST       label2 (DynamicText) is no longer on the page
+  VISIBILITY (page): its visibility settings changed (roles MyFirstModule.User -> MyFirstModule.Manager)
+  PAGE       the page's own popupWidth was 0, now 640
+  PAGE       the page's own url was "", now "zz-grid"
+  PAGE       the page's own appearance.class was "page-tabs page-tabs-fullwidth", now "zz"
+8 change(s). Each must be intended.
+
+22:10:57 page-guard revert: exit 0
+# Puts MyFirstModule.ZZ_Grid back as it was at 2026-12-28T22:10:34.734Z.
+# The page's own settings that pg_patch_page can't write. Send each line with ped_update_document, one at a time and in this order, before the call below:
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/popupWidth","operation":{"type":"set","value":0}}]}
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/url","operation":{"type":"set","value":""}}]}
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/appearance/class","operation":{"type":"set","value":"page-tabs page-tabs-fullwidth"}}]}
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"remove","index":0}}]}
+{"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"add","value":"MyFirstModule.User"}}]}
+# 1 targeted operation(s): only the parts that changed (add).
+# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro.
+# The write this undoes was made with ped_update_document, which keeps that styling. To keep it now, put a changed value back the same way, at the path it was written to (/url), instead of sending the call below.
+# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),
+# then run: page-guard.mjs check MyFirstModule.ZZ_Grid "C:\\Users\\josh52\\AppData\\Local\\Temp\\claude\\s\\747057212815\\scratchpad\\pages\\ws-11.15.0\\.claude\\state\\pages\\MyFirstModule.ZZ_Grid\\2026-12-28T22-10-34-734Z.json"
+{"moduleName":"MyFirstModule","pageName":"ZZ_Grid","patches":[{"op":"add","path":"/widgets/0/widgets/0","value":{"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"pageheader pageheader-fullwidth ","style":"","dynamicClasses":"","designProperties":{}},"widgets":[{"$Type":"Pages$LayoutGrid","appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"rows":[{"$Type":"Pages$LayoutGridRow","columns":[{"$Type":"Pages$LayoutGridColumn","widgets":[{"$Type":"Pages$DynamicText","appearance":{"$Type":"Pages$Appearance","class":"pageheader-title","style":"","dynamicClasses":"","designProperties":{}},"ct:content":{"$Type":"Pages$ClientTemplate","t:template":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","languageCode":"en_US","text":"Account Overview"},{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Gebruikers"}]},"parameters":[],"t:fallback":{"$Type":"Texts$Text","translations":[]}},"name":"label1","tabIndex":0,"renderMode":"H2","nativeTextStyle":"Text"},{"$Type":"Pages$DynamicText","appearance":{"$Type":"Pages$Appearance","class":"pageheader-subtitle","style":"","dynamicClasses":"","designProperties":{}},"ct:content":{"$Type":"Pages$ClientTemplate","t:template":{"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","languageCode":"en_US","text":"These are the local users of your app. Please note that only these users should be managed in this app. MendixSSO users are provisioned by the MendixSSO module and should be managed from the App User Management screen (Developer Portal > General Settings > Manage App Users)."},{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Dit overzicht toont de Mendix gebruikers die ten minste éénmaal in deze app zijn ingelogd. Beheer alleen de 'Lokale' gebruikers in deze app. Mendix SSO gebruikers worden vanuit de MendixSSO module aangemaakt en worden beheerd in de Developer Portal (Developer Portal > General Settings > Manage App Users)."}]},"parameters":[],"t:fallback":{"$Type":"Texts$Text","translations":[]}},"name":"label2","tabIndex":0,"renderMode":"H4","nativeTextStyle":"Text"}],"appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"weight":12,"tabletWeight":12,"phoneWeight":12,"previewWidth":-1,"verticalAlignment":"None"}],"appearance":{"$Type":"Pages$Appearance","class":"","style":"","dynamicClasses":"","designProperties":{}},"verticalAlignment":"None","horizontalAlignment":"None","spacingBetweenColumns":true}],"name":"layoutGrid1","tabIndex":0,"width":"FullWidth"}],"name":"container1","tabIndex":0,"renderMode":"Div","screenReaderHidden":false}}]}
+
+22:10:58 -- put back {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/popupWidth","operation":{"type":"set","value":0}}]}: ok SUCCESS: All operations have been performed successfully.
+22:11:00 -- put back {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/url","operation":{"type":"set","value":""}}]}: ok SUCCESS: All operations have been performed successfully.
+22:11:01 -- put back {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/appearance/class","operation":{"type":"set","value":"page-tabs page-tabs-fullwidth"}}]}: ok SUCCESS: All operations have been performed successfully.
+22:11:03 -- put back {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"remove","index":0}}]}: ok SUCCESS: All operations have been performed successfully.
+22:11:04 -- put back {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_Grid","operations":[{"path":"/allowedRoles","operation":{"type":"add","value":"MyFirstModule.User"}}]}: ok SUCCESS: All operations have been performed successfully.
+22:11:06 -- put back {"moduleName":"MyFirstModule","pageName":"ZZ_Grid","patches":[{"op":"add","path":"/widgets/0/widgets/0","value":{"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearance","class":"pagehead: ok Page 'ZZ_Grid' patched successfully.
+22:11:06 page-guard check after the put-back: exit 1
+== MyFirstModule.ZZ_Grid: live page vs .claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-34-734Z.json (2026-12-28T22:10:34.734Z)
+  GRID-STYLE actionButton3 (inside a data grid): design properties lost: option:Size=Large. The connection can't write these back; set them by hand in Studio Pro.
+  GRID-STYLE actionButton4 (inside a data grid): design properties lost: option:Size=Large, compound:Spacing={"option:margin-left":"M"}. The connection can't write these back; set them by hand in Studio Pro.
+2 change(s). Each must be intended.
+
+22:11:07 page-guard revert, the last write alone: exit 1
+MyFirstModule.ZZ_Grid was changed again after the write this record is for. Putting the record back would undo that too, so nothing is printed to send:
+  actionButton3 (inside a data grid): design properties lost: option:Size=Large. The connection can't write these back; set them by hand in Studio Pro.
+  actionButton4 (inside a data grid): design properties lost: option:Size=Large, compound:Spacing={"option:margin-left":"M"}. The connection can't write these back; set them by hand in Studio Pro.
+  (page): its visibility settings changed (roles MyFirstModule.Manager -> MyFirstModule.User)
+  the page's own popupWidth was 640, now 0
+  the page's own url was "zz-grid", now ""
+  the page's own appearance.class was "zz", now "page-tabs page-tabs-fullwidth"
+  changed at /widgets/0: {"$Type":"Pages$Content","slot":"Main","widgets":[{"$Type":"Pages$DivContainer","appearance":{"$Type":"Pages$Appearan...
+To put it back all the same: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_Grid\2026-12-28T22-10-51-892Z.json" --over-later-changes
+
+22:11:08 == a page of the app's own: {"documentType":"Pages$Page","documentName":"MyFirstModule.Order_Page","operations":[{"path":"/documentation","operation":{"type":"set","value":"zz"}}]}
+22:11:08    before (1342 ms): passes (no word)
+22:11:10 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:11:11    after (1279 ms): Page check on MyFirstModule.Order_Page after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- PAGE: the page's own documentation was "", now "zz"
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.Order_Page\2026-12-28T22-11-08-012Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.Order_Page\2026-12-28T22-11-08-012Z.json" prints what to send.
+22:11:11 role-visibility check: exit 2
+== pages written since 2000-01-01T00:00:00.000Z: MyFirstModule.Order_Page, MyFirstModule.ZZ_Grid
+  --    MyFirstModule.ZZ_Grid: no compiled page now, not compared
+
+NOT COMPARED: 1 page(s) above. No change found in the rest; this is not a pass for those.
+
+22:11:11 title of ZZ_T: en_US=Accounts | nl_NL=Gebruikers
+22:11:12 == the title whole: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_T","operations":[{"path":"/title","operation":{"type":"set","value":{"$Type":"Texts$Text","text":"People"}}}]}
+22:11:12    before (951 ms): deny BLOCKED: this write would drop this language from the title of MyFirstModule.ZZ_T, with no error: nl_NL ("Gebruikers"). Nothing was sent. Set the text of one language at its own path instead: /title/translations/<n>/text. Here 0 is en_US, 1 is nl_NL. To take a language out on purpose, remove it by its number at /title/translations.
+22:11:13 title now: en_US=Accounts | nl_NL=Gebruikers
+22:11:14 == one language's text: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_T","operations":[{"path":"/title/translations/1/text","operation":{"type":"set","value":"Mensen"}}]}
+22:11:14    before (981 ms): passes (no word)
+22:11:15 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:11:17    after (1251 ms): (no word)
+22:11:17 title now: en_US=Accounts | nl_NL=Mensen
+22:11:18 == the other's: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_T","operations":[{"path":"/title/translations/0/text","operation":{"type":"set","value":"People"}}]}
+22:11:18    before (988 ms): passes (no word)
+22:11:19 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:11:20    after (1183 ms): Page check on MyFirstModule.ZZ_T after this write: 1 change(s) the error check can't see. Each one must be what the change intended; anything else is damage to repair now.
+- CAPTION: (page): title was "Accounts", now "People"
+Before-value record: C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_T\2026-12-28T22-11-17-534Z.json. To put the page back: node "C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-afababfa402efc4f1\plugins\mendix-agentic\skills\studio-pro-authoring\scripts\page-guard.mjs" revert "C:\Users\josh52\AppData\Local\Temp\claude\s\747057212815\scratchpad\pages\ws-11.15.0\.claude\state\pages\MyFirstModule.ZZ_T\2026-12-28T22-11-17-534Z.json" prints what to send.
+22:11:21 title now: en_US=People | nl_NL=Mensen
+22:11:22 == a language taken out by its number: {"documentType":"Pages$Page","documentName":"MyFirstModule.ZZ_T","operations":[{"path":"/title/translations","operation":{"type":"remove","index":1}}]}
+22:11:22    before (1398 ms): passes This write takes nl_NL out of the title of MyFirstModule.ZZ_T.
+22:11:23 -- sent: ok SUCCESS: All operations have been performed successfully.
+22:11:24    after (1172 ms): (no word)
+22:11:26 title now: en_US=People
+22:11:32 -- copy ZZ_U: ok 
+22:11:34 -- the refused write, sent past the hook on another copy: ok SUCCESS: All operations have been performed successfully.
+22:11:36 title of ZZ_U: en_US=People
+22:11:42 -- copy ZZ_V: ok 
+22:11:45 -- pg_patch_page on /title of another copy: ok Page 'ZZ_V' patched successfully.
+22:11:47 title of ZZ_V: en_US=People
+22:11:49 -- renamed by /name: ok SUCCESS: All operations have been performed successfully.
+22:11:49 pages: MyFirstModule.ZZ_Grid, MyFirstModule.ZZ_T, MyFirstModule.ZZ_U, MyFirstModule.ZZ_W
+22:12:14 TIME a page with a data grid (ZZ_Grid): before the write, median of 9: 490 ms without, 1156 ms with (+666); after it: 1015 ms (was none). All: {"old":[722,555,684,549,352,436,490,475,394],"now":[1589,1093,1193,1207,1022,1199,1156,1110,1102],"after":[1005,1023,1013,1708,1015,859,930,1029,1249]}
+22:12:39 TIME a plain page (Order_Page): before the write, median of 9: 570 ms without, 1146 ms with (+576); after it: 1085 ms (was none). All: {"old":[549,389,570,485,482,662,730,744,573],"now":[1146,1115,965,970,1026,1186,1330,1216,1189],"after":[1050,986,950,1085,1225,1018,1096,1387,1228]}
+22:13:08 TIME a microflow: before the write, median of 9: 1465 ms without, 1215 ms with (+-250); after it: 484 ms (was none). All: {"old":[883,862,1850,2729,2016,1608,1465,897,1046],"now":[790,1164,943,1295,1640,1215,1407,662,1518],"after":[585,298,416,1022,551,420,484,321,705]}
+22:13:22 closed: closing: throwaway-11.15.0, Studio Pro pid 12432 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.15.0 (Studio Pro pid 12432); lock present: False
+22:13:27 checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite

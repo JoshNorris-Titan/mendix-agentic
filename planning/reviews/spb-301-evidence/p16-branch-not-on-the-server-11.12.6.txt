@@ -1,0 +1,51 @@
+  50s 11.12.6 opened in 50 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+  55s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 106s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 108s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 14:19:18.316; now 14:19:19.041)
+ 113s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 113s --- 1. the review's green
+ 204s gate-result.mjs code-reviewer green exit 0 in 91 s:
+save-app.ps1 -ForCommit: not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's Commit couldn't be opened in time (Version Control > Commit* is disabled)
+note: the app couldn't be saved first (not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's Commit couldn't be opened in time (Version Control > Commit* is disabled)). If Studio Pro still counts a document as unsaved, the next start, close or commit saves it, and commit.mjs then refuses: record the review again, and QA after it
+T-301 Code Reviewer: green (files 08e2c182d5)
+ 204s recorded: green | note: the app couldn't be saved first (not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's Commit couldn't be opened in time (Version Control > Commit* is disabled)). If Studio Pro still counts a document as unsaved, the next start, close or commit saves it, and commit.mjs then refuses: record the review again, and QA after it
+ 204s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 204s --- 2. QA's
+ 217s gate-result.mjs qa-tester green exit 0 in 13 s:
+unit tests: none (this project has no unit tests)
+LINT      off for this project (lint.enabled is not true)
+CHECKS    none set for this project (preCommit.checks)
+RESULT    nothing here stops the commit
+mx check: The app contains: 0 errors.
+T-301 QA Tester: green (files 08e2c182d5)
+ 217s --- 3. the commit
+ 242s commit.mjs --via studio-pro exit 1 in 25 s:
+note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+mx check: The app contains: 0 errors.
+Version Control > Commit* is disabled
+At C:\Users\josh52\AppData\Local\prove-version\11.12.6\suite\skills\autonomous\scripts\ui.ps1:71 char:40
++ ... t $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Version Control > Commit* is disabled:String) [], RuntimeException
+    + FullyQualifiedErrorId : Version Control > Commit* is disabled
+ 
+REFUSED: Command failed: powershell -NoProfile -ExecutionPolicy Bypass -File C:\Users\josh52\AppData\Local\prove-version\11.12.6\suite\skills\autonomous\scripts\sp-commit.ps1 -App throwaway-11.12.6 -Message T-301: a made-up ticket
+Version Control > Commit* is disabled
+At C:\Users\josh52\AppData\Local\prove-version\11.12.6\suite\skills\autonomous\scripts\ui.ps1:71 char:40
++ ... t $enabled) { Close-Menu $ec; throw "$menu > $itemLike is disabled" }
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Version Control > Commit* is disabled:String) [], RuntimeException
+    + FullyQualifiedErrorId : Version Control > Commit* is disabled
+No commit was made
+ 242s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 243s HEAD: a132685 Test app for Studio Pro 11.12.6 (SPB-255); holds: Throwaway.mpr, mprcontents/1f/cc/1fcc2823-c303-5a27-b6c7-78b04c96c88f.mxunit
+ 243s NOT AS WANTED
+ 246s ui settle
+
+ 254s NOT closed: Studio Pro pid 14480 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open) | discarded and closed: Studio Pro pid 14480
+ 257s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

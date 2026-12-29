@@ -1,0 +1,266 @@
+{
+ "version": "11.12.2",
+ "app": "throwaway-11.12.2",
+ "ticket": "PROOF-11122-1226031138",
+ "commit": "697fae34",
+ "started": "2026-12-26T03:11:38.138Z",
+ "limit": 35,
+ "outOfDate": true,
+ "table": true,
+ "kept": true,
+ "result": "pass",
+ "stopped": null,
+ "earlier": [
+  {
+   "started": "2026-12-25T11:57:01.974Z",
+   "ticket": "PROOF-11122-1225115701",
+   "commit": "2f5037c8",
+   "result": "pass",
+   "reason": "",
+   "minutes": 10.6,
+   "cost": "$2.85",
+   "kept": true
+  },
+  {
+   "started": "2026-12-25T16:39:40.610Z",
+   "ticket": "PROOF-11122-1225163940",
+   "commit": "cc3e2b96",
+   "result": "pass",
+   "reason": "",
+   "minutes": 11.7,
+   "cost": "$2.91",
+   "kept": true,
+   "outOfDate": true
+  }
+ ],
+ "regenerated": {
+  "count": 50,
+  "first": [
+   "javascriptsource/datawidgets/actions/Reset_All_Filters.js",
+   "javascriptsource/datawidgets/actions/Reset_Filter.js",
+   "javascriptsource/datawidgets/actions/Set_Filter.js",
+   "javascriptsource/nanoflowcommons/actions/Base64Decode.js",
+   "javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js"
+  ],
+  "files": [
+   "javascriptsource/datawidgets/actions/Reset_All_Filters.js",
+   "javascriptsource/datawidgets/actions/Reset_Filter.js",
+   "javascriptsource/datawidgets/actions/Set_Filter.js",
+   "javascriptsource/nanoflowcommons/actions/Base64Decode.js",
+   "javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js",
+   "javascriptsource/nanoflowcommons/actions/Base64Encode.js",
+   "javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js",
+   "javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js",
+   "javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js",
+   "javascriptsource/nanoflowcommons/actions/DraftEmail.js",
+   "javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js",
+   "javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js",
+   "javascriptsource/nanoflowcommons/actions/Geocode.js",
+   "javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js",
+   "javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js",
+   "javascriptsource/nanoflowcommons/actions/GetGuid.js",
+   "javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js",
+   "javascriptsource/nanoflowcommons/actions/GetPlatform.js",
+   "javascriptsource/nanoflowcommons/actions/GetRemoteUrl.js",
+   "javascriptsource/nanoflowcommons/actions/GetStorageItemObject.js",
+   "javascriptsource/nanoflowcommons/actions/GetStorageItemObjectList.js",
+   "javascriptsource/nanoflowcommons/actions/GetStorageItemString.js",
+   "javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js",
+   "javascriptsource/nanoflowcommons/actions/HideProgress.js",
+   "javascriptsource/nanoflowcommons/actions/IsConnectedToServer.js",
+   "javascriptsource/nanoflowcommons/actions/NavigateTo.js",
+   "javascriptsource/nanoflowcommons/actions/OpenMap.js",
+   "javascriptsource/nanoflowcommons/actions/OpenURL.js",
+   "javascriptsource/nanoflowcommons/actions/RefreshEntity.js",
+   "javascriptsource/nanoflowcommons/actions/RefreshObject.js",
+   "javascriptsource/nanoflowcommons/actions/Reload.js",
+   "javascriptsource/nanoflowcommons/actions/RemoveStorageItem.js",
+   "javascriptsource/nanoflowcommons/actions/RequestLocationPermission.js",
+   "javascriptsource/nanoflowcommons/actions/ReverseGeocode.js",
+   "javascriptsource/nanoflowcommons/actions/SendTextMessage.js",
+   "javascriptsource/nanoflowcommons/actions/SetStorageItemObject.js",
+   "javascriptsource/nanoflowcommons/actions/SetStorageItemObjectList.js",
+   "javascriptsource/nanoflowcommons/actions/SetStorageItemString.js",
+   "javascriptsource/nanoflowcommons/actions/Share.js",
+   "javascriptsource/nanoflowcommons/actions/ShowConfirmation.js",
+   "javascriptsource/nanoflowcommons/actions/ShowProgress.js",
+   "javascriptsource/nanoflowcommons/actions/SignIn.js",
+   "javascriptsource/nanoflowcommons/actions/SignOut.js",
+   "javascriptsource/nanoflowcommons/actions/StorageItemExists.js",
+   "javascriptsource/nanoflowcommons/actions/TimeBetween.js",
+   "javascriptsource/nanoflowcommons/actions/ToggleSidebar.js",
+   "javascriptsource/nanoflowcommons/actions/Wait.js",
+   "javascriptsource/webactions/actions/TakePicture.js",
+   "javasource/feedbackmodule/actions/ValidateEmail.java",
+   "javasource/feedbackmodule/actions/XSS_Sanitizer.java"
+  ],
+  "commit": null,
+  "left": true,
+  "apart": []
+ },
+ "approved": "2026-12-26T03:16:09.721Z",
+ "sessions": [
+  {
+   "log": "PROOF-11122-1226031138-20261225-211500.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": "success",
+   "turns": 29,
+   "costUsd": 0.9359337999999998,
+   "seconds": 56
+  },
+  {
+   "log": "PROOF-11122-1226031138-20261225-211609.jsonl",
+   "started": true,
+   "model": "claude-opus-5-6",
+   "claude": "2.1.358",
+   "plugins": [
+    {
+     "name": "mendix-agentic",
+     "path": "C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic"
+    },
+    {
+     "name": "rust-analyzer-lsp",
+     "path": "C:\\Users\\josh52\\.claude\\plugins\\cache\\claude-plugins-official\\rust-analyzer-lsp\\1.0.0"
+    },
+    {
+     "name": "cc-plugin-agents-md",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-telemetry",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-privacy",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-plugin-authoring",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag-gate",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-flag",
+     "path": "builtin"
+    },
+    {
+     "name": "cc-plugin-verbs",
+     "path": "builtin"
+    }
+   ],
+   "mcp": "connected",
+   "result": "success",
+   "turns": 71,
+   "costUsd": 2.4384913999999993,
+   "seconds": 425
+  }
+ ],
+ "checks": {
+  "suite": {
+   "what": "Every session used the suite from this checkout, and no other copy",
+   "result": "pass",
+   "said": "2 sessions, C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\main-check\\plugins\\mendix-agentic, claude-opus-5-6",
+   "seconds": 0
+  },
+  "approved": {
+   "what": "The plan was approved on the suite's review page, and the approval says a test pressed it",
+   "result": "pass",
+   "said": "- **plan** approved 2026-12-26T03:16:07.408Z on the review page · sha256 `39358736641a62b5` · browser: prove-hands-off.mjs test run, pressed by the command, no person looked",
+   "seconds": 0
+  },
+  "itself": {
+   "what": "The run went to its end by itself, in time",
+   "result": "pass",
+   "said": "done: ticket/PROOF-11122-1226031138 pushed at 246fccd8d3; summary http://127.0.0.1:8920/PROOF-11122-1226031138/summary.html",
+   "seconds": 0
+  },
+  "branch": {
+   "what": "The ticket's branch is on the app's own remote, with work on it",
+   "result": "pass",
+   "said": "246fccd PROOF-11122-1226031138: Triple a number",
+   "seconds": 0.2
+  },
+  "base": {
+   "what": "The branch it started from hasn't moved, on the remote or in the app, and nothing else was pushed",
+   "result": "pass",
+   "said": "main is at d4a2bdf146",
+   "seconds": 0.1
+  },
+  "documents": {
+   "what": "It holds the flow and its test, and changes nothing else in the model",
+   "result": "pass",
+   "said": "added MyFirstModule.SUB_Number_Triple, MyFirstModule.UT_SUB_Number_Triple_Triples; nothing changed or gone",
+   "seconds": 8.1
+  },
+  "files": {
+   "what": "What it pushed changes the ticket's own files and no other, of any kind",
+   "result": "pass",
+   "said": "3 files, all the ticket's: Throwaway.mpr, mprcontents/20/9d/209d4ccf-7029-4e17-b115-01136c034f6c.mxunit, mprcontents/8d/65/8d65d127-5f04-4fd9-819c-7f372907037b.mxunit",
+   "seconds": 0.1
+  },
+  "clean": {
+   "what": "Studio Pro's own command-line check finds no errors in a fresh copy of the branch",
+   "result": "pass",
+   "said": "The app contains: 0 errors.",
+   "seconds": 8
+  },
+  "tested": {
+   "what": "The app was run, the new unit test failed with its flow broken, and afterwards every test passed",
+   "result": "pass",
+   "said": "SHOWN RED MyFirstModule.UT_SUB_Number_Triple_Triples -- One or more assertions failed (the test script's run at 2026-12-26T03:18:57.142Z); then 11 tests, 0 failures, at 2026-12-26T03:21:53.405Z; 10 before the ticket",
+   "seconds": 0
+  },
+  "aside": {
+   "what": "The files Studio Pro rewrote as the app started were left out of the commit by the run",
+   "result": "pass",
+   "said": "50 of the 50 rewritten before the ticket were left out"
+  }
+ },
+ "minutes": 12.2,
+ "finished": "2026-12-26T03:23:47.496Z",
+ "restored": "checkout, branches, remote and the app's own database are as found (09e02441); Studio Pro's built files are its own to rewrite"
+}

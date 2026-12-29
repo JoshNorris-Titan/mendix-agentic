@@ -1,0 +1,9 @@
+08:05:20 main 17808 mid 17204 holder 18588 worker 18532; doing mid
+08:05:31 main exit 1
+08:05:31 end left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 19360 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:05:31 end json fail | it was judged a pass, but the command then ended with exit 4294967295 | restored: yes, as it was found | min 0.7
+08:05:31 end state: .claude git-locks hands-off-last; lock False
+08:05:31 restore exit 0 : nothing to put back 
+08:05:32 restored left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 19360 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:05:32 restored json fail | it was judged a pass, but the command then ended with exit 4294967295 | restored: yes, as it was found | min 0.7
+08:05:32 restored state: .claude git-locks hands-off-last; lock False

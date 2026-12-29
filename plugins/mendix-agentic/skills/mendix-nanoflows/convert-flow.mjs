@@ -8,8 +8,10 @@
 //      its Show usages is pressed, the usages are printed as "USAGE: ..." and this exits 3 with nothing converted
 //   5. saves again and reads back: a new flow of the new kind with the new name, the old one gone, and no other flow
 //      appeared or gone (otherFlowChanges)
-// A flow in a Marketplace module converts like any other (SPB-034; convert-ui.ps1 searches the App Explorer, which opens
-// the collapsed "Marketplace modules" group), but a WARNING line says the change is lost when the module is updated.
+// A flow in a Marketplace module converts too where Studio Pro offers it (SPB-034; convert-ui.ps1 searches the App Explorer,
+// which opens the collapsed "Marketplace modules" group). 11.18.0 doesn't while the module's Imported module setting is on: the module is
+// read-only then, and this fails, saying what the menu offered (SPB-258, SPB-308). A WARNING line says the change is lost when the module is updated.
+// When pressing Convert fails or times out it may still have happened: the read-back is made all the same and settles it.
 // Exit 0 converted and confirmed · 1 refused or failed (the message says which, and whether the model changed)
 // · 3 usages warning (nothing converted). Studio Pro swaps an MF_/NF_ prefix; any other name is kept.
 // Usage: node convert-flow.mjs --app-dir <app folder> <Module.Flow> microflow|nanoflow
@@ -91,7 +93,27 @@ export function otherFlowChanges(before, after, srcId, madeId) {
     ...[...a.values()].filter((f) => !b.has(f.id)).map((f) => `${label(f)} appeared`)];
 }
 
-// every microflow and nanoflow in the saved model, with its module, plus the module names and the Marketplace
+// Whether convert-ui.ps1 got as far as pressing Convert, from what it printed: from there on it may have happened
+export const pressBegan = (out) => /^(pressing|invoked) '/m.test(out);
+// What the read-back says, { ok, text }. err: what convert-ui.ps1 failed with once the press had begun, or ''. A press that
+// failed though the model shows the convert is a success; a failure after it ("invoked", then a question nobody answered) isn't.
+export function verdict({ err = "", out = "", to, from, qname, newQname, made, gone, others }) {
+  const also = others.length ? `; other flows changed too: ${others.join(", ")} (check the model)` : "";
+  if (made && gone && !others.length) {
+    const text = `read back: ${newQname} is a new ${to} (${made.id}); the ${from} ${qname} is gone; no other flow changed`;
+    if (!err) return { ok: true, text };
+    return /^invoked '/m.test(out) ? { ok: false, text: `${err} (but the flow was converted: ${text})` } : { ok: true, text: `pressing Convert didn't end cleanly (${err}), but it went through\n${text}` };
+  }
+  if (err && !made && !gone && !others.length) return { ok: false, text: `${err} (Convert was pressed; the model still has the ${from} ${qname} and no new ${to}, so it hasn't been converted so far. Look at Studio Pro and the model before retrying)` };
+  return { ok: false, text: `${err ? `${err}; ` : ""}after the convert: a new ${to} ${newQname} ${made ? "exists" : "is MISSING"}; the old ${from} ${gone ? "is gone" : "is STILL THERE"}${also}` };
+}
+
+// convert-ui.ps1's arguments for a planned convert: the ids are how it tells the flow's row, and its module's, from ones
+// that only look like them on 11.17 (SPB-292)
+export const uiArgs = (mpr, p, to, modules, moduleIds) => ["-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(","),
+  "-DocId", p.src.id, "-ModuleId", moduleIds[p.module] ?? ""];
+
+// every microflow and nanoflow in the saved model, with its module, plus the module names, their ids and the Marketplace
 // modules (marketplaceModules)
 export async function readFlows(dir) {
   const root = path.join(dir, "mprcontents");
@@ -112,12 +134,12 @@ export async function readFlows(dir) {
     }
     return null;
   };
-  const flows = [], modules = [];
+  const flows = [], modules = [], moduleIds = {};
   for (const [id, u] of units) {
     if (u.$Type === TYPE.microflow || u.$Type === TYPE.nanoflow) flows.push({ id, type: u.$Type, module: moduleOf(id), name: u.Name });
-    else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") modules.push(u.Name);
+    else if (u.$Type === "Projects$ModuleImpl" || u.$Type === "Projects$Module") { modules.push(u.Name); moduleIds[u.Name] = id; }
   }
-  return { flows, modules, marketplace: marketplaceModules(units.values()) };
+  return { flows, modules, moduleIds, marketplace: marketplaceModules(units.values()) };
 }
 
 function findMpr(dir) {
@@ -136,7 +158,7 @@ async function main() {
   const { dir, qname, to } = parseArgs(process.argv.slice(2));
   const mpr = findMpr(dir);
   console.log(save(mpr));
-  const { flows, modules, marketplace } = await readFlows(dir);
+  const { flows, modules, moduleIds, marketplace } = await readFlows(dir);
   const p = plan(flows, qname, to);
   const warning = marketplaceWarning(p.module, marketplace);
   if (to === "microflow") {
@@ -149,19 +171,16 @@ async function main() {
   }
   if (warning) console.log(warning);
   const before = new Set(flows.map((f) => f.id));
-  const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"),
-    "-Mpr", mpr, "-Module", p.module, "-Name", p.name, "-To", to, "-Modules", modules.join(",")], { encoding: "utf8" });
+  const ui = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(AUTO, "convert-ui.ps1"), ...uiArgs(mpr, p, to, modules, moduleIds)], { encoding: "utf8" });
   const out = (ui.stdout || "").trim();
   if (out) console.log(out);
   if (ui.status === 3) { console.log(`NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a ${to}. Ask Josh how to handle them.`); process.exit(3); }
-  if (ui.status !== 0) {
-    const err = psErrorText(ui.stderr) || `exit ${ui.status}`;
-    throw new Error(`${err}${/invoked/.test(out) ? " (the convert was invoked: check the model before retrying)" : " (nothing was converted)"}`);
-  }
+  const err = ui.status === 0 ? "" : psErrorText(ui.stderr) || `exit ${ui.status}`;
+  if (err && !pressBegan(out)) throw new Error(`${err} (nothing was converted)`);
   // read back from disk, saving and retrying while Studio Pro finishes
   let made, gone, now;
   for (let i = 0; i < 5; i++) {
-    save(mpr);
+    try { save(mpr); } catch (e) { if (!err) throw e; throw new Error(`${err} (Convert was pressed, and whether it went through isn't known: ${e.message}. Look at Studio Pro and the model before retrying)`); }
     now = (await readFlows(dir)).flows;
     made = now.find((f) => f.module === p.module && f.name === p.newName && f.type === TYPE[to] && !before.has(f.id));
     gone = !now.some((f) => f.id === p.src.id);
@@ -169,10 +188,9 @@ async function main() {
     await new Promise((r) => setTimeout(r, 2000));
   }
   // no other flow may have appeared or gone (another row converted instead of, or as well as, this one)
-  const others = otherFlowChanges(flows, now, p.src.id, made?.id);
-  const also = others.length ? `; other flows changed too: ${others.join(", ")} (check the model)` : "";
-  if (!made || !gone || others.length) throw new Error(`after the convert: a new ${to} ${p.module}.${p.newName} ${made ? "exists" : "is MISSING"}; the old ${p.from} ${gone ? "is gone" : "is STILL THERE"}${also}`);
-  console.log(`read back: ${p.module}.${p.newName} is a new ${to} (${made.id}); the ${p.from} ${qname} is gone; no other flow changed`);
+  const v = verdict({ err, out, to, from: p.from, qname, newQname: `${p.module}.${p.newName}`, made, gone, others: otherFlowChanges(flows, now, p.src.id, made?.id) });
+  if (!v.ok) throw new Error(v.text);
+  console.log(v.text);
   if (warning) console.log(warning);
 }
 

@@ -72,13 +72,14 @@ What the mode does not change, because it is not about which widget:
 - Anything shown as `"..."` is unread, not empty.
 - There is no search across pages. To find a widget name in other pages, list pages per writable
   module (`ped_find_document`, `Pages$Page`) and read each one.
-- Layouts cannot be read: `ped_*` answers "No API registered for unit type 'Pages$Layout'"
-  (11.15.0). Take the layout name and its slot names from an existing page that uses it.
+- Layouts cannot be read up to 11.15: `ped_*` answers "No API registered for unit type 'Pages$Layout'"
+  (11.15.0). `ped_read_document` reads one on 11.16.0 and 11.16.1, a script from 11.17. Up to 11.15, take the layout name and its slot names from an existing page that uses it.
 
 ## Creating a page
 
 1. `ped_find_document` for `Pages$Page` in the module; if it exists, patch it instead.
-2. One `pg_patch_page` call with `{"op":"replace","path":"","value":{<full LightPage>}}`.
+2. One `pg_patch_page` call with `{"op":"replace","path":"","value":{<full LightPage>}}`. Up to 11.15 its `title` is a bare text; from 11.16 a
+   `Texts$Text` with its `translations`. The same call on a page that is there replaces it whole: *A page's title and its languages*, below.
 3. `ped_check_errors` filtered to that page; one fix, then stop and report.
 
 Traps: every `appearance` needs `"$Type":"Pages$Appearance"` even though the tool schema shows only
@@ -95,7 +96,7 @@ several adds land reversed (`tested-limits.md`). Replace operations at different
 array are fine together.
 
 **The suite keeps the before-value for you.** Ctrl+Z in Studio Pro does not undo a connection
-write, so before every `pg_patch_page` the page is read and kept in
+write, so before every `pg_patch_page`, every `ped_update_document` on a page, and every script that updates or deletes a page (11.17 and later), the page is read and kept in
 `.claude/state/pages/<Module.Page>/`, with who could see each widget in the last build. After the
 write the page is compared with it, and you are told what was lost that `ped_check_errors` can't
 see:
@@ -110,17 +111,19 @@ see:
 | `EDITABLE` | when a field or data view can be edited changed (always, never, or the condition) |
 | `ORDER` | named siblings changed order, or a widget moved to another parent |
 | `STYLE` | a class or design property is gone or changed |
+| `PAGE` | one of the page's own settings changed: name, address, pop-up size, class, `excluded`, what closing the pop-up does |
 | `GRID-STYLE` | a design property inside a Data grid 2 is gone; only Josh can set it back, by hand |
 
 Each finding must be what the change meant; anything else is damage to repair before going on.
-Additions are the edit itself and aren't reported. To put a page back exactly, run
-`scripts/page-guard.mjs revert <record>` and send the call it prints (from a shell, save it to a
+Additions are the edit itself and aren't reported. To put a page back, run
+`scripts/page-guard.mjs revert <record>` and send what it prints (from a shell, save it to a
 file and use `mcp-call.mjs <port> pg_patch_page @<file>`), then
 `page-guard.mjs check <Module.Page> <record>`. It reads the page now and puts back only the parts
 that changed, each at its own path, with at most one add or remove per array (more, and the
 object that owns the array is replaced) (proven exact on 11.12.6); `--root`, or a page it
 can't read, gives a root replace from the record (proven byte-exact on 11.12.6 and 11.12.2).
-The page's own title, layout and parameters are checked too.
+If the page changed again since that write, it lists those changes and prints no call; `--over-later-changes` puts the record back over them.
+The page's own title, layout, parameters and settings are checked too (kind `PAGE`).
 
 **Pages with a Data grid 2.** A design property on a widget inside the grid can't be written over
 the connection: `pg_patch_page` says `patched successfully` and saves nothing (11.12.2 and
@@ -131,6 +134,36 @@ undo: a targeted one as much as a root replace. `page-guard.mjs revert` lists th
 (11.12.2). Before writing such a page you're told which exist; after, which are gone. Put the
 gone ones in the build report for Josh, with page, widget and value. If a widget in a column
 needs styling the project owns, a class (`appearance/class`) does persist there.
+
+**`ped_update_document` keeps them (11.12.2, 11.12.6, 11.15.0, 11.16.1; SPB-308).** For a small change to such a page (pop-up size,
+address, roles, documentation, a class, words at `…/translations/0/text`), use it instead of `pg_patch_page`: it changes only the value named, and the
+grid's design properties stay. **Which language index `0` is** isn't always the same (on the test apps `en_US` in a page
+title, `nl_NL` in a text of another page): `ped_read_document` with the path `…/translations/0` answers with its `languageCode`. `pg_read_page` names a widget text's languages too, but
+up to 11.15 gives a page title as one bare text.
+Watching these writes, and up to 11.16 a `pg_patch_page` too, takes about 2 s for each on a page (`tested-limits.md`).
+
+**A page's title and its languages (SPB-318).** A title holds one text per language, and Studio Pro drops them with no error:
+
+- **Up to 11.15 any `pg_patch_page` leaves the title in `en_US` only**, one that changes a widget's class too, since it knows the title as one bare text. It can't
+  be avoided with that tool. You're told before the write which languages go; the check after it prints the `ped_update_document` calls that put them back; new words you gave the title stay.
+  Send those last: the next `pg_patch_page` on the page takes them again. For a small change use `ped_update_document`, which keeps them.
+- **From 11.16** `pg_patch_page` keeps them, unless the value for `/title`, or for the whole page, leaves one out. Give the title as `pg_read_page` has it now: one from an older read leaves out a language added since.
+- **`/title` whole with `ped_update_document`** keeps one language, and given `translations` no text at all. **A script's `:title (Texts$Text "…")`** (11.17 up) keeps one.
+
+A write whose value would drop a language is refused with the languages named; up to 11.15 so is a `pg_patch_page` title that isn't a bare text, on a new page too, which would
+read "[object Object]". The one exception is a call `page-guard.mjs revert` printed, sent as printed within an hour: it passes, and you're told which language goes. After the hour, run `revert` again. Set one language's text at its own path: `/title/translations/<n>/text` (`/1` in 11.18's pairs), or in a script
+`(set (id "<the translation's id>") :text "…")`, its id from `(read (Pages$Page M.P :depth 5))`. Add one with `add` at `/title/translations`; remove one by its number.
+**A script's ids:** the title's ids are read just before the write, so a translation removed or emptied by its id is named, and one given another language is refused.
+When they can't be read, you're told to look at the title afterwards. A new text whose language can't be told from the script counts as `en_US`; the check after the write reports what it did.
+**A call sent from a shell** (`mcp-call.mjs`) passes none of these checks: nothing is said, kept or compared.
+
+These writes are kept, compared and in `role-visibility.mjs check` like any other page write. `page-guard.mjs revert` prints the page's own settings (address, documentation,
+pop-up size, roles, class, a title's languages) as `ped_update_document` calls and the rest as one `pg_patch_page` call. When it says to run it again after that call, do:
+up to 11.15 the call takes the title's languages, and a page it makes anew has none of its own settings. The call also strips a grid's column styling: on such a page
+put a changed value back with `ped_update_document` at the path you wrote it to instead (the record holds the operations). A path that neither the check nor the put-back can see, such as
+`/appearance/designProperties`, is named by both: look at it yourself. **Before you change a page's roles**, run
+`role-visibility.mjs snapshot <file>` with no page named, and `compare <file>` once the app has run on the change: they decide who sees the buttons that open the page,
+which are on other pages, and `check` looks only at the pages written. What each version takes: `tested-limits.md`, *Changing a page with `ped_update_document`*.
 
 **Who can see a button** is checked once Josh has saved and run the app (QA):
 `scripts/role-visibility.mjs check` compares each written page's gates in the build before the

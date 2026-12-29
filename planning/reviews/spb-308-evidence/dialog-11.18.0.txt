@@ -1,0 +1,20 @@
+WINDOW Error
+  An error occurred while communicating with the debugger.
+
+Error message: An error occurred while processing the response from the Debugger.
+  An error occurred while communicating with the debugger.
+
+Error message: An error occurred while processing the response from the Debugger.
+  Copy details
+  Copy details
+  Copy details
+  Details >>
+  Details >>
+  Details >>
+  Close
+  Close
+  Close
+pressed Close
+put back after an earlier run: checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite
+done
+restore 0

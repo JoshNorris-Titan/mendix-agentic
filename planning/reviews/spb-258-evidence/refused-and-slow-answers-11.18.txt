@@ -1,0 +1,16 @@
+== check-all (11.18.0, 2026-12-24 05:48Z)
+('(error "checking is taking longer than usual; continue and check again later")')
+== describe-kind-element (11.18.0, 2026-12-24 05:48Z)
+("error: describe :kind is constructor or stored, found element\n  at line 1, column 37\n  (describe Microflows$Nanoflow :kind element)\n                                      ^^^^^^^\n  hint: omit :kind to get the shape necessary for element construction, or write :kind stored to get descriptions of properties of the stored element")
+== unknown1 (11.18.0, 2026-12-24 05:48Z)
+("error: unknown form 'list-documents'\n  at line 1, column 2\n  (list-documents Microflows$Microflow)\n   ^^^^^^^^^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+== unknown2 (11.18.0, 2026-12-24 05:48Z)
+("error: unknown form 'list-modules'\n  at line 1, column 2\n  (list-modules)\n   ^^^^^^^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+== unknown3 (11.18.0, 2026-12-24 05:48Z)
+("error: unknown form 'rename'\n  at line 1, column 2\n  (rename Microflows$Microflow MyFirstModule.MyFirstLogic 'X')\n   ^^^^^^\n  hint: check the spelling, or use describe to list the forms that exist")
+== comment (11.18.0, 2026-12-24 05:48Z)
+error: comments are not supported
+  at line 1, column 1
+  ; a comment
+  ^
+  hint: remove the ';' and everything intended as a comment

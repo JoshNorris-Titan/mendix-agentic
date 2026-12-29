@@ -169,3 +169,30 @@ test("landing above the release read as newest is success, for the suite and the
 test("session start says a pre-release of the newest release is behind it", () => {
   within({ installed: "1.1.0-beta.1" }, (w) => assert.match(hook(w).systemMessage, /this project is on 1\.1\.0-beta\.1; 1\.1\.0 is out/));
 });
+
+test("session start names a starter that is behind when the suite isn't, and is quiet once it isn't (SPB-310)", () => {
+  within({ installed: at("1.1.0"), recorded: "1.1.0", starter: true, starterVersion: "8.0.0" }, (w) => {
+    const r = hook(w); assert.match(r.systemMessage, /^mendix-starter: this project is on 8\.0\.0; 9\.0\.0 is out\. mendix-agentic itself is on the newest release\. To move the starter up, ask Claude to upgrade the suite\.$/);
+    assert.match(r.hookSpecificOutput.additionalContext, /Don't upgrade unless he asks; when he does, run the mendix-agentic:upgrade-suite skill/);
+    assert.equal(upgrade(w).status, 0); assert.equal(hook(w), null);
+  });
+  // no starter in this project, one that is ahead, one that is current with a commit on its version: nothing to say
+  for (const o of [{}, { starter: true, starterVersion: "9.1.0" }, { starter: true, starterVersion: at("9.0.0") }]) within({ installed: "1.1.0", recorded: "1.1.0", ...o }, (w) => assert.equal(hook(w), null, JSON.stringify(o)));
+  // another project's starter, behind too, isn't this one's
+  within({ installed: "1.1.0", recorded: "1.1.0", starter: true, starterVersion: "8.0.0" }, (w) => {
+    const f = path.join(w.env.CLAUDE_CONFIG_DIR, "plugins", "installed_plugins.json"), all = JSON.parse(fs.readFileSync(f, "utf8")); for (const e of all.plugins["mendix-starter@mendix-agentic"]) e.projectPath = path.join(w.env.CLAUDE_CONFIG_DIR, "another project");
+    fs.writeFileSync(f, JSON.stringify(all)); assert.equal(hook(w), null);
+  });
+  // both behind: one notice, the suite's; the upgrade moves both
+  within({ installed: "1.0.0", recorded: "1.0.0", starter: true }, (w) => { const m = hook(w).systemMessage; assert.match(m, /1\.1\.0 is out/); assert.doesNotMatch(m, /mendix-starter/); });
+  // its releases can't be read: what was known stays, and nothing is guessed
+  within({ installed: "1.1.0", recorded: "1.1.0", starter: true, starterVersion: "8.0.0" }, (w) => {
+    hook(w); git(w.remote, "tag", "-d", "mendix-starter--v9.0.0"); assert.match(hook(w).systemMessage, /9\.0\.0 is out/);
+    fs.rmSync(w.cacheFile); assert.equal(hook(w), null);
+  });
+  // a look an older release remembered, without the starter: quiet, and looked up again
+  within({ installed: "1.1.0", recorded: "1.1.0", starter: true, starterVersion: "8.0.0" }, (w) => {
+    hook(w); const c = JSON.parse(fs.readFileSync(w.cacheFile, "utf8")); delete c.starter; fs.writeFileSync(w.cacheFile, JSON.stringify(c));
+    assert.equal(hook(w, { refreshFirst: false }), null); assert.ok(fs.existsSync(path.join(w.data, "mendix-agentic-refresh-started")));
+  });
+});

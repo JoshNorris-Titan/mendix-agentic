@@ -1,0 +1,151 @@
+
+=== plain: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\plain-17468-0\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 16bd461475 to 137fdecaa0; this run's commit: 137fdecaa0; its files still changed on disk: none
+committed
+committed 137fdecaa0 on main; pushed; main at 137fdecaa0; level with the server; Studio Pro note: MISSING
+
+=== quotes: exit 0 in 28 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\quotes-17468-1\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 3dd093664f to 0827cff8e8; this run's commit: 0827cff8e8; its files still changed on disk: none
+committed
+committed 0827cff8e8 on main; pushed; main at 0827cff8e8; level with the server; Studio Pro note: MISSING
+
+=== lines: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\lines-17468-2\ws\main\App.mpr: file is not a database); going on
+second line
+# hash line
+- dash
+
+Here: HEAD went from 718f2fcb26 to 26c384ed4d; this run's commit: 26c384ed4d; its files still changed on disk: none
+committed
+committed 26c384ed4d on main; pushed; main at 26c384ed4d; level with the server; Studio Pro note: MISSING
+
+=== intl: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\intl-17468-3\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 446b28c28b to afd84f8c9f; this run's commit: afd84f8c9f; its files still changed on disk: none
+committed
+committed afd84f8c9f on main; pushed; main at afd84f8c9f; level with the server; Studio Pro note: MISSING
+
+=== spaces: exit 0 in 31 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\spaces-17468-4\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 0689ead118 to 4ebae31dd3; this run's commit: 4ebae31dd3; its files still changed on disk: none
+committed
+committed 4ebae31dd3 on main; pushed; main at 4ebae31dd3; level with the server; Studio Pro note: MISSING
+
+=== logenc: exit 0 in 30 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\logenc-17468-5\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from a5d7bda7ae to 06677ac827; this run's commit: 06677ac827; its files still changed on disk: none
+committed
+committed 06677ac827 on main; pushed; main at 06677ac827; level with the server; Studio Pro note: MISSING
+
+=== files: exit 0 in 29 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\files-17468-6\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from c0b9666625 to 1356e7bb5b; this run's commit: 1356e7bb5b; its files still changed on disk: none
+committed
+committed 1356e7bb5b on main; pushed; main at 1356e7bb5b; level with the server; Studio Pro note: MISSING
+
+=== crlf: exit 0 in 26 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\crlf-17468-7\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 71aee30907 to eea14456ae; this run's commit: eea14456ae; its files still changed on disk: none
+committed
+committed eea14456ae on main; pushed; main at eea14456ae; level with the server; Studio Pro note: MISSING
+
+=== eol-dirty: exit 0 in 27 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\eol-dirty-17468-8\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from ed67587dda to df07676c66; this run's commit: df07676c66; its files still changed on disk: none
+committed
+committed df07676c66 on main; pushed; main at df07676c66; level with the server; Studio Pro note: MISSING
+
+=== same-msg: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\same-msg-17468-9\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from f33362b575 to 1bde59d0e4; this run's commit: 1bde59d0e4; its files still changed on disk: none
+committed
+committed 1bde59d0e4 on main; pushed; main at 1bde59d0e4; level with the server; Studio Pro note: MISSING
+
+=== author: exit 0 in 27 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\author-17468-10\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 73691e69b4 to d74b8f83fb; this run's commit: d74b8f83fb; its files still changed on disk: none
+committed
+committed d74b8f83fb on main; pushed; main at d74b8f83fb; level with the server; Studio Pro note: MISSING
+
+=== merge-open: exit 0 in 26 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\merge-open-19064-0\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 261b18f691 to 8ca2f8083b; this run's commit: 8ca2f8083b; its files still changed on disk: none
+committed
+committed 8ca2f8083b on main; pushed; main at 8ca2f8083b; level with the server; Studio Pro note: MISSING
+
+=== amend: exit 0 in 27 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\amend-19064-1\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 0ff1083d69 to 291e9cf56b; this run's commit: 291e9cf56b; its files still changed on disk: none
+committed
+committed 291e9cf56b on main; pushed; main at 291e9cf56b; level with the server; Studio Pro note: MISSING
+
+=== amend-samemsg: exit 0 in 27 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\amend-samemsg-19064-2\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from b4901efe72 to f5d634c1f8; this run's commit: f5d634c1f8; its files still changed on disk: none
+committed
+committed f5d634c1f8 on main; pushed; main at f5d634c1f8; level with the server; Studio Pro note: MISSING
+
+=== msg-hook: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\msg-hook-19064-3\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from a99e82b9d3 to faf49a34f7; this run's commit: faf49a34f7; its files still changed on disk: none
+committed
+committed faf49a34f7 on main; pushed; main at faf49a34f7; level with the server; Studio Pro note: MISSING
+
+=== precommit-restage: exit 0 in 33 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\precommit-restage-19064-4\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 09a3e91efa to aec3c27405; this run's commit: aec3c27405; its files still changed on disk: none
+committed
+committed aec3c27405 on main; pushed; main at aec3c27405; level with the server; Studio Pro note: MISSING
+
+=== postcommit-touch: exit 0 in 28 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\postcommit-touch-19064-5\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 6f11dc8e40 to 8a81ed3802; this run's commit: 8a81ed3802; its files still changed on disk: none (changed again since it: b.txt)
+committed
+committed 8a81ed3802 on main; pushed; main at 8a81ed3802; level with the server; Studio Pro note: MISSING
+Changed again since the commit: b.txt.
+
+=== look-failed: exit 0 in 43 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\look-failed-19064-6\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from e316691c33 to d87aa5bea2; this run's commit: d87aa5bea2; its files still changed on disk: none
+committed
+committed d87aa5bea2 on main; pushed; main at d87aa5bea2; level with the server; Studio Pro note: MISSING
+Studio Pro's windows couldn't be looked at: look at Studio Pro before the next version-control step.
+
+=== clean-model-only: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\clean-model-only-19064-7\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 05a46fc866 to 32744f34a1; this run's commit: 32744f34a1; its files still changed on disk: none
+committed
+committed 32744f34a1 on main; pushed; main at 32744f34a1; level with the server; Studio Pro note: MISSING
+
+=== slow-branch: exit 1 in 19 s
+REFUSED: branch T-1 already exists; switch to it instead
+T-1 on the server before b477025c96 after b477025c96
+
+=== slow-commit: exit 0 in 78 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\slow-commit-19216-0\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from b477025c96 to f6cb07a30a; this run's commit: f6cb07a30a; its files still changed on disk: none
+committed
+committed f6cb07a30a on main; pushed; main at f6cb07a30a; level with the server; Studio Pro note: MISSING
+
+=== slow-pull: exit 0 in 118 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\slow-pull-15708-0\ws\main\App.mpr: file is not a database); going on
+committed your changes locally as 0108402300 (not pushed)
+combined by rebase, not pushed
+pulled 1 commit(s), combined with your 1 commit(s) by rebase; main at 35bbc755c6; nothing pushed: 1 commit(s) wait to be pushed (vc.mjs push); Studio Pro note: MISSING
+
+=== slow-push: exit 0 in 66 s
+pushed
+pushed 1 commit(s) on main
+reflock: killed 124 locks: [ 'refs\\remotes\\origin\\main.lock' ]
+next fetch 1 error: cannot lock ref 'refs/remotes/origin/main': Unable to create 'C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s294/p3/reflock-4616/b/.git/refs/remotes/origin/main.lock': File exists.
+
+Another git process seems to be running in this repository, or the lock file may be stale
+gc: status 0  1140 ms; hook ran false tracking ref updated: true
+
+=== merge-open-pushedsides: exit 0 in 25 s
+note: couldn't check the private constants (couldn't read the units in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\p3\merge-open-pushedsides-18012-0\ws\main\App.mpr: file is not a database); going on
+Here: HEAD went from 73254e0560 to 656d9246cc; this run's commit: 656d9246cc; its files still changed on disk: none
+committed
+committed 656d9246cc on main; pushed; main at 656d9246cc; level with the server; Studio Pro note: MISSING

@@ -17,9 +17,9 @@ session can use it.
 
 ## When to use
 
-**Not on Studio Pro 11.17.** There Studio Pro lays a new microflow out itself, its own microflow skill forbids
+**Not where the connection has the `lisp_run_script` tool (11.17.0 to 11.18.0).** There Studio Pro lays a new microflow out itself, its own microflow skill forbids
 setting positions, and a changed flow is laid out with the flow's `layout` method (`studio-pro-authoring/reference/studio-pro-11.17.md`).
-This skill is for 11.12 and 11.15.
+This skill is for every version whose connection has the `ped_*` tools (11.12.2 to 11.16.1).
 
 
 - Right after creating a new microflow via `ped_create_document`, or after a structural edit

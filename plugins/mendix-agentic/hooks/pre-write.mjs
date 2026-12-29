@@ -9,7 +9,7 @@
 // before-write failing is logged on stderr and the others go on. The other two are checks: when one fails or crashes the
 // call is refused, with nothing written, and never put to Josh as a question (SPB-282).
 import path from "node:path";
-import { readEvent, projectDir, answer, isModelWrite, unreadableSettings, MCP_PREFIX, SCRIPTS, SHELL_TOOLS } from "./lib.mjs";
+import { readEvent, projectDir, answer, recordSent, isModelWrite, handlerWrites, unreadableSettings, MCP_PREFIX, SCRIPTS, SHELL_TOOLS } from "./lib.mjs";
 
 const event = readEvent();
 const fail = (part, e) => process.stderr.write(`pre-write: ${part} failed (${String(e && e.message || e).split("\n")[0]})\n`);
@@ -42,22 +42,25 @@ if (SHELL_TOOLS.has(tool)) process.exit(0);
 if (tool === `${MCP_PREFIX}lisp_run_script` && !isModelWrite(tool, event.tool_input)) process.exit(0);
 
 // Settings that are there but can't be read: every part below would take this for a folder without the suite and check nothing.
-// (An execute_handler call that installs no module changes nothing.)
-const broken = tool === `${MCP_PREFIX}execute_handler` && String(event.tool_input?.name ?? "").toLowerCase() !== "install_marketplace_module" ? null : unreadableSettings(dir);
+// (An execute_handler call that changes nothing in the app passes: lib/handlers.mjs. The version isn't known here either.)
+const broken = tool === `${MCP_PREFIX}execute_handler` && !handlerWrites(event.tool_input?.name) ? null : unreadableSettings(dir);
 if (broken) {
   answer(dir, event, { decision: "deny", reason: `BLOCKED: this project's settings can't be read (${broken}), so which app this is and whether its checkout is current can't be checked. Nothing was written. Fix .claude/mendix-project.json, then send the write again (a subagent stops and reports it to its parent).` });
   process.exit(0);
 }
 
+let note = null; // a write that couldn't be recorded: Claude is told what it owes
 try {
   const { recordWrite } = await import("./before-write.mjs");
-  recordWrite(event);
+  note = recordWrite(event);
 } catch (e) { fail("before-write", e); }
 
 try {
   const { preflight, processStartedAt } = await import("./model-preflight.mjs");
   // the deadline counts from this process's start, so the time the parts above took comes off it (SPB-096)
-  answer(dir, event, await preflight(event, { startedAt: processStartedAt() }));
+  const said = await preflight(event, { startedAt: processStartedAt() });
+  if (said?.decision !== "deny") recordSent(dir, event.tool_use_id);
+  answer(dir, event, note && said?.decision !== "deny" ? { ...said, context: [note, said?.context].filter(Boolean).join("\n") } : said);
 } catch (e) {
   fail("model-preflight", e);
   answer(dir, event, refuse("the suite's pre-write check failed", e));

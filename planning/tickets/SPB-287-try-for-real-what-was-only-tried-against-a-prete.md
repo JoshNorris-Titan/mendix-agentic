@@ -2,7 +2,7 @@
 id: SPB-287
 title: Try for real what was only tried against a pretend Mendix
 type: task
-status: blocked
+status: cancelled
 priority: P2
 epic: SPB-263
 estimate: M
@@ -32,3 +32,5 @@ Suite 3.4.0 went out with several Portal changes tried only against a pretend Me
 - Blocked on Josh being at the keyboard: typed words, and Epics switched on in Mendix.
 - Scaling Development stays with the pretend Mendix unless he asks: it can cost money or fail on the plan's limits.
 - The other projects keep working without this.
+
+**Cancelled 2026-12-28 by Josh.** Assume the Portal changes work, and file a bug if something turns up. None of the tries listed here was done.

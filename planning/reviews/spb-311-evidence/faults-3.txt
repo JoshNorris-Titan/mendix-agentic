@@ -1,0 +1,1 @@
+dialogs-read-the-whole-tree: CAUGHT (1 passed, 1 failed) AssertionError [ERR_ASSERTION]: Get-Dialogs took 3308 ms a look, the whole-tree search 3019 ms

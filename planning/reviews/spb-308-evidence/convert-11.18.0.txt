@@ -1,0 +1,43 @@
+20:59:40 Studio Pro 11.18.0: opened in 140 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+20:59:40 FeedbackModule: {"sortIndex":4,"name":"FeedbackModule","fromAppStore":true,"appStoreGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersionGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersion":"4.0.2","appStorePackageIdString":"205506","isThemeModule":true,"testFolderName":""}
+20:59:40 FeedbackModule settings unit: {"$ID":"1abd0dfb-44a0-4695-9a41-0569a1c818d0","$Type":"Projects$ModuleSettings","$UnitID":"1abd0dfb-44a0-4695-9a41-0569a1c818d0","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"FeedbackModule","jarDependencies":[],"moduleDependencies":null,"exportLevel":"Source","protectedModuleType":"AddOn","version":"1.0.0","solutionIdentifier":"","extensionName":"","basedOnVersion":"","packageId":"17f1d711-d000-5f00-be3d-5920ec300a1e","originalPackageId":"","checksum":"","convertedChecksum":"","enableDetailedTroubleshooting":false,"importState":"Imported","isCoreSolutionModule":false}
+20:59:40 Administration: {"sortIndex":-0.5,"name":"Administration","fromAppStore":true,"appStoreGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersionGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersion":"4.3.2","appStorePackageIdString":"23513","isThemeModule":false,"testFolderName":""}
+20:59:40 Administration settings unit: {"$ID":"aa80c863-b14c-4b94-9abc-f595365b458d","$Type":"Projects$ModuleSettings","$UnitID":"aa80c863-b14c-4b94-9abc-f595365b458d","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"Administration","jarDependencies":[],"moduleDependencies":null,"exportLevel":"Source","protectedModuleType":"AddOn","version":"1.0.0","solutionIdentifier":"","extensionName":"","basedOnVersion":"","packageId":"a833aa5c-5c03-5d92-ba33-894be2bcf798","originalPackageId":"","checksum":"","convertedChecksum":"","enableDetailedTroubleshooting":false,"importState":"Imported","isCoreSolutionModule":false}
+20:59:40 Administration's flows: NewWebServiceAccount, NewAccount, SaveNewAccount, ShowPasswordForm, ChangePassword, ShowMyPasswordForm, ManageMyAccount, ChangeMyPassword
+20:59:41 -- our own flow in Administration: ok made
+20:59:41 -- our own flow in FeedbackModule: ok made
+20:59:49 ### as it is
+21:00:26 $ convert-flow Administration.MF_Ours nanoflow: exit 1
+saved: nothing was unsaved
+REFUSED: no microflow Administration.MF_Ours in the saved model
+21:01:19 $ convert-flow FeedbackModule.MF_Ours nanoflow: exit 1
+saved: nothing was unsaved
+WARNING: FeedbackModule is a Marketplace module (version 4.0.2): this conversion changes the module's own copy, and updating FeedbackModule from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'MF_Ours'
+the context menu of FeedbackModule.MF_Ours offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Add file to Maia Chat | Maia Explain
+No 'Convert to nanoflow' in the context menu, nor anything else that changes it: its module looks read-only (nothing was converted)
+21:01:19 -- Imported module off in FeedbackModule, model service: ok {"sortIndex":4,"name":"FeedbackModule","fromAppStore":false,"appStoreGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersionGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersion":"4.0.2","appStorePackageIdString":"205506","isThemeModule":true,"testFolderName":""}
+21:01:20 -- Imported module off in Administration, model service: ok {"sortIndex":-0.5,"name":"Administration","fromAppStore":false,"appStoreGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersionGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersion":"4.3.2","appStorePackageIdString":"23513","isThemeModule":false,"testFolderName":""}
+21:01:41 closed: closing: throwaway-11.18.0, Studio Pro pid 14128 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 14128); lock present: False
+21:03:24 opened in 84 s
+21:03:33 FeedbackModule after the reopen: {"sortIndex":4,"name":"FeedbackModule","fromAppStore":false,"appStoreGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersionGuid":"7f8db04e-3aeb-456d-8289-0d67e1076dc4","appStoreVersion":"4.0.2","appStorePackageIdString":"205506","isThemeModule":true,"testFolderName":""}
+21:03:33 Administration after the reopen: {"sortIndex":-0.5,"name":"Administration","fromAppStore":false,"appStoreGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersionGuid":"2059615c-c6f1-4103-aedb-14820c077a1c","appStoreVersion":"4.3.2","appStorePackageIdString":"23513","isThemeModule":false,"testFolderName":""}
+21:03:33 ### off through the model service, reopened
+21:04:27 $ convert-flow FeedbackModule.MF_Ours nanoflow: exit 1
+saved: nothing was unsaved
+searched the App Explorer for 'MF_Ours'
+the context menu of FeedbackModule.MF_Ours offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+No 'Convert to nanoflow' in the context menu, nor anything else that changes it: its module looks read-only (nothing was converted)
+21:05:19 $ convert-flow FeedbackModule.SUB_Feedback_Sanitize nanoflow: exit 1
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Feedback_Sanitize'
+the context menu of FeedbackModule.SUB_Feedback_Sanitize offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat
+No 'Convert to nanoflow' in the context menu, nor anything else that changes it: its module looks read-only (nothing was converted)
+21:05:55 $ convert-flow Administration.MF_Ours nanoflow: exit 1
+saved: nothing was unsaved
+REFUSED: no microflow Administration.MF_Ours in the saved model
+21:06:08 CHECK {"errors":[],"summary":"The app contains: 0 errors."}
+21:06:16 closed: closing: throwaway-11.18.0, Studio Pro pid 20644 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 20644); lock present: False
+21:06:18 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

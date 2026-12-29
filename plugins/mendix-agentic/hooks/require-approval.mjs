@@ -35,6 +35,7 @@ import { fileURLToPath } from "node:url";
 import { readSettings } from "../lib/settings.mjs";
 import { readScript } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
+import { recordRefused } from "../lib/refused.mjs";
 
 // mode off: pass everything, before loading settings that a workspace without the mode doesn't have
 const here = path.resolve(process.env.CLAUDE_PROJECT_DIR || process.cwd());
@@ -317,7 +318,7 @@ process.stdin.on("end", () => {
   try { call = asked = JSON.parse(input); } catch { block("the approval hook couldn't read the tool call"); }
   const tool = call.tool_name ?? "", args = call.tool_input ?? {}, said = strings(args);
   const quoting = FILE_EDITS.has(tool) && !isPlanFile(args.file_path ?? args.notebook_path);
-  if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Josh presses Approve");
+  if (said.some((t) => APPROVAL.test(t)) || (!quoting && said.some((t) => WORDING.test(t)))) block("approval lines are written only by the review page when Approve is pressed");
   if (touchesApprovals(tool, args, call.cwd)) {
     block("a plan's Approvals section is written only by the review page (serve.mjs); no session edits, rewrites or adds to it, and a shell command may only read a plan (use Write or Edit for the plan's own text; to watch one: tail -f <plan> | grep --line-buffered <text>, or a while/until loop of plain reads and sleep, with no variables)");
   }
@@ -327,7 +328,7 @@ process.stdin.on("end", () => {
   const ticket = currentTicket();
   const r = checkGate(ticket, gate);
   if (r.ok) process.exit(0);
-  block(`${r.reason}${ticket ? ` (ticket ${ticket})` : ""}. Josh approves on the review page; wait for that, don't work around it.`);
+  block(`${r.reason}${ticket ? ` (ticket ${ticket})` : ""}. The plan is approved on the review page; wait for that, don't work around it.`);
 });
 
 function gateFor(tool, input) {
@@ -340,5 +341,8 @@ function gateFor(tool, input) {
 function block(reason) {
   process.stderr.write(`Blocked by the autonomous mode: ${reason}\n`);
   if (asked) recordRefusal(here, asked, reason); // the project's failure log (SPB-193); never throws
+  // a write refused here never went out, so it owes no error check and holds none up (SPB-323)
+  const tool = String(asked?.tool_name ?? "").replace(/^mcp__mendix__/, "");
+  if (/^(ped_(create|update)_document|ped_create_module|pg_patch_page|execute_handler)$/.test(tool) || (tool === "lisp_run_script" && readScript(asked.tool_input?.script).writes)) recordRefused(here, asked.tool_use_id);
   process.exit(2);
 }

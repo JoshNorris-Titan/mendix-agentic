@@ -1,4 +1,4 @@
-// Studio Pro 11.17's model scripts (the connection's lisp_run_script tool), read the way the suite needs them: which
+// The model scripts of Studio Pro 11.17 and 11.18 (the connection's lisp_run_script tool), read the way the suite needs them: which
 // top-level commands a script runs, whether any of them writes, which documents each write touches, what each error
 // check covers, and what Studio Pro answered to each command. The language is described by the connection's own
 // resource mendix://studio-pro/system-prompt; this reads only the parts the hooks and scripts act on.
@@ -9,7 +9,7 @@
 //   writes  (create Type Module "folder" root) (update Type Name op ...) (delete-document Type Module.Name)
 //           (create-module Module)
 // Anything else counts as a write, so a command this file doesn't know is never let through as a read. The five reads
-// are the whole of 11.17.0's read vocabulary (its system prompt, checked over tools/list and resources/read in SPB-234):
+// are the whole read vocabulary of 11.17.0 and 11.18.0 (their system prompts, checked over tools/list and resources/read in SPB-234 and SPB-258):
 // there is no (list-documents) or (list-modules), and Studio Pro answers "unknown form" to both. Documents are listed
 // with find-document or list-folder; modules with the connection's list_modules tool, which isn't a script.
 
@@ -60,7 +60,7 @@ export function writeReason(script) {
   if (forms.some((f) => !(f.t === "list" && f.items.length && f.items[0].t === "sym"))) return "The script has a form with no command name, so it counts as a write.";
   const unknown = unknownCommands(t);
   if (!unknown.length) return "";
-  let why = `${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} on Studio Pro 11.17, so the script counts as a write.`;
+  let why = `${unknown.join(", ")} ${unknown.length > 1 ? "are not read commands" : "is not a read command"} over this connection, so the script counts as a write.`;
   if (unknown.some((u) => u === "list-documents" || u === "list-modules")) why += ' List documents with (find-document Type Module) or (list-folder Module "Folder"), and modules with the list_modules tool.';
   return why;
 }
@@ -190,6 +190,50 @@ export function readScript(script) {
   return { ok: true, forms, writes: forms.some((f) => f.write), docs };
 }
 
+// The page documents a script changes, for the page guard (model-preflight.mjs keeps each page before the call,
+// after-page-write.mjs compares it after): { pages: [{ name, deleted, deletes }], others: [{ name, type }], unclear }.
+//   pages    every page an update or a delete-document names, once each (deleted: its last command here deletes it;
+//            deletes: one of them does)
+//   others   layouts, snippets and the like: page documents the guard has no read for
+//   unclear  why a page this script changes can't be told from it, or null. The caller refuses the call then.
+// A create needs no record: there was nothing before, so a let around creates only is fine. A script that names no page document costs one parse.
+const PAGE_DOCS = /^pages\$(page|snippet|layout|pagetemplate|buildingblock)$/i;
+// Whether a let changes or deletes a page: an update or delete-document in it of a page document or of a type it
+// doesn't spell out, or either word used as a value. Its creates don't count, nor a text that says Pages$Page.
+function changesPage(n) {
+  if (n.t !== "list") return n.t === "sym" && /^(update|delete-document)$/i.test(n.v);
+  if (!/^(update|delete-document)$/i.test(headOf(n) ?? "")) return n.items.some(changesPage);
+  const type = atom(n.items[1]) ?? "";
+  return !type.includes("$") || PAGE_DOCS.test(type) || n.items.slice(1).some(changesPage);
+}
+export function pageWrites(script) {
+  const none = { pages: [], others: [], unclear: null }, t = String(script ?? "");
+  let forms;
+  const unread = (why) => (/pages\$(page|snippet|layout)/i.test(t) && readScript(t).writes ? { ...none, unclear: why } : none);
+  if (hasComment(t)) return unread("the script has a comment, which Studio Pro refuses and this check can't read past");
+  try { forms = parse(t); } catch (e) { return unread(`the script can't be read (${e.message})`); }
+  const some = (n, f) => f(n) || (n.t === "list" && n.items.some((x) => some(x, f)));
+  const namesPage = (n) => some(n, (x) => PAGE_DOCS.test(atom(x) ?? ""));
+  if (!forms.some(namesPage)) return none;
+  const pages = new Map(), others = new Map();
+  for (const f of forms) {
+    const command = headOf(f), type = f.t === "list" ? atom(f.items[1]) ?? "" : "", target = f.t === "list" ? atom(f.items[2]) : null;
+    if (READ_COMMANDS.has(command) || command === "create" || command === "create-module") continue;
+    if (command === "update" || command === "delete-document") {
+      if (type.includes("$") && !PAGE_DOCS.test(type)) continue;
+      if (!type.includes("$")) return { ...none, unclear: `an ${command} doesn't spell out its document type` };
+      if (!/^[^\s./\\]+\.[^\s./\\]+$/.test(target ?? "")) return { ...none, unclear: `an ${command} of ${type} doesn't spell out the document as Module.Name` };
+      if (/^pages\$page$/i.test(type)) { const deleted = command === "delete-document"; pages.set(target, { name: target, deleted, deletes: deleted || !!pages.get(target)?.deletes }); }
+      else others.set(target, { name: target, type });
+      continue;
+    }
+    // a let around commands, or a command this file doesn't know: harmless while it only reads
+    if (!namesPage(f) || (command === "let" && !changesPage(f))) continue;
+    return { ...none, unclear: command === "let" ? "a page is changed inside a let that is around the command" : `${command ?? "a form without a command name"} isn't a command this check knows` };
+  }
+  return { pages: [...pages.values()], others: [...others.values()], unclear: null };
+}
+
 // The text of a tool response, whatever shape the hook event carries it in.
 export function responseText(resp) {
   if (resp == null) return "";
@@ -242,11 +286,12 @@ export function checkCommands(docs) {
 
 // ---- reading what a read command answered ----
 // A read answer is `(read-result <query> <element>)` per query, then `(element-shapes ((signature Ns$Type (prop ...))
-// ...))`. An element is `(Type (id "ab12") value ...)`, its values in its signature's order; a type without a namespace
+// ...))` (11.18 heads it `stored-element-shapes`). An element is `(Type (id "ab12") value ...)`, its values in its signature's order; a type without a namespace
 // is in the read document's namespace; `(stub Type (id "..."))` is an element below the read's depth. readObjects turns
 // that into the plain objects the 11.15 JSON reads gave: { $Type, $id, <prop>: value }, a stub as { $Type, $id, $stub:
 // true }, true/false/nil as booleans and null, a point or size as [x, y], a by-id reference `(id "ab12")` as { $ref: "ab12" }. Names follow the signature, which uses the
 // model's property names.
+const SHAPES = new Set(["element-shapes", "stored-element-shapes"]); // the signatures' heading: 11.17's, 11.18's
 const isIdForm = (n) => n && n.t === "list" && headOf(n) === "id";
 const isElementNode = (n) => n && n.t === "list" && n.items.length >= 2 && n.items[0].t === "sym" && (headOf(n) === "stub" || isIdForm(n.items[1]));
 
@@ -270,6 +315,14 @@ function convert(node, ns, shapes) {
   return node.items.map((v) => convert(v, ns, shapes));
 }
 
+// 11.18 reads a flow's parameters and objects as two lists of the flow's own; every earlier version has them in one
+// object collection, the parameters first, and so does the rest of the suite (a loop's body still is one on 11.18).
+function oneShape(v) {
+  if (!v || !Array.isArray(v.objects) || v.objectCollection !== undefined || !/^Microflows\$(Microflow|Nanoflow|Rule)$/.test(v.$Type)) return v;
+  const { parameters, objects, ...rest } = v;
+  return { ...rest, objectCollection: { $Type: "Microflows$MicroflowObjectCollection", objects: [...(parameters ?? []), ...objects] } };
+}
+
 // One read command's answer → [{ query: "Type Name", value }]. Throws with Studio Pro's own words on an error answer.
 export function readObjects(answer) {
   const text = String(answer ?? "");
@@ -277,15 +330,17 @@ export function readObjects(answer) {
   const forms = parse(text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ""));
   const shapes = {};
   for (const f of forms) {
-    if (headOf(f) !== "element-shapes") continue;
+    if (!SHAPES.has(headOf(f))) continue;
     for (const sig of (f.items[1] && f.items[1].items) || []) {
       if (headOf(sig) === "signature") shapes[atom(sig.items[1])] = (sig.items[2].items || []).map(atom);
     }
   }
+  // values with no names would read as an empty document, so a heading this file doesn't know is an error, never nothing
+  if (!Object.keys(shapes).length && forms.some((f) => headOf(f) === "read-result" && (f.items[2]?.items?.length ?? 0) > 2)) throw new Error(`Studio Pro's read came without the property names this suite knows how to find (it has ${[...new Set(forms.map(headOf))].join(", ")}); this version's read form isn't supported yet`);
   return forms.filter((f) => headOf(f) === "read-result").map((f) => {
     const q = f.items[1];
     const type = atom(q.items[0]) || "";
-    return { query: `${type} ${atom(q.items[1]) ?? ""}`.trim(), value: convert(f.items[2], type.split("$")[0], shapes) };
+    return { query: `${type} ${atom(q.items[1]) ?? ""}`.trim(), value: oneShape(convert(f.items[2], type.split("$")[0], shapes)) };
   });
 }
 

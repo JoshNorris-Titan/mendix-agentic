@@ -84,8 +84,8 @@ change to make in Studio Pro.
 
 - **Who sees an item is not a menu setting.** Menu items show or hide by the user role's access to
   the target page or microflow. Fix visibility in security, not here.
-- **The menu widget lives in the layout.** Layouts are not reachable ("No API registered for unit
-  type 'Pages$Layout'", 11.15.0), so where the menu renders and how it looks is a Studio Pro step for
+- **The menu widget lives in the layout.** Up to 11.15 layouts are not reachable ("No API registered for unit
+  type 'Pages$Layout'", 11.15.0; from 11.16 Claude changes them itself: the `mendix-layouts` skill), so there where the menu renders and how it looks is a Studio Pro step for
   Josh plus theme CSS (`styling.md`).
 - **No standalone menu documents.** Mendix's skill forbids `Menus$MenuDocument` for profile menus;
   the starter does not use them at all.

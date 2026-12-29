@@ -22,10 +22,12 @@ from before the change proves nothing about it):
 
 - **A hands-off run**, whatever the project's rules say: `autonomous/scripts/run-app.ps1 -Action
   start` (`-Action stop` first if it is running), on every version (`autonomous/reference/run.md`).
-  This is the one start QA needs: the unit tests and the screens use it.
+  This is the one start QA needs: the unit tests and the screens use it. After it, run
+  `autonomous/scripts/set-aside.mjs` and act on its `LOST OUTSIDE THE MARKS` lines (`run.md`, *Action files Studio Pro
+  rewrote by itself*).
 - **A session Josh drives, with `allowRunApp: true`:**
   `studio-pro-authoring/scripts/app-run.mjs --restart`. Where that answers `NO HANDLER` (the
-  connection can't run the app, as on 11.12.x), `run-app.ps1 -Action stop` then `-Action start`,
+  connection can't run the app, having no `execute_handler`), `run-app.ps1 -Action stop` then `-Action start`,
   which needs the workspace's `autonomous` block; without one Claude has no local run to drive, so
   use the fallback below.
 - `app-run.mjs` answering `REFUSED` (`allowRunApp` isn't true): use the fallback below.
@@ -36,11 +38,11 @@ Then read the result:
    deployment/` and `RUNNING`, ending with the `URL=` line; `run-app.ps1 -Action start` as its
    `started: <url> answered 200` line. `app-run.mjs`'s `WARNING ... previous build` is not a fresh
    build: stop the app and start it again. Report `ERROR CHECK` as that result, quoting the lines.
-2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT` or `FAILED:`; `run-app.ps1`'s
+2. **It didn't start** (`app-run.mjs` ending `NOT STARTED`, `TIMEOUT`, `ASKED:` or `FAILED:`; `run-app.ps1`'s
    `FAILED:`, which names a Studio Pro window such as "... contains errors"): look for errors
-   first, because the scripts can't always tell a refusal over errors from other trouble. On
-   11.15.x one `ped_check_errors` call with no filter (`{}`) lists every error. On 11.12.x check
-   the plan's documents (the shape in `studio-pro-authoring/reference/expressions-and-errors.md`);
+   first, because the scripts can't always tell a refusal over errors from other trouble. Where
+   `ped_check_errors` takes `filters`, one call with none (`{}`) lists every error; where the connection has
+   `lisp_run_script`, `(check-errors)` with neither filter does. Where it takes `documents`, check the plan's documents (the shape in `studio-pro-authoring/reference/expressions-and-errors.md`);
    if they are clean, ask Josh for what Studio Pro's Errors pane lists (in a hands-off run,
    `mx check` on the saved model, with Studio Pro closed, then reopened with `open-app.ps1`). Quote
    what you find. Fix each error this change caused, each fix re-checked, then start the app again;
@@ -65,12 +67,13 @@ local run Claude can drive, or no build could start for a reason that isn't an e
 `ped_check_errors`, after the last fix. If Josh runs the app himself for the unit tests (step 2) and it starts on the change,
 quote that too: it is the same whole-app check.
 
-- **11.15.x:** one call with no filter (`{}`). It is a single cheap call and checks the whole app.
-- **11.12.x:** every document in the plan's documents list, and any added during the build, in
+- **It takes `filters`:** one call with no filter (`{}`). It is a single cheap call and checks the whole app.
+- **It takes `documents`:** every document in the plan's documents list, and any added during the build, in
   one call with several entries. Report `ERROR CHECK` with **the whole app was not checked:
   <why>**.
-- **Any other version, or none set:** read the tool's input schema. `filters` means the 11.15.x
-  form, `documents` the 11.12.x one.
+- **The connection has `lisp_run_script` instead:** `(check-errors)` with neither filter, the whole app.
+
+Which one it is: the tool's own input schema, or `errorCheck` in `lib/studio-pro-versions.mjs` for the project's version.
 
 Either way, a result whose `Check ID` is the same as the previous check's after a write is stale,
 not a verdict (`expressions-and-errors.md`). In a hands-off run, `gate-result.mjs qa-tester green` also
@@ -152,7 +155,7 @@ For every page in the plan's documents list, and every page that shows data the 
    running the app (`allowRunApp`), look at each changed screen in the running app with the
    browser tools as below; where it doesn't, list the screens for Josh to look at.
 2. **Beside the design Josh approved.** When the change alters what a user sees, the
-   plan names the design page (`Design page:` under **What Josh approved**; in an older plan, `Gate 1
+   plan names the design page (`Design page:` under **Summary and acceptance criteria**; in an older plan, `Gate 1
    page:`). Put the
    screenshot of **the changed part** in the running app beside that part of the approved design:
    a small local page in `work/prove/<TICKET>.html` (two columns, the design on the left and the
@@ -186,7 +189,7 @@ the file at the last commit; `--scss <file>` names files, `--json` gives the res
 follows changed variables, custom properties and mixins to the rules that use them, and finds the
 pages that carry the classes those rules need, from the model on disk (a page carries its own
 classes and its snippets' and layout's). Where writes aren't known to save themselves
-(11.12.2, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
+(11.12.2 to 11.12.4, 11.13.0, 11.14.0, and any version the suite isn't proven on) the model on disk is the last save: for a page written over the connection since then, read it with `pg_read_page`
 (read-only) and check its classes yourself, as the script's NOTE says. Quote its lines:
 
 - `PAGE` lines are the screens to look at.
@@ -218,7 +221,8 @@ who could see each widget in the build before each page's first write with the b
 BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
 means a page had no build at all before its first write, so who could see what before is
 unknown: report it as NOT RUN for that page, never as passed. A page new in this change shows
-its gates as `ADDED`; check each is meant.
+its gates as `ADDED`; check each is meant. If a page's own roles changed, also run `compare` on the snapshot taken before
+that write (`check` looks only at the pages written, and those roles decide who sees the buttons that open the page), or report that as NOT RUN if there is none.
 
 ## 4. The pre-commit sweep
 
@@ -243,8 +247,8 @@ test the sweep found broken and fixed:
 
 1. Break the flow it tests on purpose: change the literal or the condition the test is about,
    one edit, re-checked with `ped_check_errors`.
-2. **Restart the app** so the running app has the broken flow (`app-run.mjs --restart`; on
-   11.12.x, `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`). A test run
+2. **Restart the app** so the running app has the broken flow (`app-run.mjs --restart`; where that answers
+   `NO HANDLER`, `autonomous/scripts/run-app.ps1 -Action stop` then `-Action start`). A test run
    against the app as it was would pass and wrongly report the test blind.
 3. Run `run-unit-tests.mjs --mcp-port <port> --expect-red <test>`. `SHOWN RED` is the proof.
    `NOT RED` means it passed against the broken flow: it is blind; rewrite it (step 5's four
@@ -265,7 +269,7 @@ never counts as passed.
 
 ## 6. Report
 
-**Start with the acceptance criteria.** One line for each in the plan's **What Josh approved**, in the same
+**Start with the acceptance criteria.** One line for each in the plan's **Summary and acceptance criteria** (in an older plan **What Josh approved**), in the same
 order and the same words, with a result and the evidence for it: `met`, `NOT MET`, or `NOT CHECKED` with
 what it needs. The evidence is something that ran or was seen here (a test, a screen in the video, a
 build line), never "the code does this". A criterion that is NOT MET is a finding: fix it (a logic fix
@@ -274,7 +278,7 @@ An older plan with no criteria: use its numbered Requirements.
 
 ```
 CRITERIA     AC1 <its words> — met: <evidence> | NOT MET: <what happens instead> | NOT CHECKED: <what it needs>
-ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; on 11.12.x, the whole app was not checked: why>
+ERROR CHECK  <the build: its BUILD / RUNNING / URL lines (or run-app.ps1's started line), and any errors it refused on and what was fixed> | <fallback: the call and its result; where it takes `documents`, the whole app was not checked: why>
 UNIT TESTS   <N run, N passed, N failed — names of failures> | NOT RUN: <why>; <the change has logic | no logic: why> | none (this project has no unit tests)
 CHECKS       <project-checks.mjs RESULT line; each FINDING and FAIL>
 WHO SEES     <role-visibility.mjs check result> | NOT RUN: <why> | no page written

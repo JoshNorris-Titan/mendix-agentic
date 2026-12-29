@@ -28,7 +28,7 @@ in its checkout (`keepInCheckout`); skip the note then.
 2. **Read the ticket yourself**, from the file the parent named (its text as the ticket system
    holds it), and form your own view of what the change is for before reading anything the
    builder wrote. If there is no ticket file, say so in the report and review against the plan.
-3. Read the plan file the parent named: **only** What Josh approved (the summary and the acceptance criteria; "at Gate 1" in an
+3. Read the plan file the parent named: **only** Summary and acceptance criteria ("What Josh approved", or that "at Gate 1" in an
    older plan), Requirements, Out of scope and Documents sections, and the **Demo** line under *How we'll know it worked*. Do not read
    the approach or decision log; they are the builder's reasoning. An acceptance criterion the build doesn't meet is a finding, whatever the
    requirements say. Where the ticket asks for something the requirements leave out, or the other way
@@ -55,7 +55,7 @@ in its checkout (`keepInCheckout`); skip the note then.
 
 The parent's documents list and `changes.json` are claims. So is the parent's change list
 (element, module, new/modified/deleted), handed over on a version where writes aren't known to save
-themselves (any but 11.12.6, 11.15.0 and 11.17.0, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
+themselves (any but 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0, tested-limits "Does a write save itself?"; `studioProVersion`): there nothing on disk shows the unsaved work, so
 you need the list, but read each listed element live before trusting its one line.
 `changes.json` lists every uncommitted document, Josh's own in-flight work included, and says
 nothing about committed work. So work out which changes belong to **this** ticket from the checkout's history:
@@ -65,7 +65,7 @@ nothing about committed work. So work out which changes belong to **this** ticke
 - `git -C <checkout> log --format="%h %ad %s" --date=iso <base>..HEAD`: the ticket's commits.
 - `git -C <checkout> reflog -20` and `git -C <checkout> status --porcelain`: what moved and what is
   uncommitted, including files outside the model.
-- `read_file /version-control/changes.json`: the uncommitted model documents (11.15). Before 11.15
+- `read_file /version-control/changes.json`: the uncommitted model documents. Before 11.15
   it doesn't exist; `node "${CLAUDE_PLUGIN_ROOT}/skills/pre-commit-check/scripts/change-set.mjs" --base <base>`
   reads the saved model on disk instead (every document changed since the base, by name; read-only).
 
@@ -106,7 +106,7 @@ this ticket's but missing from the plan's documents list is `NOT IN PLAN`.
 
 At 4–5 anything outside your angle goes under NOTED.
 
-**At every tier and level**, also check each acceptance criterion under *What Josh approved* that the model can show:
+**At every tier and level**, also check each acceptance criterion under *Summary and acceptance criteria* that the model can show:
 one the build doesn't meet is a finding.
 
 Walk only the blocks the change can reach; write `n/a` once per skipped block. Read the narrowest
@@ -115,14 +115,14 @@ path that answers the question.
 ## Checklist
 
 **Gate**
-- `ped_check_errors` clean for each document: `filters.documentNamePrefix` on 11.15.x,
-  `documents: [{documentType, documentName}]` on 11.12.x, whichever the tool's input schema asks for on
+- `ped_check_errors` clean for each document: `filters.documentNamePrefix` on 11.15.0 to 11.16.1,
+  `documents: [{documentType, documentName}]` on 11.12.2 to 11.14.0, whichever the tool's input schema asks for on
   any other version (`studioProVersion`; both shapes in
-  `studio-pro-authoring/reference/expressions-and-errors.md`). On 11.12.x `Could not find` is a failure.
-  On **11.17.x** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
+  `studio-pro-authoring/reference/expressions-and-errors.md`). With `documents`, `Could not find` is a failure.
+  On **11.17.0 to 11.18.0** it is a script: `(check-errors :type <Type> :document <Module.Name>)` through `lisp_run_script`.
   Its document filter is a case-sensitive prefix, and a wrong name answers "No problems found": read the document
   in the same script to prove it exists. Your scripts may only find, list, read, describe and check errors; the
-  suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`).
+  suite refuses any other (`studio-pro-authoring/reference/studio-pro-11.17.md`; on 11.18 a nanoflow and a rule read the same way).
 
 **Contract**
 - Every numbered requirement is met. Name the requirement and the evidence.
@@ -146,9 +146,9 @@ path that answers the question.
   and quote its result. Tooling has silently deleted anonymous grants before. Each `LOST` line is
   a **BLOCKER** unless a requirement says to remove that access. Each `ADDED` line is new anonymous
   access: review it under the next rule. It reads the files on disk; on a version where writes
-  aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0), say that it describes the last save.
-- **Reducing access over the connection is proven on 11.12.6 and 11.15.0, on 11.17.0 for all but taking a role off a
-  rule, and on 11.12.2 only by retiring the rule** (`studioProVersion`; `security.md`, Removing access).
+  aren't known to save themselves (any but 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0), say that it describes the last save.
+- **Reducing access over the connection is proven on 11.12.4 to 11.12.9 and 11.14.0 to 11.16.1, on 11.17.0 to 11.18.0 for all but
+  taking a role off a rule, and on 11.12.2, 11.12.3 and 11.13.0 only by retiring the rule** (`studioProVersion`; `security.md`, Removing access).
   Elsewhere a reduction (a narrowed or removed rule, a module role taken
   off) is a manual Studio Pro step: one reported as done over the connection is a finding until
   the live read shows it, and it goes under DEPLOY with Josh as its owner.
@@ -212,6 +212,11 @@ path that answers the question.
   workspace's own `docs/` when the plan names a doc. They are Java actions (`javasource/`),
   JavaScript actions (`javascriptsource/`), widgets, theme and styling (`themesource/`, `theme/`),
   docs, and deployment files (pipeline and deploy configuration, `Dockerfile`, `.github/`).
+- In a hands-off run, leave out the files `node "${CLAUDE_PLUGIN_ROOT}/skills/autonomous/scripts/set-aside.mjs"` lists
+  under `NOT THE TICKET'S` (read-only; run it in the workspace): Studio Pro rewrote them by itself as the app started, nobody
+  changed them since and the run's commit doesn't take them. Say how many under NOTED; they are no finding, against a criterion
+  either. The files its `note:` lines name are committed whole, so read them. Text under `LOST OUTSIDE THE MARKS` is gone from
+  the commit: a finding when the action needs it, else NOTED with its file.
 - **None changed: write `TEXT FILES none` and skip the block.** Don't run a review to be told so.
 - Otherwise read each diff line by line: correct against the requirements; every external call
   has its error handling; a Java action's body is no longer the generated stub; nothing hard-codes

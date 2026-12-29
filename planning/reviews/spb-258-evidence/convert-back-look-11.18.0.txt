@@ -1,0 +1,132 @@
+18:54:11 Studio Pro 11.18.0 opened in 55 s
+18:54:13 ZZ_PV_Nano made over the connection
+18:54:35 
+##### MENU the microflow, before: MyFirstModule.ZZ_PV_Conv (Microflows$Microflow, 988d7b03-6258-4c3d-8dac-b30d468bee24)
+ROW 'ZZ_PV_Conv' id 'react-aria6999331865-:rr:-988d7b03-6258-4c3d-8dac-b30d468bee24' [0,126 270x30] by search +2.4s
+after the left click: row [0,126 282x30] selected=True +3.2s
+right-clicked +3.3s
+-- look 0 +3.4s; windows: 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   item 'Ask agent in terminal' enabled=True off=False ec=LeafNode id='' [152,151 265x24] in /Popup
+   item 'Open' enabled=True off=False ec=LeafNode id='' [152,175 265x24] in /Popup
+   item 'Rename.' enabled=True off=False ec=LeafNode id='' [152,208 265x24] in /Popup
+   item 'Duplicate' enabled=True off=False ec=LeafNode id='' [152,232 265x24] in /Popup
+   item 'Move.' enabled=True off=False ec=LeafNode id='' [152,256 265x24] in /Popup
+   item 'Delete' enabled=True off=False ec=LeafNode id='' [152,280 265x24] in /Popup
+   item 'Copy' enabled=True off=False ec=LeafNode id='' [152,304 265x24] in /Popup
+   item 'Add to Setup' enabled=True off=False ec=LeafNode id='' [152,337 265x24] in /Popup
+   item 'Exclude from project' enabled=True off=False ec=LeafNode id='' [152,361 265x24] in /Popup
+   item 'Export document to file.' enabled=True off=False ec=LeafNode id='' [152,394 265x24] in /Popup
+   item 'Find usages' enabled=True off=False ec=LeafNode id='' [152,427 265x24] in /Popup
+   item 'Show call hierarchy' enabled=True off=False ec=LeafNode id='' [152,451 265x24] in /Popup
+   item 'Convert to nanoflow' enabled=True off=False ec=LeafNode id='' [152,484 265x24] in /Popup
+   item 'Duplicate as nanoflow' enabled=True off=False ec=LeafNode id='' [152,508 265x24] in /Popup
+   item 'Show history' enabled=True off=False ec=LeafNode id='' [152,541 265x24] in /Popup
+   item 'Revert change' enabled=False off=False ec=LeafNode id='' [152,565 265x24] in /Popup
+   item 'Set to private' enabled=True off=False ec=LeafNode id='' [152,598 265x24] in /Popup
+   item 'Maia Explain' enabled=True off=False ec=LeafNode id='' [152,622 265x24] in /Popup
+   item 'Add file to Maia Chat' enabled=True off=False ec=LeafNode id='' [152,646 265x24] in /Popup
+   item 'File' enabled=True off=False ec=Collapsed id='' [78,7 34x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Edit' enabled=True off=False ec=Collapsed id='' [116,7 36x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'View' enabled=True off=False ec=Collapsed id='' [156,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'App' enabled=True off=False ec=Collapsed id='' [201,7 38x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Run' enabled=True off=False ec=Collapsed id='' [243,7 37x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Version Control' enabled=True off=False ec=Collapsed id='' [284,7 98x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Language' enabled=True off=False ec=Collapsed id='' [386,7 68x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Help' enabled=True off=False ec=Collapsed id='' [458,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item '' enabled=False off=False ec=Collapsed id='' [792,7 24x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   (28 items)
+-- look 1 +4.3s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   item 'Ask agent in terminal' enabled=True off=False ec=LeafNode id='' [152,151 265x24] in /Popup
+   item 'Open' enabled=True off=False ec=LeafNode id='' [152,175 265x24] in /Popup
+   item 'Rename.' enabled=True off=False ec=LeafNode id='' [152,208 265x24] in /Popup
+   item 'Duplicate' enabled=True off=False ec=LeafNode id='' [152,232 265x24] in /Popup
+   item 'Move.' enabled=True off=False ec=LeafNode id='' [152,256 265x24] in /Popup
+   item 'Delete' enabled=True off=False ec=LeafNode id='' [152,280 265x24] in /Popup
+   item 'Copy' enabled=True off=False ec=LeafNode id='' [152,304 265x24] in /Popup
+   item 'Add to Setup' enabled=True off=False ec=LeafNode id='' [152,337 265x24] in /Popup
+   item 'Exclude from project' enabled=True off=False ec=LeafNode id='' [152,361 265x24] in /Popup
+   item 'Export document to file.' enabled=True off=False ec=LeafNode id='' [152,394 265x24] in /Popup
+   item 'Find usages' enabled=True off=False ec=LeafNode id='' [152,427 265x24] in /Popup
+   item 'Show call hierarchy' enabled=True off=False ec=LeafNode id='' [152,451 265x24] in /Popup
+   item 'Convert to nanoflow' enabled=True off=False ec=LeafNode id='' [152,484 265x24] in /Popup
+   item 'Duplicate as nanoflow' enabled=True off=False ec=LeafNode id='' [152,508 265x24] in /Popup
+   item 'Show history' enabled=True off=False ec=LeafNode id='' [152,541 265x24] in /Popup
+   item 'Revert change' enabled=False off=False ec=LeafNode id='' [152,565 265x24] in /Popup
+   item 'Set to private' enabled=True off=False ec=LeafNode id='' [152,598 265x24] in /Popup
+   item 'Maia Explain' enabled=True off=False ec=LeafNode id='' [152,622 265x24] in /Popup
+   item 'Add file to Maia Chat' enabled=True off=False ec=LeafNode id='' [152,646 265x24] in /Popup
+   item 'File' enabled=True off=False ec=Collapsed id='' [78,7 34x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Edit' enabled=True off=False ec=Collapsed id='' [116,7 36x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'View' enabled=True off=False ec=Collapsed id='' [156,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'App' enabled=True off=False ec=Collapsed id='' [201,7 38x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Run' enabled=True off=False ec=Collapsed id='' [243,7 37x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Version Control' enabled=True off=False ec=Collapsed id='' [284,7 98x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Language' enabled=True off=False ec=Collapsed id='' [386,7 68x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Help' enabled=True off=False ec=Collapsed id='' [458,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item '' enabled=False off=False ec=Collapsed id='' [792,7 24x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   (28 items)
+-- look 3 +6.4s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   item 'Ask agent in terminal' enabled=True off=False ec=LeafNode id='' [152,151 265x24] in /Popup
+   item 'Open' enabled=True off=False ec=LeafNode id='' [152,175 265x24] in /Popup
+   item 'Rename.' enabled=True off=False ec=LeafNode id='' [152,208 265x24] in /Popup
+   item 'Duplicate' enabled=True off=False ec=LeafNode id='' [152,232 265x24] in /Popup
+   item 'Move.' enabled=True off=False ec=LeafNode id='' [152,256 265x24] in /Popup
+   item 'Delete' enabled=True off=False ec=LeafNode id='' [152,280 265x24] in /Popup
+   item 'Copy' enabled=True off=False ec=LeafNode id='' [152,304 265x24] in /Popup
+   item 'Add to Setup' enabled=True off=False ec=LeafNode id='' [152,337 265x24] in /Popup
+   item 'Exclude from project' enabled=True off=False ec=LeafNode id='' [152,361 265x24] in /Popup
+   item 'Export document to file.' enabled=True off=False ec=LeafNode id='' [152,394 265x24] in /Popup
+   item 'Find usages' enabled=True off=False ec=LeafNode id='' [152,427 265x24] in /Popup
+   item 'Show call hierarchy' enabled=True off=False ec=LeafNode id='' [152,451 265x24] in /Popup
+   item 'Convert to nanoflow' enabled=True off=False ec=LeafNode id='' [152,484 265x24] in /Popup
+   item 'Duplicate as nanoflow' enabled=True off=False ec=LeafNode id='' [152,508 265x24] in /Popup
+   item 'Show history' enabled=True off=False ec=LeafNode id='' [152,541 265x24] in /Popup
+   item 'Revert change' enabled=False off=False ec=LeafNode id='' [152,565 265x24] in /Popup
+   item 'Set to private' enabled=True off=False ec=LeafNode id='' [152,598 265x24] in /Popup
+   item 'Maia Explain' enabled=True off=False ec=LeafNode id='' [152,622 265x24] in /Popup
+   item 'Add file to Maia Chat' enabled=True off=False ec=LeafNode id='' [152,646 265x24] in /Popup
+   item 'File' enabled=True off=False ec=Collapsed id='' [78,7 34x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Edit' enabled=True off=False ec=Collapsed id='' [116,7 36x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'View' enabled=True off=False ec=Collapsed id='' [156,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'App' enabled=True off=False ec=Collapsed id='' [201,7 38x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Run' enabled=True off=False ec=Collapsed id='' [243,7 37x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Version Control' enabled=True off=False ec=Collapsed id='' [284,7 98x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Language' enabled=True off=False ec=Collapsed id='' [386,7 68x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Help' enabled=True off=False ec=Collapsed id='' [458,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item '' enabled=False off=False ec=Collapsed id='' [792,7 24x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   (28 items)
+-- look 6 +9.4s; windows: '' Popup [141,141 287x539] ; 'Throwaway (Main line ('main'), private server, Git)' Window [-8,-8 1040x736]
+   item 'Ask agent in terminal' enabled=True off=False ec=LeafNode id='' [152,151 265x24] in /Popup
+   item 'Open' enabled=True off=False ec=LeafNode id='' [152,175 265x24] in /Popup
+   item 'Rename.' enabled=True off=False ec=LeafNode id='' [152,208 265x24] in /Popup
+   item 'Duplicate' enabled=True off=False ec=LeafNode id='' [152,232 265x24] in /Popup
+   item 'Move.' enabled=True off=False ec=LeafNode id='' [152,256 265x24] in /Popup
+   item 'Delete' enabled=True off=False ec=LeafNode id='' [152,280 265x24] in /Popup
+   item 'Copy' enabled=True off=False ec=LeafNode id='' [152,304 265x24] in /Popup
+   item 'Add to Setup' enabled=True off=False ec=LeafNode id='' [152,337 265x24] in /Popup
+   item 'Exclude from project' enabled=True off=False ec=LeafNode id='' [152,361 265x24] in /Popup
+   item 'Export document to file.' enabled=True off=False ec=LeafNode id='' [152,394 265x24] in /Popup
+   item 'Find usages' enabled=True off=False ec=LeafNode id='' [152,427 265x24] in /Popup
+   item 'Show call hierarchy' enabled=True off=False ec=LeafNode id='' [152,451 265x24] in /Popup
+   item 'Convert to nanoflow' enabled=True off=False ec=LeafNode id='' [152,484 265x24] in /Popup
+   item 'Duplicate as nanoflow' enabled=True off=False ec=LeafNode id='' [152,508 265x24] in /Popup
+   item 'Show history' enabled=True off=False ec=LeafNode id='' [152,541 265x24] in /Popup
+   item 'Revert change' enabled=False off=False ec=LeafNode id='' [152,565 265x24] in /Popup
+   item 'Set to private' enabled=True off=False ec=LeafNode id='' [152,598 265x24] in /Popup
+   item 'Maia Explain' enabled=True off=False ec=LeafNode id='' [152,622 265x24] in /Popup
+   item 'Add file to Maia Chat' enabled=True off=False ec=LeafNode id='' [152,646 265x24] in /Popup
+   item 'File' enabled=True off=False ec=Collapsed id='' [78,7 34x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Edit' enabled=True off=False ec=Collapsed id='' [116,7 36x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'View' enabled=True off=False ec=Collapsed id='' [156,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'App' enabled=True off=False ec=Collapsed id='' [201,7 38x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Run' enabled=True off=False ec=Collapsed id='' [243,7 37x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Version Control' enabled=True off=False ec=Collapsed id='' [284,7 98x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Language' enabled=True off=False ec=Collapsed id='' [386,7 68x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item 'Help' enabled=True off=False ec=Collapsed id='' [458,7 41x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   item '' enabled=False off=False ec=Collapsed id='' [792,7 24x24] in Throwaway (Main line ('main'), private server, Git)/Window
+   (28 items)
+end: row 'ZZ_PV_Conv' [0,126 282x30] selected=True; Test-DocStill:
+18:54:54 
+##### convert-flow nanoflow: exit 1, 19 s
+saving failed: Studio Pro is not in the foreground; not acting (in front: powershell, window 'Stand-in Studio Pro 11.17', class
+18:55:02 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

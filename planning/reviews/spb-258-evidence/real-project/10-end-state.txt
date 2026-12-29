@@ -1,0 +1,20 @@
+errors: 0 before the upgrade, 0 now, 0 new
+== the copy at the end
+## upgrade/studio-pro-11.18.0...origin/upgrade/studio-pro-11.18.0
+46a7a9e SPB-258: proof flows, no errors
+806520e SPB-258: more proof flows
+41c59b9 SPB-258: proof flows
+a268f9e Convert to Studio Pro 11.18.0
+1a3dab3 TS-14 One writer for the field-change history, with its tests
+549a85a TS-08 Planners place a release on a first machine calendar
+origin	C:/Users/josh52/Mendix/talon-1118-proof-remote.git (fetch)
+origin	C:/Users/josh52/Mendix/talon-1118-proof-remote.git (push)
+refs/heads/main 1a3dab3
+refs/heads/upgrade/studio-pro-11.18.0 46a7a9e
+refs/notes/mx_metadata 3feb53a
+bare remote:
+refs/heads/main 1a3dab3
+refs/heads/upgrade/studio-pro-11.18.0 46a7a9e
+refs/notes/mx_metadata 3feb53a
+folder 44 characters, .mpr 64
+ls: cannot access 'C:/Users/josh52/Mendix/talon-1118-proof/main/*.lock': No such file or directory

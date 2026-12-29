@@ -1,0 +1,117 @@
+2026-12-24T07:13:59.362Z quiet SPB-259 waiting for 20476 version-runs
+2026-12-24T07:15:27.975Z quiet SPB-259 start: node C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s259/probe.mjs 11.16.0 all
+07:16:25.8 opened 56 s
+07:16:28.2 ped_create_module 2.4 s  {"moduleName":"ZZ_PV1"}
+07:16:28.2 -- module ok 2.4 s Module 'ZZ_PV1' created successfully.
+07:16:31.2 ped_update_document 2.4 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV1","operations":[{"path":"/entities","operation":{"type"
+07:16:31.2 -- tag ok 3.0 s SUCCESS: All operations have been performed successfully.
+07:16:31.5 ped_update_document 0.3 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV1","operations":[{"path":"/entities","operation":{"type"
+07:16:31.6 -- item ok 0.4 s SUCCESS: All operations have been performed successfully.
+07:16:32.2 ped_update_document 0.6 s  {"documentType":"Security$ModuleSecurity","documentName":"ZZ_PV1","operations":[{"path":"/moduleRoles","operation":{"typ
+07:16:32.4 -- role ok 0.9 s SUCCESS: All operations have been performed successfully.
+07:16:32.8 ped_update_document 0.2 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV1","operations":[{"path":"/associations","operation":{"t
+07:16:32.9 -- assoc ok 0.5 s SUCCESS: All operations have been performed successfully.
+07:16:34.2 ped_update_document 1.3 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:16:34.8 -- doc0 ok 1.9 s SUCCESS: All operations have been performed successfully.
+07:17:03.5 ped_update_document 8.5 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:17:03.6 -- idle-doc1 ok 8.5 s SUCCESS: All operations have been performed successfully.
+07:17:24.7 ped_update_document 0.9 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:17:25.0 -- idle-doc2 ok 1.2 s SUCCESS: All operations have been performed successfully.
+07:17:46.4 ped_update_document 1.2 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:17:46.5 -- idle-doc3 ok 1.2 s SUCCESS: All operations have been performed successfully.
+07:18:07.4 ped_update_document 0.7 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:18:07.4 -- idle-doc4 ok 0.7 s SUCCESS: All operations have been performed successfully.
+07:18:36.1 ped_update_document 8.5 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:18:36.2 -- idle-doc5 ok 8.6 s SUCCESS: All operations have been performed successfully.
+07:19:06.4 ped_update_document 9.8 s  {"documentType":"Microflows$Microflow","documentName":"MyFirstModule.SUB_Order_Target","operations":[{"path":"/documenta
+07:19:06.7 -- idle-doc6 ok 10.1 s SUCCESS: All operations have been performed successfully.
+07:19:06.7 ped_get_schema 0.0 s  {"documentType":"Pages$Layout"}
+07:19:06.7 -- schema layout FAIL 0.0 s ped_get_schema: MCP error -32602: Input validation error: Invalid arguments for tool ped_get_schema: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "elementTypes"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+]
+07:19:06.7 ped_get_schema 0.0 s  {"documentTypes":["Pages$Layout"]}
+07:19:06.7 -- schema layout2 FAIL 0.0 s ped_get_schema: MCP error -32602: Input validation error: Invalid arguments for tool ped_get_schema: [
+  {
+    "expected": "array",
+    "code": "invalid_type",
+    "path": [
+      "elementTypes"
+    ],
+    "message": "Invalid input: expected array, received undefined"
+  }
+]
+07:19:06.7 ped_get_schema 0.0 s  {"elementTypes":["Pages$Layout"]}
+07:19:06.7 -- schema layout3 ok 0.0 s {"kind":"constructor","schema":"constructor type 'Pages$Layout' = {\n $Type: 'Pages$Layout',\n name: string;\n appearance?: Element<'Pages$Appearance'
+07:19:08.2 ped_create_document 1.5 s  {"documents":[{"documentType":"Pages$Layout","moduleName":"ZZ_PV1","documentName":"ZZ_LA","documentContent":{"$Type":"Pa
+07:19:08.2 -- layout A ok 1.5 s SUCCESS: Creating documents (1) {"$ID":"c8ffea96-dca6-4515-92cb-3e2ed3b1144f","$Type":"Pages$Layout","$UnitID":"c8ffea96-dca6-4515-92cb-3e2ed3b1144f",
+07:19:09.8 ped_create_document 1.6 s  {"documents":[{"documentType":"Pages$Layout","moduleName":"ZZ_PV1","documentName":"ZZ_LB","documentContent":{"$Type":"Pa
+07:19:10.1 -- layout B ok 1.8 s SUCCESS: Creating documents (1) {"$ID":"05de4947-f74a-45c4-922a-28627e0e5cec","$Type":"Pages$Layout","$UnitID":"05de4947-f74a-45c4-922a-28627e0e5cec",
+07:20:52.6 opened 78 s
+07:20:53.8 ped_create_module 1.2 s  {"moduleName":"ZZ_PV2"}
+07:20:54.9 -- module ok 2.3 s Module 'ZZ_PV2' created successfully.
+07:20:56.9 ped_update_document 1.8 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/entities","operation":{"type"
+07:20:56.9 -- item ok 2.0 s SUCCESS: All operations have been performed successfully.
+07:20:58.2 ped_update_document 1.2 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/entities","operation":{"type"
+07:20:58.3 -- tag ok 1.4 s SUCCESS: All operations have been performed successfully.
+07:20:58.6 ped_update_document 0.2 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/associations","operation":{"t
+07:20:58.7 -- assoc ok 0.4 s SUCCESS: All operations have been performed successfully.
+07:21:00.4 ped_create_document 1.6 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S1","documentContent":{"$T
+07:21:01.1 ped_update_document 0.7 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S1","operations":[{"path":"/objectCollection/objects/2/
+07:21:01.1 -- flow1 ok 2.4 s {"$ID":"c0e52020-e8a7-4b62-ac7e-ed3d024cb4cf","$Type":"DataTypes$BooleanType","$UnitID":"8da9e674-f2c4-4851-9408-1611edfd3cba","$BaseTypes":["DataType
+07:21:02.7 ped_create_document 1.5 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S2","documentContent":{"$T
+07:21:03.1 ped_update_document 0.4 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S2","operations":[{"path":"/objectCollection/objects/2/
+07:21:03.2 -- flow2 ok 2.1 s {"$ID":"d39ea4e0-21a4-46a3-aeb0-2ab3b01efe36","$Type":"DataTypes$BooleanType","$UnitID":"3c454982-69af-4e2e-a68d-9c642f87c69a","$BaseTypes":["DataType
+07:21:04.9 ped_create_document 1.6 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S3","documentContent":{"$T
+07:21:05.4 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S3","operations":[{"path":"/objectCollection/objects/2/
+07:21:05.4 -- flow3 ok 2.3 s {"$ID":"f51ee0fd-d919-4a4c-af0e-b72ad432b6bf","$Type":"DataTypes$BooleanType","$UnitID":"52e451be-8dd8-4fd1-ab33-07d48fbe41b6","$BaseTypes":["DataType
+07:21:07.0 ped_create_document 1.5 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S4","documentContent":{"$T
+07:21:07.4 ped_update_document 0.4 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S4","operations":[{"path":"/objectCollection/objects/2/
+07:21:07.5 -- flow4 ok 2.1 s {"$ID":"d0c87d43-f9f3-4a6d-8569-1148f98dad68","$Type":"DataTypes$BooleanType","$UnitID":"0880297e-0adb-44c6-b535-5d6d890b517f","$BaseTypes":["DataType
+07:21:29.6 ped_create_document 2.0 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I1","documentContent":{"$T
+07:21:30.4 ped_update_document 0.8 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I1","operations":[{"path":"/objectCollection/objects/2/
+07:21:30.5 -- flow-idle1 ok 3.0 s DataTypes$BooleanType
+07:21:53.0 ped_create_document 2.4 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I2","documentContent":{"$T
+07:21:53.6 ped_update_document 0.6 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I2","operations":[{"path":"/objectCollection/objects/2/
+07:21:53.8 -- flow-idle2 ok 3.3 s DataTypes$BooleanType
+07:22:18.3 ped_create_document 4.3 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I3","documentContent":{"$T
+07:22:18.6 ped_update_document 0.4 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I3","operations":[{"path":"/objectCollection/objects/2/
+07:22:18.7 -- flow-idle3 ok 4.9 s DataTypes$BooleanType
+07:23:06.8 opened 41 s
+07:23:08.4 ped_create_module 1.5 s  {"moduleName":"ZZ_PV2"}
+07:23:08.4 -- module ok 1.6 s Module 'ZZ_PV2' created successfully.
+07:23:11.3 ped_update_document 2.8 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/entities","operation":{"type"
+07:23:11.3 -- item ok 2.9 s SUCCESS: All operations have been performed successfully.
+07:23:11.7 ped_update_document 0.3 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/entities","operation":{"type"
+07:23:11.8 -- tag ok 0.4 s SUCCESS: All operations have been performed successfully.
+07:23:12.4 ped_update_document 0.5 s  {"documentType":"DomainModels$DomainModel","documentName":"ZZ_PV2","operations":[{"path":"/associations","operation":{"t
+07:23:12.6 -- assoc ok 0.8 s SUCCESS: All operations have been performed successfully.
+07:23:15.6 ped_create_document 2.5 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S1","documentContent":{"$T
+07:23:16.1 ped_update_document 0.6 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S1","operations":[{"path":"/objectCollection/objects/2/
+07:23:16.2 -- flow1 ok 3.6 s {"$ID":"64ba6d3e-1ef0-4096-b6f7-e238e2caf666","$Type":"DataTypes$BooleanType","$UnitID":"4955b327-fc2f-4425-99c0-5e1cb98e68ea","$BaseTypes":["DataType
+07:23:18.7 ped_create_document 2.3 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S2","documentContent":{"$T
+07:23:19.5 ped_update_document 0.8 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S2","operations":[{"path":"/objectCollection/objects/2/
+07:23:19.6 -- flow2 ok 3.4 s {"$ID":"30ceb9cb-fafa-416b-a81d-aaa673ab3ed9","$Type":"DataTypes$BooleanType","$UnitID":"7fd30cb1-96ad-4262-818e-bcba12d7ff84","$BaseTypes":["DataType
+07:23:21.5 ped_create_document 1.7 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S3","documentContent":{"$T
+07:23:22.1 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S3","operations":[{"path":"/objectCollection/objects/2/
+07:23:22.1 -- flow3 ok 2.6 s {"$ID":"17772ca8-f498-4531-95bc-42e4460a32f1","$Type":"DataTypes$BooleanType","$UnitID":"54e269f1-f093-4455-b65c-e45e3bfbcdaa","$BaseTypes":["DataType
+07:23:23.9 ped_create_document 1.7 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_S4","documentContent":{"$T
+07:23:24.4 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_S4","operations":[{"path":"/objectCollection/objects/2/
+07:23:24.5 -- flow4 ok 2.3 s {"$ID":"011a6a13-6369-468d-aead-fba6390d59fb","$Type":"DataTypes$BooleanType","$UnitID":"445d744b-c29b-4d75-9fce-1e221b7a0c6d","$BaseTypes":["DataType
+07:23:46.4 ped_create_document 1.8 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I1","documentContent":{"$T
+07:23:46.8 ped_update_document 0.4 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I1","operations":[{"path":"/objectCollection/objects/2/
+07:23:46.9 -- flow-idle1 ok 2.4 s DataTypes$BooleanType
+07:24:10.9 ped_create_document 3.9 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I2","documentContent":{"$T
+07:24:11.4 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I2","operations":[{"path":"/objectCollection/objects/2/
+07:24:11.6 -- flow-idle2 ok 4.7 s DataTypes$BooleanType
+07:24:35.1 ped_create_document 3.4 s  {"documents":[{"documentType":"Microflows$Microflow","moduleName":"ZZ_PV2","documentName":"ZZ_I3","documentContent":{"$T
+07:24:35.6 ped_update_document 0.5 s  {"documentType":"Microflows$Microflow","documentName":"ZZ_PV2.ZZ_I3","operations":[{"path":"/objectCollection/objects/2/
+07:24:35.8 -- flow-idle3 ok 4.2 s DataTypes$BooleanType
+07:24:45.8 checkout, branches, remote and the app's own database are as found (eda28d03); Studio Pro's built files are its own to rewrite
+2026-12-24T07:24:46.003Z quiet SPB-259 end, exit 0

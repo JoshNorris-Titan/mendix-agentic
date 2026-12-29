@@ -1,0 +1,22 @@
+14:01:54 opening the app
+14:01:58 opened in 2 s
+14:01:58 setting the app up for its tests
+14:02:02 checking and reading the app before the ticket
+14:02:06 the hands-off run
+run up
+tick
+tick
+tick
+tick
+14:02:15 closing the app after the run
+14:02:24 node.exe 19728 stopped
+14:02:24 conhost.exe 18976 gone
+14:02:24 node.exe 11348 stopped
+14:02:24 conhost.exe 2040 stopped
+14:02:24 bash.exe 1540 stopped
+14:02:29 judging the result
+14:02:30 Ctrl-C: the run itself is over; putting the app back is finished first, then this ends
+14:02:32 putting the app back
+
+99.1.1 hands-off: FAIL, stopped by: it was stopped by hand, after the ticket's run and before the judging was done
+0.7 minutes; C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\out\99.1.1-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb278-drive\la\prove-version\99.1.1\hands-off-last

@@ -1,0 +1,37 @@
+A first ERRORS 1   Microflow:Main.ACT_Save /            Studio Pro answered clean; these are from mx check of the saved app: /            [CE0109] Undefined variable 'X'. (Main, Microflow 'ACT_Save', End event) runs 1
+A after a still-broken second change ERRORS 1   Microflow:Main.ACT_Save /            Studio Pro answered clean; these are from mx check of the saved app: /            [CE0109] Undefined variable 'X'. (Main, Microflow 'ACT_Save', End event) runs 2
+A hook Studio Pro answered clean, but its command-line check (mx check) finds errors in the saved app, so nothing is cleared for Main.ACT_Save: [CE0109] Undefined variable 'X'. (Main, Microflow 'ACT_Save', End event). Fix them, then check again. Still unchecked after this error check: Main.ACT_Save. pending [ 'Main.ACT_Save' ]
+B first ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+B check-all 0 STALE      Microflow:Main.ACT_Save  (Check ID 5)  repeated after 2 tries /            possibly old: /            - [error] Undefined variable 'X'.
+B check-all 1 ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+B check-all 2 ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+B hook 0 Still unchecked after this error check: Main.ACT_Save.
+B hook 1 Still unchecked after this error check: Main.ACT_Save.
+B hook 2 Still unchecked after this error check: Main.ACT_Save.
+C first ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+C after the disk write ERRORS 1   Microflow:Main.ACT_Save  (Check ID 5) /            - [error] Undefined variable 'X'.
+D 11.18.0 UNKNOWN    Microflow:Main.ACT_Save  No errors found.
+D 11.18.0 Save All greyed UNKNOWN    Microflow:Main.ACT_Save  No errors found.
+   hook This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Studio Pro has had the time now: run the same error check again, and that answer counts. Stil [ 'Main.ACT_Save' ]
+D 11.18.0 Save All greyed UNKNOWN    Microflow:Main.ACT_Save  No errors found.
+   hook  []
+   runs 1
+D 11.12.7 UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check reads the saved app, and a write on 11.12.7 can wait for a save. Save first (skills/autonomous/scripts/save-app.ps1 -Mpr "C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb-293\probe2\tmp\mx
+D 11.12.7 Save All greyed CLEAN      Microflow:Main.ACT_Save  (asked again)
+   hook  []
+D 11.12.7 Save All greyed CLEAN      Microflow:Main.ACT_Save
+   hook  []
+   runs 1
+E camel UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check lists 1 error(s) without a place it can be told by, so they can be in this document: [CE0109] m. If that can't be put right, park the document (skills/studio-pro-authoring/scripts/park.mjs <name> --reason "<why>
+   hook This clean answer can't be believed yet, so it clears nothing: mx check lists 1 error(s) without a p [ 'Main.ACT_Save' ]
+E noquotes UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check lists 1 error(s) without a place it can be told by, so they can be in this document: [CE0109] m (Main, Microflow ACT_Save). If that can't be put right, park the document (skills/studio-pro-authoring/scripts/park
+   hook This clean answer can't be believed yet, so it clears nothing: mx check lists 1 error(s) without a p [ 'Main.ACT_Save' ]
+E dq UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check lists 1 error(s) without a place it can be told by, so they can be in this document: [CE0109] m (Main, Microflow “ACT_Save”). If that can't be put right, park the document (skills/studio-pro-authoring/scripts/pa
+   hook This clean answer can't be believed yet, so it clears nothing: mx check lists 1 error(s) without a p [ 'Main.ACT_Save' ]
+E trailing UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check lists 1 error(s) without a place it can be told by, so they can be in this document: [CE0109] m (Main, Microflow 'ACT_Save' (nested)). If that can't be put right, park the document (skills/studio-pro-authoring/s
+   hook This clean answer can't be believed yet, so it clears nothing: mx check lists 1 error(s) without a p [ 'Main.ACT_Save' ]
+E noloc UNKNOWN    Microflow:Main.ACT_Save  NOT CHECKED YET: Studio Pro answered clean, but it can't be believed yet: mx check lists 1 error(s) without a place it can be told by, so they can be in this document: [CE0109] m in Main.ACT_Save. If that can't be put right, park the document (skills/studio-pro-authoring/scripts/park.mjs <name
+   hook This clean answer can't be believed yet, so it clears nothing: mx check lists 1 error(s) without a p [ 'Main.ACT_Save' ]
+F same name CLEAN      Microflow:Main.ACT_Save  (asked again) / ELSEWHERE  mx check also lists 1 error(s) in other documents of the saved app: [CE0109] Undefined variable 'X'. (Main, Page 'ACT_Save', End event)
+F hook 
+F prefix CLEAN      Microflow:Main.ACT_Save  (asked again) / ELSEWHERE  mx check also lists 1 error(s) in other documents of the saved app: [CE0109] Undefined variable 'X'. (Main, Page 'ACT_Save_Popup', End event)

@@ -1,0 +1,5 @@
+import {DatabaseSync} from "node:sqlite"; import fs from "node:fs"; import {execFileSync} from "node:child_process"; import path from "node:path"; import os from "node:os";
+const d=process.argv[2], t=fs.mkdtempSync(path.join(os.tmpdir(),"mprd-")); fs.writeFileSync(t+"/a.mpr",execFileSync("git",["-C",d,"show","HEAD:Throwaway.mpr"],{maxBuffer:1<<28})); fs.copyFileSync(d+"/Throwaway.mpr",t+"/b.mpr");
+const rd=(f)=>{const db=new DatabaseSync(f,{readOnly:true});const o={};for(const{name}of db.prepare("select name from sqlite_master where type='table'").all())o[name]=db.prepare(`select * from "${name}"`).all().map(r=>JSON.stringify(r,(k,v)=>v?.type==="Buffer"||v instanceof Uint8Array?Buffer.from(v).toString("hex"):v)).sort();db.close();return o};
+const a=rd(t+"/a.mpr"),b=rd(t+"/b.mpr");for(const n of new Set([...Object.keys(a),...Object.keys(b)])){const x=(a[n]??[]).filter(r=>!(b[n]??[]).includes(r)),y=(b[n]??[]).filter(r=>!(a[n]??[]).includes(r));console.log(n,(a[n]??[]).length,(b[n]??[]).length,"gone",x.slice(0,3).join("|").slice(0,500),"new",y.slice(0,3).join("|").slice(0,500))}
+fs.rmSync(t,{recursive:true,force:true});

@@ -1,0 +1,7 @@
+import * as h from "./h.mjs"; const {app,recorded,start,writes,JS,JV,newJs,java,outside,setAside,rewritten,fs,path}=h;
+const show=async(n,a)=>{try{const r=await setAside(a);console.log("##",n,"\nfiles",r.files,"\nlines",r.lines.join("\n").slice(0,900)||"(none)","\nstatus",a.changed());}catch(e){console.log("##",n,"THROWS",e.message)}};
+{const a=app();h.starting(a.checkout,a.record);writes(a);h.starting(a.checkout,a.record);h.ended(a.checkout,a.record);h.ended(a.checkout,a.record);await show("two starts at once (before,write,before,after,after)",a);}
+{const a=app();start(a);fs.rmSync(path.join(path.dirname(a.record),"starts"),{recursive:true,force:true});recorded(a,()=>{});await show("kept folder gone",a);}
+{const a=app();const js=outside(newJs("Near","return 1;"),"const LIMIT = 1;");a.put(JS("Near"),js);h.starting(a.checkout,a.record);fs.rmSync(a.record.replace(/\.json$/,""),{recursive:true,force:true});writes(a);try{h.ended(a.checkout,a.record)}catch(e){console.log("after throws:",e.message)};await show("kept folder gone during a start",a);}
+{const a=app();a.put(JS("Brand"),outside(newJs("Brand","return 1;"),"const Q = 1;"));recorded(a,()=>a.put(JS("Brand"),newJs("Brand","return 1;")));await show("the ticket's new action, text dropped",a);}
+{const a=app();h.starting(a.checkout,a.record);a.g("checkout","-q","-b","other");writes(a);h.ended(a.checkout,a.record);fs.writeFileSync(path.join(a.dir,".git/index.lock"),"");await show("index.lock held",a);fs.rmSync(path.join(a.dir,".git/index.lock"));await show("...then free",a);}

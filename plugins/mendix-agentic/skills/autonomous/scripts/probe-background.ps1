@@ -67,7 +67,7 @@ function Close-ContextMenu {
 }
 $rows = { @(Find-Uia $main $Desc (Cond $AE::ControlTypeProperty $CT::DataItem) "the App Explorer's rows" { -not (Read-Uia $_ IsOffscreen) }) }
 # 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>"
-function Label($r) { $n = Read-Uia $r Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
+function Label($r) { Get-RowLabel (Read-Uia $r Name) }   # uia.ps1
 # the explorer only exposes the rows on screen (11.17): scroll it to the top, where the app node is
 "Studio Pro $version, pid $($p.Id); $Mpr"
 Step 'App Explorer scroll to top' {

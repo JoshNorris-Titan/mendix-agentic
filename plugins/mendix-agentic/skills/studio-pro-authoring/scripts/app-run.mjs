@@ -19,21 +19,28 @@
 // Studio Pro moves the port when 8080 is taken (8081 on Ameristar).
 // Output: progress lines, then URL=<url> as the last line. The URL is also written to
 // <workspace>/.claude/state/app-url, where run-unit-tests.mjs reads it.
-// Exit codes: 0 up; 1 did not come up (timeout, no build); 2 refused, no connection, a Studio Pro whose
-// connection has no execute_handler (11.12.x: NO HANDLER, saying what runs the app there instead), or an
+// Studio Pro asks before a run whether to save a document that is open in a tab and changed, and starts nothing until it
+// is answered: it is answered Save and continue, and the documents are named (SAVED). A question that was open before the
+// run, or another one, is left alone and ends it (ASKED).
+// Exit codes: 0 up; 1 did not come up (timeout, no build, ASKED); 2 refused, no connection, a Studio Pro whose
+// connection has no execute_handler (as on 11.12.x: NO HANDLER, saying what runs the app there instead), or an
 // unexpected failure (one FAILED: line, never a stack trace).
 
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument } from "./lib/mcp.mjs";
+import { mprPath } from "./lib/app-identity.mjs";
+import { whoServes } from "../../../lib/connection-owner.mjs";
 
 const { opts } = parseArgs(process.argv.slice(2), ["status", "restart"]);
 const root = findWorkspace();
 const project = readProject(root);
 function stop(code, msg) { console.log(msg); process.exit(code); }
-// On 11.12.x the app is run through Studio Pro's Run menu instead.
+// Another app's Studio Pro on the port (lib/connection-owner.mjs) is refused: it would run, stop or report that app.
+// Without that handler the app is run through Studio Pro's Run menu instead.
 const RUN_APP_PS1 = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "autonomous", "scripts", "run-app.ps1");
 // What runs the app instead, from settings already read: run-app.ps1 needs the hands-off mode's settings
 // (an "autonomous" block) and does no allowRunApp check of its own, so it is named only where both allow it.
@@ -95,6 +102,9 @@ try {
   stop(2, `NO CONNECTION on port ${port}: ${e.message}. Is Studio Pro open with this app?`);
 }
 
+const served = checkout ? whoServes(port, mprPath(checkout, project.mpr)) : { is: "unknown" };
+if (served.is === "other") stop(2, `ANOTHER APP: ${served.text}. Nothing was run or stopped.`);
+
 // Studio Pro 11.12.x's connection has no execute_handler (so no mendix_app handler): say so in one line.
 // 11.17's connection reads the model through lisp_run_script instead of ped_read_document.
 let scriptKind = false;
@@ -102,7 +112,7 @@ try {
   const list = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
   const names = ((list && list.result && list.result.tools) || []).map((t) => t.name);
   scriptKind = names.includes("lisp_run_script");
-  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler (11.12.x); ${instead()}`);
+  if (names.length && !names.includes("execute_handler")) stop(2, `NO HANDLER: this Studio Pro's connection has no execute_handler; ${instead()}`);
 } catch {}
 
 // The handler's argument shape, checked rather than assumed.
@@ -177,6 +187,26 @@ function remember(url) {
   } catch (e) { say(`WARNING   could not write .claude/state/app-url: ${e.message}`); }
 }
 
+// Studio Pro's question about unsaved documents, which it can ask instead of building (run-question.ps1, only in this
+// project's own Studio Pro). lookFirst(), before anything is stopped or run: a question already open belongs to another
+// step, so nothing is pressed and it ends here (ASKED). answered(), after a run nothing came of: Save and continue when
+// that look was clear, else only a look. True: it was answered or has closed (SAVED, GONE), and the run goes on.
+let clear = false;
+function question(...args) {
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(dirname(RUN_APP_PS1), "run-question.ps1"), "-Mpr", resolve(checkout, project.mpr), "-Utf8", ...args], { encoding: "utf8", windowsHide: true, timeout: 240000 });
+  // stopped halfway: it may have pressed, so neither "no question" nor another run is safe to go on with
+  if (r.error?.code === "ETIMEDOUT") stop(1, "ASKED: Studio Pro didn't answer within 240 s when it was looked at for a question, so whether one is open is unknown: look at Studio Pro first.");
+  // the input lock's refusal comes on stderr, wrapped over lines, with PowerShell's own position text after it
+  const said = `${r.stdout ?? ""}`.trim() || `${r.stderr ?? ""}`.split(/\r?\n(?=At |\s*\+ )/)[0].replace(/\s+/g, " ").trim();
+  if (r.status !== 0) { say(`note: ${said || `couldn't look for a question in Studio Pro${r.error ? `: ${r.error.message}` : ""}`}`); return null; }
+  if (said.startsWith("ASKED:")) stop(1, said);
+  if (said) say(said);
+  return said;
+}
+const ours = process.platform === "win32" && checkout && project.mpr && port === Number(project.mcpPort);
+const lookFirst = () => { if (ours) clear = question("-Look") !== null; };
+const answered = () => !!ours && !!question(...(clear ? [] : ["-Look"]));
+
 // ---- Status only ----------------------------------------------------------------------------
 let status = await app("status");
 if (heldWarning) { say(`WARNING   ${heldWarning}; going on.`); heldWarning = null; }
@@ -191,6 +221,7 @@ if (opts.status) {
 
 if (project.allowRunApp !== true) stop(2, "REFUSED: allowRunApp is not true in .claude/mendix-project.json. Ask Josh to run the app, or set it.");
 
+if (opts.restart || !status.running) lookFirst();
 const started = Date.now();
 if (opts.restart && (status.running || status.launching)) {
   say("STOPPING  the running app");
@@ -218,6 +249,13 @@ if (!status.running) {
     // 11.17 refuses a run while the model has errors, and says so: running again changes nothing
     if (r && /Cannot run the app[^.]*model error/i.test(String(r.raw ?? r.message ?? JSON.stringify(r)))) stop(1, `MODEL ERRORS: Studio Pro refuses to run the app until they are fixed (${String(r.raw ?? "").slice(0, 160)}). Run check-all or check-errors, fix them, then run again.`);
     if (r && r.appUrl) status.appUrl = r.appUrl;
+    if (late && answered()) runAt = Date.now();
+  }
+  // what this start does to the generated action files is noted, before it and however it ends (start-record.mjs, SPB-299,
+  // SPB-307); only a hands-off run's commit goes by it, so only there is a failure worth a warning
+  if (project.autonomous) {
+    const record = (step) => { const r = spawnSync(process.execPath, ["--no-warnings", resolve(dirname(RUN_APP_PS1), "start-record.mjs"), step], { cwd: root, encoding: "utf8" }); if (r.status === 0 && r.stderr) console.error(r.stderr.trim()); if (r.status !== 0 && process.env.MENDIX_AUTONOMOUS_RUN) console.error((r.stderr || r.error?.message || "warn: this start isn't recorded").trim()); return r.status === 0; };
+    if (record("before")) process.on("exit", () => record("after"));
   }
   await run();
   let built = false;
@@ -229,6 +267,7 @@ if (!status.running) {
     const quiet = !built && !status.launching;
     // a build whose call timed out gets longer before it is sent again: the first in a new version is slow and silent
     if (quiet && Date.now() - runAt > (late ? 180000 : 60000)) {
+      if (answered()) { runAt = Date.now(); continue; }
       if (tries >= 2) stop(1, "NOT STARTED: no build and no launch after two runs. Check Studio Pro for a dialog or errors (the Errors pane), then try again.");
       say(`RETRY     no build and no launch within ${late ? 180 : 60} s; sending run once more`);
       await run();

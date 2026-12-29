@@ -8,6 +8,7 @@ import path from "node:path";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import * as C from "../skills/upgrade-studio-pro/scripts/core.mjs";
+import { VERSIONS } from "../lib/studio-pro-versions.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills", "upgrade-studio-pro", "scripts", "upgrade.mjs");
 const p = (code, module, document, element = "") => ({ code, message: `m ${code}`, module, document, element });
@@ -35,13 +36,94 @@ test("a group says what probably mends it", () => {
   assert.match(C.group([p("CE1", "WF", "a")], null)[0].mend, /couldn't tell/);
 });
 test("reasons to stop, and things to know", () => {
-  const ok = { from: "11.12.6", to: "11.17.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, proven: true, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
-  assert.deepEqual(C.judge(ok), { stop: [], know: [] });
+  const ok = { from: "11.12.6", to: "11.16.0", installed: true, git: true, dirty: 0, behind: 0, branchExists: null, savedBy: "11.12.6", java: "21", javaBefore: "21", jdk: true };
+  assert.deepEqual(C.judge({ ...ok, from: "11.12.5", savedBy: "11.12.5" }), { stop: [], know: [] });
   for (const [change, re] of [[{ to: "11.12.6" }, /isn't newer/], [{ to: "11.9.0" }, /isn't newer/], [{ to: null }, /isn't a Studio Pro version/], [{ installed: false }, /isn't installed/], [{ git: false }, /git/], [{ dirty: 2 }, /uncommitted/], [{ branchExists: "on the server" }, /already there \(on the server\)/], [{ sameFolder: true }, /folder of its own/], [{ ownMx: true }, /MENDIX_MX/], [{ behind: 3 }, /pull first/], [{ savedBy: "11.15.0" }, /last saved by/]])
     assert.match(C.judge({ ...ok, ...change }).stop.join("|"), re, JSON.stringify(change));
-  for (const [change, re] of [[{ proven: false }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
+  for (const [change, re] of [[{ to: "11.12.99" }, /hasn't been proven/], [{ behind: null }, /couldn't compare/], [{ savedBy: null }, /couldn't read which/], [{ jdk: false }, /no such JDK/], [{ java: "25" }, /Java moves from 21 to 25/]]) {
     const r = C.judge({ ...ok, ...change }); assert.deepEqual(r.stop, []); assert.match(r.know.join("|"), re);
   }
+  // SPB-258: what a version is known to break is said before the upgrade, not after
+  // SPB-310: only where Mendix's release notes list it, with the release that mends it
+  for (const [from, to, mended] of [["11.12.4", "11.12.5", "11.12.6"], ["11.12.6", "11.15.0", "11.16.0"]]) assert.match(C.judge({ ...ok, from, savedBy: from, to }).know.join("|"), new RegExp(`client certificate fail.*move to ${mended.replaceAll(".", "\\.")} or later`), to);
+  for (const to of ["11.12.7", "11.16.0", "11.17.0", "11.17.1", "11.18.0"]) assert.doesNotMatch(C.judge({ ...ok, to }).know.join("|"), /client certificate/, to);
+  assert.match(C.judge({ ...ok, to: "11.18.0" }).know.join("|"), /Check server identity/);
+});
+test("paths too long for the new version are said before the upgrade, never a reason to stop (SPB-310)", () => {
+  const ok = { from: "11.12.6", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6" }, mpr = (folder, name = "App.mpr") => `C:\\${"d".repeat(folder - 3)}\\${name}`;
+  const said = (to, f, name) => { const r = C.judge({ ...ok, to, mpr: mpr(f, name) }); assert.deepEqual(r.stop, []); return r.know.filter((x) => /characters/.test(x)).join("|"); };
+  assert.equal(said("11.18.0", 177), ""); assert.match(said("11.18.0", 178), /folder path is 178 characters, and Studio Pro 11\.18\.0 takes 177.*Before the upgrade, move the app to a shorter folder.*to where it is then\. It is now in C:/);
+  assert.match(said("11.19.0", 178), /takes 177/, "newer ones too"); assert.equal(said("11.17.1", 178), "", "Windows' limit is 259"); assert.match(said("11.17.1", 260), /260 characters, and Windows takes 259\./);
+  const name = (n) => `${"a".repeat(n - 151 - 4)}.mpr`; assert.equal(said("11.18.0", 150, name(210)), ""); assert.match(said("11.18.0", 150, name(211)), /\.mpr is 211 characters, and 11\.18\.0 allows a new app 210: this app isn't new/); assert.equal(said("11.17.1", 150, name(211)), "");
+  assert.equal(said("11.17.1", 150, name(259)), ""); assert.match(said("11.17.1", 150, name(260)), /^the path of its \.mpr is 260 characters, and Windows takes 259\. Before/, "the folder alone is short enough");
+});
+const clash = (f) => C.judge({ from: "11.12.6", to: "11.15.0", installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.6", ...f }).know.find((x) => /writes|write /.test(x) && /branch/.test(x)) ?? "";
+test("what the move does to other branches is said, for either model format (SPB-258)", (t) => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), "up-files-")); t.after(() => fs.rmSync(d, { recursive: true, force: true }));
+  const put = (f, x) => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), x); }, files = () => C.modelFiles(path.join(d, "App.mpr"));
+  assert.equal(files(), null, "one file");
+  put("mprcontents/aa/1.mxunit", "one"); put("mprcontents/bb/2.mxunit", "two"); put("mprcontents/bb/3.mxunit", "three"); put("mprcontents/note.txt", "x");
+  const was = files(); put("mprcontents/bb/2.mxunit", "TWO"); fs.rmSync(path.join(d, "mprcontents/bb/3.mxunit")); put("mprcontents/cc/4.mxunit", "new");
+  assert.deepEqual(C.rewritten(was, files()), { files: 3, rewrites: 2 });
+  assert.match(clash({ files: 635, rewrites: 484, unmerged: ["ticket/a"] }), /484 of the app's 635 model files anew.*probably clash.*start nothing new.*newest first: ticket\/a \(a squash merge, or a branch deleted/);
+  const few = clash({ files: 635, rewrites: 1, unmerged: [] }); assert.match(few, /1 of the app's 635.*wherever it touches one of those.*as far as this machine has fetched: none seen/); assert.doesNotMatch(few, /start nothing new|squash/);
+  assert.match(clash({ files: 2, rewrites: 1, unmerged: [] }), /start nothing new/);
+  assert.match(clash({ singleFile: true, unmerged: ["x"] }), /model is one file.*start nothing new.*newest first: x/);
+  assert.match(clash({ rewritesWhy: "EACCES", unmerged: null }), /couldn't tell how many.*\(EACCES\).*git didn't answer/);
+  const many = clash({ files: 1, rewrites: 1, unmerged: [..."abcdefgh"] }); assert.match(many, /a, b, c, d, e, f and 2 more \("git branch -a --no-merged"/);
+  assert.equal(clash({ files: 3, rewrites: 0, unmerged: ["x"] }), "");
+});
+test("the branches not merged: newest first, one that is pushed once, and what git can't know about is there too (SPB-258)", (t) => {
+  const r = rig(t, ""), at = (...a) => { try { return r.git(...a); } catch { return null; } };
+  let day = 10; const list = () => C.openBranches(at, r.git("rev-parse", "main"));
+  const make = (b) => { r.git("switch", "-q", "-c", b, "main"); execFileSync("git", ["-C", r.main, "commit", "-q", "--allow-empty", "-m", b], { env: { ...process.env, GIT_COMMITTER_DATE: `2026-01-${day++}T00:00:00Z` } }); r.git("switch", "-q", "main"); };
+  r.git("remote", "set-head", "origin", "main"); assert.deepEqual(list(), []);
+  make("ticket/pushed"); r.git("push", "-q", "origin", "ticket/pushed"); r.git("tag", "ticket/pushed");
+  make("only-there"); r.git("push", "-q", "origin", "only-there"); r.git("branch", "-q", "-D", "only-there");
+  make("ahead"); r.git("push", "-q", "origin", "ahead"); r.git("branch", "-q", "-f", "ahead", "main"); // here it is main's commit, on the server not
+  assert.deepEqual(list(), ["origin/ahead", "origin/only-there", "ticket/pushed"]);
+  r.git("switch", "-q", "-c", "squashed"); fs.writeFileSync(path.join(r.main, "f"), "x"); r.git("add", "-A"); r.git("commit", "-q", "-m", "s"); r.git("switch", "-q", "main"); r.git("merge", "-q", "--squash", "squashed"); r.git("commit", "-q", "-m", "squash");
+  assert.equal(list()[0], "squashed"); for (let i = 0; i < 9; i++) make(`old/${i}`); assert.equal(list().length, 13);
+  r.git("merge", "-q", "--no-edit", "refs/heads/ticket/pushed"); assert.ok(!list().includes("ticket/pushed"));
+  assert.equal(C.openBranches(at, "no-such-commit"), null);
+});
+
+test("what works on the project's version and isn't proven on the one it goes to is said, a line each", () => {
+  const know = (from, to) => C.judge({ from, to, installed: true, git: true, dirty: 0, behind: 0, savedBy: from }).know;
+  assert.deepEqual(know("11.12.6", "11.16.0"), []);
+  // hands-off runs are proven on every row since SPB-261, so a row that lacks them, as a new release's does at first, is played by one
+  const row = VERSIONS["11.16.0"], proven = row.handsOff;
+  try { row.handsOff = null; const k = know("11.12.6", "11.16.0"); assert.equal(k.length, 1); assert.match(k[0], /hands-off runs work on Studio Pro 11\.12\.6 and aren't proven on 11\.16\.0/); } finally { row.handsOff = proven; }
+  // Every fact in the table is one or the other: something the suite can do, with its line and its values from least to most,
+  // or only how a thing is asked. A new fact, or a new value of one, has to be put here, and in LOST when it can be lost.
+  const YES = [null, false, true], words = {
+    handsOff: [/^hands-off runs/, YES], directCommit: [/without a window/, YES], sideBySide: [/side by side/, YES], moduleUpdate: [/Marketplace module/, YES],
+    savesWrites: [/saved by itself/, YES], accessRules: [/access rule/, [null, "retire", "script", "full"]], retrieveRange: [/how many rows a retrieve/, YES],
+  }, form = ["connection", "errorCheck", "returnType", "position", "evidence"], all = Object.keys(VERSIONS);
+  for (const v of all) assert.deepEqual(Object.keys(VERSIONS[v]).sort(), [...Object.keys(words), ...form].sort(), v);
+  const less = (k, a, b) => { const [, order] = words[k], at = (x) => { const i = order.indexOf(x); assert.notEqual(i, -1, `${k} has a value this doesn't know: ${x}`); return order === YES ? +(x === true) : i; }; return at(b) < at(a); };
+  const named = (from, to) => C.lost(from, to).map((x) => { const k = Object.keys(words).filter((n) => words[n][0].test(x)); assert.equal(k.length, 1, x); assert.ok(x.includes(from) && x.includes(to), x); return k[0]; }).sort();
+  const wanted = (from, to) => Object.keys(words).filter((k) => less(k, VERSIONS[from][k], VERSIONS[to][k])).sort();
+  for (const from of all) for (const to of all) assert.deepEqual(named(from, to), wanted(from, to), `${from} to ${to}`);
+  for (const [i, from] of all.entries()) for (const to of all.slice(i + 1)) for (const x of C.lost(from, to)) assert.ok(know(from, to).includes(x), x);
+  // a row with every value there is, one at a time (made up: the real ones may all come to say yes)
+  const was = VERSIONS["11.18.0"];
+  try {
+    for (const k of Object.keys(words)) for (const v of words[k][1]) { VERSIONS["11.18.0"] = { ...was, [k]: v }; for (const from of all.slice(0, -1)) assert.deepEqual(named(from, "11.18.0"), wanted(from, "11.18.0"), `${k} ${v} from ${from}`); }
+  } finally { VERSIONS["11.18.0"] = was; }
+  // what the access rules' line says is what is left there
+  assert.match(C.lost("11.12.6", "11.17.1").join("|"), /take a role off an access rule.*every other change to a rule still works/);
+  assert.match(C.lost("11.12.6", "11.13.0").join("|"), /the old rule is switched off and a corrected copy added/); assert.match(C.lost("11.17.0", "11.17.1").join("|"), /Marketplace module/);
+  assert.deepEqual(C.lost("11.12.6", "11.99.0"), []);   // no row at all is its own line
+});
+test("every version with a row is supported to move to, whatever its row says; one without is announced as not proven", () => {
+  const know = (to) => C.judge({ from: "11.12.1", to, installed: true, git: true, dirty: 0, behind: 0, savedBy: "11.12.1" }).know.join("|");
+  assert.ok(Object.values(VERSIONS).some((r) => Object.values(r).includes(null)), "a row with something not known is among them");
+  for (const v of Object.keys(VERSIONS)) assert.doesNotMatch(know(v), /hasn't been proven/, v);
+  // nor one whose row knows nothing yet (made up: every real row now has side by side)
+  const was = VERSIONS["11.18.0"]; VERSIONS["11.18.0"] = Object.fromEntries(Object.keys(was).map((k) => [k, null]));
+  try { assert.doesNotMatch(know("11.18.0"), /hasn't been proven/); } finally { VERSIONS["11.18.0"] = was; }
+  for (const v of ["11.12.99", "11.99.0", "12.0.0"]) assert.match(know(v), /hasn't been proven/, v);
 });
 test("only the version in the settings' own text changes", () => {
   const t = '{\r\n  "_c": "on 11.12.6",\r\n  "studioProVersion": "11.12.6"\r\n}\r\n';
@@ -105,6 +187,36 @@ test("a good conversion is a commit on its own branch, and back undoes it", (t) 
   fs.rmSync(path.join(r.main, "work.txt"));
   const b = r.run("back"); assert.equal(b.code, 0, b.out); r.asBefore();
   assert.notEqual(r.git("branch", "--list", "upgrade/*"), "", "the branch is kept");
+});
+// ready itself: it takes no MENDIX_MX, so a preload script stands in for the two installs, for this process only
+function runReady(t, during, before = () => {}, { to = "11.17.0", after = () => {} } = {}) {
+  const r = rig(t, "", during), pre = path.join(r.d, "installs.cjs");
+  fs.writeFileSync(path.join(r.main, "mprcontents", "z.mxunit"), "old"); r.git("add", "-A"); r.git("commit", "-q", "-m", "z"); before(r); r.git("push", "-q", "origin", "main"); after(r);
+  fs.writeFileSync(pre, `const fs=require("fs"),cp=require("child_process"),mine=(p)=>/Program Files[\\\\/]Mendix[\\\\/]/.test(String(p)),{existsSync,statSync}=fs,{spawnSync}=cp;
+if(!/mx\\.exe$/i.test(process.execPath)){fs.existsSync=(p)=>mine(p)||existsSync(p);fs.statSync=(p,...a)=>statSync(mine(p)?process.execPath:p,...a);
+cp.spawnSync=(c,a,...o)=>mine(c)?spawnSync(${JSON.stringify(path.join(r.d, "mx.exe"))},a,...o):/marketplace\\.mjs$/.test(a?.[0]??"")?{status:0,stdout:"[]",stderr:""}:spawnSync(c,a,...o);require("module").syncBuiltinESMExports()}`);
+  const env = { ...process.env, CLAUDE_PROJECT_DIR: r.d, NODE_OPTIONS: ["mx.cjs", "installs.cjs"].map((f) => `--require "${path.join(r.d, f).replace(/\\/g, "/")}"`).join(" ") }; delete env.MENDIX_MX; delete env.MENDIX_AUTONOMOUS_RUN;
+  const x = spawnSync(process.execPath, [SCRIPT, "ready", "--to", to], { cwd: r.d, env, encoding: "utf8" }); return { code: x.status, out: x.stdout + x.stderr };
+}
+test("ready prints what the move does to other branches, counted on its own copy (SPB-258)", (t) => {
+  const r = runReady(t, 'fs.writeFileSync(path.join(MAIN,"mprcontents","z.mxunit"),"saved meanwhile")', (x) => { x.git("switch", "-q", "-c", "ticket/a"); x.git("commit", "-q", "--allow-empty", "-m", "a"); x.git("switch", "-q", "main"); });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     the move writes 1 of the app's 2 model files anew.*newest first: ticket\/a \(/m);
+});
+test("ready's report goes on when the model files can't be counted (SPB-258)", (t) => {
+  const r = runReady(t, 'fs.rmSync(path.join(c,"z.mxunit"));fs.mkdirSync(path.join(c,"z.mxunit"))');
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     couldn't tell how many of the app's model files.*none seen/m); assert.match(r.out, /^Java: /m); assert.doesNotMatch(r.out, /STOPPED/);
+});
+test("ready measures the app's own paths, not its copy's (SPB-310)", (t) => {
+  // moved to a folder of 190 characters: over 11.18.0's limit, and short enough for git and Windows to go on working in it
+  const r = runReady(t, "", undefined, { to: "11.18.0", after: (x) => {
+    const long = path.join("d".repeat(60), "e".repeat(190 - x.d.length - 62)), to = path.join(x.d, long); assert.equal(to.length, 190); fs.mkdirSync(path.dirname(to)); fs.renameSync(x.main, to);
+    const s = JSON.parse(fs.readFileSync(x.settings, "utf8")); s.checkout = to.replaceAll("\\", "/"); fs.writeFileSync(x.settings, JSON.stringify(s));
+    const mx = path.join(x.d, "mx.cjs"); fs.writeFileSync(mx, fs.readFileSync(mx, "utf8").replaceAll("11.17.0", "11.18.0")); } });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     the app's folder path is 190 characters, and Studio Pro 11\.18\.0 takes 177/m);
+});
+test("ready says it for an app whose model is one file (SPB-258)", (t) => {
+  const r = runReady(t, "fs.mkdirSync(c,{recursive:true})", (x) => { x.git("rm", "-rq", "mprcontents"); x.git("commit", "-q", "-m", "one file"); });
+  assert.equal(r.code, 0, r.out); assert.match(r.out, /^KNOW     the app's model is one file/m);
 });
 test("convert refuses with work uncommitted, a newer commit, a journal there already, or no person", (t) => {
   const r = rig(t, "works"), j = path.join(r.main, "mprcontents", "mprjournal_9");
@@ -257,7 +369,7 @@ test("opened waits for the file Studio Pro writes some seconds after loading", a
   const r = rig(t, "works"); r.run("convert"); fs.writeFileSync(path.join(r.main, "App.mpr.lock"), JSON.stringify({ ProcessId: process.pid }));
   const p = spawn(process.execPath, [SCRIPT, "opened"], { cwd: r.d, env: r.env }); let out = ""; p.stdout.on("data", (x) => (out += x));
   setTimeout(() => fs.writeFileSync(path.join(r.main, "sbom.json"), "{}"), 5000);
-  const code = await new Promise((ok) => p.once("exit", ok)); assert.equal(code, 0, out); assert.match(out, /committed 1 file/); assert.equal(r.git("status", "--porcelain"), "");
+  const code = await new Promise((ok) => p.once("exit", ok)); assert.equal(code, 0, out); assert.match(out, /committed 1 file/); assert.match(out, /^OFFER    the first run .*If Josh wants them.*generated-files\.mjs look before that run, commit after it/m); assert.equal(r.git("status", "--porcelain"), "");
 });
 test("what a cut-off way back set aside is said at once, even when back then stops", (t) => {
   const r = rig(t, "works"); r.run("convert"); fs.writeFileSync(r.stateFile, JSON.stringify({ ...r.state(), leaving: true })); fs.writeFileSync(path.join(r.main, "work.txt"), "x");

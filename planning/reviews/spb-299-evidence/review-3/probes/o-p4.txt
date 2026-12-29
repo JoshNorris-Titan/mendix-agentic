@@ -1,0 +1,9 @@
+[
+  [ 'Projects$ModuleImpl', null, 'Tools2', [ 'renamed from Tools' ] ],
+  [
+    'JavaActions$JavaAction',
+    'Tools2',
+    'CheckAll',
+    [ 'renamed from Check' ]
+  ]
+]

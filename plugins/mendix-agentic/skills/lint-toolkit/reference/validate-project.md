@@ -4,7 +4,7 @@ Check the model for consistency errors (CE codes), warnings (CW codes) and other
 
 ## Use `ped_check_errors`, not `mx check`
 
-On Studio Pro 11.17 the same check is the script command `(check-errors :type <Type> :document <Module.Name>)`
+Where the connection has `lisp_run_script` (11.17.0 to 11.18.0) the same check is the script command `(check-errors :type <Type> :document <Module.Name>)`
 through `lisp_run_script` (`studio-pro-authoring/reference/studio-pro-11.17.md`); everything below holds for it too.
 
 `ped_check_errors` checks the model Studio Pro holds, the same check as its Errors pane. `mx check`
@@ -47,8 +47,8 @@ own scripts use (`lib/mx-path.mjs`). The app file is
 `mxcli setup mxbuild -p "<app>.mpr"` fetches one. Say which state it validated when you report.
 
 `studio-pro-authoring/scripts/mx-check.mjs` does all of that in one command (the project's `mx`, its
-`.mpr`, a wait for the file to settle, a refusal while a write on 11.12.2 isn't saved yet) and is the
-whole-app check on 11.12.x, where `ped_check_errors` has no whole-app form
+`.mpr`, a wait for the file to settle, a refusal while a write that doesn't save itself isn't saved yet) and is the
+whole-app check where `ped_check_errors` takes `documents`, which has no whole-app form
 (`studio-pro-authoring/reference/expressions-and-errors.md`).
 
 ## Related

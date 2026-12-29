@@ -1,0 +1,62 @@
+Studio Pro 11.17.0, opened in 107 s
+60 flows MF_Fill_<n> and ZZ_Twin made in MyFirstModule
+
+$ convert-flow MyFirstModule.SUB_Order_Target nanoflow (exit 3, 50 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Order_Target'
+right-clicked the App Explorer row 'SUB_Order_Target' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Order_Target
+usages warning 'Warning': There is one place where microflow SUB_Order_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | ACT_Order_Caller | Call microflow activity 'SUB_Order_Target' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+
+$ convert-flow MyFirstModule.SUB_Order_Target nanoflow (exit 3, 55 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Order_Target'
+right-clicked the App Explorer row 'SUB_Order_Target' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Order_Target
+usages warning 'Warning': There is one place where microflow SUB_Order_Target is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | ACT_Order_Caller | Call microflow activity 'SUB_Order_Target' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+
+$ convert-flow MyFirstModule.SUB_Number_Double nanoflow (exit 3, 50 s)
+saved: nothing was unsaved
+searched the App Explorer for 'SUB_Number_Double'
+right-clicked the App Explorer row 'SUB_Number_Double' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.SUB_Number_Double
+usages warning 'Warning': There is one place where microflow SUB_Number_Double is used that cannot be changed to use a nanoflow. If you convert, this will stay unchanged.
+USAGE: 1 | MyFirstModule | UT_SUB_Number_Double_Doubles | Call microflow activity 'SUB_Number_Double' | Microflow
+NOT CONVERTED: Studio Pro warned that the usages above can't be re-pointed to a nanoflow. Ask Josh how to handle them.
+
+pages: app-explorer, welcome, find-results
+You cannot call a method on a null-valued expression.
+At C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb-292\scroll.ps1:10 char:1
++ $ec=$m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]:: ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+
+$ convert-flow MyFirstModule.ZZ_Twin nanoflow (exit 0, 80 s)
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_Twin'
+right-clicked the App Explorer row 'ZZ_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.ZZ_Twin
+done
+read back: MyFirstModule.ZZ_Twin is a new nanoflow (4528e39d-2dea-46fd-8629-a4bdc2aeed6c); the microflow MyFirstModule.ZZ_Twin is gone; no other flow changed
+
+pages: app-explorer, microflow-editor, find-results
+You cannot call a method on a null-valued expression.
+At C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\spb-292\scroll.ps1:10 char:1
++ $ec=$m.GetCurrentPattern([Windows.Automation.ExpandCollapsePattern]:: ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+
+$ convert-flow MyFirstModule.ZZ_Twin microflow (exit 0, 78 s)
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_Twin'
+right-clicked the App Explorer row 'ZZ_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.ZZ_Twin
+done
+read back: MyFirstModule.ZZ_Twin is a new microflow (f9a6c171-ced8-4693-8310-a9743c98b0f7); the nanoflow MyFirstModule.ZZ_Twin is gone; no other flow changed
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,75 @@
+
+## 1 ticket removes a constant outside the marks, its whole work
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/tools/actions: Near.js
+committed and pushed 9126ba950d to ticket/T-1
+
+
+## 1b with other work
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+committed and pushed 451b4aa01e to ticket/T-1
+
+HEAD has LIMIT: false
+
+## 1c removes only documentation
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/tools/actions: Near.js
+committed and pushed 5a4c342d8a to ticket/T-1
+
+HEAD has doc: false
+
+## 2 push fails, then rerun
+exit 1 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 6 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+remote: no        
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-ILRZrB\origin.git
+ ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\mx-aside-ILRZrB\origin.git'
+REFUSED: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\mx-aside-ILRZrB\main push -q origin HEAD:refs/heads/ticket/T-1
+remote: no        
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-ILRZrB\origin.git
+ ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\mx-aside-ILRZrB\origin.git'
+The commit 56ba0ad6f1 was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+
+exit 0 not open: run
+note: 6 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+an earlier try's commit, pushed now: committed and pushed 56ba0ad6f1 to ticket/T-1
+
+## ticket/T-1
+remote 610d49c3c61741daac3a0e96749d7fb5f2bb6558	HEAD
+610d49c3c61741daac3a0e96749d7fb5f2bb6558	refs/heads/main
+56ba0ad6f1c8ecbe41f3f6e053b7aee904b56b30	refs/heads/ticket/T-1
+c4ed42526daa52ca3dc591252d4fad995cff739a	refs/notes/mx_metadata
+
+## 3 saved lists
+node:internal/test_runner/harness:117
+      throw err;
+      ^
+
+Error: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\Temp\mx-aside-UsthFd\.claude\state\autonomous\tickets\T-1-starts.json'
+    at Object.readFileSync (node:fs:627:20)
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s299/pr/mendix-agentic/test/p2.mjs:12:370 {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'C:\\Users\\josh52\\AppData\\Local\\Temp\\mx-aside-UsthFd\\.claude\\state\\autonomous\\tickets\\T-1-starts.json'
+}
+
+Node.js v26.15.0

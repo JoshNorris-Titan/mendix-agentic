@@ -1,0 +1,19 @@
+23:13:37 Studio Pro 11.17.0: opened in 117 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+23:13:37 JOBS batch_translate, check_translation_status, find_text_usages, install_marketplace_module, list_text_containers, mendix_app, playwright_status, reset_translations, search_mendix_knowledge_base, vc_commit, vc_push
+23:13:37 languages: en_US; default en_US
+23:13:37 -- add Dutch: ok ok
+23:13:38 -- a Dutch title: ok ok
+23:13:41 titles before: en_US=Homepage; nl_NL=Bestellingen
+23:13:41 -- check_translation_status: ok {"success":true,"missingCount":712,"alreadyTranslatedCount":431,"sourceLanguageCode":"en_US","destinationLanguageCode":"nl_NL","summary":"712 text(s) are missing a translation to nl_NL, 431 already have one."}
+23:13:43 -- a job that only reads owes nothing: ok the session may finish
+23:13:52 -- reset_translations through the hooks: ok {"text":"{\"success\":true,\"resetCount\":435,\"languageCode\":\"nl_NL\",\"summary\":\"Cleared 435 translation(s) for nl_NL.\"}","told":" {\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"Unchecked until check-errors runs clean on them: (whole app).\"}}"}
+23:13:56 titles after: en_US=Homepage
+23:13:56 on disk by itself: true
+23:13:56 git status: 44 files changed
+23:13:56 restore point kept: checkpoints.log, ledger.json, preflight.json | 2026-12-27T23:13:43.929Z	11de683c3df6052ca1f5763c25edc947e8b95c77	mcp__mendix__execute_handler	restore: git -C "C:\Users\josh52\Mendix\throwaway-11.17.0" checkout 11de683c3df6052ca1f5763c25edc947e8b95c77 -- *.mpr mprcontents/
+23:13:57 -- the session is held: ok {"decision":"block","reason":"These model documents were written but have not passed the error check: (whole app). Run the error check on them and fix anything it reports before finishing. On this project's Studio Pro the check is a script command: lisp_run_script with (check-errors) (one script may hold them all). An answer of `Could not find '<name>'` is not a pass. If the checker is stale (the same Check ID after a write) or the document waits on a Studio Pro step, park it with skills/studio-pro-authoring/scripts/park.mjs <name> --reason \"<what clears it>\" and carry on. If Studio Pro is unreachable, say so plainly to Josh instead."}
+23:14:18    check 1: ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly.  | {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"This clean answer can be from before Studio Pro's checker looked at the last change, so it clears nothing. Its command-line check (mx check) is still running on the saved app: run the same error check again in half a minute. S
+23:14:50 -- a whole-app check lets go: ok let go after 2 check(s); the check said ("No problems found\n<system-reminder>This only confirms there are no model errors, not that the app behaves correctly. Verify it with the `verify-app` skill be
+23:15:00 closed: closing: throwaway-11.17.0, Studio Pro pid 13692 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.17.0 (Studio Pro pid 13692); lock present: False
+23:15:06 checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

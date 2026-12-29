@@ -1,0 +1,150 @@
+﻿00:06:46.2  (can't read: Cannot find path 'C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr.lock' because it does not exist.)
+00:07:22.2  [Mendix Studio Pro] buttons: Cancel,,,,,, texts: Check app version / Upgrade working copy / Update original app / Load app / Convert app / Synchronize with file system / Initialize app / Load UI / Updating original app... / Cancel / _File / _Edit
+    [Open App] buttons: Cancel texts: Check app version / Upgrade working copy / Update original app / Load app / Convert app / Synchronize with file system / Initialize app / Load UI / Updating original app... / Cancel
+    rebase open: False; index.lock: False
+00:07:23.8  [Mendix Studio Pro] buttons: Cancel,,,,,, texts: Synchronizing with file system... / Cancel / _File / _Edit / _View / _App / _Run / Version _Control / _Language / _Help / Ready
+    [Open App] buttons: Cancel texts: Synchronizing with file system... / Cancel
+    rebase open: False; index.lock: False
+00:07:46.3  [Mendix Studio Pro] buttons: Cancel,,,,,, texts: Refreshing file system status information... / Cancel / _File / _Edit / _View / _App / _Run / Version _Control / _Language / _Help / Ready
+    [Open App] buttons:  texts: 
+    rebase open: False; index.lock: False
+00:07:51.0  MAIN
+    rebase open: False; index.lock: False
+00:07:54.5  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save / Save _All / _Close / Close A_ll / Close A_pp / Export as Ima_ge… / Downgrade app to combined MPR format (v1)… / Export App Pac_kage… / _Import App Package…
+    rebase open: False; index.lock: False
+00:07:55.0  MAIN
+    rebase open: False; index.lock: False
+00:08:45.6  MAIN
+    [] buttons:  texts: P_ull / C_ommit… / Push… / Fetch / _History… / _Download from Version Control Server… / U_pload to Version Control Server… / Manage _Branch Lines… / _Merge Changes Here… / _Revert a Commit… / Revert All Changes… / Optimize Repository _Storage… / _Add Snapshot of Data
+    rebase open: False; index.lock: False
+00:08:46.8  MAIN
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Cancel
+    rebase open: False; index.lock: False
+00:08:50.5  MAIN
+    [] buttons:  texts: 
+    rebase open: False; index.lock: False
+00:08:51.6  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: Main line ('main') / Changes in model (1) /  / Status / Item / Module / Modified / Microflow 'SUB_Order_Target' / MyFirstModule / Changes on disk (1) / There are incoming changes from the remote repository so you can’t directly push your changes. Either:
+1. Combine local and remote commits
+2. Commit locally / Learn more
+    rebase open: False; index.lock: False
+00:08:56.0  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: 
+    rebase open: False; index.lock: False
+00:08:56.8  MAIN
+    [Commit] buttons:  texts: Checking working copy...
+    rebase open: False; index.lock: False
+00:08:59.3  MAIN
+    [Commit] buttons:  texts: Committing local changes to repository...
+    rebase open: False; index.lock: False
+00:09:00.7  MAIN
+    [Commit] buttons:  texts: Refreshing status information...
+    rebase open: False; index.lock: False
+00:09:01.5  MAIN
+    [Commit] buttons:  texts: Refreshing file system status information...
+    rebase open: False; index.lock: False
+00:09:02.8  MAIN
+    [Commit] buttons:  texts: 
+    rebase open: False; index.lock: False
+00:09:03.4  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: False; index.lock: False
+00:09:05.8  MAIN
+    [Sign In] buttons: ,,Sign in,Cancel texts: Please enter the username and password for the version control server. / App repository address / Username / Password / Keep me signed in / Yes / No
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: False; index.lock: False
+00:09:06.4  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: False; index.lock: False
+00:09:09.6  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: True; index.lock: False; main: Window='Rebase'
+00:09:10.3  MAIN
+    [Rebase] buttons: Cancel(off) texts: Finishing... / Cancel
+    rebase open: False; index.lock: False
+00:09:12.7  MAIN
+    [Rebase] buttons:  texts: 
+    rebase open: False; index.lock: False
+00:09:13.8  MAIN
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Pushing local changes to repository.. / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Finish / Push without testing
+    rebase open: False; index.lock: False
+00:09:15.1  MAIN
+    [Sign In] buttons: ,,Sign in,Cancel texts: 
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Pushing local changes to repository.. / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Finish / Push without testing
+    [Push changes] buttons:  texts: Pushing local changes to repository..
+    rebase open: False; index.lock: False
+00:09:16.1  MAIN
+    [Rebase complete] buttons: ,,,Finish,Push without testing texts: Pushing local changes to repository.. / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Finish / Push without testing
+    [] buttons:  texts: 
+    rebase open: False; index.lock: False
+00:09:18.1  MAIN
+    [Rebase complete] buttons: ,,OK,,,,Finish,Push without testing texts: Your changes were pushed to the server successfully. / OK / Your local commit(s) have been combined with the latest state of the server.
+
+Test your app and push your changes. / Finish / Push without testing
+    [Information] buttons: ,,OK texts: Your changes were pushed to the server successfully. / OK
+    rebase open: False; index.lock: False
+00:09:18.6  MAIN
+    rebase open: False; index.lock: False
+00:09:22.1  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save / Save _All / _Close / Close A_ll / Close A_pp / Export as Ima_ge… / Downgrade app to combined MPR format (v1)… / Export App Pac_kage… / _Import App Package…
+    rebase open: False; index.lock: False
+00:09:22.6  MAIN
+    rebase open: False; index.lock: False
+00:09:53.9  MAIN
+    [Progress] buttons:  texts: Saving microflow 'MyFirstModule.SUB_Order_Target'...
+    rebase open: False; index.lock: False
+00:09:54.5  MAIN
+    rebase open: False; index.lock: False
+00:09:57.3  MAIN
+    [] buttons:  texts: New _Module… / _New Document… / _New App… / _Open App… / _Recent Apps / _Save / Save _All / _Close / Close A_ll / Close A_pp / Export as Ima_ge… / Downgrade app to combined MPR format (v1)… / Export App Pac_kage… / _Import App Package…
+    rebase open: False; index.lock: False
+00:09:57.8  MAIN
+    rebase open: False; index.lock: False
+00:10:50.7  MAIN
+    [Prepare commit] buttons: Cancel texts: Checking working copy... / Cancel
+    rebase open: False; index.lock: False
+00:10:52.7  MAIN
+    [Prepare commit] buttons: Cancel texts: Ensure content is up to date with 'Atlas files' / Cancel
+    rebase open: False; index.lock: False
+00:10:53.7  MAIN
+    [Commit] buttons: ,,,Commit and combine,,Cancel texts: Main line ('main') / Changes in model (1) /  / Status / Item / Module / Modified / Microflow 'SUB_Order_Target' / MyFirstModule / Changes on disk (0) / There are incoming changes from the remote repository so you can’t directly push your changes. Either:
+1. Combine local and remote commits
+2. Commit locally / Learn more
+    rebase open: False; index.lock: False
+00:11:10.4  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: False; index.lock: False
+00:11:13.6  MAIN
+    [Rebase] buttons: Cancel(off) texts: Preparing... / Cancel
+    rebase open: True; index.lock: False; main: Window='Rebase'
+00:11:17.9  MAIN
+    [Detected conflicts while rebase] buttons: ,,,Resolve Conflict,Abort texts: The branch name is too long.
+ / Please resolve the conflicts shown in the Changes pane and continue.
+
+Note: don't use 3rd-party tooling to change the .mpr file or mprcontents directory.
+ / Resolve Conflict / Abort
+    rebase open: True; index.lock: False; main: Window='Rebase'
+00:11:18.8  MAIN
+    [Abort rebase] buttons: ,,,Continue rebase,Discard changes and abort rebase texts: Are you sure you want to abort rebasing?
+
+All changes made during the rebasing process will be discarded. 
+Your app will be restored to your latest local commit. / Continue rebase / Discard changes and abort rebase
+    rebase open: True; index.lock: False; main: Window='Rebase'
+00:11:21.4  MAIN
+    [Rebase] buttons: Cancel(off) texts: Aborting rebase... / Cancel
+    rebase open: True; index.lock: False; main: Window='Rebase'; Text='Rebasing 1/1: Conflicts detected while rebasing. Please resolve conflicts and continue rebasing.'; Button='Show conflicts'; Text='Show conflicts'; Button='Abort Rebase'; Text='Abort Rebase'
+00:11:22.1  MAIN
+    [Rebase] buttons: Cancel(off) texts: Finishing... / Cancel
+    rebase open: False; index.lock: False
+00:11:25.0  MAIN
+    rebase open: False; index.lock: False
+00:11:28.4  
+    rebase open: False; index.lock: False
+00:11:28.8  (can't read: Cannot find path 'C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr.lock' because it does not exist.)

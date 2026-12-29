@@ -9,7 +9,9 @@
 // sees MCP tools and a few commands, not this. Writes go only to the workspace's own app (config.mjs).
 // Each command reads its write back and refuses on a mismatch (expect()).
 // Raw writes skip what Studio Pro's editors add, and Studio Pro's Errors pane can miss problems, so check with
-// `mx check` after writing. A unit open in an editor tab is written but not saved.
+// `mx check` after writing. A unit open in an editor tab is on disk too, but
+// Studio Pro goes on taking it for unsaved and asks at the next commit, run or close: save-app.ps1 -ForCommit settles that (SPB-301). ops() notes what it changed, so
+// that a commit over the connection has it settled first (lib/model-writes.mjs, SPB-328).
 // Library: import { model } from "./model.mjs"; const m = model(); await m.list("Pages$Layout") ...
 // CLI:     node model.mjs [--app <app>] list <type> | get <unit id> | by-name <type> <Module.Name>
 //                              | create <unit.json> <Module> | ops <unit id> <ops.json> | delete <unit id>
@@ -19,6 +21,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { cfg, writeGate } from "./approvals.mjs";
 import { readModelToken, tokenFileFor } from "../../../lib/model-token.mjs";
+import { noteModelWrite } from "../../../lib/model-writes.mjs";
 
 // Where every launcher writes an app's model-service token: one file per app, named by the workspace's autonomous.app
 // (lib/model-token.mjs, which scripts outside a workspace import instead of this file; SPB-090).
@@ -47,6 +50,17 @@ export function model(app = cfg.app) {
     const r = writeGate();
     if (!r.ok) throw new Error(`REFUSED: ${r.reason}. ${r.fix}`);
   }
+  // the unit with its full name, for the note of what was changed: only the lists are sure to give that. Asked once a unit
+  const names = new Map();
+  async function named(id) {
+    if (!names.has(id)) try {
+      const u = await m.get(id), full = u.$QualifiedName || u.$ModuleName ? u : (await m.list(u.$Type)).find((x) => x.$ID === id);
+      names.set(id, { $Type: u.$Type, name: u.name, $ModuleName: full?.$ModuleName, $QualifiedName: full?.$QualifiedName });
+    } catch { return null; }
+    return names.get(id);
+  }
+  // the name it has now, when the change gave it another
+  const renamed = (was, now) => (was?.$ModuleName && now?.name && now.name !== was.name ? { ...was, name: now.name, $QualifiedName: `${was.$ModuleName}.${now.name}` } : was ?? now);
   const m = {
     list: (type) => req("GET", `/model/units?documentType=${encodeURIComponent(type)}`),
     get: (id) => req("GET", `/model/unit/by-id/${id}`),
@@ -82,9 +96,12 @@ export function model(app = cfg.app) {
     async ops(unitId, operations) {
       gate();
       const contextId = crypto.randomUUID();
-      await req("POST", "/model/operations", { contextId, operations });
-      await req("PUT", `/model/unit/by-id/${unitId}`, { contextId });
-      return m.get(unitId);
+      const was = await named(unitId); let unit = null;   // asked before: a write can land and its answer or the read after it still fail
+      try {
+        await req("POST", "/model/operations", { contextId, operations });
+        await req("PUT", `/model/unit/by-id/${unitId}`, { contextId });
+        return unit = await m.get(unitId);
+      } finally { noteModelWrite(cfg.mpr, renamed(was, unit)); }   // also one that failed half way
     },
     async remove(unitId) { gate(); return req("DELETE", `/model/unit/by-id/${unitId}`); },
     // every unit of the app with its content, in one read (~1.3 s, 13 MB on the throwaway; SPB-037)

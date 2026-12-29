@@ -1,0 +1,442 @@
+  53s 11.17.0 opened in 53 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  58s ui look
+tabs: [App Explorer|||] [Page Explorer|||] [Call Hierarchy|||] [SUB_Order_Target [MyFirstModule]|||] [Domain Model [MyFirstModule]|||] [Home_Web [MyFirstModule]|||] [SUB_Number_Double [MyFirstModule]|||] [Order_Page [MyFirstModule]|||] [Welcome|Studio Pro 11.17.0/Release/11.17.0/Welcome to Mendix 11.17.0. There are many updates in this version that we hope you'll like. Go to the release notes for all details or check out our blog!/Studio Pro Introduction/Maia Learn/Quickly learn the main Mendix concepts and get pointers to learning materials to get you going with Studio Pro./Maia Chat/Your AI-powered assistant in Studio Pro. Ask Maia Chat any question about app development in Mendix, including how to apply concepts, best practices, and development patterns.||] [History|||] [Changes|||] [Errors|||] [Best Practice Recommender|||] [Console|||] [Find Results|||] [Properties|No selection/No selection||] [Toolbox|||] [Maia|||]
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  59s model service, document closed: ON DISK
+  63s ui look
+tabs: [App Explorer|||] [Page Explorer|||] [Call Hierarchy|||] [SUB_Order_Target [MyFirstModule]|||] [Domain Model [MyFirstModule]|||] [Home_Web [MyFirstModule]|||] [SUB_Number_Double [MyFirstModule]|||] [Order_Page [MyFirstModule]|||] [Welcome|Studio Pro 11.17.0/Release/11.17.0/Welcome to Mendix 11.17.0. There are many updates in this version that we hope you'll like. Go to the release notes for all details or check out our blog!/Studio Pro Introduction/Maia Learn/Quickly learn the main Mendix concepts and get pointers to learning materials to get you going with Studio Pro./Maia Chat/Your AI-powered assistant in Studio Pro. Ask Maia Chat any question about app development in Mendix, including how to apply concepts, best practices, and development patterns.||] [History|||] [Changes|||] [Errors|||] [Best Practice Recommender|||] [Console|||] [Find Results|||] [Properties|No selection/No selection||] [Toolbox|||] [Maia|||]
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  65s connection, document closed: ON DISK
+  69s ui look
+tabs: [App Explorer|||] [Page Explorer|||] [Call Hierarchy|||] [SUB_Order_Target [MyFirstModule]|D/e/c/i/s/i/o/n/:/ /C/h/e/c/k/ /b/a/s/e/d/ /o/n/ /$/c/u/r/r/e/n/t/D/e/v/i/c/e/T/y/p/e/D/e/c/i/s/i/o/n/R/e/t/r/i/e/v/e/ /a/ /l/i/s/t/ /o/f/ /S/e/s/s/i/o/n/ /f/r/o/m/ /c/u/r/r/e/n/t/U/s/e/r///S/e/s/s/i/o/n/_/U/s/e/r/R/e/t/r/i/e/v/e/ /o/v/e/r/ /a/s/s/o/c/i/a/t/i/o/n/R/e/t/r/i/e/v/e/ /a/ /l/i/s/t/ /o/f/ /C/u/s/t/o/m/e/r/ /f/r/o/m/ /d/a/t/a/b/a/s/e/R/e/t/r/i/e/v/e/ /f/r/o/m/ /d/a/t/a/b/a/s/e/L/o/o/p/ /w/h/i/l/e/ /c/u/r/r/e/n/t/U/s/e/r///A/c/t/i/v/e/L/o/o/p/C/a/l/l/ /m/i/c/r/o/f/l/o/w/A/c/t/i/o/n/ /a/c/t/i/v/i/t/y||] [Domain Model [MyFirstModule]|||] [Home_Web [MyFirstModule]|||] [SUB_Number_Double [MyFirstModule]|||] [Order_Page [MyFirstModule]|||] [Welcome|||] [History|||] [Changes|||] [Errors|||] [Best Practice Recommender|||] [Console|||] [Find Results|||] [Properties|Search./General/General/Return�type/Return�type/URL/URL/Common/Common/Name/Name/Documentation/Documentation/Usage/Usage/Mark�as�used/Mark�as�used/Security/Security/Apply�entity�access/Apply�entity�access/Allowed�roles/Allowed�roles/Concurrent execution/Concurrent execution/Disallow/Disallow/Expose as microflow action/Expose as microflow action/Expose/Expose/Expose as workflow action/Expose as workflow action/Expose/Expose||] [Toolbox|||] [Maia|||]
+  File: Save=False, Save All=True, Close=True, Close All=True, Close App=True
+  74s ui menus
+File : New Module.=True, New Document.=True, New App.=True, Open App.=True, Recent Apps=True, Save=False, Save All=True, Close=True, Close All=True, Close App=True, Export as Image.=True, Downgrade app to combined MPR format (v1).=True, Export App Package.=True, Import App Package.=True, Exit=True
+Edit : Undo canvas modifications=True, Redo=False, Cut=False, Copy=False, Paste=False, Delete=False, Find.=True, Find Advanced.=True, Go to.=True, Find Usages=True, Next Find Result=True, Previous Find Result=True, Back=True, Forward=False, Next Error=True, Previous Error=True, Preferences.=True
+View : App Explorer=True, Best Practice Recommender=True, Call Hierarchy=True, Changes=True, Comparison=True, Connector=True, Console=True, Documentation=True, Error List=True, Extensions=True, Find Results=True, History=True, Integration=True, Maia=True, Marketplace=True, Maia Settings=True, OpenAPI Documentation=True, Page Explorer=True, Properties=True, Stories=True, Terminal (Beta)=True, Toolbox=True, Update Assistant (Beta)=True, Widget Developer Console=True, Debug Windows=True, Full Screen=True, Distraction Free Mode=True, Restore Default Layout.=True
+  88s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs: [App Explorer|||] [Page Explorer|||] [Call Hierarchy|||] [SUB_Order_Target [MyFirstModule]|||] [Domain Model [MyFirstModule]|||] [Home_Web [MyFirstModule]|||] [SUB_Number_Double [MyFirstModule]|$Number * 2/Integer/Long/Number/Integer/Long/R/e/t/r/i/e/v/e/ /a/ /l/i/s/t/ /o/f/ /S/e/s/s/i/o/n/ /f/r/o/m/ /c/u/r/r/e/n/t/U/s/e/r///S/e/s/s/i/o/n/_/U/s/e/r/R/e/t/r/i/e/v/e/ /o/v/e/r/ /a/s/s/o/c/i/a/t/i/o/n/C/r/e/a/t/e/ /I/n/t/e/g/e/r///L/o/n/g/ /v/a/r/i/a/b/l/e/C/r/e/a/t/e/ /v/a/r/i/a/b/l/e/D/e/c/i/s/i/o/n/:/ /C/h/e/c/k/ /b/a/s/e/d/ /o/n/ /$/c/u/r/r/e/n/t/D/e/v/i/c/e/T/y/p/e/D/e/c/i/s/i/o/n/R/e/t/r/i/e/v/e/ /a/ /l/i/s/t/ /o/f/ /C/u/s/t/o/m/e/r/ /f/r/o/m/ /d/a/t/a/b/a/s/e/R/e/t/r/i/e/v/e/ /f/r/o/m/ /d/a/t/a/b/a/s/e/C/a/l/l/ /m/i/c/r/o/f/l/o/w/A/c/t/i/o/n/ /a/c/t/i/v/i/t/y||] [Order_Page [MyFirstModule]|||] [Welcome|||] [History|||] [Changes|||] [Errors|||] [Best Practice Recommender|||] [Console|||] [Find Results|||] [Properties|Search./General/General/Return�type/Return�type/URL/URL/Common/Common/Name/Name/Documentation/Documentation/Usage/Usage/Mark�as�used/Mark�as�used/Security/Security/Apply�entity�access/Apply�entity�access/Allowed�roles/Allowed�roles/Concurrent execution/Concurrent execution/Disallow/Disallow/Expose as microflow action/Expose as microflow action/Expose/Expose/Expose as workflow action/Expose as workflow action/Expose/Expose||] [Toolbox|||] [Maia|||]
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+  89s model service, document open in front: ON DISK
+  93s ui look
+tabs: [App Explorer|||] [Page Explorer|||] [Call Hierarchy|||] [SUB_Order_Target [MyFirstModule]|||] [Domain Model [MyFirstModule]|||] [Home_Web [MyFirstModule]|||] [SUB_Number_Double [MyFirstModule]|$Number * 2/Integer/Long/Number/Integer/Long||] [Order_Page [MyFirstModule]|||] [Welcome|||] [History|||] [Changes|||] [Errors|||] [Best Practice Recommender|||] [Console|||] [Find Results|||] [Properties|Search./General/General/Return�type/Return�type/URL/URL/Common/Common/Name/Name/Documentation/Documentation/Usage/Usage/Mark�as�used/Mark�as�used/Security/Security/Apply�entity�access/Apply�entity�access/Allowed�roles/Allowed�roles/Concurrent execution/Concurrent execution/Disallow/Disallow/Expose as microflow action/Expose as microflow action/Expose/Expose/Expose as workflow action/Expose as workflow action/Expose/Expose||] [Toolbox|||] [Maia|||]
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+  97s ui dump
+ControlType.Window | Notification Stack |  | Window | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Image |  |  | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Microsoft Defender affects performance | ToastTitle | Text | False
+ControlType.Text | Microsoft Defender affects performance |  | TextBlock | False
+ControlType.Text | Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.17.0 | TitleMessage | Text | False
+ControlType.Text | Allow Microsoft Defender to exclude your app folder:
+ C:\Users\josh52\Mendix\throwaway-11.17.0 |  | TextBlock | False
+ControlType.Pane |  | ExternalLink | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Read documentation |  | Text | False
+ControlType.Text | Read documentation |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Image |  |  | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Button |  | ExcludeFolderButton |  | False
+ControlType.Button |  | Close |  | False
+ControlType.Button |  | AppSwitcherButton | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button |  | ApplicationIconButton | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Menu |  |  | Menu | False
+ControlType.MenuItem | File |  | MenuItem | False
+ControlType.Text | _File |  | TextBlock | False
+ControlType.MenuItem | Edit |  | MenuItem | False
+ControlType.Text | _Edit |  | TextBlock | False
+ControlType.MenuItem | View |  | MenuItem | False
+ControlType.Text | _View |  | TextBlock | False
+ControlType.MenuItem | App |  | MenuItem | False
+ControlType.Text | _App |  | TextBlock | False
+ControlType.MenuItem | Run |  | MenuItem | False
+ControlType.Text | _Run |  | TextBlock | False
+ControlType.MenuItem | Version Control |  | MenuItem | False
+ControlType.Text | Version _Control |  | TextBlock | False
+ControlType.MenuItem | Language |  | MenuItem | False
+ControlType.Text | _Language |  | TextBlock | False
+ControlType.MenuItem | Help |  | MenuItem | False
+ControlType.Text | _Help |  | TextBlock | False
+ControlType.Button |  | NavigateBackward | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button |  | NavigateForward | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button | Publish |  | Button | False
+ControlType.Text | Publish |  | TextBlock | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Text | View App |  | TextBlock | False
+ControlType.Menu |  |  | Menu | False
+ControlType.MenuItem |  |  | MenuItem | False
+ControlType.Image |  |  | Image | False
+ControlType.List |  |  | ItemsControl | False
+ControlType.DataItem | Mendix.Modeler.Core.View.MainWindow.MxDockButtonViewModel |  | ItemsControlItem | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.DataItem | Mendix.Modeler.Core.View.MainWindow.MxDockButtonViewModel |  | ItemsControlItem | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.DataItem | Mendix.Modeler.Core.View.MainWindow.MxDockButtonViewModel |  | ItemsControlItem | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Button |  | UserProfileButton | Button | False
+ControlType.Button |  | MinimizeWindow | Button | False
+ControlType.Button |  | RestoreWindow | Button | False
+ControlType.Button |  | CloseWindow | Button | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Custom |  |  | DockControl | False
+ControlType.Group |  | DockSite | DockSite | False
+ControlType.Group |  | DockSite.PART_DockHost | DockHost | False
+ControlType.Group |  |  | SplitContainer | False
+ControlType.Tab |  | DockSite.PART_DockHost__SplitContainer[0]__ToolWindowContainer | ToolWindowContainer | False
+ControlType.TabItem | App Explorer |  | DockingWindowContainerTabItem | False
+ControlType.Pane | Mendix.Modeler.Core.View.ToolWindows.ToolWindowViewModel |  | ToolWindow | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | HwndHost | False
+ControlType.Pane |  |  | Static | False
+ControlType.Pane | Component Host |  | Chrome_WidgetWin_1 | False
+ControlType.Pane |  |  | Intermediate D3D Window | False
+ControlType.Pane | Component Host - Web content |  | RootView | False
+ControlType.Pane |  |  | NonClientView | False
+ControlType.Pane |  |  | EmbeddedBrowserTabRootView | False
+ControlType.Pane |  |  | NativeFrameView | False
+ControlType.Pane |  |  | ClientView | False
+ControlType.Document | Component Host | RootWebArea |  | False
+ControlType.Group |  | root |  | False
+ControlType.ToolBar | Search and expand-all / collapse-all |  | sc-gXbNzB eugMLQ | False
+ControlType.Button | Expand All | react-aria2261090452-:r8: | sc-eEHciv hIIylt | False
+ControlType.Button | Collapse All | react-aria2261090452-:rb: | sc-eEHciv hIIylt | False
+ControlType.Edit | Search. | react-aria2261090452-:rf: | sc-hqtLyI gOvjSd | False
+ControlType.Button | Select active document | react-aria2261090452-:rn: | sc-eEHciv hIIylt | False
+ControlType.DataGrid | tree | react-aria2261090452-:rr: | sc-iPXUjb fVHUBK | False
+ControlType.TreeItem | App 'Throwaway' | react-aria2261090452-:rr:-9e1e6f51-1034-4594-b345-5320481ee011 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Expand App 'Throwaway' App 'Throwaway' |  |  | False
+ControlType.Button | Expand App 'Throwaway' | react-aria2261090452-:rv: | sc-hlweCQ hYuVCr | False
+ControlType.Image | To get missing image descriptions, open the context menu. |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | System | react-aria2261090452-:rr:-6e3fe785-0e7d-42ec-a592-8bc1ea4ea87d | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Expand System System |  |  | False
+ControlType.Button | Expand System | react-aria2261090452-:r19: | sc-hlweCQ hYuVCr | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | MyFirstModule | react-aria2261090452-:rr:-16747dc6-b6b7-42ae-aabf-255dca2aeeaf | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Collapse MyFirstModule MyFirstModule [1.0.0] |  |  | False
+ControlType.Button | Collapse MyFirstModule | react-aria2261090452-:r1j: | sc-hlweCQ hYuVCr | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Domain model | react-aria2261090452-:rr:-84776610-13b2-48cb-a265-d5e984d63129 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Domain model |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Security | react-aria2261090452-:rr:-3f64baa2-b85c-4999-9a3c-3cc38382eb54 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Security |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Settings | react-aria2261090452-:rr:-d121ee37-f102-56ae-b644-160f1d340296 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Settings |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Maia | react-aria2261090452-:rr:-f0ce2f14-57cf-53b0-8825-aa91f3ddaa69 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Expand Maia Maia |  |  | False
+ControlType.Button | Expand Maia | react-aria2261090452-:r2l: | sc-hlweCQ hYuVCr | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Setup | react-aria2261090452-:rr:-536c0f9a-959b-555d-8fd3-cfde119b7e5f | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Setup |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | ACT_Order_Caller | react-aria2261090452-:rr:-634e6ac9-fb4f-406d-88dc-abf8a512e7d5 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | ACT_Order_Caller |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | ApiSecret | react-aria2261090452-:rr:-e46fecca-94e8-4032-a9ff-b30a5ebc451e | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | ApiSecret |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Home_Web | react-aria2261090452-:rr:-5c6805fc-cadf-4d72-a5ef-f25da7cf4c97 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Home_Web |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Images | react-aria2261090452-:rr:-652106e9-3f38-46c7-bcc4-2b4e4ad39160 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Images |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | MyFirstLogic | react-aria2261090452-:rr:-4a8475b3-14cb-4100-8963-58f2fd3a0be8 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | MyFirstLogic |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Order_Page | react-aria2261090452-:rr:-aa3db288-345f-46f4-9a2f-f380f4e8775c | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Order_Page |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Order_Queue | react-aria2261090452-:rr:-9358340f-de0b-4a93-9301-199e610da3ee | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Order_Queue |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | Proof_Layout | react-aria2261090452-:rr:-d803ec39-1a24-4f0e-96bd-b8cf21359b4c | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | Proof_Layout |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | SUB_Number_Double | react-aria2261090452-:rr:-28ae0753-4864-45d9-8b38-d5785c4255c9 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | SUB_Number_Double |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | SUB_Order_Target | react-aria2261090452-:rr:-1a84c027-2ad9-4fea-9af0-a9645d0ffda5 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | SUB_Order_Target |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.TreeItem | UT_SUB_Number_Double_Doubles | react-aria2261090452-:rr:-78446f28-dda9-4cee-9633-2f05599a6553 | sc-gFqXPY drwcaJ | False
+ControlType.DataItem | UT_SUB_Number_Double_Doubles |  |  | False
+ControlType.Image |  |  | sc-boKDdR errpjS | False
+ControlType.Pane |  |  | EmbeddedBrowserDownloadView | False
+ControlType.TabItem | Page Explorer |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Call Hierarchy |  | DockingWindowContainerTabItem | False
+ControlType.Group |  |  | SplitContainer | False
+ControlType.Pane |  |  | Workspace | False
+ControlType.Tab |  | DockSite.PART_DockHost__SplitContainer[1]__SplitContainer[0]__Workspace__TabbedMdiContainer | TabbedMdiContainer | False
+ControlType.TabItem | SUB_Order_Target [MyFirstModule] |  | DockingWindowContainerTabItem | True
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.Pane |  |  | Static | False
+ControlType.TabItem | Domain Model [MyFirstModule] |  | DockingWindowContainerTabItem | True
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.TabItem | Home_Web [MyFirstModule] |  | DockingWindowContainerTabItem | False
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.TabItem | SUB_Number_Double [MyFirstModule] |  | DockingWindowContainerTabItem | False
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.Pane | Mendix.Modeler.Core.View.Editors.TabbedEditorViewModel |  | DocumentWindow | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  | WebMicroflowCanvas | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | HwndHost | False
+ControlType.Pane |  |  | Static | False
+ControlType.Pane | MyFirstModule.SUB_Number_Double |  | Chrome_WidgetWin_1 | False
+ControlType.Pane |  |  | Intermediate D3D Window | False
+ControlType.Pane | MyFirstModule.SUB_Number_Double - Web content |  | RootView | False
+ControlType.Pane |  |  | NonClientView | False
+ControlType.Pane |  |  | EmbeddedBrowserTabRootView | False
+ControlType.Pane |  |  | NativeFrameView | False
+ControlType.Pane |  |  | ClientView | False
+ControlType.Document | MyFirstModule.SUB_Number_Double | RootWebArea |  | False
+ControlType.Group |  | root |  | False
+ControlType.ToolBar |  |  | sc-gFqXPY feEBTW | False
+ControlType.Button |  | react-aria3939861114-:r1r: | sc-hWgKua kgIaMZ | False
+ControlType.Button |  | react-aria3939861114-:r1u: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r21: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r24: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r27: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2a: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2d: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2g: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2j: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2m: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2p: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2s: | sc-hWgKua dVRjVD | False
+ControlType.Button |  | react-aria3939861114-:r2v: | sc-hWgKua dVRjVD | False
+ControlType.ComboBox | Zoom combobox | react-aria3939861114-:r37: | sc-gSifMm sc-bBhMX bCrOgj iTpbvP | False
+ControlType.Button | Show suggestions | react-aria3939861114-:r33: | sc-jwTyAe sc-bbbBoY fASVJM chnesO sc-hwHXyi jtrXPS | False
+ControlType.Group |  |  | sc-fpikKz ilioij | False
+ControlType.Image |  |  |  | False
+ControlType.Group |  |  | sc-fpikKz ilioij | False
+ControlType.Image |  |  |  | False
+ControlType.Text | $Number * 2 |  |  | False
+ControlType.Text | Integer/Long |  |  | False
+ControlType.Image |  |  |  | False
+ControlType.Image |  |  | sc-erZbsv dMzfFl | False
+ControlType.Text | Number |  |  | False
+ControlType.Text | Integer/Long |  |  | False
+ControlType.Group |  |  | sc-lehtBJ cijIMs | False
+ControlType.Image |  |  | sc-fFmWCW gpidUv | False
+ControlType.Image |  |  | sc-kbeVdv iujFQU | False
+ControlType.Image |  |  | sc-nIccd efRlCM | False
+ControlType.Group |  |  | sc-bjMIFn iFBOOp | False
+ControlType.Group |  |  | sc-kUouGy frfshD | False
+ControlType.Group |  |  | sc-bjMIFn iFBOOp | False
+ControlType.Group |  |  | sc-kUouGy frfshD | False
+ControlType.Pane |  |  | EmbeddedBrowserDownloadView | False
+ControlType.TabItem | Order_Page [MyFirstModule] |  | DockingWindowContainerTabItem | True
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.TabItem | Welcome |  | DockingWindowContainerTabItem | True
+ControlType.Button | Close | CloseButton | Button | False
+ControlType.Pane |  |  | Static | False
+ControlType.Tab |  | DockSite.PART_DockHost__SplitContainer[1]__SplitContainer[1]__ToolWindowContainer | ToolWindowContainer | False
+ControlType.TabItem | History |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Changes |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Errors |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Best Practice Recommender |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Console |  | DockingWindowContainerTabItem | False
+ControlType.Pane | Mendix.Modeler.Core.View.ToolWindows.ToolWindowViewModel |  | ToolWindow | False
+ControlType.Pane |  | RuntimeConsolePanel | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | HwndHost | False
+ControlType.Pane |  |  | Static | False
+ControlType.Pane | Component Host |  | Chrome_WidgetWin_1 | False
+ControlType.Pane |  |  | Intermediate D3D Window | False
+ControlType.Pane | Component Host - Web content |  | RootView | False
+ControlType.Pane |  |  | NonClientView | False
+ControlType.Pane |  |  | EmbeddedBrowserTabRootView | False
+ControlType.Pane |  |  | NativeFrameView | False
+ControlType.Pane |  |  | ClientView | False
+ControlType.Document | Component Host | RootWebArea |  | False
+ControlType.Group |  | root |  | False
+ControlType.ToolBar |  |  | sc-jxYSNo kLBJse | False
+ControlType.Button | Start | react-aria8471809929-:r3: | sc-hqtLyI bwtRmV | False
+ControlType.Button | Stop | react-aria8471809929-:r5: | sc-hqtLyI bwtRmV | False
+ControlType.Button | Clear | react-aria8471809929-:r7: | sc-hqtLyI bwtRmV | False
+ControlType.Button | Scroll Lock |  | sc-buTqWO laXycR | False
+ControlType.Button | Advanced | react-aria8471809929-:r9: | sc-bjxVRI cQgjFN | False
+ControlType.Button | Export | react-aria8471809929-:rd: | sc-hqtLyI bwtRmV | False
+ControlType.DataGrid | Console table | react-aria8471809929-:rf: | sc-iRTMaw jiuiaG | False
+ControlType.DataItem | � � Date/time 160 pixels Log node 140 pixels Message 200 pixels |  | sc-fOOuSg ctAYEy | False
+ControlType.DataItem | � | react-aria8471809929-:rf:-logLevel | sc-cpclqO cnbJrH react-aria-Column | False
+ControlType.DataItem | � | react-aria8471809929-:rf:-cause | sc-cpclqO cnbJrH react-aria-Column | False
+ControlType.DataItem | Date/time 160 pixels | react-aria8471809929-:rf:-timeStamp | sc-cpclqO cnbJrH react-aria-Column | False
+ControlType.Slider | Resizer Date/time Resizer | react-aria8471809929-:rl: |  | False
+ControlType.DataItem | Log node 140 pixels | react-aria8471809929-:rf:-node | sc-cpclqO cnbJrH react-aria-Column | False
+ControlType.Slider | Resizer Log node Resizer | react-aria8471809929-:rn: |  | False
+ControlType.DataItem | Message 200 pixels | react-aria8471809929-:rf:-message | sc-cpclqO cnbJrH react-aria-Column | False
+ControlType.Slider | Resizer Message Resizer | react-aria8471809929-:rp: |  | True
+ControlType.Pane |  |  | EmbeddedBrowserDownloadView | False
+ControlType.TabItem | Find Results |  | DockingWindowContainerTabItem | False
+ControlType.Tab |  | DockSite.PART_DockHost__SplitContainer[2]__ToolWindowContainer | ToolWindowContainer | False
+ControlType.TabItem | Properties |  | DockingWindowContainerTabItem | False
+ControlType.Pane | Mendix.Modeler.Core.View.ToolWindows.ToolWindowViewModel |  | ToolWindow | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  | ToolBar | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Button |  | ExpandAll | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Button |  | CollapseAll | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Image |  |  | Image | False
+ControlType.Edit |  | SearchBox | TextBox | False
+ControlType.Text | Search. |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | ScrollViewer | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Group |  | General | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | General |  | Text | False
+ControlType.Text | General |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Return�type |  | Text | False
+ControlType.Text | Return�type |  | TextBlock | False
+ControlType.ComboBox |  | Returntype | ComboBox | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | URL |  | Text | False
+ControlType.Text | URL |  | TextBlock | False
+ControlType.Button |  | URL |  | False
+ControlType.Group |  | Common | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Common |  | Text | False
+ControlType.Text | Common |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Name |  | Text | False
+ControlType.Text | Name |  | TextBlock | False
+ControlType.Edit |  | Name | TextBox | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Documentation |  | Text | False
+ControlType.Text | Documentation |  | TextBlock | False
+ControlType.Edit |  | Documentation | TextBox | False
+ControlType.Group |  | Usage | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Usage |  | Text | False
+ControlType.Text | Usage |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Mark�as�used |  | Text | False
+ControlType.Text | Mark�as�used |  | TextBlock | False
+ControlType.Button |  | Markasused |  | False
+ControlType.Group |  | Security | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Security |  | Text | False
+ControlType.Text | Security |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Apply�entity�access |  | Text | False
+ControlType.Text | Apply�entity�access |  | TextBlock | False
+ControlType.Button |  | Applyentityaccess |  | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Allowed�roles |  | Text | False
+ControlType.Text | Allowed�roles |  | TextBlock | False
+ControlType.Button |  | Allowedroles |  | False
+ControlType.Group |  | Concurrentexecution | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Concurrent execution |  | Text | False
+ControlType.Text | Concurrent execution |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Disallow |  | Text | False
+ControlType.Text | Disallow |  | TextBlock | False
+ControlType.Button |  | Disallow |  | False
+ControlType.Group |  | Exposeasmicroflowaction | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Expose as microflow action |  | Text | False
+ControlType.Text | Expose as microflow action |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Expose |  | Text | False
+ControlType.Text | Expose |  | TextBlock | False
+ControlType.Button |  | Expose |  | False
+ControlType.Group |  | Exposeasworkflowaction | Expander | False
+ControlType.Button |  |  | Button | False
+ControlType.Image |  | ExpandPath | Image | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Expose as workflow action |  | Text | False
+ControlType.Text | Expose as workflow action |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Expose |  | Text | False
+ControlType.Text | Expose |  | TextBlock | False
+ControlType.Button |  | Expose |  | False
+ControlType.TabItem | Toolbox |  | DockingWindowContainerTabItem | False
+ControlType.TabItem | Maia |  | DockingWindowContainerTabItem | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | Ready | StatusBarLabel | Text | False
+ControlType.Text | Ready |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Text | MCP :7833 |  | Text | False
+ControlType.Text | MCP :7833 |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.Button | main | ClicktoopenBranchLineManagerdialog | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Text | main |  | Text | False
+ControlType.Text | main |  | TextBlock | False
+ControlType.Button | 0 | 0 | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Text | 0 |  | Text | False
+ControlType.Text | 0 |  | TextBlock | False
+ControlType.Button | 0 | 0 | Button | False
+ControlType.Image |  |  | Image | False
+ControlType.Text | 0 |  | Text | False
+ControlType.Text | 0 |  | TextBlock | False
+ControlType.Pane |  |  | AutomationIdBorder | False
+ControlType.ComboBox |  |  | ComboBox | False
+ControlType.Pane |  |  | HwndHost | False
+ControlType.Pane |  |  | Static | False
+ 106s NOT closed: Studio Pro pid 14172 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open) | discarded and closed: Studio Pro pid 14172
+ 108s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

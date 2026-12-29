@@ -1,6 +1,6 @@
 ---
 name: upgrade-studio-pro
-description: Move the app to a newer Studio Pro on a branch of its own - first a readiness report from a trial on a throwaway copy, then the conversion, the widgets and modules it needs, the errors Claude can fix, and one page with what still needs a person. Use when Josh says "upgrade Titan Time to 11.17", "move this app to the new Studio Pro", "are we ready for 11.17", "what would upgrading Mendix break", "/upgrade-studio-pro". Not for the suite itself (that is upgrade-suite).
+description: Move the app to a newer Studio Pro on a branch of its own - first a readiness report from a trial on a throwaway copy, then the conversion, the widgets and modules it needs, the errors Claude can fix, and one page with what still needs a person. Use when Josh says "upgrade Titan Time to 11.17", "move this app to the new Studio Pro", "are we ready for 11.17", "what would upgrading Mendix break", "/upgrade-studio-pro"; also when he wants Studio Pro's generated Java and JavaScript files brought up to date ("commit the files Studio Pro keeps rewriting"). Not for the suite itself (that is upgrade-suite).
 ---
 
 # Moving the app to a newer Studio Pro
@@ -17,6 +17,8 @@ errors, so the report is what will happen, not a guess. Tell Josh in plain words
 - how many new errors, in which parts, and what probably mends each group (often one Marketplace module that is behind);
 - which modules are behind on that version, what is newly deprecated, the Java version, and every `KNOW` line. If it says
   the suite isn't proven on that version, say that first;
+- the `KNOW` line about other branches: the conversion can write most model files anew, so wanted work is merged before it;
+- a `KNOW` line about long paths: from 11.18 Studio Pro takes shorter ones. The app moves to a shorter folder first;
 - `NOT YET` lines: what has to be settled before.
 
 **Stop there.** Going on needs his yes. Say what it means for the team: everybody on the branch needs the new Studio Pro,
@@ -32,7 +34,7 @@ goes to the server at the old commit (Studio Pro can't open an app on a branch t
    leaves the app untouched. Only the branch's name goes to the server. Nobody works on the app meanwhile: a change stops it.
 3. Open the app with the session's launch command. It warns that the checkout isn't on `main`; that is right here.
 4. `<up> opened`: commits the files the new Studio Pro refreshes by itself on the first opening. Skip it and the next module
-   update refuses, because the checkout isn't clean.
+   update refuses, because the checkout isn't clean. Its `OFFER` line is part 5: ask Josh before the app is first run.
 
 ## 3. Clean up, then `<up> check` after each step
 
@@ -59,5 +61,24 @@ middle of an upgrade, and `ready` refuses.
 **Giving up:** close Studio Pro, `<up> back`. It only switches the branch and the version setting: uncommitted work stops it,
 and so does an upgrade that is already merged. The upgrade's branch is kept. It also clears up a conversion that a power loss
 or a closed window cut off; if it says files are in git's stash, look there for work of his before anything else. A database the app was run on stays moved up (step 2.1).
+
+## 5. Bring the generated files up to date (only if Josh wants it)
+
+The first start of the app in a newly opened Studio Pro writes the Java and JavaScript action files it generates again, where
+the committed ones are out of date: often dozens, in Marketplace modules, and more after an upgrade. Nothing is wrong with
+leaving them. They then turn up among other changes, and one commit of their own ends that. **Offer it, never just do it:**
+after an upgrade, or when such files keep showing up in a project. `<gen>` is
+`node "${CLAUDE_PLUGIN_ROOT}/skills/upgrade-studio-pro/scripts/generated-files.mjs"`, run in the workspace:
+
+1. No changes in the checkout, and the app opened anew in Studio Pro: only its first start since then writes them.
+2. `<gen> look`, start the app (as in part 3), and change nothing until it answers.
+3. `<gen> commit`, on the same branch. It commits only files in which nothing changed but what Studio Pro is known to change, and
+   nothing else, on this machine. Tell Josh the count, and every `LEFT` line with its reason: code or a comment outside the marks
+   would be lost, something in it is staged, or it can be somebody's edit. He decides: move the code between the marks, commit it
+   himself, or put the file back once Studio Pro is closed.
+   Give him the `GONE` lines too: lines of the documentation above a JavaScript action's function, which Studio Pro replaced by the
+   model's. Those files are committed, because its own old text and a line somebody wrote there look the same (`@param` and
+   `@returns` lines aren't named). One worth keeping goes into the action's documentation in Studio Pro. `ALSO`: a git hook put more in
+   the commit; say what. An app in a folder inside its checkout isn't handled, and it says so.
 
 What was tested: `../studio-pro-authoring/reference/tested-limits.md`, *Moving an app to a newer Studio Pro*.

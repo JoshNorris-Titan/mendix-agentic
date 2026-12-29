@@ -1,0 +1,62 @@
+
+###### C
+-- commit exit 1
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\.claud
+     javascriptsource/other/actions: Defined.js
+     javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+     javasource/tools/actions: Check.java
+   note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+     javascriptsource/tools/actions: Mine.js
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+   NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+     javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+     javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+     javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+   remote: the server says no        
+   To C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\origin.git
+    ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+   error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\origin.git'
+   REFUSED: Command failed: git -C C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\main push -q origin HEAD:refs/heads/ticket/T-1
+   remote: the server says no        
+   To C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\origin.git
+    ! [remote rejected] HEAD -> ticket/T-1 (pre-receive hook declined)
+   error: failed to push some refs to 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\origin.git'
+   The commit 3a50c58e0b was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+   Before this, 5 generated file(s) Studio Pro rewrote were put back as the last commit has them: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java. The rewritten ones are kept in C:
+-- commit w/o QA exit 1
+   not open: run
+   REFUSED: Code Reviewer and QA Tester passed on other files than these (recorded a8aa6c7919, a8aa6c7919, now 715dcdd95f); run it again
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+-- commit exit 0
+   not open: run
+   mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+   mx check: The app contains: 0 errors.
+   SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\.claud
+     javascriptsource/other/actions: Defined.js
+     javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+     javasource/tools/actions: Check.java
+   note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+     javascriptsource/tools/actions: Mine.js
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+   committed and pushed 3752c20043 to ticket/T-1
+2 true
+-- once more exit 0
+   not open: run
+   SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-p3fEW0\.claud
+     javascriptsource/other/actions: Defined.js
+     javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+     javasource/tools/actions: Check.java
+   note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+     javascriptsource/tools/actions: Mine.js
+   LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+     javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+   3752c20043 was already on the remote
+   an earlier try's commit, pushed now: committed and pushed 3752c20043 to ticket/T-1

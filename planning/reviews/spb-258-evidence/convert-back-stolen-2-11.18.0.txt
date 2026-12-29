@@ -1,0 +1,25 @@
+23:59:59 Studio Pro 11.18.0 opened in 47 s
+00:00:07 a window comes in front of the menu during each of the next two
+00:01:43 
+##### convert-flow MyFirstModule.ZZ_PV_Conv nanoflow: exit 0, 90 s
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_PV_Conv'
+try 1: the context menu closed, or didn't open, before 'Convert to nanoflow' could be pressed (powershell (pid 18308) was in front)
+right-clicked the App Explorer row 'ZZ_PV_Conv' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.ZZ_PV_Conv
+done
+read back: MyFirstModule.ZZ_PV_Conv is a new nanoflow (9169f54b-0227-4133-96ca-b8cd5495cf10); the microflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed
+00:03:23 
+##### convert-flow MyFirstModule.ZZ_PV_Conv microflow: exit 0, 94 s
+saved: nothing was unsaved
+searched the App Explorer for 'ZZ_PV_Conv'
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+right-clicked the App Explorer row 'ZZ_PV_Conv' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.ZZ_PV_Conv
+done
+read back: MyFirstModule.ZZ_PV_Conv is a new microflow (28958ebd-ceb9-47f6-b8be-464b10f98454); the nanoflow MyFirstModule.ZZ_PV_Conv is gone; no other flow changed
+00:03:58 
+##### convert-flow FeedbackModule.ACT_SubmitFeedback microflow: exit 1, 35 s
+saved: nothing was unsaved
+REFUSED: FeedbackModule.ACT_SubmitFeedback holds a nanoflow-only activity (Call nanoflow (nanoflow-only)); use the skill's Path C
+00:04:05 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

@@ -59,6 +59,19 @@ All call `Core.SUB_TestData_IsAllowedFor` with values, never the constants:
 The last one is the test that proves the other three are not passing because the flow always
 says no.
 
+## Java actions (`995. Unit Tests/Java Actions`)
+
+These two are what proves the actions in setup, where no other flow has called them yet
+(`../../scaffold-core-module/reference/java-helpers.md`). Each calls its action directly, with no error handler, so an error in
+the Java fails the test. Write each as soon as its action's definition exists.
+
+| Test | Arrange / Act | Assert | Would go red if… |
+|---|---|---|---|
+| `UT_JA_GetApplicationRootUrl_ReturnsWebAddress` | Call `Core.JA_GetApplicationRootUrl` | the result starts with `'http'` | the code was still the stub, or returned an empty text |
+| `UT_JA_GetObjectKey_ReturnsOwnKeyPerObject` | Create two `Core.AppliedMigration` objects, not committed; call `Core.JA_GetObjectKey` with each | both keys are not empty, and they differ | the code was still the stub, or ignored `Record` |
+
+`Core.JA_TestProof_Register` needs no test: `run-unit-tests.mjs` can print its `TESTS` line only when the endpoint it registers answers.
+
 ## Writing them
 
 For each: `ped_find_document` first; `ped_get_schema` for every activity type in one call;

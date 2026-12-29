@@ -1,0 +1,216 @@
+2026-12-25T02:01:07.515Z screen SPB-299 waiting for 14804 SPB-299
+2026-12-25T02:01:43.780Z screen SPB-299 start: node --no-warnings tidy.mjs 11.12.6 live.mjs 11.12.6
+   1s ==== 11.12.6, commit through git
+ 118s start.mjs SPB299-git-11126 --branch -> exit 0
+      the checkout: on main at 523d96589e
+      started SPB299-git-11126: restore point 523d96589e on ticket/SPB299-git-11126
+      Switched to a new branch 'ticket/SPB299-git-11126'
+ 119s C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\approve.mjs file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a3d62cac43ed38b69/plugins/mendix-agentic/skills/autonomous/scripts/approvals.mjs SPB299-git-11126 -> exit 0
+      approved
+ 211s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 41 s
+ 226s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 11 s
+ 229s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 50 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      NOT IN THE STARTED APP, in 3 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 271s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 28 s
+ 279s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 4 s
+ 280s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 47 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      note: 2 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+        javascriptsource/nanoflowcommons/actions: HideProgress.js, Wait.js
+      note: 1 changed action file(s) are committed whole: a start wrote them for an action the ticket changed in the model
+        javascriptsource/nanoflowcommons/actions: GetStraightLineDistance.js
+      LOST OUTSIDE THE MARKS in 2 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: * latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2 | * @param {"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} [unit="KILOMETER"] - unit of measure | async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javascriptsource/nanoflowcommons/actions/HideProgress.js: * Hides a loading dialog. | * @param {Big} identifier - This field is required.
+      NOT IN THE STARTED APP, in 2 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 281s gate-result.mjs code-reviewer green -> exit 0
+      47 generated file(s) Studio Pro rewrote by itself aren't part of this result
+      SPB299-git-11126 Code Reviewer: green (files 6c0b1b822d)
+ 332s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 45 s
+ 342s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 4 s
+ 347s close-app.ps1  -> exit 0
+      closed: throwaway-11.12.6 (studiopro pid 12956); lock present: False
+ 361s gate-result.mjs qa-tester green -> exit 0
+      unit tests: none (this project has no unit tests)
+      LINT      off for this project (lint.enabled is not true)
+      CHECKS    none set for this project (preCommit.checks)
+      RESULT    nothing here stops the commit
+      47 generated file(s) Studio Pro rewrote by itself aren't part of this result
+      mx check: The app contains: 0 errors.
+      SPB299-git-11126 QA Tester: green (files 6c0b1b822d)
+ 376s commit.mjs --via git -> exit 1
+      not open: throwaway-11.12.6
+      mx check: The app contains: 0 errors.
+      SET ASIDE 47 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.6\.claude\state\autonomous\tickets\SPB299-git-11126-set-aside
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      note: 2 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+        javascriptsource/nanoflowcommons/actions: HideProgress.js, Wait.js
+      note: 1 changed action file(s) are committed whole: a start wrote them for an action the ticket changed in the model
+        javascriptsource/nanoflowcommons/actions: GetStraightLineDistance.js
+      LOST OUTSIDE THE MARKS in 2 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: * latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2 | * @param {"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} [unit="KILOMETER"] - unit of measure | async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javascriptsource/nanoflowcommons/actions/HideProgress.js: * Hides a loading dialog. | * @param {Big} identifier - This field is required.
+      NOT IN THE STARTED APP, in 2 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+      remote: SPB-299 refuses this once        
+      To C:\Users\josh52\Mendix\throwaway-11.12.6-remote.git
+       ! [remote rejected] HEAD -> ticket/SPB299-git-11126 (pre-receive hook declined)
+      error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.12.6-remote.git'
+      REFUSED: Command failed: git -C C:\Users\josh52\Mendix\throwaway-11.12.6 push -q origin HEAD:refs/heads/ticket/SPB299-git-11126
+      remote: SPB-299 refuses this once        
+      To C:\Users\josh52\Mendix\throwaway-11.12.6-remote.git
+       ! [remote rejected] HEAD -> ticket/SPB299-git-11126 (pre-receive hook declined)
+      error: failed to push some refs to 'C:\Users\josh52\Mendix\throwaway-11.12.6-remote.git'
+      The commit 6af3bad8d0 was made here, but it isn't known to be on the remote. Run commit.mjs again: it pushes that commit and makes no other. If that fails too, park, which keeps the commit
+      Before this, 47 generated file(s) Studio Pro rewrote were put back as the last commit has them: javascriptsource/datawidgets/actions/Reset_All_Filters.js, javascriptsource/datawidgets/actions/Reset_Filter.js, javascriptsource/datawidgets/actions/Set_Filter.js, javascriptsource/nanoflowcommons/actions/Base64Decode.js, javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js, javascriptsource/nanoflowcommons/actions/Base64Encode.js, javascriptsource/nanoflowcommons/actions/CallPhoneNumber.js, javascriptsource/nanoflowcommons/actions/ClearCachedSessionData.js, javascriptsource/nanoflowcommons/actions/ClearLocalStorage.js, javascriptsource/nanoflowcommons/actions/DraftEmail.js, javascriptsource/nanoflowcommons/actions/FindObjectWithGUID.js, javascriptsource/nanoflowcommons/actions/GenerateUniqueID.js, javascriptsource/nanoflowcommons/actions/Geocode.js, javascriptsource/nanoflowcommons/actions/GetCurrentLocation.js, javascriptsource/nanoflowcommons/actions/GetCurrentLocationMinimumAccuracy.js, javascriptsource/nanoflowcommons/actions/GetGuid.js, javascriptsource/nanoflowcommons/actions/GetObjectByGuid.js, javascriptsource/nanoflowcommons/actions/GetPlatform.js, javascriptsource/nanoflowcommons/actions/GetRemoteUrl.js, javascriptsource/nanoflowcommons/actions/GetStorageItemObject.js, javascriptsource/nanoflowcommons/actions/GetStorageItemObjectList.js, javascriptsource/nanoflowcommons/actions/GetStorageItemString.js, javascriptsource/nanoflowcommons/actions/IsConnectedToServer.js, javascriptsource/nanoflowcommons/actions/NavigateTo.js, javascriptsource/nanoflowcommons/actions/OpenMap.js, javascriptsource/nanoflowcommons/actions/OpenURL.js, javascriptsource/nanoflowcommons/actions/RefreshEntity.js, javascriptsource/nanoflowcommons/actions/RefreshObject.js, javascriptsource/nanoflowcommons/actions/Reload.js, javascriptsource/nanoflowcommons/actions/RemoveStorageItem.js, javascriptsource/nanoflowcommons/actions/RequestLocationPermission.js, javascriptsource/nanoflowcommons/actions/ReverseGeocode.js, javascriptsource/nanoflowcommons/actions/SendTextMessage.js, javascriptsource/nanoflowcommons/actions/SetStorageItemObject.js, javascriptsource/nanoflowcommons/actions/SetStorageItemObjectList.js, javascriptsource/nanoflowcommons/actions/SetStorageItemString.js, javascriptsource/nanoflowcommons/actions/Share.js, javascriptsource/nanoflowcommons/actions/ShowConfirmation.js, javascriptsource/nanoflowcommons/actions/ShowProgress.js, javascriptsource/nanoflowcommons/actions/SignIn.js, javascriptsource/nanoflowcommons/actions/SignOut.js, javascriptsource/nanoflowcommons/actions/StorageItemExists.js, javascriptsource/nanoflowcommons/actions/TimeBetween.js, javascriptsource/nanoflowcommons/actions/ToggleSidebar.js, javascriptsource/webactions/actions/TakePicture.js, javasource/feedbackmodule/actions/ValidateEmail.java, javasource/feedbackmodule/actions/XSS_Sanitizer.java. The rewritten ones are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.6\.claude\state\autonomous\tickets\SPB299-git-11126-set-aside.
+ 378s commit.mjs --via git -> exit 0
+      not open: throwaway-11.12.6
+      SET ASIDE 47 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.6\.claude\state\autonomous\tickets\SPB299-git-11126-set-aside
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      note: 2 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+        javascriptsource/nanoflowcommons/actions: HideProgress.js, Wait.js
+      note: 1 changed action file(s) are committed whole: a start wrote them for an action the ticket changed in the model
+        javascriptsource/nanoflowcommons/actions: GetStraightLineDistance.js
+      LOST OUTSIDE THE MARKS in 2 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: * latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2 | * @param {"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} [unit="KILOMETER"] - unit of measure | async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javascriptsource/nanoflowcommons/actions/HideProgress.js: * Hides a loading dialog. | * @param {Big} identifier - This field is required.
+      NOT IN THE STARTED APP, in 2 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+      an earlier try's commit, pushed now: committed and pushed 6af3bad8d0 to ticket/SPB299-git-11126
+ 378s the commit holds:
+      M	Throwaway.mpr
+      M	javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js
+      M	javascriptsource/nanoflowcommons/actions/HideProgress.js
+      M	javascriptsource/nanoflowcommons/actions/Wait.js
+      M	mprcontents/da/3a/da3a988c-0c16-4db8-af21-cc9da9f6c265.mxunit
+ 378s left in the checkout: nothing
+ 378s .gitignore: unchanged
+ 378s copies kept: 47 in C:\Users\josh52\AppData\Local\prove-version\11.12.6\.claude\state\autonomous\tickets\SPB299-git-11126-set-aside
+ 492s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 42 s
+ 492s after the commit, in a new Studio Pro: 48 source files rewritten
+ 500s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 5 s
+ 500s PASS 11.12.6 git
+ 508s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite
+ 508s ==== 11.12.6, commit through studio-pro
+ 585s start.mjs SPB299-studio-pro-11126 --branch -> exit 0
+      the checkout: on main at 46f4512856
+      started SPB299-studio-pro-11126: restore point 46f4512856 on ticket/SPB299-studio-pro-11126
+      Switched to a new branch 'ticket/SPB299-studio-pro-11126'
+ 585s C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\approve.mjs file:///C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a3d62cac43ed38b69/plugins/mendix-agentic/skills/autonomous/scripts/approvals.mjs SPB299-studio-pro-11126 -> exit 0
+      approved
+ 670s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 34 s
+ 682s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 7 s
+ 684s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 50 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, GetStraightLineDistance.js, HideProgress.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js, Wait.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      NOT IN THE STARTED APP, in 3 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 718s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 19 s
+ 726s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 4 s
+ 727s set-aside.mjs  -> exit 0
+      NOT THE TICKET'S 47 generated file(s) Studio Pro rewrote by itself as the app started; commit.mjs leaves them out
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      note: 2 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+        javascriptsource/nanoflowcommons/actions: HideProgress.js, Wait.js
+      note: 1 changed action file(s) are committed whole: a start wrote them for an action the ticket changed in the model
+        javascriptsource/nanoflowcommons/actions: GetStraightLineDistance.js
+      LOST OUTSIDE THE MARKS in 2 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: * latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2 | * @param {"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} [unit="KILOMETER"] - unit of measure | async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javascriptsource/nanoflowcommons/actions/HideProgress.js: * Hides a loading dialog. | * @param {Big} identifier - This field is required.
+      NOT IN THE STARTED APP, in 2 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+ 728s gate-result.mjs code-reviewer green -> exit 0
+      47 generated file(s) Studio Pro rewrote by itself aren't part of this result
+      SPB299-studio-pro-11126 Code Reviewer: green (files b25d44ad86)
+ 756s run-app.ps1 -Action start -Port 8224 -TimeoutSec 400 -> exit 0
+      started: http://localhost:8224/ answered 200 after 23 s
+ 766s run-app.ps1 -Action stop -Port 8224 -TimeoutSec 400 -> exit 0
+      stopped: Run > Stop greyed out and this app no longer listening on http://localhost:8224/ after 5 s
+ 771s close-app.ps1  -> exit 0
+      closed: throwaway-11.12.6 (studiopro pid 17472); lock present: False
+ 786s gate-result.mjs qa-tester green -> exit 0
+      unit tests: none (this project has no unit tests)
+      LINT      off for this project (lint.enabled is not true)
+      CHECKS    none set for this project (preCommit.checks)
+      RESULT    nothing here stops the commit
+      47 generated file(s) Studio Pro rewrote by itself aren't part of this result
+      mx check: The app contains: 0 errors.
+      SPB299-studio-pro-11126 QA Tester: green (files b25d44ad86)
+ 882s commit.mjs --via studio-pro -> exit 0
+      note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+      note: if 'Default' is the active one, its private constants all have a value
+      mx check: The app contains: 0 errors.
+      SET ASIDE 47 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\prove-version\11.12.6\.claude\state\autonomous\tickets\SPB299-studio-pro-11126-set-aside
+        javascriptsource/datawidgets/actions: Reset_All_Filters.js, Reset_Filter.js, Set_Filter.js
+        javascriptsource/nanoflowcommons/actions: Base64Decode.js, Base64DecodeToImage.js, Base64Encode.js, CallPhoneNumber.js, ClearCachedSessionData.js, ClearLocalStorage.js, DraftEmail.js, FindObjectWithGUID.js, GenerateUniqueID.js, Geocode.js, GetCurrentLocation.js, GetCurrentLocationMinimumAccuracy.js, GetGuid.js, GetObjectByGuid.js, GetPlatform.js, GetRemoteUrl.js, GetStorageItemObject.js, GetStorageItemObjectList.js, GetStorageItemString.js, IsConnectedToServer.js, NavigateTo.js, OpenMap.js, OpenURL.js, RefreshEntity.js, RefreshObject.js, Reload.js, RemoveStorageItem.js, RequestLocationPermission.js, ReverseGeocode.js, SendTextMessage.js, SetStorageItemObject.js, SetStorageItemObjectList.js, SetStorageItemString.js, Share.js, ShowConfirmation.js, ShowProgress.js, SignIn.js, SignOut.js, StorageItemExists.js, TimeBetween.js, ToggleSidebar.js
+        javascriptsource/webactions/actions: TakePicture.js
+        javasource/feedbackmodule/actions: ValidateEmail.java, XSS_Sanitizer.java
+      note: 2 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+        javascriptsource/nanoflowcommons/actions: HideProgress.js, Wait.js
+      note: 1 changed action file(s) are committed whole: a start wrote them for an action the ticket changed in the model
+        javascriptsource/nanoflowcommons/actions: GetStraightLineDistance.js
+      LOST OUTSIDE THE MARKS in 2 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+        javascriptsource/nanoflowcommons/actions/GetStraightLineDistance.js: * latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2 | * @param {"KILOMETER"|"STATUTE_MILE"|"NAUTICAL_MILE"} [unit="KILOMETER"] - unit of measure | async function GetStraightLineDistance(latitudePoint1, longitudePoint1, latitudePoint2, longitudePoint2, unit = "KILOMETER") {
+        javascriptsource/nanoflowcommons/actions/HideProgress.js: * Hides a loading dialog. | * @param {Big} identifier - This field is required.
+      NOT IN THE STARTED APP, in 2 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+        javasource/feedbackmodule/actions/ValidateEmail.java: import com.mendix.webui.CustomJavaAction;
+        javasource/feedbackmodule/actions/XSS_Sanitizer.java: import com.mendix.webui.CustomJavaAction;
+      commit window: Changes in model (1), Changes on disk (4)
+      committed and pushed through Studio Pro
+      committed and pushed 7911e15c3f to ticket/SPB299-studio-pro-11126 through Studio Pro; note: {"BranchName":"ticket/SPB299-studio-pro-11126","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":
+      declined a Sign In box
+      declined a Sign In box
+ 882s sign-in boxes declined by the watcher: 2
+ 882s STOPPED AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+    at file:///C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s299/live.mjs:42:73
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+ 886s last stop: already stopped: Run > Stop is greyed out and this app isn't listening on http://localhost:8224/
+ 888s no warning is open
+ 895s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite
+2026-12-25T02:16:39.715Z screen SPB-299 end, exit 1

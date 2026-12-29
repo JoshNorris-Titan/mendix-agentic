@@ -34,7 +34,8 @@ one-to-one rule does not apply to it.
 - **Clean-up order.** Step 4: create the business roles fresh, switch demo users off and remove
   every `demoUsers` entry (`project-security.md`). Sitting A2: Josh deletes the `User` role. End
   of 6b, once Core's account pages and menu replace Administration's: remove every
-  `Administration.*` module role from every user role (removal works on 11.15). Sitting B5: Josh
+  `Administration.*` module role from every user role (removal over the connection works on 11.15.0; elsewhere as the
+  suite's `security.md`, *Module roles on a user role*, says). Sitting B5: Josh
   deletes the Administration module. Nothing then points at `Administration.Account`.
 
 Module roles: `ped_update_document` on `Security$ModuleSecurity`, `documentName: "<Module>"`,
@@ -76,7 +77,7 @@ Every rule on a persistent entity in Main or Core:
 8. **Add rules on their own.** An access rule inside an entity's `add` value is silently dropped
    (11.15.0). Add the entity, then each rule with its own `add` on `/entities/<i>/accessRules`.
 9. **Rules combine with OR.** Never fix a too-wide rule by adding a stricter one beside it;
-   remove or change the wide one (removal works on 11.15).
+   remove or change the wide one, as the suite's `access-rules.mjs plan` says for this version.
 
 View entities: the same rules, because their own rules replace their sources' rules.
 Non-persistent entities shown on a page: no XPath constraint, and **never `None`** on a member

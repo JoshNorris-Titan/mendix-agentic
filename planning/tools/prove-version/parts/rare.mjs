@@ -6,17 +6,16 @@ import { execFileSync } from "node:child_process";
 import { runJobs } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/jobs.mjs";
 import { createMappings, createStructure } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/json.mjs";
 import { applyChecked, makePlan } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
-import { connect as reader, readDocument } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { AUTO, SUITE, TOOLS, wait } from "../session.mjs";
 import { NotPossible, NotRun, Refused } from "../core.mjs";
-import { copyClient } from "../../copy-client.mjs";
 import { checksOf, client, fresh } from "./everyday.mjs";
-import { colleague, file as put, onServer, vc } from "./screen.mjs";
+import { colleague, file as put, onServer, vc, vcOnce } from "./screen.mjs";
+import { fact } from "../../../../plugins/mendix-agentic/lib/studio-pro-versions.mjs";
 
 const need = (v, what) => { if (v === undefined) throw new NotRun(`needs ${what}, which didn't work`); return v; };
 const MF = "Microflows$Microflow", TARGET = "MyFirstModule.SUB_Order_Target";
 // Studio Pro's own ways of saying a document type is out of the connection's reach; anything else it says is a fail
-const CANT = /cannot be created|is not supported|read-only|No API registered|Unknown document type|not (?:currently )?supported/i;
+const CANT = /cannot be created|is not supported|read-only|No API registered|Unknown document type|is not a document type|not (?:currently )?supported/i;
 const orCant = async (fn) => { try { return await fn(); } catch (e) { if (e instanceof Refused && CANT.test(e.message)) throw new NotPossible(e.message); throw e; } };
 
 export const background = {
@@ -38,7 +37,7 @@ export const background = {
       need(q, "a queue"); need(e, "a timed job"); await job("delete", "event", E); await job("delete", "queue", Q);
       assert.equal(await w.unit("Queues$Queue", Q), null); assert.equal(await w.unit("ScheduledEvents$ScheduledEvent", E), null); assert.equal(await setting(), null); return { said: "both gone" };
     });
-    await check("clean", async () => { need(q, "a queue"); need(e, "a timed job"); const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { need(q, "a queue"); need(e, "a timed job"); await s.settle(w); const r = w.check([`Microflow:${CALLER}`]); assert.ok(r.clean, r.out); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 
@@ -62,34 +61,43 @@ export const json = {
 };
 
 export const design = {
-  id: "design", title: "Pages, layouts, snippets and Java actions",
-  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", clean: "No errors afterwards" },
+  id: "design", title: "Pages, layouts, snippets, Java actions, nanoflows and rules",
+  checks: { page: "Changes a page, and keeps the rest of it as it was", snippet: "Makes a snippet over the connection", layout: "Makes a layout over the connection", java: "Makes a Java action over the connection", nanoflow: "Makes a nanoflow over the connection, with a step in it", rule: "Makes a rule over the connection", clean: "No errors afterwards" },
   async run({ s, w }, check) {
     const M = "MyFirstModule", P = { moduleName: M, pageName: "Order_Page" }, done = [];
     const page = await check("page", async () => {
       const read = async () => { const t = await s.call("pg_read_page", { ...P, depth: 30 }); return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); };
       const before = await read(), title = before.title; assert.ok(title, `no title in the read: ${JSON.stringify(before).slice(0, 300)}`);
-      const next = typeof title === "string" ? "Orders, changed" : JSON.parse(JSON.stringify(title).replace(/("text":)"[^"]*"/, '$1"Orders, changed"'));
+      const T = "Orders, changed", next = typeof title === "string" ? T : { ...title, translations: title.translations.map((t) => (Array.isArray(t) ? [t[0], T] : { ...t, text: T })) }; // 11.18 gives [language, text] pairs
       const said = await s.call("pg_patch_page", { ...P, patches: [{ op: "replace", path: "/title", value: next }] }), after = await read();
       assert.match(JSON.stringify(after.title), /Orders, changed/, `it said "${said.slice(0, 200)}", but the title is ${JSON.stringify(after.title)}`);
       assert.deepEqual({ ...after, title: 0 }, { ...before, title: 0 }, "more than the title changed"); done.push(`Page:${M}.Order_Page`); return { said };
     });
     // the documents connection's create takes its own argument shape; its schema decides, so a wrong shape is a fail, not "can't"
-    const create = async (type, name, script) => {
-      const send = w.script ? async () => (await w.lisp(script)).join(" ") : () => s.call("ped_create_document", createArgs(s, type, M, name));
-      return orCant(async () => { const said = await send(); await w.until(`${type} ${name}`, () => w.unit(type, `${M}.${name}`)); return { said }; });
+    const create = async (type, name, script, content) => {
+      const send = w.script ? async () => (await w.lisp(script)).join(" ") : () => s.call("ped_create_document", createArgs(s, type, M, name, content));
+      return orCant(async () => { const said = await send(); const u = await w.until(`${type} ${name}`, () => w.unit(type, `${M}.${name}`)); return { said, value: u }; });
     };
     await check("snippet", () => create("Pages$Snippet", "ZZ_PV_Snippet", `(create Pages$Snippet ${M} "" (Snippet "ZZ_PV_Snippet" "proof" () "Web" () ()))`));
-    await check("layout", () => create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`));
+    // Studio Pro wants exactly one placeholder "Main" in a layout, and makes one without it all the same (CE0848)
+    await check("layout", async () => { const r = await create("Pages$Layout", "ZZ_PV_Layout", `(create Pages$Layout ${M} "" (Layout "ZZ_PV_Layout" :content (WebLayoutContent :layoutType "Responsive" :widgets ((Placeholder :name "Main")))))`,
+      { content: { $Type: "Pages$WebLayoutContent", layoutType: "Responsive", widgets: [{ $Type: "Pages$Placeholder", name: "Main" }] } });
+      assert.deepEqual(r.value.content?.widgets?.map((x) => `${x.$Type} ${x.name}`), ["Pages$Placeholder Main"], "the layout doesn't have exactly one placeholder, Main"); return r; });
     await check("java", () => create("JavaActions$JavaAction", "ZZ_PV_Java", `(create JavaActions$JavaAction ${M} "" (JavaAction "ZZ_PV_Java" :returnName "Result" :returnType (:type "String") :documentation "proof"))`));
+    // 11.18 brought these two; the versions before it say they are no document type
+    await check("nanoflow", async () => {
+      const N = "ZZ_PV_Nano", r = await create("Microflows$Nanoflow", N, `(create Microflows$Nanoflow ${M} "" (let ((s (StartEvent)) (a (ActionActivity (ShowMessageAction (:text "proof")))) (e (EndEvent))) (Nanoflow "${N}" :objects (s a e) :flows ((SequenceFlow (id s) (id a)) (SequenceFlow (id a) (id e))))))`);
+      assert.match(JSON.stringify(await w.unit("Microflows$Nanoflow", `${M}.${N}`)), /ShowMessageAction/, "its step isn't in the model"); done.push(`Nanoflow:${M}.${N}`); return r;
+    });
+    await check("rule", () => create("Microflows$Rule", "ZZ_PV_Rule", `(create Microflows$Rule ${M} "" (let ((s (StartEvent)) (e (EndEvent "true"))) (Rule "ZZ_PV_Rule" :returnType "Boolean" :objects (s e) :flows ((SequenceFlow (id s) (id e))))))`));
     // the command-line check covers the whole app, whatever of these was made
-    await check("clean", async () => { need(page, "a changed page"); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); await s.settle(w); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
+    await check("clean", async () => { need(page, "a changed page"); await s.settle(w); const r = w.check([M, ...done]); assert.ok(r.clean, r.out); const x = s.mxCheck(); assert.equal(x.errors.length, 0, x.errors.join("; ")); return { said: x.summary }; });
   },
 };
 // ped_create_document's arguments, in whichever of its two shapes this version's schema has
-function createArgs(s, documentType, moduleName, name) {
+function createArgs(s, documentType, moduleName, name, content = {}) {
   const t = s.tools.find((x) => x.name === "ped_create_document"), props = t?.inputSchema?.properties ?? {}; if (!t) throw new NotPossible(`no ped_create_document: ${s.names.join(", ")}`);
-  const doc = { documentType, moduleName, documentName: name, name, documentContent: { $Type: documentType, name } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
+  const doc = { documentType, moduleName, documentName: name, name, documentContent: { $Type: documentType, name, ...content } }, pick = (p) => Object.fromEntries(Object.keys(p).filter((k) => k in doc).map((k) => [k, doc[k]]));
   return props.documents ? { documents: [pick(props.documents.items?.properties ?? doc)] } : pick(props);
 }
 
@@ -114,7 +122,17 @@ export const session = {
     const finish = () => hook("error-gate", { hook_event_name: "Stop", stop_hook_active: false });
     await check("start", async () => { const r = hook("session-start", { hook_event_name: "SessionStart", source: "startup" }); assert.equal(r.status, 0, r.out); assert.ok(r.out.includes(s.version) || r.out.includes(s.app), r.out.slice(-600)); return { said: r.out.split("\n").filter((l) => l.includes(s.version) || l.includes(s.app)).join(" ").slice(0, 500) }; });
     const owed = await check("owed", async () => { await through(tool, write); const g = finish(); assert.match(g.out, /"decision":\s*"block"/, `it let the session finish: ${g.out}`); assert.ok(g.out.includes(TARGET), g.out); return { said: g.out.slice(0, 400) }; });
-    await check("paid", async () => { need(owed, "a change that was held"); await wait(3); await through(...look); const g = finish(); assert.doesNotMatch(g.out, /"block"/, g.out); return { said: g.out || "let go" }; });
+    // as a session does it: a first clean answer after Studio Pro opened can clear nothing yet (SPB-293), and the hook then says
+    // to save first or to ask again. Only what it says is done, and six times at most; anything else it says is a fail.
+    await check("paid", async () => {
+      need(owed, "a change that was held"); await wait(3); let saves = 0;
+      for (let n = 1; ; n++) {
+        const told = await through(...look), g = finish(); if (!/"block"/.test(g.out)) return { said: `let go after ${n} error check(s)${saves ? ", saved first as told" : ""}${g.out ? `: ${g.out}` : ""}` };
+        const again = /run the same error check again/.test(told), save = !again && !saves && /Save first/.test(told);
+        if (n === 6 || !(again || save)) throw new Error(`still held after ${n} error check(s): ${told.trim() || "(the hook said nothing)"}; ${g.out}`);
+        if (save) { saves++; s.ps(path.join(AUTO, "save-app.ps1"), ["-Mpr", s.mpr, "-StateDir", path.join(s.ws, ".claude/state")]); } else await wait(/in half a minute/.test(told) ? 30 : 1);
+      }
+    });
     await check("other", async () => {
       const f = path.join(s.ws, ".mcp.json"), was = fs.readFileSync(f, "utf8"), state = path.join(s.ws, ".claude", "state");
       try { fs.writeFileSync(f, was.replace(String(s.port), String(s.port + 1))); fs.rmSync(state, { recursive: true, force: true }); fs.mkdirSync(state); const r = hook("pre-write", { hook_event_name: "PreToolUse", tool_name: `mcp__mendix__${tool}`, tool_input: write, tool_use_id: "t" }); assert.match(r.out, /"deny"/, `it wasn't refused: ${r.out}`); return { said: r.out.slice(0, 400) }; }
@@ -156,37 +174,86 @@ export const clash = {
     await check("clash", async () => {
       const bytes = await save("theirs"); await save("mine"); const theirs = colleague(s, "The same microflow", (d) => fs.writeFileSync(path.join(d, rel), bytes));
       const r = vc(s, "commit", "Mine, against theirs"); assert.notEqual(r.status, 0, `it went through: ${r.out}`); assert.match(r.out, /CLASH/, r.out); assert.match(r.out, /SUB_Order_Target|mxunit/, `it doesn't name what clashed: ${r.out}`);
-      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(r.out); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In/.test(l)).join(" | ") };
+      assert.equal(onServer(s), theirs, "something was sent"); noneOpen(r.out); assert.equal((await w.unit(MF, TARGET)).documentation, "mine", "my change is gone"); return { said: r.out.split("\n").filter((l) => /CLASH|Sign In|first try/.test(l)).join(" | ") };
     });
   },
 };
 
-// A second copy of the test app, made here and deleted here, opened beside the first
+// Two more copies of the test app, made here and deleted here. The second is opened beside the first by the suite's own
+// launcher, from a workspace of its own, as a project is; the third names the first's port and must be refused.
 export const together = {
   id: "together", title: "Two apps open at once", screen: true,
-  checks: { beside: "A second app opens beside the first", own: "Each keeps its own port and its own app", after: "The first still answers when the second is closed" },
+  checks: { beside: "The suite's own launcher opens a second app beside the first", own: "Each keeps its own port and its own app", taken: "An app whose port is taken isn't opened, and both apps still answer as themselves", swapped: "With the other app's Studio Pro on this app's port, the suite's commit and push over the connection send nothing; on its own port they go through", after: "The first still answers when the second is closed", first: "The second still answers, as itself, when the first is closed" },
   async run({ s, w }, check) {
+    const no = (text) => Object.assign(new Error(text), { facts: { sideBySide: false } });
+    // a change made only in the first app is read in the first and not in the second, both ways in, and the suite finds each on its own port
+    const themselves = async (b) => {
+      const text = `only in the first ${Date.now()}`; await w.documentation(MF, TARGET, text); await wait(3);
+      const got = { first: await s.textIn(s.first, MF, TARGET), second: await s.textIn(b, MF, TARGET) };
+      if (Object.values(got.first).some((v) => v !== text) || Object.values(got.second).some((v) => v === text)) throw no(`a change made only in the first app reads as ${JSON.stringify(got)}`);
+      for (const o of [s.first, b]) itself(o);
+      return text;
+    };
+    const itself = (o) => {
+      const r = s.whichApp(o); if (r.status === 0 && /^PROVEN$/m.test(r.out)) return;
+      // only its own words are a no: it also ends with 1 when it breaks off, and that says nothing about the app
+      if (/^WRONG APP/m.test(r.out)) throw no(`${o.app} on port ${o.port}: ${r.out}`);
+      if (r.status === 0) throw new Error(`which-app.mjs ended well without saying PROVEN for ${o.app} on port ${o.port}: ${r.out.slice(-600)}`);
+      throw new NotRun(`which app is on port ${o.port} couldn't be told: ${r.out.slice(-600)}`);
+    };
+    // closed by the close, not found gone: "not open" is an app that ended by itself, a crash with the other one open
+    const closed = (said, app) => { assert.match(said, /^(discarded and )?closed: /m, `${app} wasn't closed, it was gone already: ${said}`); return said.split("\n").at(-1); };
+    // ended from here, or no answer in time, may only be slow; Windows not saying whose port it is says nothing either
+    const unsure = (out) => /ETIMEDOUT|GB of memory is free|MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port|Timed out after \d+ s \(lock wait|held its launch lock/.test(out);
     try {
-      const b = s.makeSecond();
-      const beside = await check("beside", async () => {
-        const r = await s.launch(["-App", b.app, "-Config", b.config, "-ProveSideBySide"]), said = r.out.slice(-1200);
-        if (r.status === 0) return { said: r.out.split("\n").filter(Boolean).at(-1) };
-        if (/memory/i.test(r.out)) throw new NotRun(said);
-        // no answer in time may only be slow, and Windows not saying whose port it is says nothing either
-        if (/MCP server on \d+ didn't answer with the app open|listener table couldn't be read, so whether port/.test(r.out)) throw new NotRun(said);
+      const [b, c] = s.makeOthers();
+      const openSecond = async () => {
+        const r = await s.openAsProject(b), said = r.out.slice(-1200);
+        if (r.status === 0 && !s.heldOpen(b)) throw new Error(`the launcher ended well, but no Studio Pro has ${b.app} open: ${said}`);
+        if (r.status === 0) return { said: `the suite's launcher${s.turnedOn ? ", from a copy whose only change is that this version may run side by side," : ""} opened ${b.app} on port ${b.port}` };
+        if (unsure(r.out)) throw new NotRun(said);
         // it opened, and its port turned out to be another's: that is the answer, not a failure of the test
         if (/isn't served by the Studio Pro that opened/.test(r.out)) throw Object.assign(new NotPossible(said), { facts: { sideBySide: false } });
         throw new Error(said);
+      };
+      const beside = await check("beside", openSecond);
+      const own = await check("own", async () => { need(beside, "the second app"); await themselves(b); return { said: `ports ${s.port} and ${b.port}, each with its own app (which-app: PROVEN for both)` }; });
+      const taken = await check("taken", async () => {
+        need(own, "two apps, each its own"); const was = s.portNow(), r = await s.openAsProject(c), said = r.out.slice(-1200);
+        assert.notEqual(r.status, 0, `it was opened though port ${c.port} is ${s.app}'s: ${said}`);
+        if (/ETIMEDOUT|held its launch lock/.test(r.out)) throw new NotRun(said);
+        const why = r.out.match(new RegExp(`REFUSE\\s+(port ${c.port} is already listening[^\\r\\n]*)`))?.[1]; assert.ok(why, `it wasn't refused over its port: ${said}`);
+        assert.equal(s.heldOpen(c), false, `${c.app} is open all the same`);
+        // the setting is one for every Studio Pro of the version, so another that is open (Titan Time's) may write its own port
+        // there meanwhile; the refused launch could only have written the port of the app it was opening
+        const now = s.portNow(), other = now !== was && now !== c.port ? `; the version's port setting went from ${was} to ${now} meanwhile, which isn't ${c.app}'s port, so another Studio Pro of the version wrote it` : "";
+        if (!other) assert.equal(s.portNow(), was, "the refused launch changed Studio Pro's port setting");
+        await themselves(b); return { said: `refused: ${why.slice(0, 200)}; both apps still answer as themselves${other}` };
       });
-      const own = await check("own", async () => {
-        need(beside, "the second app"); const text = `only in the first ${Date.now()}`, other = copyClient(b.app), docOf = async (c) => (await c.get((await c.list(MF)).find((x) => x.$QualifiedName === TARGET).$ID)).documentation ?? "";
-        await w.documentation(MF, TARGET, text); await wait(3);
-        const over = async (port) => (await readDocument(await reader(port), MF, TARGET, { depth: 2 })).documentation ?? "";
-        const got = { "first, model": await docOf(s.model), "first, connection": await over(s.port), "second, model": await docOf(other), "second, connection": await over(b.port) };
-        const right = Object.entries(got).every(([k, v]) => (v === text) === k.startsWith("first"));
-        if (!right) throw Object.assign(new Error(`a change made only in the first app reads as ${JSON.stringify(got)}`), { facts: { sideBySide: false } }); return { said: `ports ${s.port} and ${b.port}, each with its own app` };
+      // SPB-300: the settings, and the connection a session here uses, name the port of the other app's Studio Pro, as when two swapped
+      await check("swapped", async () => {
+        need(own, "two apps, each its own"); if (fact(s.version, "directCommit") !== true) throw new NotPossible(`the suite commits through Studio Pro's window on ${s.version}, which goes by the app's lock file`);
+        const f = path.join(s.ws, ".claude", "mendix-project.json"), was = fs.readFileSync(f, "utf8"), mcp = path.join(s.ws, ".mcp.json"), mine = fs.existsSync(mcp) ? fs.readFileSync(mcp, "utf8") : null, heads = () => [s.dir, b.dir].map((d) => execFileSync("git", ["-C", d, "rev-parse", "HEAD"], { encoding: "utf8" }).trim());
+        const servers = () => [s.remote, b.remote].map((d) => execFileSync("git", ["-C", d, "rev-parse", "main"], { encoding: "utf8" }).trim()), before = [heads(), servers()], said = [];
+        for (const d of [s.dir, b.dir]) put(d, "swapped.txt");
+        const refused = (r) => { assert.notEqual(r.status, 0, r.out); assert.match(r.out, new RegExp(`port ${b.port} is served by another Studio Pro`), r.out); assert.deepEqual([heads(), servers()], before, r.out); said.push(r.out.match(/(?:REFUSED|BLOCKED): [^\n]*?Nothing was \w+/)?.[0] ?? r.out.slice(-300)); };
+        try {
+          fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(was), mcpPort: b.port }, null, 1)); fs.writeFileSync(mcp, JSON.stringify({ mcpServers: { mendix: { type: "http", url: `http://localhost:${b.port}/mcp` } } })); refused(vcOnce(s, "commit", "Proof commit on the other app's port"));
+          const claude = (name, payload) => { const g = s.node(path.join(SUITE, "hooks/guard-handlers.mjs"), [], { input: JSON.stringify({ session_id: "prove-version", cwd: s.ws, hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_use_id: "swapped", tool_input: { name, payload } }) }); assert.match(g.out, /"deny"/, g.out); refused({ ...g, status: 1 }); };
+          claude("vc_commit", { message: "Proof commit on the other app's port" });
+          s.git("commit", "-q", "--allow-empty", "-m", "Made earlier, to be pushed"); before[0][0] = heads()[0]; claude("vc_push", {}); refused(vcOnce(s, "push"));
+        } finally { fs.writeFileSync(f, was); fs.rmSync(mcp, { force: true }); if (mine !== null) fs.writeFileSync(mcp, mine); }
+        const r = vcOnce(s, "commit", "Proof commit on its own port"); assert.equal(r.status, 0, r.out); assert.equal(heads()[0], servers()[0], r.out); assert.notEqual(heads()[0], before[0][0]); assert.deepEqual([heads()[1], servers()[1]], [before[0][1], before[1][1]], "the other app was committed");
+        return { said: `${said.join(" | ")}. On its own port: ${r.out.trim().split("\n").slice(-3).join(" ")}` };
       });
-      await check("after", async () => { need(own, "two apps, each its own"); const said = s.close(b.app, ["-Config", b.config]); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said: said.split("\n").at(-1), facts: { sideBySide: true } }; });
-    } finally { s.dropSecond(); }
+      const after = await check("after", async () => { need(own, "two apps, each its own"); const said = closed(s.close(b.app, ["-Config", b.config]), b.app); await s.connect(); assert.match(await s.call("list_modules", {}), /MyFirstModule/); return { said }; });
+      // the other way round, with the second opened again beside the first. Last, so nothing after it needs the first
+      await check("first", async () => {
+        need(after, "the second closed and the first answering"); await openSecond(); const text = await themselves(b), said = closed(s.aside(), s.app);
+        assert.ok(s.heldOpen(b), `${b.app} went with it: ${said}`); const got = await s.textIn(b, MF, TARGET);
+        if (Object.values(got).some((v) => v === text)) throw no(`with the first closed, the second reads the first's change: ${JSON.stringify(got)}`);
+        itself(b); return { said: `${said}; ${b.app} still answers on port ${b.port}, as itself`, ...(taken && { facts: { sideBySide: true } }) };
+      });
+    } finally { s.dropOthers(); }
   },
 };

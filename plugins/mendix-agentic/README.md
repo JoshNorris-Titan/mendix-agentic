@@ -5,6 +5,11 @@ The suite: Josh's Claude Code plugin for building in any Mendix app over the Stu
 plugin in the same repository, which needs it. Until 0.9.3 both were one plugin named
 mendix-starter; its history is in `CHANGELOG.md`.
 
+**Supported Studio Pro versions:** 11.12.2 to 11.18.0, all 16 releases (11.12.2 to 11.12.9, 11.13.0, 11.14.0, 11.15.0,
+11.16.0, 11.16.1, 11.17.0, 11.17.1, 11.18.0). Each has a row in `lib/studio-pro-versions.mjs` from a run on that version;
+what a run hasn't shown is unknown there and takes the careful route.
+The table by version is in `skills/studio-pro-authoring/reference/tested-limits.md`. Any other version is careful throughout.
+
 ## What it does
 
 - **Safety checks (hooks):**
@@ -32,7 +37,16 @@ mendix-starter; its history is in `CHANGELOG.md`.
     `checkout-current.mjs`). When the server can't be asked, writes are refused until Josh says yes, which covers
     that session with that Studio Pro. A check that fails or runs out of time refuses the write; `workspace-doctor.mjs` checks ports, `.mcp.json`, stray agent
     settings and whether Claude Code trusts the workspace in one go;
-  - before every page write a before-value record, and after it a report of what the write lost
+  - on every call to the connection, reads included, a check that the app that answers is this project's
+    (`hooks/connection-app.mjs`, SPB-304): another app's is refused, one that can't be told gets a note, once a
+    minute in each session. A session in a second checkout inside the workspace is compared with that checkout.
+    Only "it is this project's" is kept, for the port that session's account uses: a minute, longer (10 minutes
+    at most) where Windows is slow to say who serves the port, so a port that changes hands is seen within that time. A call waits 15 seconds
+    at most for Windows to say it. After one that waited in vain, calls wait 5 seconds at most for 2 minutes, then one waits up to 15 again: where
+    Windows always needs over 15 seconds the app is never proven and the note is all that comes of it, and where it needs 5 to 15 the note
+    ends after those 2 minutes. Only a connection named `mendix` is watched; session start names any
+    other that leads to a Studio Pro (SPB-309);
+  - before every page write, whichever connection tool makes it, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at QA once the app has run (`role-visibility.mjs`);
   - a builder agent the Developer uses (`model-builder`) that can write only the documents in its brief;
@@ -68,7 +82,7 @@ mendix-starter; its history is in `CHANGELOG.md`.
   (`check-logs`, `release-runbook`, `deployment-summary`, `cloud-dev-proof`) share one read-only Mendix
   Cloud connection, `lib/mendix-cloud.mjs` (GET only). `portal-access` says what Josh's token can do in the Mendix
   Portal for a project, keeps that one token encrypted for the machine (`lib/mendix-token.mjs`), and holds the connection
-  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.6.0 backups), the project's own app only, shown first,
+  for changes (`lib/portal.mjs`): a fixed list (`lib/portal-actions.mjs`: reads, since 3.3.0 building and deploying, since 3.4.0 environments, the project itself, feedback and the Mendix board, since 3.9.0 backups), the project's own app only, shown first,
   and only because Josh asked for it (`hooks/guard-portal.mjs`, `lib/portal-yes.mjs`); see *Josh's go-ahead* below.
 - **Review:** the review level is picked after the build, from what was built (Josh picks; a
   hands-off run picks and records why). The reviewer reads the ticket and the project's own rule files itself (they win over its checklist; the starter's house style binds only a project marked `conventions: "starter"`), works out from
@@ -84,9 +98,9 @@ mendix-starter; its history is in `CHANGELOG.md`.
   environment after it is deployed, into one evidence file (off unless a project turns it on).
 - **Autonomous mode:** `autonomous`, switched on per workspace. A ticket runs from plan to its
   pushed ticket branch with no person in the loop but one approval on a review page (the plan);
-  anything with no route is parked and shown. Proven on Studio Pro 11.12.6, 11.12.2 and 11.17.0
-  (SPB-076, an Ameristar copy, committing through Studio Pro's connection); other versions, 11.15
-  included, are refused until a project's onboarding proves them.
+  anything with no route is parked and shown. Proven on all 16 supported versions, each by one small ticket (a flow and its unit
+  test) on a test app, and on copies of real projects on 11.12.2 and 11.17.0; any other version is refused
+  until a project's onboarding proves it.
   It binds only a run's own sessions, and a project's own rule files win over the role skills
   (`reference/run.md`).
 - **Authoring guide:** `studio-pro-authoring`, with what the connection can and cannot do,
@@ -103,7 +117,11 @@ mendix-starter; its history is in `CHANGELOG.md`.
   updates one with the project's own changes to it kept, after Josh's yes; an update that can't be finished is put back.
 - **A newer Studio Pro:** `upgrade-studio-pro` says what moving the app would break (tried on a throwaway copy), then, after
   Josh's yes, converts it on a branch of its own, cleans up, and ends with one page of what still needs a person. A failed
-  conversion is put back.
+  conversion is put back. Before that it warns when the path of the app's folder or its `.mpr` is too long for the new version. After
+  the first start in a newer Studio Pro it offers, and only offers, to commit the action files Studio Pro wrote anew on their
+  own (`generated-files.mjs`). Any that lost code or a comment, has something staged, or changed in a way Studio Pro isn't known to
+  change them is left out and named. The documentation above a JavaScript action's function is the exception: Studio Pro replaces it by
+  the model's, so the file is committed and every line of it that is gone is named (not `@param` and `@returns` ones).
 - **Versions:** `upgrade-suite`, and a session-start note when the project is behind the newest
   release.
 - **Optional:** `lint-toolkit`, the mxcli lint rules and shortcut commands, off unless a project
@@ -123,7 +141,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `checkout` | `"main"` | the folder holding the Mendix checkout, relative to the workspace |
 | `mpr` | the only `.mpr` there | the app file in the checkout |
 | `mcpPort` | none | the Studio Pro connection's port |
-| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0, `documents` on 11.12.2 and 11.12.6, both when unset or not proven) and whether a write saves itself (11.12.6, 11.15.0, 11.17.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts, and commits and pushes through Studio Pro's own handlers with no window (`studio-pro-authoring/reference/studio-pro-11.17.md`) |
+| `studioProVersion` | none | the Studio Pro version (x.y.z), checked against the versions hands-off runs are proven on. It also picks the `ped_check_errors` argument shape (error gate, `check-all.mjs`, reviewer: `filters` on 11.15.0 to 11.16.1, `documents` on 11.12.2 to 11.14.0, both when unset or not proven) and whether a write saves itself (11.12.5 to 11.12.9 and 11.15.0 to 11.18.0); all of it is in `lib/studio-pro-versions.mjs`, and any other version takes the careful route. On 11.17.0 to 11.18.0 the connection has no `ped_*` tools: the suite reads, writes and checks through `lisp_run_script` scripts (`studio-pro-authoring/reference/studio-pro-11.17.md`, `studio-pro-11.18.md`). From 11.15.0 it commits and pushes through Studio Pro's own handlers with no window, after checking the app for errors itself |
 | `localAppUrl` | `"http://localhost:8080"` | where the local run answers |
 | `identity.modules` | none | modules the connection's app must have, checked before the first write |
 | `identity.marker` | none | `{ "path", "contains" }`: a marker file the project already keeps inside its app, read over the connection |
@@ -138,7 +156,7 @@ the workspace doctor and session start name each one to delete or rename.
 | `lint.enabled` | `false` | the lint and shortcut-command toolkit, and lint before every commit: a new finding on what the change touched, not accepted in the register, stops it |
 | `lint.register` | `"docs/lint-register.md"` | where the lint register lives, relative to the workspace |
 | `lint.exclude` | `["System"]` | modules every lint run and the register leave out |
-| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on 11.12.x it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on 11.12.x checks only the plan's documents) |
+| `allowRunApp` | `false` | Claude may run and stop the app locally; when it isn't `true` that is refused, and only Josh sets it; needed for the local screen demo and for QA's pictures (the app beside the design, and before and after pictures of a styling change), and for QA's whole-app error check, the local build (on a connection with no `execute_handler`, as on 11.12.x, 11.13.0 and 11.14.0, it also needs the `autonomous` block, for `run-app.ps1`; without either, QA falls back to `ped_check_errors`, which on those versions takes `documents`, so checks only the plan's documents) |
 | `backup.autoPush` | `false` | commit and push the workspace repo after every turn |
 | `tests.unit` | `true` | `false`: the project has no unit tests, and no step writes, proposes or runs them; the clicks to try are listed instead |
 | `tests.unitFolder` | none (the starter's `"Core/995. Unit Tests"` for a starter-style project) | `"<Module>/<folder path>"` where unit tests sit; the steps that write tests and the test scripts read it. Unset elsewhere: Claude proposes one before the first test |
@@ -388,6 +406,14 @@ in `.claude/mendix-project.json`. New-app setup and the email, SSO and record-li
 repository root. Tests: `node --test plugins/mendix-agentic/test/*.test.mjs`; a release also runs the
 starter's and `planning/tools`' tests (*Releasing*, step 2).
 
+**Tests that need the screen.** Four files show real windows: `convert-ui-search`, `nested-sign-in`, `sign-in-box` and
+`uia-hung`. They are named, with what each shows, in `test/screen-helpers.mjs`, and nowhere else decides it: a test there
+is defined with `onScreen`. A new file that isn't named there fails `screen-helpers.test.mjs` when it uses a fixture that shows a
+window, or makes a Windows Forms or WPF one with `New-Object` in PowerShell of its own and doesn't place it far off the screen; a
+window made another way isn't noticed, so name such a file yourself. While an
+agent has the mouse and keyboard on the machine they are skipped, with "the screen is in use: ..." as the reason. A skipped
+test hasn't passed: before a release, run those four files again once the screen is free.
+
 Two full runs on one machine at once (two agents, two worktrees) take turns on `screen-demo-live`'s tests: they
 record a real browser and check the video to a tenth of a second, which a second recording at the same moment upsets,
 so each test takes a cross-run lock, `mx-screen-demo-live.lock` in the temp folder (SPB-198). The wait is not
@@ -500,6 +526,7 @@ remove uninstalls the suite everywhere, so each real project then ran
 
    `planning/tools`' tests (`apps`, `fetch-log`, `open-app`, `studio-box`) aren't in either plugin's folder,
    so a run of the plugin's tests alone misses them (two were failing unseen when 2.27.0 was released, SPB-130).
+   Look at the skipped ones too: a test skipped because the screen was in use hasn't passed (*Using it*).
 3. Commit and tag, then push `main`, move `release`, and push the tag last. Projects hear about a
    release from its tag, so the tag goes up only once `release` carries it. Remove the lock last:
 

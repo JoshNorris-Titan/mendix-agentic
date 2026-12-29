@@ -15,7 +15,7 @@ leaves a dated row saying it did.
 |---|---|---|
 | `Main.ASU_App_OnStartup` | Main root (or the folder the project's own rules name for start-up) | The app's after-startup flow (App Settings). Calls `Core.ASU_Core_OnStartup`, then each Main migration wrapper in order. Returns `true`. |
 | `Core.ASU_Core_OnStartup` | `998. Configuration` | Core's own start-up: Core migrations, then whatever later steps add (the Unit Testing start-up and the test-proof handler, added by `scaffold-verification`). Logs one Info line on `Core.Startup`. Returns `true`. |
-| `Core.JA_GetApplicationRootUrl` | `998. Configuration` | Java action, no parameters, returns the runtime's application root URL as a String. Used by the test-data guard. Josh creates the definition (Sitting A4; the connection refuses Java action create and update on 11.15.0); after the first build Claude pastes the user code from `../templates/java/JA_GetApplicationRootUrl.java`. |
+| `Core.JA_GetApplicationRootUrl` | `998. Configuration` | Java action, no parameters, returns the runtime's application root URL as a String. Used by the test-data guard. Claude makes it where the connection has `compile_java`, otherwise Josh makes the definition (Sitting A4); its code is `../templates/java/JA_GetApplicationRootUrl.java` (`java-helpers.md`). |
 
 Core never calls Main; Main's start-up calls Core's. Every call in either start-up flow has
 `errorHandlingType: Custom`, and its error path logs at **Critical** (with
@@ -104,11 +104,11 @@ is queued from start-up rather than run inside it.
   still needing the change, the queue runs one task at a time, and `MarkApplied` never writes
   a second row.
 
-The batch's range can't be set over the connection on 11.12.2 (SPB-134): its retrieve comes with an
+Some versions' connections can't set the batch's range (first found on 11.12.2, SPB-134): the retrieve comes with an
 "all objects" range the connection won't replace or clear, and a range put in the retrieve's
-constructor is dropped, so `mf-build.mjs` refuses a range there. On 11.12.2 build the retrieve
-without it and set the range in Studio Pro. 11.12.6 and 11.15 take `mf-build.mjs`'s range
-(a `CustomRange` set after the retrieve, proven by SPB-056).
+constructor is dropped. `mf-build.mjs` knows which (`retrieveRange` in the suite's `lib/studio-pro-versions.mjs`) and refuses
+a range there: build the retrieve without it and set the range in Studio Pro. Everywhere else give
+`mf-build.mjs` the range.
 
 ## Destructive migrations
 

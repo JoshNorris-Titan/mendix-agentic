@@ -1,0 +1,71 @@
+ok   11.15 en+nl  widget 3 calls 
+ok   11.15 en+nl  words 2 calls 
+ok   11.15 en+nl  pedWidget 3 calls 
+ok   11.15 en+nl  pedRemove 1 calls 
+ok   11.15 en+nl --root widget 3 calls 
+ok   11.15 en+nl --root words 3 calls 
+ok   11.15 en+nl --root pedWidget 2 calls 
+ok   11.15 en+nl --root pedRemove 2 calls 
+ok   11.15 nl only  widget 5 calls 
+ok   11.15 nl only  words 3 calls 
+ok   11.15 nl only  pedWidget 3 calls 
+ok   11.15 nl only  pedRemove 1 calls 
+ok   11.15 nl only --root widget 5 calls 
+ok   11.15 nl only --root words 5 calls 
+ok   11.15 nl only --root pedWidget 3 calls 
+ok   11.15 nl only --root pedRemove 3 calls 
+16 chains, 0 bad
+ok   11.16 en+nl  widget 1 calls 
+ok   11.16 en+nl  swap 2 calls 
+ok   11.16 en+nl  added 1 calls 
+ok   11.16 en+nl  pedWidget 2 calls 
+ok   11.16 en+nl  pedRemove 1 calls 
+ok   11.16 en+nl --root widget 1 calls 
+ok   11.16 en+nl --root swap 3 calls 
+ok   11.16 en+nl --root added 2 calls 
+ok   11.16 en+nl --root pedWidget 2 calls 
+ok   11.16 en+nl --root pedRemove 2 calls 
+ok   11.16 nl only  widget 1 calls 
+ok   11.16 nl only  swap 2 calls 
+ok   11.16 nl only  added 1 calls 
+ok   11.16 nl only  pedWidget 2 calls 
+ok   11.16 nl only  pedRemove 1 calls 
+ok   11.16 nl only --root widget 1 calls 
+ok   11.16 nl only --root swap 3 calls 
+ok   11.16 nl only --root added 2 calls 
+ok   11.16 nl only --root pedWidget 2 calls 
+ok   11.16 nl only --root pedRemove 2 calls 
+20 chains, 0 bad
+ok   11.17 en+nl  widget 1 calls 
+ok   11.17 en+nl  swap 1 calls 
+ok   11.17 en+nl  added 1 calls 
+ok   11.17 en+nl  delete 3 calls 
+ok   11.17 en+nl --root widget 1 calls 
+ok   11.17 en+nl --root swap 1 calls 
+ok   11.17 en+nl --root added 1 calls 
+ok   11.17 en+nl --root delete 3 calls 
+ok   11.17 nl only  widget 1 calls 
+ok   11.17 nl only  swap 1 calls 
+ok   11.17 nl only  added 1 calls 
+ok   11.17 nl only  delete 3 calls 
+ok   11.17 nl only --root widget 1 calls 
+ok   11.17 nl only --root swap 1 calls 
+ok   11.17 nl only --root added 1 calls 
+ok   11.17 nl only --root delete 3 calls 
+ok   11.18 en+nl  widget 1 calls 
+ok   11.18 en+nl  swap 1 calls 
+ok   11.18 en+nl  added 1 calls 
+ok   11.18 en+nl  delete 3 calls 
+ok   11.18 en+nl --root widget 1 calls 
+ok   11.18 en+nl --root swap 1 calls 
+ok   11.18 en+nl --root added 1 calls 
+ok   11.18 en+nl --root delete 3 calls 
+ok   11.18 nl only  widget 1 calls 
+ok   11.18 nl only  swap 1 calls 
+ok   11.18 nl only  added 1 calls 
+ok   11.18 nl only  delete 3 calls 
+ok   11.18 nl only --root widget 1 calls 
+ok   11.18 nl only --root swap 1 calls 
+ok   11.18 nl only --root added 1 calls 
+ok   11.18 nl only --root delete 3 calls 
+32 chains, 0 bad

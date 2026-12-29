@@ -29,9 +29,15 @@
         ]
       },
       {
+        "matcher": "^mcp__mendix__.*$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/connection-app.mjs\"", "onFailure": "block", "timeout": 30 }
+        ]
+      },
+      {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 90 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/guard-handlers.mjs\"", "onFailure": "block", "timeout": 235 }
         ]
       },
       {
@@ -51,7 +57,7 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 330 }
         ]
       },
       {
@@ -67,7 +73,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__pg_patch_page$",
+        "matcher": "^mcp__mendix__(ped_update_document|pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]
@@ -83,17 +89,17 @@
       {
         "matcher": "^mcp__mendix__execute_handler$",
         "hooks": [
-          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 60 }
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-vc.mjs\"", "timeout": 330 }
         ]
       },
       {
-        "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script)$",
+        "matcher": "^mcp__mendix__(ped_create_document|ped_update_document|ped_create_module|pg_patch_page|lisp_run_script|execute_handler)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-tool.mjs\"", "timeout": 30 }
         ]
       },
       {
-        "matcher": "^mcp__mendix__pg_patch_page$",
+        "matcher": "^mcp__mendix__(ped_update_document|pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]
@@ -104,6 +110,22 @@
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/error-gate.mjs\"", "timeout": 30 },
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/auto-push.mjs\"", "async": true, "timeout": 120 }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "PermissionDenied": [
+      {
+        "matcher": "^mcp__mendix__execute_handler$",
+        "hooks": [
+          { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/end-decline.mjs\"", "timeout": 30 }
         ]
       }
     ],

@@ -1,0 +1,70 @@
+Studio Pro 11.18.0's git log, every commit it combined on 2026-12-25 and the fetch and rebase that followed (local time; from git.log.0.txt).
+The 21:04:24 commit is the failed run: no fetch by Studio Pro itself (Fetch-Mode:manual) and no rebase after it. Every other 'Mine' commit has both within about 5 s.
+2803:2026-12-25 06:21:25.3136 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+2912:2026-12-25 06:21:27.9017 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+7773:2026-12-25 06:42:52.7257 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+7869:2026-12-25 06:42:55.0977 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+9387:2026-12-25 07:00:08.0417 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+9493:2026-12-25 07:00:11.2086 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+13735:2026-12-25 09:26:20.3539 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+13817:2026-12-25 09:26:21.9576 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+14257:2026-12-25 09:26:42.3644 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+14378:2026-12-25 09:26:44.4707 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+14495:2026-12-25 09:26:46.9155 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+15124:2026-12-25 09:27:25.5447 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+15219:2026-12-25 09:27:27.1246 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+15690:2026-12-25 09:27:50.1843 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+15795:2026-12-25 09:27:52.6994 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+17773:2026-12-25 09:33:28.0445 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+17906:2026-12-25 09:33:33.4312 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+17969:2026-12-25 09:33:34.6045 --no-optional-locks commit -a -m Mine, beside theirs process output:
+18073:2026-12-25 09:33:38.1149 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+18137:2026-12-25 09:33:39.0676 --no-optional-locks rebase -m --update-refs ...
+18531:2026-12-25 09:35:24.0961 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+18643:2026-12-25 09:35:29.2032 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+18705:2026-12-25 09:35:30.3422 --no-optional-locks commit -a -m Mine, against theirs process output:
+18829:2026-12-25 09:35:33.7890 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+18899:2026-12-25 09:35:34.9312 --no-optional-locks rebase -m --update-refs ...
+24689:2026-12-25 09:46:26.7226 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+25690:2026-12-25 09:47:34.1544 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+28799:2026-12-25 10:15:33.1388 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+32256:2026-12-25 10:26:37.7349 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+34916:2026-12-25 20:50:03.6119 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+37285:2026-12-25 20:58:03.3493 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+37394:2026-12-25 20:58:06.4810 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+37902:2026-12-25 20:58:42.1961 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+38023:2026-12-25 20:58:44.9204 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+38170:2026-12-25 20:58:48.3625 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+39063:2026-12-25 20:59:37.4573 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+39184:2026-12-25 20:59:40.6287 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+39700:2026-12-25 21:00:10.1937 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+39825:2026-12-25 21:00:13.3107 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+41007:2026-12-25 21:03:30.0166 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+41235:2026-12-25 21:04:16.0505 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+41351:2026-12-25 21:04:22.6719 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+41414:2026-12-25 21:04:24.3400 --no-optional-locks commit -a -m Mine, beside theirs process output:
+44000:2026-12-25 21:11:03.2838 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+44178:2026-12-25 21:11:08.8403 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+44249:2026-12-25 21:11:10.1972 --no-optional-locks commit -a -m Mine, against theirs process output:
+44398:2026-12-25 21:11:14.3024 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+44479:2026-12-25 21:11:15.3655 --no-optional-locks rebase -m --update-refs ...
+45624:2026-12-25 21:37:20.6346 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+45767:2026-12-25 21:37:26.0592 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+45830:2026-12-25 21:37:27.1532 --no-optional-locks commit -a -m Mine, beside theirs process output:
+45954:2026-12-25 21:37:30.6525 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+46048:2026-12-25 21:37:31.8244 --no-optional-locks rebase -m --update-refs ...
+46856:2026-12-25 21:39:11.1263 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+47013:2026-12-25 21:39:16.1210 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+47080:2026-12-25 21:39:17.2422 --no-optional-locks commit -a -m Mine, against theirs process output:
+47208:2026-12-25 21:39:20.7283 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+47274:2026-12-25 21:39:21.6079 --no-optional-locks rebase -m --update-refs ...
+48407:2026-12-25 21:41:23.2290 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+48533:2026-12-25 21:41:28.5950 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+48596:2026-12-25 21:41:29.6904 --no-optional-locks commit -a -m Mine, beside theirs process output:
+48720:2026-12-25 21:41:33.1877 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+48805:2026-12-25 21:41:34.1115 --no-optional-locks rebase -m --update-refs ...
+49697:2026-12-25 21:43:12.6853 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+49834:2026-12-25 21:43:17.7245 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+49901:2026-12-25 21:43:18.8352 --no-optional-locks commit -a -m Mine, against theirs process output:
+50010:2026-12-25 21:43:22.1754 -c http.extraHeader=Fetch-Mode:manual fetch --verbose --prune --no-auto-gc
+50074:2026-12-25 21:43:23.0687 --no-optional-locks rebase -m --update-refs ...

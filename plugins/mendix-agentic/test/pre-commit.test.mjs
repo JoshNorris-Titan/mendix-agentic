@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPTS = path.join(PLUGIN, "skills", "pre-commit-check", "scripts");
 const S = await import(pathToFileURL(path.join(PLUGIN, "lib", "settings.mjs")).href);
-const { changeSet, touches } = await import(pathToFileURL(path.join(SCRIPTS, "change-set.mjs")).href);
+const { changeSet, touches, report, mprOnlyChanges } = await import(pathToFileURL(path.join(SCRIPTS, "change-set.mjs")).href);
 process.removeAllListeners("warning"); // node:sqlite is experimental on Node 22
 const { DatabaseSync } = await import("node:sqlite");
 
@@ -170,6 +170,24 @@ test("change set: nothing changed is an empty list, not an error; a non-MPR v2 f
   const r = spawnSync("node", [path.join(SCRIPTS, "change-set.mjs"), "--checkout", path.dirname(dir)], { encoding: "utf8" });
   assert.equal(r.status, 2);
   assert.match(r.stdout, /CANNOT READ .* not an MPR v2 checkout/);
+});
+
+// SPB-309: a document's folder and module are in the .mpr only, so moving one changes no unit file
+test("change set: what only the .mpr says is named: a document moved, by itself or with an edit; a save that changed nothing in it isn't a change", async (t) => {
+  const { dir, done } = app(); t.after(done);
+  git(dir, "add", "-A"); git(dir, "commit", "-q", "-m", "the change");
+  const tree = () => { git(dir, "add", "-A"); return git(dir, "write-tree"); }, was = tree(), rows = [[ID.module, ID.project], [ID.folder, ID.module], [ID.subA, ID.folder], [ID.subB, ID.folder], [ID.dm, ID.module]];
+  const only = (before, changed) => mprOnlyChanges({ checkoutDir: dir, mpr: "App.mpr", before, after: tree(), changed });
+  // the transaction number alone, as any save writes it
+  writeMpr(dir, rows); const db = new DatabaseSync(path.join(dir, "App.mpr")); db.exec("CREATE TABLE _Transaction (LastTransactionID TEXT)"); db.exec("INSERT INTO _Transaction VALUES ('x')"); db.close();
+  let cs = await changeSet({ checkoutDir: dir }); assert.deepEqual([cs.units, cs.files], [[], []]); assert.match(report(cs), /MPR +App\.mpr changed, but no document, folder or version in it did/); assert.deepEqual(await only(was), []);
+  // SUB_B moved out of its folder, SUB_A2 moved and edited
+  writeMpr(dir, rows.map(([id, c]) => [id, id === ID.subA || id === ID.subB ? ID.module : c])); writeUnit(dir, ID.subA, { $Type: "Microflows$Microflow", Name: "SUB_A2", Steps: 3 });
+  assert.deepEqual(await only(was, ["App.mpr", `mprcontents/30/00/${ID.subA}.mxunit`]), ["Microflow SUB_B (moved to another folder or module)"]);
+  cs = await changeSet({ checkoutDir: dir }); assert.deepEqual(cs.units.map((u) => [u.status, u.name, u.folder, u.details.join()]), [["MODIFIED", "SUB_A2", "", "moved from Main / Flows"], ["MODIFIED", "SUB_B", "", "moved from Main / Flows"]]);
+  assert.deepEqual(cs.touched, ["Main.SUB_A2", "Main.SUB_B"]); assert.match(report(cs), /MODIFIED +Microflow +Main \/ SUB_B\n +moved from Main \/ Flows/); assert.doesNotMatch(report(cs), /^MPR/m);
+  // an .mpr that can't be read is said, never passed over
+  fs.writeFileSync(path.join(dir, "App.mpr"), "damaged"); cs = await changeSet({ checkoutDir: dir }); assert.match(report(cs), /MPR .*couldn't be read/); assert.match((await only(was)).join(), /couldn't be read/);
 });
 
 test("touches: a lint finding's element belongs to the change when it names a touched document or entity", () => {

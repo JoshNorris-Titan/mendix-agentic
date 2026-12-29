@@ -1,0 +1,49 @@
+ 111s 11.12.6 opened in 110 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+ 117s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 117s its tab isn't open: opened, then the app opened again so that it is restored
+ 133s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]]  [SUB_Number_Double [MyFirstModule]|FRONT]        
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 204s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 204s --- A. model service, tab restored at opening and never shown
+ 205s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:14:18.137; now 11:14:18.996)
+ 214s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 219s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 253s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 258s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 258s --- B. its tab shown
+ 266s ui tab:SUB_Number_Double
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+ 269s ui shot:tab-shown-11.12.6
+tab-shown-11.12.6.png
+ 275s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 282s ui key:^s
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 300s ui asks
+NOT ASKED (Sign In)
+ 300s --- C. model service, its tab in front
+ 301s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:15:54.513; now 11:15:55.644)
+ 307s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+ 313s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 318s save-app.ps1 exit 0: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 10268) at 05:16:11 by File > Save All
+ 335s ui asks
+NOT ASKED (Sign In)
+ 335s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 11:16:11.658; now 11:16:29.640)
+ 336s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 342s closing: throwaway-11.12.6, Studio Pro pid 10268 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.12.6 (Studio Pro pid 10268); lock present: False
+ 344s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

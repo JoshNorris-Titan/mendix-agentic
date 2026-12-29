@@ -1,5 +1,5 @@
 // SPB-049: two apps open on the same Studio Pro version at once, on the versions proven for it (launch.mjs
-// SIDE_BY_SIDE_VERSIONS, 11.12.6, 11.15.0 and 11.17.0). The launchers stop refusing another Studio Pro of such a version, every launch
+// SIDE_BY_SIDE_VERSIONS). The launchers stop refusing another Studio Pro of such a version, every launch
 // of a version holds its launch lock (launch-core.ps1 Enter-VersionLaunch) from the port write until its MCP answers,
 // and a launch proves its port is its own Studio Pro's and that the version's others still serve theirs.
 // Nothing here opens or closes a Studio Pro: Get-OpenProblems runs on a stand-in process list, the lock in a temp folder.
@@ -21,17 +21,21 @@ const load = (f) => import(pathToFileURL(f).href);
 const win = process.platform === "win32";
 const read = (f) => fs.readFileSync(f, "utf8");
 
-test("side by side is proven on 11.12.6, 11.15.0 and 11.17.0 only; every other version keeps the refusal", async () => {
+test("side by side is on only where two Studio Pros of the version were shown open together; every other version keeps the refusal", async () => {
   const { SIDE_BY_SIDE_VERSIONS, sideBySide, launchSettings } = await load(path.join(OSP, "launch.mjs"));
-  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch)
-  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, ["11.12.6", "11.15.0", "11.17.0"]);
-  for (const v of ["11.12.6", "11.15.0", "11.17.0"]) assert.equal(sideBySide(v), true, v);
-  for (const v of ["11.12.2", "11.12", "11.12.7", "11.15", "11.15.1", "11.17", "11.17.1", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
+  // 11.17.0: SPB-049; 11.15.0 and 11.12.6: SPB-093 (two copies each, own ports, close either, joint launch).
+  // All 16 (2026-12-25): the suite's own launcher opened a second test app and refused a third on a taken port, and either was closed
+  // with the other still answering as itself (planning/reviews/version-runs/).
+  // 11.18.0: SPB-258; 11.12.3 to 11.12.5, 11.12.7 to 11.12.9: SPB-257; 11.13.0 and 11.14.0: SPB-260; 11.16.0, 11.16.1 and 11.17.1: SPB-259
+  const proven = ["11.12.2", "11.12.3", "11.12.4", "11.12.5", "11.12.6", "11.12.7", "11.12.8", "11.12.9", "11.13.0", "11.14.0", "11.15.0", "11.16.0", "11.16.1", "11.17.0", "11.17.1", "11.18.0"];
+  assert.deepEqual(SIDE_BY_SIDE_VERSIONS, proven);
+  for (const v of proven) assert.equal(sideBySide(v), true, v);
+  for (const v of ["11.12.99", "11.12", "11.15", "11.15.99", "11.17", "11.17.99", "11.18.99", "", undefined, null]) assert.equal(sideBySide(v), false, String(v));
   const project = (v) => ({ studioProVersion: v, mcpPort: 7801, mprPath: "C:/x/App.mpr", checkoutDir: "C:/x", workspace: "C:/w" });
   assert.equal(launchSettings(project("11.17.0")).settings.sideBySide, true);
   assert.equal(launchSettings(project("11.15.0")).settings.sideBySide, true);
   assert.equal(launchSettings(project("11.12.6")).settings.sideBySide, true);
-  assert.equal(launchSettings(project("11.12.2")).settings.sideBySide, false);
+  assert.equal(launchSettings(project("11.12.99")).settings.sideBySide, false);
 });
 
 // Get-OpenProblems over a stand-in process list (a function named Get-CimInstance wins over the cmdlet) and a stand-in
@@ -161,7 +165,7 @@ test("both launchers hold the launch lock from before the port write until after
     const s = read(f);
     const at = (re) => { const m = re.exec(s); assert.ok(m, `${path.basename(f)}: ${re}`); return m.index; };
     const enter = at(/\$launch = Enter-VersionLaunch /), port = at(/\n\s*Set-VersionPort /), start = at(/Start-AppInStudioPro /);
-    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/);
+    const mcp = at(/Wait-AppMcp /), mine = at(/Test-PortServedBy /), moved = at(/Compare-VersionMcpPorts /), exit = at(/finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch(?:; if \(\$owner\) \{ Close-OpenCrashReport \$owner\.Id \})? \}/);
     assert.ok(enter < port && port < start && start < mcp && mcp < mine && mine < moved && moved < exit, path.basename(f));
     // the checks run again inside the lock, before the port write: the open apps and launch.mjs's (the port, memory)
     const again = at(/\$again = @\(Get-OpenProblems /), recheck = at(/\$recheck = try \{ "\$\((& )?node /);
@@ -172,7 +176,7 @@ test("both launchers hold the launch lock from before the port write until after
     // side by side, a listener table that can't be read stops the launch too, not only a wrong owner
     assert.match(s, /if \(\$null -eq \$mine\)/, `${path.basename(f)}: unknown owner refused`);
     // the guard is stopped in the finally, however the launch ends
-    assert.match(s, /\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch \}/, `${path.basename(f)}: guard stopped in finally`);
+    assert.match(s, /\} finally \{ \$null = Stop-PortGuard \$guard 0; Exit-VersionLaunch \$launch(?:; if \(\$owner\) \{ Close-OpenCrashReport \$owner\.Id \})? \}/, `${path.basename(f)}: guard stopped in finally`);
     assert.equal((s.match(/Get-OpenProblems [^\n]*\[bool\]\$p\.sideBySide/g) || []).length, 2, `${path.basename(f)}: both checks pass sideBySide`);
     // side by side, the port guard runs from just after the port write until after the MCP wait
     const guard = at(/\$guard = if \(\$p\.sideBySide\) \{ Start-PortGuard /), stopGuard = at(/Stop-PortGuard \$guard\)/);
@@ -332,7 +336,8 @@ async function settingsDb(port) {
   db.close();
   return { dir, file, DatabaseSync };
 }
-const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
+// Waits its turn: the guard may be writing at that moment.
+const rowPort = (DatabaseSync, file) => { const db = new DatabaseSync(file); try { db.exec("PRAGMA busy_timeout = 5000"); return JSON.parse(db.prepare("select Settings from ModelerSettings").get().Settings).McpServerPort; } finally { db.close(); } };
 const freePort = () => new Promise((resolve) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 function guard(dir, args) {
   const child = spawn(process.execPath, ["--no-warnings", GUARD, ...args.map(String)], { env: { ...process.env, LOCALAPPDATA: dir }, windowsHide: true });
@@ -423,7 +428,7 @@ test("the launch waits for the version lock only briefly under the input lock, a
   const appLockMin = LOCK_WAIT_MAX_MINUTES, mcpMin = num(/function Wait-AppMcp\(\[int\]\$Port, \[int\]\$Minutes = (\d+)\)/);
   const tries = num(/\$script:PortTableTries = (\d+)/), pause = num(/\$script:PortTableRetryPauseSeconds = (\d+)/);
   assert.ok(appLockMin === 15 && mcpMin === 4 && tries === 3 && pause === 5, `${appLockMin} ${mcpMin} ${tries} ${pause}`);
-  const close = 120, launchChecks = 2 * 39, settingsAndStart = 30;
+  const close = 300, launchChecks = 2 * 39, settingsAndStart = 30;
   const launch = launchChecks + locked + netsh + settingsAndStart + (appLockMin * 60 + 3) + (mcpMin * 60 + 5 + 45) + 15 + (tries * netsh + (tries - 1) * pause) + netsh;
   assert.ok(REOPEN_TIMEOUT_MS > (close + launch) * 1000 * 1.2, `revive: ${REOPEN_TIMEOUT_MS / 1000} s vs ${close + launch} s`);
   assert.ok(LOCK_MS > launch * 1000 * 1.2, `open-on-start: ${LOCK_MS / 1000} s vs ${launch} s`);
@@ -558,8 +563,8 @@ test("revive: another Studio Pro of a side-by-side version doesn't stop a reopen
   let r = sortOut([p(1, "11.17.0", mpr), p(2, "11.17.0", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.17.0" });
   assert.equal(r.holder.pid, 1);
   assert.deepEqual(r.problems, []);
-  r = sortOut([p(1, "11.12.2", mpr), p(2, "11.12.2", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.12.2" });
-  assert.match(r.problems[0], /another Studio Pro 11\.12\.2 is open \(pid 2\)/);
+  r = sortOut([p(1, "11.12.99", mpr), p(2, "11.12.99", "C:/Apps/a/App.mpr")], { pid: 1, mpr, version: "11.12.99" });
+  assert.match(r.problems[0], /another Studio Pro 11\.12\.99 is open \(pid 2\)/);
 });
 
 test("open-on-start: a side-by-side version's session-start lock is per workspace, so app A's launch doesn't read as app B's (the input lock still runs them one at a time)", async () => {
@@ -571,8 +576,8 @@ test("open-on-start: a side-by-side version's session-start lock is per workspac
     assert.notEqual(lockPath("11.17.0", "C:/w/a"), lockPath("11.17.0", "C:/w/b"));
     assert.equal(lockPath("11.17.0", "C:/w/a"), lockPath("11.17.0", "c:\\w\\a\\"));
     // every other version: one lock for the version, whatever the workspace
-    assert.equal(lockPath("11.12.2", "C:/w/a"), lockPath("11.12.2", "C:/w/b"));
-    assert.equal(lockPath("11.12.2", "C:/w/a"), lockPath("11.12.2"));
+    assert.equal(lockPath("11.12.99", "C:/w/a"), lockPath("11.12.99", "C:/w/b"));
+    assert.equal(lockPath("11.12.99", "C:/w/a"), lockPath("11.12.99"));
   } finally {
     if (before === undefined) delete process.env.OPEN_ON_START_LOCK_DIR; else process.env.OPEN_ON_START_LOCK_DIR = before;
     removeTemp(dir);

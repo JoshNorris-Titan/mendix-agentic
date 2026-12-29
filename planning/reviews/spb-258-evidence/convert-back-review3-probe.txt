@@ -1,0 +1,42 @@
+45d71350 Convert: leave Studio Pro's own windows alone, and settle a press that timed out by reading the model (SPB-258)
+## none
+GIVEN TO PRESS: Convert to microflow
+clicks=2 rights=1 esc=0
+right-clicked the App Explorer row 'row' under 'Main' (found by search; still selected)
+## dialog
+ERR: Something else is over 'MF_X'; not clicking
+clicks=1 rights=0 esc=0
+## covered
+ERR: Something else is over 'MF_X'; not clicking
+clicks=1 rights=0 esc=0
+## gone
+GIVEN TO PRESS: Convert to microflow
+clicks=4 rights=2 esc=0
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+right-clicked the App Explorer row 'row' under 'Main' (found by search; still selected)
+## throwstill
+ERR: Studio Pro didn't answer UI Automation
+clicks=2 rights=1 esc=3
+## throwdialogs
+ERR: Studio Pro didn't answer UI Automation
+clicks=0 rights=0 esc=0
+## mutations of the tests (mut4, then mut5 after one more test)
+caught   tries 1 ✖ failing tests:
+SURVIVED none 
+caught   seconds 0 ✖ failing tests:
+caught   Before never ✖ failing tests:
+caught   never closed ✖ the context menu without Convert is read out, once its row is known to be the flow's; an i
+caught   tries 30 ✖ failing tests:
+caught   closed when given ✖ the context menu without Convert is read out, once its row is known to be the flow's; an i
+caught   Esc unasked ✖ the context menu: a click refused because of another program's window is a try like any ot
+caught   Esc with a dialog ✖ failing tests:
+caught   no dialog check first ✖ failing tests:
+SURVIVED Esc in another program 
+caught   no dialog check later ✖ failing tests:
+caught   own window over retried ✖ failing tests:
+caught   refused said as closed ✖ failing tests:
+caught   gone popup ends it ✖ failing tests:
+caught   DocStill only for want ✖ failing tests:
+caught   pressing not said ✖ failing tests:
+
+mut5 (one test added): caught Esc in another program; SURVIVED none (no change, as it should)

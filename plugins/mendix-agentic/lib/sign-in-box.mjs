@@ -44,13 +44,14 @@ export function parseProbe({ status, stdout, stderr, error } = {}) {
 }
 
 // processName: only the tests change it, for a stand-in window
-export function runProbe(mpr, { tree = false, timeoutMs = 30000, processName = null } = {}) {
+export function runProbe(mpr, { tree = false, timeoutMs = PROBE_MS, processName = null } = {}) {
   return spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", PS, "-Mpr", mpr, ...(tree ? ["-Tree"] : []), ...(processName ? ["-ProcessName", processName] : [])],
     { encoding: "utf8", timeout: timeoutMs, windowsHide: true });
 }
 
 // run: the probe runner, replaced in tests
-export function findSignInBox(mpr, { run = runProbe, platform = process.platform } = {}) {
+export const PROBE_MS = 30_000;
+export function findSignInBox(mpr, { timeoutMs = PROBE_MS, run = (m) => runProbe(m, { timeoutMs }), platform = process.platform } = {}) {
   if (platform !== "win32") return { state: "failed", detail: "not Windows" };
   if (!mpr) return { state: "failed", detail: "no .mpr to find Studio Pro by" };
   let r;

@@ -1,5 +1,31 @@
 # Changelog
 
+## 3.2.1 (2026-12-29)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.9.0** (the dependency is now `^3.9.0`).
+
+**A new app's environments page** says that Josh's own request is enough for a change in the Mendix Portal, with no code to type (SPB-298), and that `cloud-backups` handles backups.
+
+## 3.2.0 (2026-12-28)
+
+**What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.8.0** (the dependency is now `^3.8.0`).
+
+**Claude makes the starter's Java actions (SPB-316):** where the Studio Pro connection can compile Java (11.16.0 and later), Claude makes, codes and compiles the starter's three Java actions itself, before Josh's first sitting, which no longer lists them. If one is refused, only that one goes to Josh. On older versions his steps A4 to A6 are unchanged. Tried on 11.16.0, 11.17.1 and a new app on 11.18.0, step by step; a whole new-app setup hasn't run this way yet.
+
+**Two new first unit tests** prove the root address and the object key actions. They haven't run in an app yet.
+
+**Fixed:** on a connection without `execute_handler`, the setup steps for the Java files name the script that can start the app there.
+
+## 3.1.2 (2026-12-25)
+
+**What a project must do:** nothing by hand. **Needs mendix-agentic 3.6.0** (the dependency is now `^3.6.0`), which the upgrade brings.
+
+**Changed (SPB-303):** when setup has to restart Studio Pro, its save question is answered Save, and one that still answers is left open and named. A restart takes up to about 48 minutes at worst (52 with the model service).
+
+**Changed (SPB-262):** the setup steps go by what the Studio Pro connection takes, not by 11.12 or 11.15, so they hold on every version the suite supports. The whole-app error check has the form for 11.17.0 and later too. Whether a migration's batch range can be set, and how an access rule is removed, come from the suite's own answer for the project's version.
+
+**Fixed:** installing the Unit Testing module goes by whether the connection has the install tool, not by the Studio Pro version.
+
 ## 3.1.1 (2026-12-23)
 
 **What a project must do:** nothing; the starter only sets up new apps. **Needs mendix-agentic 3.5.0** (the dependency is now `^3.5.0`).

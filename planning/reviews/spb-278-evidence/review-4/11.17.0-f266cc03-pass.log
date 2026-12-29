@@ -1,0 +1,58 @@
+2026-12-24T16:09:41.793Z screen SPB-278 waiting for 8168 SPB-294
+2026-12-24T16:15:59.549Z screen SPB-278 start: node C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/agent-a732a0079f4008418/planning/tools/prove-hands-off.mjs 11.17.0
+16:16:02 opening the app
+16:17:46 opened in 102 s
+16:17:46 setting the app up for its tests
+16:17:55 starting the app once, so that what Studio Pro rewrites by itself is there before the ticket
+16:19:14 Studio Pro rewrote 50 files when the app was started: javascriptsource/datawidgets/actions/Reset_All_Filters.js, javascriptsource/datawidgets/actions/Reset_Filter.js, javascriptsource/datawidgets/actions/Set_Filter.js, javascriptsource/nanoflowcommons/actions/Base64Decode.js, javascriptsource/nanoflowcommons/actions/Base64DecodeToImage.js and 45 more; committed as e239720e47, before the ticket
+16:19:15 checking and reading the app before the ticket
+16:19:44 the hands-off run
+16:19:45 phase A: started
+the checkout: on main at e239720e47
+Switched to a new branch 'ticket/PROOF-11170-1224161600'
+started PROOF-11170-1224161600: restore point e239720e47 on ticket/PROOF-11170-1224161600
+port: {"version":"11.17.0","before":7833,"after":7833,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-24T16-19-51-119Z.bak"}
+model service: 127.0.0.1:8833, token in C:\Users\josh52\AppData\Local\mendix-agentic\throwaway-11.17.0.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: throwaway-11.17.0 is held by studiopro pid 19300 (37 s after the launch)
+mcp: {"port":7833,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+mcp: {"port":7833,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+trust: C:/Users/josh52/AppData/Local/prove-version/11.17.0/hands-off opts out (trustWorkspace is false), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there
+session: unattended in C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off, log C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\.claude\state\autonomous\kickoff\PROOF-11170-1224161600-20261224-102102.jsonl
+left running, not stopped: 2208 bash.exe "C:\Program Files\Git\bin\bash.exe" /c/Users/josh52/.claude/hooks/archive-flush-child.sh (a Claude Code hook is kept)
+left running, stopped: 16724 sleep.exe "C:\Program Files\Git\usr\bin\sleep.exe" 12
+session: finished; log C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\.claude\state\autonomous\kickoff\PROOF-11170-1224161600-20261224-102102.jsonl
+16:22:17 phase A: finished
+16:22:17 waiting for Josh to approve the plan: http://127.0.0.1:8933/PROOF-11170-1224161600/plan.html (on this machine http://127.0.0.1:8933/PROOF-11170-1224161600/plan.html)
+16:22:22 the plan is approved
+16:22:22 phase C: started
+16:22:24 approve: You approved the plan at 12/24/2026, 10:22:21 AM.
+resume: PROOF-11170-1224161600
+app: throwaway-11.17.0 is already open (studiopro pid 19300)
+mcp: {"port":7833,"server":"mendix-studio-pro 11.17.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+trust: C:/Users/josh52/AppData/Local/prove-version/11.17.0/hands-off opts out (trustWorkspace is false), so it wasn't trusted. The project's permissions.allow doesn't apply to an unattended session there
+session: unattended in C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off, log C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\.claude\state\autonomous\kickoff\PROOF-11170-1224161600-20261224-102225.jsonl
+left running, not stopped: 8472 bash.exe "C:\Program Files\Git\bin\..\usr\bin\bash.exe" /c/Users/josh52/.claude/hooks/archive-flush-child.sh (a Claude Code hook is kept)
+left running, stopped: 324 sleep.exe "C:\Program Files\Git\usr\bin\sleep.exe" 12
+session: finished; log C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off\.claude\state\autonomous\kickoff\PROOF-11170-1224161600-20261224-102225.jsonl
+16:28:42 phase C: finished
+16:28:44 not open: throwaway-11.17.0
+16:28:44 run done: ticket/PROOF-11170-1224161600 pushed at 95e12e33f6; summary http://127.0.0.1:8933/PROOF-11170-1224161600/summary.html
+16:28:45 closing the app after the run
+16:28:54 node.exe 13808 stopped
+16:28:54 conhost.exe 3384 gone
+16:29:01 judging the result
+  pass         hands-off/suite
+  pass         hands-off/approved
+  pass         hands-off/itself
+  pass         hands-off/branch
+  pass         hands-off/base
+  pass         hands-off/documents
+  pass         hands-off/files
+  pass         hands-off/clean
+  pass         hands-off/tested
+16:29:49 putting the app back
+
+11.17.0 hands-off: PASS
+13.8 minutes; C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-a732a0079f4008418\planning\reviews\version-runs\11.17.0-hands-off.md; the run's own files: C:\Users\josh52\AppData\Local\prove-version\11.17.0\hands-off-runs\PROOF-11170-1224161600
+2026-12-24T16:30:00.005Z screen SPB-278 end, exit 0

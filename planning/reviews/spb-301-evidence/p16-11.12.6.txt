@@ -1,0 +1,87 @@
+ 111s 11.12.6 opened in 67 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file
+ 119s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 221s ui look
+tabs:    [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Order_Target [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 222s ===== change 1
+ 223s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 14:46:18.658; now 14:46:19.815)
+ 228s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 228s --- 1. the review's green
+ 254s gate-result.mjs code-reviewer green exit 1 in 25 s:
+save-app.ps1 -ForCommit: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 14632) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double' declined a Sign In box
+T-301 Code Reviewer: red: saved only now, not reviewed: .gitignore (Studio Pro adds its own lines to it when its Commit window opens). Review it again, then record the result again (files 0d69667a17)
+ 254s recorded: red: saved only now, not reviewed: .gitignore (Studio Pro adds its own lines to it when its Commit window opens). Review it again, then record the result again
+ 254s git: M .gitignore,  M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 254s diff --git a/.gitignore b/.gitignore
+index 832cd97..2ec5e15 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -27,3 +27,5 @@ project-settings.user.json
+ /mprcontents/mprjournal*
+ modules/javasource/*/proxies/*
+ modules/javasource/system/*
++/throwaway.mpr.bak
++/throwaway.mpr.lock
+ 254s --- 1b. again, .gitignore reviewed
+ 276s gate-result.mjs code-reviewer green exit 0 in 22 s:
+save-app.ps1 -ForCommit: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr declined a Sign In box
+T-301 Code Reviewer: green (files 0d69667a17)
+ 276s recorded: green
+ 276s --- 2. QA's
+ 296s gate-result.mjs qa-tester green exit 0 in 20 s:
+unit tests: none (this project has no unit tests)
+LINT      off for this project (lint.enabled is not true)
+CHECKS    none set for this project (preCommit.checks)
+RESULT    nothing here stops the commit
+mx check: The app contains: 0 errors.
+T-301 QA Tester: green (files 0d69667a17)
+ 296s --- 3. the commit
+ 344s commit.mjs --via studio-pro exit 0 in 48 s:
+note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+mx check: The app contains: 0 errors.
+commit window: Changes in model (1), Changes on disk (1)
+committed and pushed through Studio Pro
+committed and pushed 414116f4f9 to ticket/T-301 through Studio Pro; note: {"BranchName":"ticket/T-301","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"28ae0753-4864-45d
+declined a Sign In box
+declined a Sign In box
+declined a Sign In box
+ 344s git: clean
+ 344s HEAD: 414116f T-301: a made-up ticket; holds: .gitignore, Throwaway.mpr, mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 344s ===== change 2
+ 344s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 14:48:20.901; now 14:48:21.312)
+ 350s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 350s --- 1. the review's green
+ 366s gate-result.mjs code-reviewer green exit 0 in 17 s:
+save-app.ps1 -ForCommit: saved: C:\Users\josh52\Mendix\throwaway-11.12.6\Throwaway.mpr (studiopro pid 14632) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double' declined a Sign In box
+T-301 Code Reviewer: green (files 79d23d0276)
+ 366s recorded: green
+ 367s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 367s --- 2. QA's
+ 383s gate-result.mjs qa-tester green exit 0 in 16 s:
+unit tests: none (this project has no unit tests)
+LINT      off for this project (lint.enabled is not true)
+CHECKS    none set for this project (preCommit.checks)
+RESULT    nothing here stops the commit
+mx check: The app contains: 0 errors.
+T-301 QA Tester: green (files 79d23d0276)
+ 383s --- 3. the commit
+ 426s commit.mjs --via studio-pro exit 0 in 44 s:
+note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+mx check: The app contains: 0 errors.
+commit window: Changes in model (1), Changes on disk (0)
+committed and pushed through Studio Pro
+committed and pushed a3b4935e8b to ticket/T-301 through Studio Pro; note: {"BranchName":"ticket/T-301","ModelerVersion":"11.12.6","ModelChanges":[{"Status":"Modified","UnitID":"28ae0753-4864-45d
+declined a Sign In box
+declined a Sign In box
+declined a Sign In box
+ 427s git: clean
+ 427s HEAD: a3b4935 T-301: a made-up ticket; holds: Throwaway.mpr, mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 427s AS WANTED: green, and the commit went through, both times
+ 430s ui settle
+
+ 436s closing: throwaway-11.12.6, Studio Pro pid 14632 [Throwaway (ticket/T-301, private server, Git)] | closed: throwaway-11.12.6 (Studio Pro pid 14632); lock present: False
+ 439s checkout, branches, remote and the app's own database are as found (a132685c); Studio Pro's built files are its own to rewrite

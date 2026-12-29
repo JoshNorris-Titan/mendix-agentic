@@ -12,6 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { removeTemp, stopChild } from "./temp-helpers.mjs";
+import { needsScreen, onScreen } from "./screen-helpers.mjs";
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UIA = path.join(PLUGIN, "skills", "autonomous", "scripts", "uia.ps1");
@@ -19,6 +20,7 @@ const win = process.platform === "win32";
 
 // the WPF test window; resolves once it is shown, with its pid and window handle
 async function wpfWindow(dir, blockSec, title = "Stand-in Studio Pro") {
+  needsScreen();
   const info = path.join(dir, "w.info"), flag = path.join(dir, "w.flag");
   const child = spawn("powershell.exe", ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(PLUGIN, "test", "fixtures", "blocked-wpf-window.ps1"),
     "-Title", title, "-Text", "Nothing to sign in to", "-Info", info, "-BlockFlag", flag, "-BlockSec", String(blockSec), "-LifeSec", "120"], { stdio: "ignore", windowsHide: true });
@@ -83,7 +85,7 @@ async function withWindow(blockSec, fn, title) {
 
 const giveUp = (k) => `catch { $out.${k} = [ordered]@{ type = $_.Exception.GetType().Name; message = $_.Exception.Message; timeout = Test-UiaTimeout $_; gaveUp = [bool](Test-UiaGaveUp $_); hung = [bool](Test-UiaGaveUp $_).Hung; ms = $sw.ElapsedMilliseconds } }`;
 
-test("Find-Uia's check reads the process from the runtime id and from a ProcessId condition, never through the window", { skip: !win && "Windows only", timeout: 90000 }, async () => {
+onScreen("Find-Uia's check reads the process from the runtime id and from a ProcessId condition, never through the window", { skip: !win && "Windows only", timeout: 90000 }, async () => {
   await withWindow(30, async (w) => {
     const r = ps(w, `
       $out.window = [UiaHung]::PidOf([int[]]$W.GetRuntimeId())
@@ -100,7 +102,7 @@ test("Find-Uia's check reads the process from the runtime id and from a ProcessI
   });
 });
 
-test("a responding window: Find-Uia finds as before, and the check costs a few milliseconds a search", { skip: !win && "Windows only", timeout: 90000 }, async () => {
+onScreen("a responding window: Find-Uia finds as before, and the check costs a few milliseconds a search", { skip: !win && "Windows only", timeout: 90000 }, async () => {
   await withWindow(30, async (w) => {
     const r = ps(w, `
       $out.text = Read-Uia (Find-Uia $W $Desc (Cond $AE::AutomationIdProperty 'message') 'the text' -First) Name
@@ -123,7 +125,7 @@ test("a responding window: Find-Uia finds as before, and the check costs a few m
 // The SPB-228 review's probe, as a test: a Wait-Dialog-shaped poll (every 500 ms for 30 s) for a window titled
 // 'Commit' whose UI thread is blocked 12 s, the poll starting 6.5 s into the block. Before SPB-228 the poll found it
 // once it answered; a check that gave up at once failed the loop in about 100 ms.
-test("a polling loop that starts while the window isn't responding waits it out and finds the window (SPB-228 review)", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a polling loop that starts while the window isn't responding waits it out and finds the window (SPB-228 review)", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   await withWindow(12, async (w) => {
     const r = ps(w, `
       Set-Content $Flag x
@@ -143,7 +145,7 @@ test("a polling loop that starts while the window isn't responding waits it out 
   }, "Commit");
 });
 
-test("a window not responding for longer than the wait: Find-Uia gives up with UiaGaveUpException (Hung), for the window, an element in it, the desktop by pid, a menu and a nested search", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a window not responding for longer than the wait: Find-Uia gives up with UiaGaveUpException (Hung), for the window, an element in it, the desktop by pid, a menu and a nested search", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   await withWindow(60, async (w) => {
     const r = ps(w, `
       $t = Find-Uia $W $Desc (Cond $AE::AutomationIdProperty 'message') 'the text' -First
@@ -183,7 +185,7 @@ test("a window not responding for longer than the wait: Find-Uia gives up with U
   });
 });
 
-test("a window that stops responding during the search: Find-Uia throws that answer away, waits, and searches again", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a window that stops responding during the search: Find-Uia throws that answer away, waits, and searches again", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   await withWindow(12, async (w) => {
     const r = ps(w, `
       $out.before = @(Find-Uia $W $Desc $Any "the window's elements").Count
@@ -210,7 +212,7 @@ test("a window that stops responding during the search: Find-Uia throws that ans
 // SPB-228 review, round 2: a Find-Uia in another one's filter shares the outer one's deadline. The review's probe: an
 // outer search with an 8 s bound whose filter, for each of 3 rows, blocks the window, waits 6.5 s and searches it; with
 // a fresh bound for each inner search the whole took 37 s.
-test("a Find-Uia inside another one's filter waits no longer than the outer search's deadline, and it is restored after", { skip: !win && "Windows only", timeout: 120000 }, async () => {
+onScreen("a Find-Uia inside another one's filter waits no longer than the outer search's deadline, and it is restored after", { skip: !win && "Windows only", timeout: 120000 }, async () => {
   await withWindow(12, async (w) => {
     const r = ps(w, `
       $o = [pscustomobject]@{}; $o | Add-Member ScriptMethod FindAll { param($s, $c) @(1, 2, 3) }

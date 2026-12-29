@@ -2,7 +2,7 @@
 // asks its connection for the tool list and the app's errors, writes what it found to <evidence>/<version>.json (and the
 // tool schemas to <version>.tools.json), and closes it. Read-only: nothing in the app is changed.
 //   node planning/tools/smoke-version-app.mjs <version | app> [...] [--evidence <dir>] [--config <apps.json>] [--pane] [--keep-open]
-// --pane also reads Studio Pro's own Errors pane (read-errors-pane.ps1: it takes the mouse for one click), the only place
+// --pane also reads Studio Pro's own Errors pane (read-errors-pane.ps1: it takes the mouse for a few clicks), the only place
 // App Settings shows on 11.12 to 11.14. An apps.json key instead of a version opens that app and looks only for the
 // Java errors: in the pane, and through the connection where it can check App Settings (11.15 up).
 // The error check covers App Settings (where a wrong Java path shows: CE6208, CE9803) and the base's own documents, or
@@ -77,5 +77,5 @@ for (const v of versions) {
   else if (!keep && rec.openSeconds) { const c = ps("close-app.ps1", app); rec.closed = c.status === 0 ? true : (c.stderr || c.stdout).trim(); }
   fs.writeFileSync(path.join(out, `${v}.json`), JSON.stringify(rec, null, 1));
   if (rec.error || !rec.clean || (!keep && rec.closed !== true)) process.exitCode = 1;
-  console.log(`${v}: ${rec.error ? `FAILED ${rec.error}` : `opened in ${rec.openSeconds} s, ${rec.tools.length} tools, ${rec.clean ? (own ? "no Java errors" : "clean") : `CHECK ${JSON.stringify([rec.javaErrors, rec.checks]).slice(0, 500)}`}${rec.pane ? `, pane ${rec.pane.counts.join(", ")}${rec.pane.settled ? "" : " NOT SETTLED"}` : ""}`}; closed ${rec.closed}`);
+  console.log(`${v}: ${rec.error ? `FAILED ${rec.error}` : `opened in ${rec.openSeconds} s, ${rec.tools.length} tools, ${rec.clean ? (own ? "no Java errors" : "clean") : `CHECK ${JSON.stringify([rec.javaErrors, rec.checks]).slice(0, 500)}`}${rec.pane ? `, pane ${rec.pane.counts.join(", ")}${rec.pane.settled ? "" : " NOT SETTLED"}${rec.pane.checked ? "" : " (its Check now button wasn't found, so not a result: run it again)"}` : ""}`}; closed ${rec.closed}`);
 }

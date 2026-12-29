@@ -15,6 +15,7 @@ $Desc = [Windows.Automation.TreeScope]::Descendants
 $Kids = [Windows.Automation.TreeScope]::Children
 $Any = [Windows.Automation.Condition]::TrueCondition
 $CT = [Windows.Automation.ControlType]
+. (Join-Path $PSScriptRoot 'main-window.ps1')   # a studiopro process's MainWindowHandle and CloseMainWindow(), never a mouse hint (SPB-302)
 function Cond($prop, $val) { New-Object Windows.Automation.PropertyCondition($prop, $val) }
 function Both($a, $b) { New-Object Windows.Automation.AndCondition($a, $b) }
 
@@ -106,8 +107,9 @@ function Invoke-Uia($el, [string]$what = 'an element') {
 # -TimeoutSec defaults to 300), so a busy Studio Pro no longer stops a search that before SPB-228 would have answered
 # once it was free, unless it stays busy longer than that (before, the managed client waited as long as it stayed busy;
 # a frozen one timed out after about 75 s a try). Callers that make one try a round and state a round's cost as one UI
-# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1, close-app.ps1) pass -hungWaitSec $UiaTimeoutSec
-# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0.
+# Automation timeout (run-app.ps1's wait loop and Test-StopEnabled 1) pass -hungWaitSec $UiaTimeoutSec
+# (75 s), the same bound they had. A script that must answer quickly (lib/sign-in-box.ps1) sets $UiaHungWaitSec = 0;
+# close-save.ps1 looks beside its own loop, with 5, and leaves behind a look that doesn't come back (SPB-303).
 # A Find-Uia inside another one's filter shares the outer one's deadline ($UiaState.Deadline): nested waits never add up
 # to more than the outer search's bound.
 # Known limits (SPB-228): a complete answer is thrown away, and the search given up, if the window stops responding just
@@ -252,6 +254,13 @@ public static class UiaHung {
 }
 '@
 function Get-ForegroundPid { [UiaFg]::Pid() }
+# What an App Explorer row shows, from its name (SPB-292). 11.17 names a row that can be opened "Expand <label> <label>"
+# (or "Collapse ..."), a module's with its version after it ("Expand MyFirstModule MyFirstModule [1.0.0]",
+# "Collapse Administration Administration [mp 4.3.2]"); every other row, and every row of earlier versions, is named by its
+# label. The whole name must read that way, so a folder "Main Main" isn't read as "Main", nor "Expand Main Main2" as a module.
+function Get-RowLabel([string]$name) {
+  if ($name -cmatch '^(?:Expand|Collapse) (.+) \1(?: \[[^\[\]]*\])?$') { $Matches[1] } else { $name }
+}
 # The windows a Studio Pro dialog owns, and the windows those own, down to $depth levels (SPB-242; review round 1).
 # On 11.12.2 the version-control Sign In box opened inside the Rebase window: an owned window, which UI Automation lists
 # as a child of its owner. So only each window's direct Window-typed children are looked at (never the dialog's whole

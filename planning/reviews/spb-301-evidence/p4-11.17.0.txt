@@ -1,0 +1,39 @@
+  69s 11.17.0 opened in 69 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+  73s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  73s --- A. model service, tab restored at opening and never shown
+  76s $Number * 3: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:51:35.923; now 10:51:36.117)
+  80s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  85s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 118s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 123s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 123s --- B. its tab shown
+ 130s ui tab:SUB_Number_Double
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 135s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 141s ui key:^s
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 146s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 146s --- C. model service, its tab in front
+ 146s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:52:45.728; now 10:52:45.924)
+ 149s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 154s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 187s save-app.ps1 exit 2: not confirmed: C:\Users\josh52\Mendix\throwaway-11.17.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (nothing was unsaved, or the save didn't go through). Name it in your report as not confirmed and carry on; don't ask Josh to save
+ 192s ui asks
+ASKED:  Microflow 'MyFirstModule.SUB_Number_Double'
+ 192s $Number * 4: ON DISK (28\ae\28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit 10:52:45.728; now 10:53:32.218)
+ 192s git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 200s NOT closed: Studio Pro pid 20356 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open) | discarded and closed: Studio Pro pid 20356
+ 202s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

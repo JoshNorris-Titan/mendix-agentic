@@ -1,0 +1,400 @@
+2026-12-25 05:42:33.9302 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:34.0041 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_51406040>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:34.0041 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:34.0041 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.6946 INFO lambda_method26 The project database format is Version2
+2026-12-25 05:42:39.8006 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_22838785>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:39.8006 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.8006 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.8006 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_58559236>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:39.8006 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.8006 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.9184 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_52578134>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:39.9184 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:39.9184 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:40.0226 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_21984482>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:40.0226 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:40.0226 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:40.2687 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_44160354>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:40.2687 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:40.2687 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:48.8124 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_56199652>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:48.8124 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:48.8124 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:55.9489 INFO lambda_method26 The project database format is Version2
+2026-12-25 05:42:56.1414 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_33697459>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:56.1414 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.1414 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.3953 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_32666154>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:56.3953 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.3953 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.5796 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_53584599>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:56.5796 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.5796 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.7470 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_22239209>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:56.7483 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.7483 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.8812 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_20674273>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:56.8812 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:56.8812 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:57.0845 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_330103>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:57.0845 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:57.0845 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.0456 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_24646305>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:58.0456 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.0456 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.2568 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_44264686>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:58.2568 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.2568 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.4882 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_37342722>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:58.4882 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:58.4882 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:59.6812 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_19017142>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:59.6812 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:59.6812 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:59.8808 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_1275580>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:42:59.8808 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:42:59.8808 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:00.0457 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:42 AM_496924>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:00.0457 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:00.0457 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:00.3973 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_21627184>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:00.3973 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:00.3973 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:01.2110 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner Received a process cancellation request during step 'Check working copy'
+2026-12-25 05:43:02.0017 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_40317235>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:02.0017 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.0017 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.0960 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_53684694>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:02.0960 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.0960 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.2803 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_21572752>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:02.2803 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.2803 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.6033 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_31478959>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:02.6033 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.6033 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.7704 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_59492182>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:02.7704 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.7704 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:02.8052 ERROR Mendix.Modeler.Core.View.ExceptionHandling.ExceptionHandler An unhandled exception occurred.
+System.ArgumentNullException: Value cannot be null. (Parameter 'fileChanges')
+   at Mendix.Modeler.VersionControl.View.Commit.CommitForm..ctor(IModelerSettingsManager modelerSettingsManager, ILocalCheckoutFactory localCheckoutFactory, IOnlineServicesManager onlineServicesManager, ISprintrStoriesManager sprintrStoriesManager, ISprintrProjectManager sprintrProjectManager, ISignInManager signInManager, IDialogs dialogs, LocalCommitSupport localCommitSupport, IRootContext rootContext, IGuiThreadExecutor guiThreadExecutor, IUrlResolver urlResolver, IRepositoryStatusService repositoryStatusService, IUpdateMethodSelector updateMethodSelector, IVersionControlCheckWithUI versionControlCheckWithUI, IAnalyticsEventManager analyticsEventManager, IVersionControlManager versionControlManager, IProjectManager projectManager, IProject project, ICollection`1 modelChanges, IEnumerable`1 fileChanges, String suggestedMessage, ITypeCache typeCache) in Mendix.Modeler.VersionControl.View\Commit\CommitForm.cs:line 93
+   at Mendix.Modeler.VersionControl.View.Commit.CommitFormFactory.Create(IProject project, CommitState commitState, CommitPreparationState preparationState) in Mendix.Modeler.VersionControl.View\Commit\CommitFormFactory.cs:line 46
+   at Mendix.Modeler.VersionControl.View.VersionControlUserExperience.ShowCommitForm(IProject project, CommitState state, CommitPreparationState preparationState) in Mendix.Modeler.VersionControl.View\VersionControlUserExperience.cs:line 60
+   at Mendix.Modeler.VersionControl.Commit.RevCommitter.CommitInternal(IProject project, Boolean silent, String initialMessage, RevOperationSource source) in Mendix.Modeler.VersionControl\Commit\RevCommitter.cs:line 110
+   at Mendix.Modeler.VersionControl.Commit.RevCommitter.Commit(IProject project, String initialMessage, RevOperationSource source) in Mendix.Modeler.VersionControl\Commit\RevCommitter.cs:line 39
+   at Mendix.Modeler.ProjectHandling.View.Commands.VersionControl.CommitCommand.CallToResult(IFeatureCommandContext context) in Mendix.Modeler.ProjectHandling.View\Commands\VersionControl\CommitCommand.cs:line 23
+   at FeatureCommand`1.Execute(IFeatureCommandContext context) in Mendix.Modeler.Core\Commands\Values\FeatureCommandWithResult.cs:line 50
+   at Mendix.Modeler.ProjectHandling.View.Menus.VersionControlMenuItemsProvider.<>c__DisplayClass4_0.<MakeCommandHandler>b__0() in Mendix.Modeler.ProjectHandling.View\Menus\VersionControlMenuItemsProvider.cs:line 61
+   at Eto.Forms.RelayCommand.<>c__DisplayClass0_0.<.ctor>b__0(Object obj)
+   at Eto.Forms.RelayCommand`1.Execute(Object parameter)
+   at Eto.PropertyStore.CommandWrapper.Command_Execute(Object sender, EventArgs e)
+   at Eto.Forms.Command.OnExecuted(EventArgs e)
+   at Mendix.Modeler.Controls.Menus.AsyncInvokedCommand.<>n__0(EventArgs e)
+   at Mendix.Modeler.Controls.Menus.AsyncInvokedCommand.<>c__DisplayClass2_0.<OnExecuted>b__0() in Mendix.Modeler.Controls\Menus\MenuItemViewModel.cs:line 192
+   at System.Windows.Threading.ExceptionWrapper.InternalRealCall(Delegate callback, Object args, Int32 numArgs)
+   at System.Windows.Threading.ExceptionWrapper.TryCatchWhen(Object source, Delegate callback, Object args, Int32 numArgs, Delegate catchHandler)
+2026-12-25 05:43:03.0378 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_20615312>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:03.0378 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:03.0378 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.5425 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_1486565>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:05.5425 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.5425 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.7218 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_32064171>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:05.7218 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.7218 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.8992 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_910186>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:05.8992 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:05.8992 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:21.9863 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_17666813>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:21.9863 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:21.9863 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:22.1442 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_28341982>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:22.1442 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:22.1442 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:22.2705 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_32901457>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:22.2705 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:22.2705 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.3358 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_14854853>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:23.3358 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.3358 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.6573 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_14967340>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:23.6573 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.6573 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.8276 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_33353025>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:23.8276 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:23.8276 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:24.8504 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_29188480>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:24.8504 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:24.8504 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.0231 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_19188676>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:25.0231 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.0231 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.2246 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_59832226>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:25.2246 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.2246 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.5143 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_61755245>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:25.5143 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:25.5143 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.3369 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_65181301>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:26.3369 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.3369 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.5702 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_46914105>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:26.5702 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.5702 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.8721 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_59342287>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:26.8721 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.8721 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:26.8951 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner Received a process cancellation request during step 'Check working copy'
+2026-12-25 05:43:27.2960 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_20153426>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:27.2960 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:27.2960 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:27.8779 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner The cancelled process has finished - cancellation happened during step 'Check working copy'
+2026-12-25 05:43:28.0553 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_16275037>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:28.0553 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:28.0553 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:28.2403 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_10248898>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:28.2403 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:28.2403 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.2656 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_37160889>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:29.2656 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.2656 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.4138 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_27755348>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:29.4138 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.4138 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.5380 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_2078884>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:29.5380 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:29.5380 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.4718 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_3967257>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:50.4718 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.4718 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.5877 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_51574353>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:50.5877 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.5877 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.7210 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_66486815>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:50.7210 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:50.7210 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.5998 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_17480744>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:52.5998 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.5998 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.7210 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_42807775>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:52.7210 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.7210 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.8453 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_40383808>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:52.8453 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:52.8453 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:53.1199 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_54920748>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:53.1199 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:53.1199 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:53.9081 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner Received a process cancellation request during step 'Check working copy'
+2026-12-25 05:43:54.3797 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_54838380>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:54.3797 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:54.3797 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:54.4898 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_31752964>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:54.4898 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:54.4898 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:54.7815 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_30100761>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:54.7815 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:54.7815 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.0233 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_49871958>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:55.0233 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.0233 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.3313 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_31016344>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:55.3313 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.3313 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.7419 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_7270804>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:55.7419 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.7419 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.8962 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_27411600>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:55.8962 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.8962 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.9047 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_45014792>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:55.9047 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:55.9047 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:56.0479 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_20806485>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:56.0479 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:56.0479 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:56.3995 WARN Mendix.Modeler.Utility.Network.RestClient Request https://pro.api.mendix.com/v1/stories/statuses?(omitted) returned status code BadRequest.
+2026-12-25 05:43:56.3995 WARN lambda_method186 The request to 'ProService/GetStoryStatuses' failed with status 400: Bad Request. The error message is: Could not cast or convert from System.String to Mendix.Modeler.ProServiceConnector.Stories.GetStatusesResponse..
+Newtonsoft.Json.JsonSerializationException: Error converting value "{
+"message":"Ambiguous URI empty segment",
+"url":"http://projectservice.mendix.com/rest/projectservice/v1/projects//statuses",
+"status":"400"
+}" to type 'Mendix.Modeler.ProServiceConnector.Stories.GetStatusesResponse'. Path '', line 1, position 161.
+ ---> System.ArgumentException: Could not cast or convert from System.String to Mendix.Modeler.ProServiceConnector.Stories.GetStatusesResponse.
+   at Newtonsoft.Json.Utilities.ConvertUtils.EnsureTypeAssignable(Object value, Type initialType, Type targetType)
+   at Newtonsoft.Json.Utilities.ConvertUtils.ConvertOrCast(Object initialValue, CultureInfo culture, Type targetType)
+   at Newtonsoft.Json.Serialization.JsonSerializerInternalReader.EnsureType(JsonReader reader, Object value, CultureInfo culture, JsonContract contract, Type targetType)
+   --- End of inner exception stack trace ---
+   at Newtonsoft.Json.Serialization.JsonSerializerInternalReader.EnsureType(JsonReader reader, Object value, CultureInfo culture, JsonContract contract, Type targetType)
+   at Newtonsoft.Json.Serialization.JsonSerializerInternalReader.Deserialize(JsonReader reader, Type objectType, Boolean checkAdditionalContent)
+   at Newtonsoft.Json.JsonSerializer.DeserializeInternal(JsonReader reader, Type objectType)
+   at Newtonsoft.Json.JsonSerializer.Deserialize[T](JsonReader reader)
+   at Mendix.Modeler.Utility.Network.JsonSerializer.Deserialize[T](RestResponse response) in Mendix.Modeler.Utility\Network\Rest\JsonSerializer.cs:line 55
+   at RestSharp.Serializers.RestSerializers.DeserializeContent[T](RestResponse response)
+   at RestSharp.Serializers.RestSerializers.Deserialize[T](RestRequest request, RestResponse raw, ReadOnlyRestClientOptions options, CancellationToken cancellationToken)
+2026-12-25 05:43:56.3995 ERROR lambda_method635 An error occurred while retrieving story statuses.
+Mendix.Modeler.Utility.Network.ServiceResponseException: An error occurred while processing the response from the ProService/GetStoryStatuses. The request to 'ProService/GetStoryStatuses' failed with status 400: Bad Request. The error message is: Could not cast or convert from System.String to Mendix.Modeler.ProServiceConnector.Stories.GetStatusesResponse..
+   at Mendix.Modeler.Utility.Network.RestResponseExtensions.HandleErrorResponseStates[TErrorResponse](RestResponse response, String serviceName, ILogger logger) in Mendix.Modeler.Utility\Network\Rest\RestResponseExtensions.cs:line 61
+   at Mendix.Modeler.ProServiceConnector.ProServiceConnector.GetStoryStatusesAsync(String projectId) in Mendix.Modeler.ProServiceConnector\ProServiceConnector.cs:line 143
+   at Mendix.Modeler.Sprintr.View.SprintrStoriesManager.GetStatusesAsync(String sprintrProjectId) in Mendix.Modeler.Sprintr.View\SprintrStoriesManager.cs:line 49
+2026-12-25 05:43:56.8020 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_32230022>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:56.8020 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:56.8020 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.4405 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_17279154>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:57.4405 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.4405 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.6629 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_32451021>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:57.6629 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.6629 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.8676 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_20114324>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:57.8676 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.8676 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.9925 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:43 AM_59059577>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:43:57.9925 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:43:57.9925 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:15.8939 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_10748211>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:15.8939 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:15.8939 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:16.0429 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_5509016>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:16.0429 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:16.0429 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:16.1744 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_4508347>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:16.1744 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:16.1744 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.0283 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_31440936>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:18.0283 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.0283 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.1869 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_45210908>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:18.1869 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.1869 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.3295 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_42518852>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:18.3295 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.3295 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.6167 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_65813479>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:18.6167 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:18.6167 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.3484 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner Received a process cancellation request during step 'Check working copy'
+2026-12-25 05:44:19.6306 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_19126256>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:19.6306 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.6306 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.7745 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_65991154>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:19.7745 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.7745 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.9798 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_42247631>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:19.9798 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:19.9798 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.2649 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_1284364>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:20.2649 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.2649 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.5097 INFO Mendix.Modeler.UIFramework.Progress.ProcessRunner The cancelled process has finished - cancellation happened during step 'Check working copy'
+2026-12-25 05:44:20.7423 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_66267883>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:20.7423 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.7423 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.9141 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_56176118>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:20.9141 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:20.9141 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:22.8469 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_8077409>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:22.8469 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:22.8469 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:23.1164 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_27922907>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:23.1164 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:23.1164 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:23.3528 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_65464171>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:23.3528 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:23.3528 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:29.7278 INFO lambda_method26 The project database format is Version2
+2026-12-25 05:44:29.9415 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_17030498>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:29.9415 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:29.9415 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:29.9694 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_12926574>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:29.9694 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:29.9694 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.1743 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_63507242>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:30.1743 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.1743 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.3676 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_28678043>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:30.3676 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.3676 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.7047 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_21784983>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:30.7047 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:30.7047 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:38.8053 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_62434992>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:38.8053 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:38.8053 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:50.0311 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_42882999>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:50.0311 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:50.0311 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:52.7865 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_1287891>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:52.7865 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:52.7865 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:53.0059 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_33054482>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:53.0059 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:53.0059 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:53.1767 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_28170568>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:53.1767 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:53.1767 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:55.6769 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_47451569>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:55.6769 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:55.6769 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:55.8895 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_35373411>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:55.8895 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:55.8895 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:56.0411 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:44 AM_28870931>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:44:56.0411 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:44:56.0411 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:11.1694 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_53523420>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:11.1694 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:11.1694 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:11.4315 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_21115806>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:11.4315 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:11.4315 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.4488 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_40013875>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:12.4488 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.4488 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.5026 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_16395151>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:12.5026 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.5026 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.6889 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_49877570>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:12.6889 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.6889 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.8916 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_62497094>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:12.8916 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:12.8916 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.4236 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_35046899>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:15.4236 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.4236 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.6960 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_39427721>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:15.6960 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.6960 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.9278 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:45 AM_53011287>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:45:15.9278 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:45:15.9278 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.2983 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_49778251>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:11.2983 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.2983 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.4061 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_32770797>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:11.4061 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.4061 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.9231 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_57437198>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:11.9231 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.9231 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.9623 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_10169906>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:11.9623 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:11.9623 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:12.1755 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_10362424>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:12.1755 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:12.1755 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:12.3227 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_4444163>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:12.3227 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:12.3227 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.6160 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_55945456>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:14.6160 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.6160 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.7702 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_17341532>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:14.7702 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.7702 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.9358 ERROR Mendix.Modeler.VersionControl.Git.GitProcessRunner <11:48 AM_2149793>: Git process failed with code 1. command used: 	--no-optional-locks 	config 	--get 	mendix.sprintr-project-id. process output:  process error:  
+2026-12-25 05:48:14.9358 ERROR lambda_method343 'mendix.sprintr-project-id' key is not found in git config
+2026-12-25 05:48:14.9358 ERROR lambda_method992 Unable to read project id from git config: 'mendix.sprintr-project-id' key is not found in git config

@@ -1,0 +1,13 @@
+  38s 11.17.0 opened in 38 s, pid 17660
+  64s an edit on SUB_Number_Double's canvas (exit 0): an activity added on its canvas; File: Save=True, Save All=True
+  64s ok    Studio Pro holds an unsaved edit
+  64s ok    its file is unchanged on disk (c225122fb7c9)
+ 304s   studiopro pid 17660 asked whether to save SUB_Number_Double [MyFirstModule]; answered Save
+ 304s   studiopro pid 17660 didn't close: it answers, but a window holds it open (Oops!: "Something went wrong in Studio Pro. SQLite Error 8: 'attempt to write a readonly database'.") that isn't answered here; nothing was force-stopped or reopened, so nothing in it is lost. Hand it to Josh: answer that window in Studio Pro and close it, then run this again
+ 304s closeStudioPro gave false after 240 s
+ 305s windows then: 'Oops!' handle 60491156 owner 99288238 enabled True; 'Notification Stack' handle 34801318 owner 109118664 enabled False; 'Throwaway (Main line ('main'), private server, Git)' handle 109118664 owner 0 enabled False
+ 305s ok    left open unless it closed
+ 305s ok    the file: c225122fb7c9, then c225122fb7c9
+ 305s ended the Studio Pro this try started (pid 17660)
+ 307s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
+ 307s put back

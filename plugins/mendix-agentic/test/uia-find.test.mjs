@@ -76,12 +76,14 @@ test("ui.ps1 and run-app-ui.ps1 load the one copy of the helpers (uia.ps1) and d
   assert.match(read("../../../lib/sign-in-box.ps1"), /\. \(Join-Path \$PSScriptRoot '\.\.\\skills\\autonomous\\scripts\\uia\.ps1'\)/);
 });
 
-// SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. One exception, named here: the
+// SPB-118: no script in the plugin makes a UI Automation search outside Find-Uia. Two exceptions, named here: the open tabs' names (below), and the
 // SPB-063 probe's UIA3 call in C# (a different UI Automation client, compiled at run time), which PowerShell's Find-Uia
 // can't wrap; the probe only runs by hand on a throwaway.
 // Each exception is pinned by file, exact line and count: the line once in that file and nowhere else.
 const RAW_SEARCH_ALLOWED = new Map([
   ["skills/autonomous/scripts/uia.ps1", { line: "      $found = @($el.FindAll($scope, $cond))", count: 1 }],
+  // Get-OpenTabs (SPB-328): C# too, on a thread that is left behind when Studio Pro is slow; no answer there means Commit is asked
+  ["skills/autonomous/scripts/ui.ps1", { line: "        foreach (AutomationElement e in top.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem))) l.Add(e.Cached.Name);", count: 1 }],
   ["skills/autonomous/scripts/probe-background.ps1", { line: "    var el = root.FindFirst(TreeScope.TreeScope_Descendants, u.CreatePropertyCondition(30000, rid));", count: 1 }],
 ]);
 // Any member named FindAll / FindFirst, in any case (PowerShell's member names aren't case-sensitive), quoted or not,
@@ -173,7 +175,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
   assert.match(s, /elseif \(-not \$missedNow -and \(\(Get-Date\) - \$t0\)\.TotalSeconds -lt \$TimeoutSec -and -not \(& \$listening\) -and -not \(Test-StopEnabled 1\)\)/);
   assert.match(s, /# Time: the wait ends within -TimeoutSec plus about one UI Automation timeout/);
   // the Run menu, Run > Stop and its IsEnabled end in FAILED: with the plain message, not a bare exception
-  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 4);   // and whether the menu opened (SPB-118)
+  assert.equal((s.match(/Fail \$_\.Exception\.Message/g) || []).length, 5);   // and whether the menu opened (SPB-118), and the look for a question already open
   // and after a timeout the menu isn't collapsed (another 75 s and a bare COMException after FAILED:)
   assert.match(s, /\} finally \{ if \(-not \$timedOut\) \{ Close-Menu \$pat \} \}/);
 });
@@ -181,7 +183,7 @@ test("run-app.ps1's wait loop: one try per dialog check, a timed-out one skipped
 test("filters read properties with Read-Uia, and every Collapse goes through Close-Menu", () => {
   // SPB-118: every script that searches, not only the run-app ones
   const all = ["uia.ps1", "ui.ps1", "run-app-ui.ps1", "run-app.ps1", "convert-ui.ps1", "private-value.ps1", "probe-background.ps1",
-    "save-app.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "../../../lib/sign-in-box.ps1"];
+    "save-app.ps1", "run-question.ps1", "sp-commit.ps1", "sp-merge.ps1", "close-app.ps1", "close-save.ps1", "debugger-box.ps1", "../../../lib/sign-in-box.ps1"];
   for (const f of all) {
     const lines = read(f).split("\n").map((l, i) => [i + 1, l]).filter(([, l]) => !/^\s*#/.test(l));
     // PowerShell 5.1 turns a .NET getter's exception into $null: $_.Current.X in a filter hides a timeout
@@ -374,8 +376,8 @@ test("Invoke-Uia (Press, Invoke-El, the menus) names a press Studio Pro doesn't 
 test("run-app.ps1 -Action stop: a closed port with Stop unconfirmed says so, not 'still running'", () => {
   const s = read("run-app.ps1");
   assert.match(s, /if \(& \$listening\) \{ Fail "the app was still running after \$TimeoutSec s \(listening: True\)\.\$missed" \}/);
-  assert.match(s, /if \(\$uiaMissed\) \{ Fail "this app's port closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within \$TimeoutSec s\.\$missed" \}/);
-  assert.match(s, /Fail "this app's port closed, but Run > Stop was still enabled after \$TimeoutSec s"/);
+  assert.match(s, /if \(\$uiaMissed\) \{ Fail "\$closed, but Studio Pro never answered UI Automation to confirm Run > Stop is greyed out within \$TimeoutSec s\.\$missed" \}/);
+  assert.match(s, /Fail "\$closed, but Run > Stop was still enabled after \$TimeoutSec s"/);
 });
 
 test("Close-Menu never throws, and after a timeout doesn't try (so the first error is the one seen)", { skip: !win }, () => {

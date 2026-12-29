@@ -15,15 +15,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HOOK = path.join(ROOT, "hooks", "open-on-start.mjs");
 const load = () => import(pathToFileURL(HOOK).href);
-// 11.12.2: a version that isn't side by side (launch.mjs SIDE_BY_SIDE_VERSIONS), so its session-start lock is one per version
-const PROJECT = { name: "Demo", studioProVersion: "11.12.2", mcpPort: 7, checkout: "." };
+// 11.12.99: a version with no row, so not side by side (launch.mjs SIDE_BY_SIDE_VERSIONS), and its session-start lock is one per version
+const PROJECT = { name: "Demo", studioProVersion: "11.12.99", mcpPort: 7, checkout: "." };
 
 function workspace(project) {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-oos-"));
   fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
   fs.mkdirSync(path.join(ws, "locks"));
   if (project) fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify(project));
-  return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.2.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
+  return { ws, lock: path.join(ws, "locks", "open-on-start-11.12.99.lock"), done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 const clean = () => { const e = { ...process.env }; delete e.MENDIX_AUTONOMOUS_RUN; delete e.OPEN_ON_START_LAUNCHER; delete e.OPEN_ON_START_INPUT_LOCK_NAME; return e; };
 // each test workspace keeps its version locks in its own folder, and a launch takes a
@@ -145,7 +145,7 @@ test("the hook says nothing and starts nothing outside a suite workspace or in a
       const n = run(ws, { tool_name: "ToolSearch", tool_input: { query: "mendix" }, tool_response: { matches: [] } }, ["--need"], env);
       assert.equal(n.status, 0);
       assert.equal(n.stdout, "", `--need in ${ws}`);
-      assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.2.lock")));
+      assert.ok(!fs.existsSync(path.join(ws, "locks", "open-on-start-11.12.99.lock")));
     }
   } finally { plain.done(); on.done(); }
 });
@@ -553,17 +553,20 @@ test("a launcher's own exit 3, 4 or 5 doesn't read as the lock's codes (review r
 });
 
 // revive's close and reopen as one locked step: the "Studio Pro" is a windowless node process this test starts.
-const dummyProc = () => spawn(process.execPath, Array.of("-e", "setTimeout(() => {}, 120000)"), { windowsHide: true, stdio: "ignore" });
+// a stand-in with a window that goes when it is asked to close, the process running on: the one case still force-stopped here (SPB-303)
+const windowedProc = (dir) => spawn("powershell.exe", Array.of("-NoProfile", "-ExecutionPolicy", "Bypass", "-STA", "-File", path.join(import.meta.dirname, "fixtures", "close-stand-in.ps1"), "-Mode", "gone", "-Dir", dir), { windowsHide: true, stdio: "ignore" });
 const aliveP = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 test("close then reopen under one hold of the lock: refused while another agent holds it, else closed, reopened, released (review round 2)", { skip: !win, timeout: 300000 }, async () => {
   const { lockedLaunch, LOCK_HELD_EXIT } = await import(pathToFileURL(LL2).href);
   const w = workspace(PROJECT);
-  const target = dummyProc();
+  const target = windowedProc(w.ws);
   const name = testMutex();
   const ready = path.join(w.ws, "holder-ready");
   const holder = standInAgent(name, ready);
   try {
     assert.equal(await standInHolds(ready), "True", "the stand-in agent holds the lock");
+    for (let i = 0; i < 600 && !fs.existsSync(path.join(w.ws, "ready")); i++) await new Promise((res) => setTimeout(res, 100));
+    assert.ok(fs.existsSync(path.join(w.ws, "ready")), "the stand-in Studio Pro is up");
     const l = recordingLauncher(w.ws);
     let run = lockedLaunch(l.file, w.ws, { lockName: name, closePid: target.pid, waitSeconds: 2 });
     let r = spawnSync("powershell.exe", run.args, { encoding: "utf8", windowsHide: true, timeout: 60000, env: { ...process.env, ...run.env } });

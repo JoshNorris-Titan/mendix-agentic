@@ -10,6 +10,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { DEAD_PID } from "./temp-helpers.mjs";
 import { compareVersions, parseVersion, cleanGitEnv } from "../hooks/suite-release.mjs";
 import { RELEASE, git, setup, refresh, hook, upgrade, alive } from "./suite-version-helpers.mjs";
 
@@ -429,8 +430,7 @@ test("r1.1: a reader that finds the lock held by a live reader neither fetches n
     assert.ok(fs.existsSync(path.join(bare, "shallow.lock")), "the repository was deleted under a live reader");
     assert.equal(fs.readFileSync(lock, "utf8"), live, "another reader's lock was taken or removed");
     // the holder has exited
-    const dead = spawnSync(process.execPath, ["-e", ""]).pid;
-    fs.writeFileSync(lock, JSON.stringify({ pid: dead, at: Date.now(), token: "dead" }));
+    fs.writeFileSync(lock, JSON.stringify({ pid: DEAD_PID, at: Date.now(), token: "dead" }));
     refresh(w);
     assert.ok(fs.existsSync(log120), "a dead reader's lock wasn't cleared");
     assert.ok(!fs.existsSync(lock));

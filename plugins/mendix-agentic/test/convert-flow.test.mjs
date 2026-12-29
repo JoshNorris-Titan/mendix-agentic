@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parseArgs, newNameFor, plan, TYPE } from "../skills/mendix-nanoflows/convert-flow.mjs";
+import { pressBegan, verdict, parseArgs, newNameFor, plan, TYPE } from "../skills/mendix-nanoflows/convert-flow.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const flows = [
@@ -61,4 +61,16 @@ test("convert-flow.mjs runs the hazard scan before a convert to microflow, and s
   // judged on this flow's own unit, not every same-named nanoflow
   assert.match(main, /String\(x\.unit\)\.includes\(p\.src\.id\)/);
   assert.match(main, /if \(mine\.blockers\?\.length\) throw new Error\(`REFUSED/);
+});
+
+test("a failure once Convert was being pressed is settled by the read-back, never called 'nothing was converted' (SPB-258 last review)", () => {
+  assert.deepEqual(["pressing 'Convert to nanoflow' on M.F", "searched\ninvoked 'Convert to nanoflow' on M.F", "right-clicked the row 'pressing'", ""].map(pressBegan), [true, true, false, false]);
+  const v = (o) => verdict({ to: "nanoflow", from: "microflow", qname: "M.MF_X", newQname: "M.NF_X", others: [], ...o }), made = { id: "n1" };
+  assert.deepEqual(v({ made, gone: true }), { ok: true, text: "read back: M.NF_X is a new nanoflow (n1); the microflow M.MF_X is gone; no other flow changed" });
+  const press = "pressing 'Convert to nanoflow' on M.MF_X", late = v({ err: "timed out", out: press, made, gone: true }); assert.equal(late.ok, true); assert.match(late.text, /didn't end cleanly \(timed out\), but it went through/);
+  const asked = v({ err: "Studio Pro showed 'X'", out: `${press}\ninvoked 'Convert to nanoflow'`, made, gone: true }); assert.equal(asked.ok, false); assert.match(asked.text, /^Studio Pro showed 'X' \(but the flow was converted/);
+  const not = v({ err: "timed out", out: press, made: undefined, gone: false }); assert.equal(not.ok, false); assert.match(not.text, /hasn't been converted so far/);
+  assert.match(v({ err: "timed out", out: press, made, gone: false }).text, /^timed out; after the convert: a new nanoflow M\.NF_X exists; the old microflow is STILL THERE$/);
+  const main = fs.readFileSync(path.join(ROOT, "skills/mendix-nanoflows/convert-flow.mjs"), "utf8").replace(/\r\n/g, "\n"); assert.match(main, /if \(err && !pressBegan\(out\)\) throw new Error\(`\$\{err\} \(nothing was converted\)`\);/); assert.equal(main.match(/nothing was converted\)/g).length, 1);
+  const ui = fs.readFileSync(path.join(ROOT, "skills/autonomous/scripts/convert-ui.ps1"), "utf8"); assert.match(ui, /\n"pressing '\$wantName' on \$Module\.\$Name"[^\n]*\nPress \$want /, "said just before the press");
 });

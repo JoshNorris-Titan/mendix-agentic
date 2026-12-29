@@ -57,7 +57,7 @@ try {
   # open App Settings: the app node's own Settings row (expand the node only when collapsed)
   # 11.17 names a node row "Expand <label> <label>" / "Collapse <label> <label>"; earlier versions name it "<label>".
   # The explorer only exposes rows on screen, so scroll it to the top first: the app node is the first row.
-  function Label($r) { $n = Read-Uia $r Name; if ($n -match "^(?:Expand|Collapse) (.+?) \1") { $Matches[1] } else { $n } }
+  function Label($r) { Get-RowLabel (Read-Uia $r Name) }   # uia.ps1
   $first = Rows | Where-Object { (Label $_) -like "App '*" -or (Label $_) -eq 'Settings' } | Select-Object -First 1
   # else any explorer node row on screen (a module, folder or System: 11.17 names those "Expand/Collapse ..."), never a
   # row of another pane such as the Errors list, so the scroll below moves the explorer and nothing else

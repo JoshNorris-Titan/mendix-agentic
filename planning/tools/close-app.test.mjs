@@ -166,3 +166,27 @@ test("a pid whose process started at another time than the one checked is refuse
     assert.equal(child.exitCode, null, "nothing was forced");
   } finally { child.kill(); f.done(); }
 });
+
+// SPB-301: the window asked is Studio Pro's real main one (the suite's main-window.ps1): each script's own load line, run by itself
+test("close-app.ps1 and open-app.ps1 really load the suite's main-window.ps1, before they look at a main window", { skip: !win }, () => {
+  for (const f of ["close-app.ps1", "open-app.ps1"]) {
+    const text = fs.readFileSync(path.join(here, f), "utf8"), line = text.split(/\r?\n/).filter((l) => /^\. .*main-window\.ps1/.test(l)); assert.equal(line.length, 1, f);
+    assert.ok(text.indexOf(line[0]) < text.search(/\.MainWindowHandle|\.CloseMainWindow\(\)/), f);
+    const ps = `$ErrorActionPreference = 'Stop'\n${line[0].replace("$PSScriptRoot", q(here))}\n$me = Get-Process -Id $PID; "$($me.PSObject.Members['CloseMainWindow'].MemberType) $($me.PSObject.Members['MainWindowHandle'].MemberType)"`;
+    const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { encoding: "utf8", windowsHide: true, timeout: 60000 }); assert.equal(r.stdout.trim(), "ScriptMethod ScriptProperty", `${f}: ${r.stderr}`);
+  }
+});
+
+test("open-app.ps1 finds the Sign In window by its own title, not by .NET's main window's", { skip: !win }, () => {
+  const text = fs.readFileSync(path.join(here, "open-app.ps1"), "utf8"), fn = /^function Skip-SignIn \{[\s\S]*?^\}/m.exec(text)[0];
+  assert.doesNotMatch(fn.replace(/^\s*#.*$/gm, ""), /MainWindowTitle/);
+  // UI Automation played: window 1 is a hint, 2 another Studio Pro's main window, 3 the Sign In window
+  const played = fn.replaceAll("[System.Windows.Automation.AutomationElement]::FromHandle($h)", "$script:els[[int]$h]").replace(/\$c = New-Object[^\n]*/, "").replace(/\$w\.FindFirst\([^\n]*/, "$w.Button").replace(/\$b\.GetCurrentPattern\([^)]*\)/, "$b"); assert.doesNotMatch(played, /System\.Windows/);
+  const go = (procs, before = "") => { const ps = `$version = '9.9.9'; $before = @(${before}); $script:pressed = 0
+$btn = New-Object psobject | Add-Member -PassThru ScriptMethod Invoke { $script:pressed++ }
+$script:els = @{ 1 = [pscustomobject]@{ Current = @{ Name = '' } }; 2 = [pscustomobject]@{ Current = @{ Name = 'App (main)' } }; 3 = [pscustomobject]@{ Current = @{ Name = 'Mendix Studio Pro - Sign In' }; Button = $btn } }
+function Get-Process { ${procs.map(([id, h, v = "9.9.9"]) => `[pscustomobject]@{ Id = ${id}; Path = 'C:\\M\\${v}\\studiopro.exe'; MainWindowHandle = [IntPtr]${h}; MainWindowTitle = '' }`).join("; ")} }
+${played}
+$r = Skip-SignIn; "$r $script:pressed"`; const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { encoding: "utf8", windowsHide: true, timeout: 60000 }); return r.stdout.trim().split(/\r?\n/).pop() + r.stderr; };
+  assert.equal(go([[1, 0], [2, 2], [3, 3]]), "True 1"); assert.equal(go([[1, 1], [2, 2]]), "False 0"); assert.equal(go([[3, 3]], "3"), "False 0", "running before"); assert.equal(go([[3, 3, "8.8.8"]]), "False 0", "another version");
+});

@@ -1,0 +1,42 @@
+== mx check -w -d, before
+The app contains: 0 errors, 29 warnings, 1 deprecations.
+The mpr file version is '11.15.0'.
+by code:
+      1 [deprecation] [CW0700]
+      1 [warning] [CE0582]
+      4 [warning] [CE0635]
+      4 [warning] [CE0711]
+      1 [warning] [CE4271]
+      7 [warning] [CW0029]
+      8 [warning] [CW0055]
+      1 [warning] [CW0094]
+      1 [warning] [CW0114]
+      2 [warning] [CW0263]
+== mx check -w -d, after
+The app contains: 0 errors, 29 warnings, 1 deprecations.
+The mpr file version is '11.18.0'.
+by code:
+      1 [deprecation] [CW0700]
+      1 [warning] [CE0582]
+      4 [warning] [CE0635]
+      4 [warning] [CE0711]
+      1 [warning] [CE4271]
+      7 [warning] [CW0029]
+      8 [warning] [CW0055]
+      1 [warning] [CW0094]
+      1 [warning] [CW0114]
+      2 [warning] [CW0263]
+== the conversion commit
+a268f9e Convert to Studio Pro 11.18.0
+ 487 files changed, 0 insertions(+), 0 deletions(-)
+by top folder and kind (A added, M changed, D deleted, R renamed)
+      2 A mprcontents
+      1 M Talon Scheduler.mpr
+    484 M mprcontents
+== branches
+  main                                      1a3dab3 [origin/main] TS-14 One writer for the field-change histor
+* upgrade/studio-pro-11.18.0                a268f9e [origin/upgrade/studio-pro-11.18.0: ahead 1] Convert to St
+  remotes/origin/HEAD                       -> origin/main
+  remotes/origin/main                       1a3dab3 TS-14 One writer for the field-change history, with its te
+  remotes/origin/upgrade/studio-pro-11.18.0 1a3dab3 TS-14 One writer for the field-change history, with its te
+  "studioProVersion": "11.18.0",

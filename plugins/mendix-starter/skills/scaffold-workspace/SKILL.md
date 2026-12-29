@@ -44,8 +44,8 @@ overrides:
   installed one. The app must be on the version recorded here.
 - **Connection port** (`{{PORT}}`): first free port from 7790 up that no other workspace's
   `.claude/mendix-project.json` or `.mcp.json` uses. Studio Pro's port is one global preference
-  shared by every open Studio Pro. From 11.13 it picks a free port by itself when the configured
-  one is taken, so the real port is confirmed by check 3.
+  shared by every open Studio Pro. From 11.13, says Mendix's 11.13.0 release note, it picks a free port by itself
+  when the configured one is taken, so the real port is confirmed by check 3.
 
 The workspace may already exist holding only the checkout (Josh created the app there at the
 kickoff), and `.claude\state\portal` when Claude made the Mendix project from it; that is expected. Refuse a workspace that holds anything else, or that sits inside
@@ -205,7 +205,7 @@ Report each as passed, failed or not run, with what it showed, in `work/setup.md
 
    It prints `answering: … model service answering on <modelPort>` when both answer, and otherwise
    closes that Studio Pro and opens the app again on the same port with the model service (usually a few
-   minutes, at worst about 50; run it as a background command and wait). A new or freshly downloaded app has nothing
+   minutes, at worst about 52; run it as a background command and wait). A new or freshly downloaded app has nothing
    unsaved. If it refuses or still has no model service, record that in the ledger and go on: the
    scripts that need it park their items (Sitting B6). Then record setup's approval for its model writes:
 

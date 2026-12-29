@@ -1,0 +1,7 @@
+baseline | ℹ pass 10 ℹ fail 0 | 
+HEAD^ check gone | ℹ pass 8 ℹ fail 2 | ✖ a rebase that begins, or is over, between the last look and the press of Pull is followed, never called 'never began' (SPB-312) (5.448ms) ; ✖ a commit under Studio Pro's own, or one made while its Push is greyed out, stops the pull and the push (SPB-312) (0.2684ms)
+re-check before Studio Pro's Push gone | ℹ pass 9 ℹ fail 1 | ✖ a commit under Studio Pro's own, or one made while its Push is greyed out, stops the pull and the push (SPB-312) (1.3507ms)
+re-check before the merge is committed gone | ℹ pass 8 ℹ fail 2 | ✖ a merge that never begins, or begins late, is made and pushed; one whose branch or commits changed is left open, uncommitted (SPB-312) (1.5154ms) ; ✖ a Sign In box over the Commit window after the press is cancelled at once (SPB-306) (3.3349ms)
+baseline hooks | ℹ pass 2 ℹ fail 0 | 
+goDecline gone | ℹ pass 1 ℹ fail 1 | ✖ a call that passed lets the Sign In helper go, and after-vc ends it and says how many boxes it cancelled (SPB-306) (3785.1425ms)
+endDecline gone | ℹ pass 1 ℹ fail 1 | ✖ a call that passed lets the Sign In helper go, and after-vc ends it and says how many boxes it cancelled (SPB-306) (6164.0969ms)

@@ -1,0 +1,10 @@
+== mx check on 11.15.0, before
+Checking your app for issues...
+Checking the version of the mpr file.
+The mpr file version is '11.15.0'.
+Loading the mpr file.
+The mpr file version is '11.15.0'.
+Checking app for errors...
+The app contains: 0 errors.
+exit 0
+== git status after

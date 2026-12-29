@@ -1,0 +1,56 @@
+20:47:59 Studio Pro 11.17.0: opened in 132 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+20:48:02 ## commit over the connection (vc.mjs), the suite's own decliner
+20:49:17    exit 0: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.17.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.17.0
+Branch now: main
+Commit message: Sign In box
+Here: HEAD went from cb75a6480d to 2e12c3bb5f; this run's commit: 2e12c3bb5f; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed 2e12c3bb5f on main; pushed; main at 2e12c3bb5f; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+20:49:17    server has it: true
+20:49:17    75 s; windows:
+14:48:01.2 []
+14:48:03.5 [Progress]
+14:48:03.7 []
+14:48:33.3 [Prepare commit]
+14:48:35.5 [Sign In + Prepare commit]
+14:48:54.1 [Prepare commit]
+14:48:54.7 []
+14:48:54.9 [Commit]
+14:48:56.1 [Sign In + Commit]
+14:48:56.6 [Commit]
+14:49:00.8 []
+14:49:03.9 [Push changes]
+14:49:05.2 [Sign In + Push changes]
+14:49:05.8 [Push changes]
+14:49:06.5 [Sign In + Push changes]
+14:49:06.6 [Push changes]
+14:49:07.8 []
+
+20:49:20 ## Claude's own vc_commit and vc_push through the hooks
+20:50:19 -- sharing/route: ok the guard let both through; Committed successfully.; Push succeeded.; d31e19199a is on the server with Studio Pro's note
+20:50:19    59 s; windows:
+14:49:18.6 []
+14:49:50.5 [Prepare commit]
+14:49:52.7 [Sign In + Prepare commit]
+14:49:53.1 [Prepare commit]
+14:49:54.4 []
+14:49:54.6 [Commit]
+14:49:56.2 [Sign In + Commit]
+14:49:56.5 [Commit]
+14:50:00.9 []
+14:50:14.2 [Push changes]
+14:50:15.0 [Sign In + Push changes]
+14:50:16.9 [Push changes]
+14:50:17.5 [Sign In + Push changes]
+14:50:18.3 [Push changes]
+14:50:19.0 []
+
+20:50:28 closed: closing: throwaway-11.17.0, Studio Pro pid 21812 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.17.0 (Studio Pro pid 21812); lock present: False
+20:50:30 checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

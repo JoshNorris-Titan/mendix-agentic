@@ -12,9 +12,9 @@ View entities need OQL version 2. It is a runtime setting:
 `Settings$ProjectSettings` (project-level, omit `documentName`) → the `Settings$RuntimeSettings`
 part → `useOQLVersion2`. Its schema default is `false`. Read it; if it is false, turning it on
 is a project-wide change: put it in the plan, then set it and run the error check on the whole
-app (`ped_check_errors` with no filters on 11.15.x; on 11.12.x, `mx check` on the saved model through
-`scripts/mx-check.mjs`, not a sweep of every document; on another version, the shape its input schema asks for;
-`expressions-and-errors.md`, *The whole-app check on 11.12.x*), because OQL v2 can change how existing OQL behaves.
+app (`ped_check_errors` with no filters where it takes `filters`; where it takes `documents`, `mx check` on the saved model through
+`scripts/mx-check.mjs`, not a sweep of every document; with `lisp_run_script`, `(check-errors)` with neither filter;
+`expressions-and-errors.md`, *The whole-app check by mx check*), because OQL v2 can change how existing OQL behaves.
 
 ## When the starter uses a view entity
 

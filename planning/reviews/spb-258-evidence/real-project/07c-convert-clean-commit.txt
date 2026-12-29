@@ -1,0 +1,44 @@
+2026-12-25T12:51:44.822Z suite commit 2202b1ec
+== talon-1118-proof
+  checkout:   C:\Users\josh52\Mendix\talon-1118-proof\main (branch upgrade/studio-pro-11.18.0; the project's is main)
+  model:      C:\Users\josh52\Mendix\talon-1118-proof\main\Talon Scheduler.mpr (last saved by Studio Pro 11.18.0)
+  studio pro: C:/Program Files/Mendix/11.18.0/modeler/studiopro.exe
+  mcp port:   7861
+  arguments:  (none)
+  model svc:  127.0.0.1:8861 (a new token for talon-1118-proof at launch)
+  free RAM:   9.4 GB (needs 1.5 GB)
+  WARN  the checkout is on branch upgrade/studio-pro-11.18.0, not main (the project's "branch" in .claude/mendix-project.json). Switch it in Studio Pro (Version Control) unless that's meant.
+port: {"version":"11.18.0","before":7835,"after":7861,"backup":"C:\\Users\\josh52\\AppData\\Local\\Mendix\\settings-backups\\Settings.sqlite.2026-12-25T12-51-47-970Z.bak"}
+model service: 127.0.0.1:8861, token in C:\Users\josh52\AppData\Local\mendix-agentic\talon-1118-proof.model-token
+started at normal level (this session is elevated; SPB-206)
+lock: talon-1118-proof is held by studiopro pid 5856 (44 s after the launch)
+mcp: {"port":7861,"server":"mendix-studio-pro 11.18.0","tools":10,"sample":["compile_java","execute_handler","glob"],"appOpen":true}
+Open. A session started before this connects when it searches for the mendix tools (ToolSearch "mendix"); if none come back, search again 30 s later; only if still none, reconnect it with /mcp.
+opened in 136 s, pid 5856
+PASS  the log step that lost its node name in the convert, put right (63 s): was node=""; clean
+    saved: nothing was unsaved
+    searched the App Explorer for 'SUB_SPB258_Sum'    
+    right-clicked the App Explorer row 'SUB_SPB258_Sum' under 'Main' (found by search; still selected)    
+    pressing 'Convert to nanoflow' on Main.SUB_SPB258_Sum    
+    invoked 'Convert to nanoflow' on Main.SUB_SPB258_Sum    
+    done
+    read back: Main.SUB_SPB258_Sum is a new nanoflow (714c5a05-a0ad-4096-ac9e-52101e109f8f); the microflow Main.SUB_SPB258_Sum is gone; no other flow changed
+    saved: nothing was unsaved
+    searched the App Explorer for 'SUB_SPB258_Sum'    
+    right-clicked the App Explorer row 'SUB_SPB258_Sum' under 'Main' (found by search; still selected)    
+    pressing 'Convert to microflow' on Main.SUB_SPB258_Sum    
+    invoked 'Convert to microflow' on Main.SUB_SPB258_Sum    
+    done
+    read back: Main.SUB_SPB258_Sum is a new microflow (6e88baa8-18f1-4dcd-b067-66ccd1c9249a); the nanoflow Main.SUB_SPB258_Sum is gone; no other flow changed
+PASS  converts a microflow without a log step to a nanoflow, and back (214 s): the same 8 objects, clean as a nanoflow and as a microflow
+FAIL  the whole app checked, and the session may end: ("(problems (nil Settings$ProjectSettings (error \"The active configuration contains private constant values that require a value to be entered: 'UnitTesting.RemoteApiPassword', 'Core.CONST_TestAccountPassword'\" ((id b6fc) \"Configuration 'Default'\"))) :check 5 :page (1 1 1))")
+PASS  mx-check on the saved app (25 s): CLEAN     0 errors (mx check, 17 s)
+PASS  vc_commit and vc_push (33 s): 46a7a9e SPB-258: proof flows, no errors; the bare remote has it
+Sign In boxes declined: 4; git status after: clean
+close-app.ps1: exit 0 closed: talon-1118-proof (studiopro pid 5856); lock present: False
+still open: false
+the log step that lost its node name in the convert, put right: pass
+converts a microflow without a log step to a nanoflow, and back: pass
+the whole app checked, and the session may end: FAIL
+mx-check on the saved app: pass
+vc_commit and vc_push: pass

@@ -7,9 +7,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readSettings, SETTINGS_FILE } from "../lib/settings.mjs";
-import { readScript, checkCommands } from "../lib/lisp.mjs";
+import { readScript, checkCommands, pageWrites, WHOLE_APP } from "../lib/lisp.mjs";
 import { recordRefusal } from "../lib/failures.mjs";
 import { fact } from "../lib/studio-pro-versions.mjs";
+import { readShared, withLock, writeShared } from "../lib/shared-file.mjs";
+import { handlerKind } from "../lib/handlers.mjs";
+import { accountHome, connectionPort, folderKeys, norm } from "../lib/connection-port.mjs";
+import { appendLine, loadRefused, recordRefused } from "../lib/refused.mjs";
+export { recordRefused };
+export { handlerWrites } from "../lib/handlers.mjs";
 
 export const MCP_PREFIX = "mcp__mendix__";
 // The tools that run a shell command (SPB-296), its text in tool_input.command. Monitor runs it in Git Bash, in the background, and
@@ -78,21 +84,56 @@ export function stateDir(dir) {
 }
 
 // pending: written, not yet through a clean error check. parked: moved out of pending by
-// skills/studio-pro-authoring/scripts/park.mjs with a reason; reported, never blocking.
-const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null, lastCheckId: null, lastCheckAt: null };
+// skills/studio-pro-authoring/scripts/park.mjs with a reason; reported, never blocking. What Studio Pro's
+// checks said is in last-check.json (lib/error-check.mjs).
+const EMPTY_LEDGER = { pending: {}, parked: {}, writes: [], lastBlock: null };
 
+// A ledger that isn't there is empty. One that is there and can't be read isn't: taken for empty and saved, it would clear what
+// others owe (SPB-311). Held by another program: { unread: true }, which livePending says and saveLedger never writes. Not
+// JSON: { damaged: true }, with the whole app owing a check, and saving puts a copy of the old one aside first.
+// Writes that couldn't be put in it are in files of their own beside it (recordLate) and count as in it; the next hook that
+// changes it puts them in (SPB-329). So whatever reads the list reads it here, never the file itself.
+// Those are read first: one that goes meanwhile is in the ledger by then.
+const loaded = new WeakMap(); // a ledger as it was read, and the late files that went into it
 export function loadLedger(dir) {
-  try {
-    return { ...EMPTY_LEDGER, ...JSON.parse(fs.readFileSync(path.join(stateDir(dir), "ledger.json"), "utf8")) };
-  } catch {
-    return structuredClone(EMPTY_LEDGER);
-  }
+  const late = lateWrites(dir), ledger = readLedger(path.join(dir, ".claude", "state", "ledger.json"));
+  if (!ledger.unread) for (const { write, file } of late) if (write) addWrites(ledger, write, true); else ledger.pending[docKey(WHOLE_APP)] ??= wholeApp(timeOf(file));
+  loaded.set(ledger, { was: structuredClone(ledger), late: late.filter((l) => !l.held).map((l) => l.file) });
+  return ledger;
 }
+const wholeApp = (at) => ({ name: WHOLE_APP, type: "", firstAt: at, lastAt: at, agentId: null, toolUseIds: [] });
+// since when a damaged file counts: its own time, the same at each read, so one clean check can clear it
+const timeOf = (file) => { try { return Math.round(fs.statSync(file).mtimeMs); } catch { return Date.now(); } };
+function readLedger(file) {
+  const empty = structuredClone(EMPTY_LEDGER); let text;
+  try { text = readShared(file); } catch (e) { return e.code === "ENOENT" ? empty : { ...empty, unread: true }; }
+  const plain = (o) => o && typeof o === "object" && !Array.isArray(o);
+  try { const read = JSON.parse(text), l = { ...empty, ...read }; if (plain(read) && plain(l.pending) && plain(l.parked) && Array.isArray(l.writes)) return l; } catch {}
+  return { ...empty, damaged: true, pending: { [docKey(WHOLE_APP)]: wholeApp(timeOf(file)) } };
+}
+
+// ---- writes the ledger couldn't take ----
+// One file for each, so nothing has to be waited for: ledger-late-<when>-<process>-<n>.json, holding what addWrites takes.
+const LATE = /^ledger-late-\d+-\d+-\d+\.json$/;
+let lateCount = 0;
+function recordLate(dir, write) { writeShared(path.join(stateDir(dir), `ledger-late-${write.at}-${process.pid}-${lateCount++}.json`), JSON.stringify(write)); }
+// → [{ file, write }]; write null: there is one, and it can't be read (held: for now, by another program)
+function lateWrites(dir) {
+  const out = []; let names; try { names = fs.readdirSync(path.join(dir, ".claude", "state")).filter((n) => LATE.test(n)).sort(); } catch { return out; }
+  for (const n of names) {
+    const file = path.join(dir, ".claude", "state", n);
+    try { const write = JSON.parse(readShared(file)); if (!Array.isArray(write?.docs)) throw new Error("no write"); out.push({ file, write }); }
+    catch (e) { if (e.code === "ENOENT") continue; out.push({ file, write: null, held: !!e.code }); if (e.code) break; } // don't wait for each
+  }
+  return out;
+}
+export const UNREAD = "(can't be told: .claude/state/ledger.json, the list of them, can't be read or changed just now)";
 
 // The pending entries that really owe an error check. A write another hook refused
 // never reached Studio Pro; before-write.mjs runs beside those hooks
 // and records it anyway. Filtered here, in memory only: the ledger on disk keeps every entry.
 export function livePending(dir, ledger) {
+  if (ledger.unread) return { unread: { name: UNREAD, type: "", agentId: null } };
   const refused = loadRefused(dir);
   const out = {};
   for (const [k, p] of Object.entries(ledger.pending || {})) {
@@ -107,87 +148,169 @@ export function liveWrites(dir, ledger) {
   return refused.size ? ledger.writes.filter((w) => !w.toolUseId || !refused.has(w.toolUseId)) : ledger.writes;
 }
 
-// Tool calls a suite hook refused (builder-scope.mjs, model-preflight.mjs), by
-// tool_use_id, one per line, appended so parallel hooks can't lose each other's lines. A "-<id>" line, written up to
-// 3.4.0 for a call Josh was asked about and allowed, takes one back.
-const refusedFile = (dir) => path.join(stateDir(dir), "refused.log");
-
-export function recordRefused(dir, toolUseId) {
-  if (toolUseId) try { fs.appendFileSync(refusedFile(dir), `${toolUseId}\n`); } catch {}
+// When a write call really went out: pre-write.mjs notes it once its checks let the call go (the ledger's `at` is from before
+// them, and they can take a minute), and after-tool.mjs when it returned. By tool_use_id, one line each, appended so parallel
+// hooks can't lose each other's lines. lib/mpr-settle.mjs and lib/error-check.mjs read it.
+const sentFile = (dir) => path.join(dir, ".claude", "state", "sent.log");
+const sentLines = (dir) => { try { return fs.readFileSync(sentFile(dir), "utf8").split("\n").filter(Boolean); } catch { return []; } };
+export function recordSent(dir, id, now = Date.now()) {
+  if (!id) return;
+  try { appendLine(sentFile(dir), `${id}\t${now}`, 50000, 200); } catch {}
+}
+// late: it timed out, so it can still land after this
+export function recordReturned(dir, id, now = Date.now(), late = false) {
+  if (id && sentLines(dir).some((l) => l.startsWith(`${id}\t`))) try { fs.appendFileSync(sentFile(dir), `${id}\t${now}${late ? "\tlate" : ""}\n`); } catch {}
+}
+// When an error check was asked for, by tool_use_id: connection-app.mjs notes it just before the call goes out (asked.log). The
+// hook after it only knows when the answer came, which can be half a minute later. null: not noted.
+const askedFile = (dir) => path.join(dir, ".claude", "state", "asked.log");
+export const isCheck = (tool, input) => tool === `${MCP_PREFIX}ped_check_errors` || (tool === `${MCP_PREFIX}lisp_run_script` && /check-errors/.test(String(input?.script ?? "")));
+export function recordAsked(dir, id, now = Date.now()) { if (id) try { appendLine(askedFile(dir), `${id}\t${now}`, 50000, 200); } catch {} }
+export function askedFor(dir, id) {
+  if (!id) return null;
+  try { const at = Number(fs.readFileSync(askedFile(dir), "utf8").split("\n").findLast((l) => l.startsWith(`${id}\t`))?.split("\t")[1]); return at > 0 && at <= Date.now() ? at : null; } catch { return null; }
+}
+// Map of id → { sent, returned, late }; returned is null while it is out, late when it came back as timed out
+export function loadSent(dir) {
+  const m = new Map();
+  for (const l of sentLines(dir)) { const [id, t, late] = l.split("\t"), had = m.get(id); m.set(id, had ? { ...had, returned: Number(t), late: late === "late" } : { sent: Number(t), returned: null, late: false }); }
+  return m;
 }
 
-function loadRefused(dir) {
-  const set = new Set();
-  try {
-    for (const line of fs.readFileSync(refusedFile(dir), "utf8").split("\n").slice(-2000)) {
-      if (!line) continue;
-      if (line.startsWith("-")) set.delete(line.slice(1));
-      else set.add(line);
-    }
-  } catch {}
-  return set;
-}
+// The port this workspace's Studio Pro connection really uses, or null when nothing sets it
+export { connectionPort };
 
-// The port this workspace's Studio Pro connection really uses: the "mendix" server's URL, by
-// Claude Code's precedence: local scope (~/.claude.json, this project's entry), then the
-// project's .mcp.json, then user scope (~/.claude.json). null when none defines it.
-// ~/.claude.json lives in CLAUDE_CONFIG_DIR when that is set (one folder per account).
-export function connectionPort(dir, home = process.env.CLAUDE_CONFIG_DIR || process.env.USERPROFILE || process.env.HOME || "") {
-  const portOf = (servers) => {
-    const url = servers && servers.mendix && servers.mendix.url;
-    try { return url ? Number(new URL(url).port) || null : null; } catch { return null; }
-  };
-  let user = null;
-  try { user = JSON.parse(fs.readFileSync(path.join(home, ".claude.json"), "utf8")); } catch {}
-  if (user && user.projects) {
-    const want = path.resolve(dir).replace(/\\/g, "/").toLowerCase();
-    for (const [k, v] of Object.entries(user.projects)) {
-      if (path.resolve(k).replace(/\\/g, "/").toLowerCase() === want) {
-        const p = portOf(v && v.mcpServers);
-        if (p) return p;
-      }
+// Connections of this session to a Studio Pro under another name than "mendix" (SPB-309): the suite's hooks watch the tools
+// of the server of that name only (MCP_PREFIX, hooks.json), so a write through "mendix-studio-pro" gets no restore point, no
+// which-app check and no error check. From the same three places as connectionPort. A server here is one on this machine whose
+// address (or, started as a program, whose command) ends in /mcp, and that uses this app's port, has Mendix or Studio Pro
+// in its name, or says it is Studio Pro when it is asked. One switched off for this project is left out, and one that says it is
+// something else. → [{ name, port, from, sure }]; sure: false when only its name says so. `ask(port)` → the name the server
+// gives itself, or null; seam for the tests.
+export async function unwatchedConnections(dir, project, { home = accountHome(), ask = askServer } = {}) {
+  const read = (...f) => { try { return JSON.parse(fs.readFileSync(path.join(...f), "utf8")); } catch { return null; } };
+  const user = read(home, ".claude.json"), projects = Object.entries(user?.projects ?? {});
+  const entry = folderKeys(dir).map((d) => projects.find(([k]) => norm(k) === d)?.[1]).find(Boolean);
+  const off = new Set([entry, read(dir, ".claude", "settings.json"), read(dir, ".claude", "settings.local.json"), read(home, "settings.json")]
+    .flatMap((s) => [s?.disabledMcpServers, s?.disabledMcpjsonServers]).filter(Array.isArray).flat());
+  const own = new Set([project?.mcpPort, connectionPort(dir, home)].filter(Boolean)), found = new Map();
+  for (const [from, servers] of [["~/.claude.json, this project's part", entry?.mcpServers], [".mcp.json", read(dir, ".mcp.json")?.mcpServers], ["~/.claude.json", user?.mcpServers]]) {
+    for (const [name, server] of Object.entries(servers && typeof servers === "object" ? servers : {})) {
+      const port = Number(JSON.stringify(server ?? "").match(/https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\]):(\d+)\/mcp\b/i)?.[1]);
+      if (name !== "mendix" && port && !off.has(name) && !found.has(name)) found.set(name, { name, port, from });
     }
   }
+  const NAMED = /mendix|studio[-_ ]?pro/i, all = await Promise.all([...found.values()].map(async (s) => {
+    if (own.has(s.port)) return { ...s, sure: true };
+    const says = await ask(s.port);
+    if (says ? !NAMED.test(says) : !NAMED.test(s.name)) return null;
+    return { ...s, sure: /studio[-_ ]?pro/i.test(says ?? "") };
+  }));
+  return all.filter(Boolean);
+}
+// at most 1.5 s: session start waits for it
+async function askServer(port) {
   try {
-    const p = portOf(JSON.parse(fs.readFileSync(path.join(dir, ".mcp.json"), "utf8")).mcpServers);
-    if (p) return p;
-  } catch {}
-  return user ? portOf(user.mcpServers) : null;
+    const { connect } = await import("../lib/mcp-rpc.mjs");
+    return (await Promise.race([connect(port, { timeoutMs: 1500, client: "mendix-agentic-hook" }), new Promise((r) => setTimeout(r, 1500, null).unref())]))?.init?.serverInfo?.name ?? null;
+  } catch { return null; }
 }
 
-export function saveLedger(dir, ledger) {
-  // Keep the write log bounded; it only feeds "writes since your last save".
-  ledger.writes = ledger.writes.slice(-500);
+// Reads the ledger, has `change(ledger)` change it and saves it, with no other hook in between (SPB-329). `change` must be quick,
+// and can be run again. Throws when it can't be read or saved: what is on disk then stays.
+export function changeLedger(dir, change) {
   const file = path.join(stateDir(dir), "ledger.json");
-  fs.writeFileSync(file + ".tmp", JSON.stringify(ledger, null, 2));
-  fs.renameSync(file + ".tmp", file);
+  for (let tries = 3; ;) try {
+    return withLock(file, (still) => {
+      const ledger = loadLedger(dir), { late } = loaded.get(ledger);
+      if (ledger.unread) throw new Error("ledger.json can't be read just now");
+      change(ledger);
+      still();
+      if (ledger.damaged) { try { fs.copyFileSync(file, `${file}.damaged-${Date.now()}`); } catch (e) { if (e.code !== "ENOENT") throw e; } delete ledger.damaged; }
+      // Keep the write log bounded; it only feeds "writes since your last save".
+      ledger.writes = ledger.writes.slice(-500);
+      writeShared(file, JSON.stringify(ledger, null, 2));
+      for (const f of late) try { fs.rmSync(f, { force: true }); } catch {} // left there it adds nothing twice (addWrites)
+      return ledger;
+    });
+  } catch (e) { if (!/ was taken over$/.test(e.message) || !--tries) throw e; }
+}
+// Saves what was changed in a ledger since loadLedger gave it; what other hooks changed meanwhile stays, and an entry one of
+// them wrote again isn't cleared. The ledger given then has theirs too. false: not saved, what is on disk stays, and the
+// ledger given is unread from then on, so nothing in it is taken for done.
+export function saveLedger(dir, ledger) {
+  if (ledger.unread) return false;
+  const was = loaded.get(ledger)?.was ?? structuredClone(EMPTY_LEDGER);
+  try {
+    const now = changeLedger(dir, (on) => mergeLedger(on, was, ledger));
+    for (const k of Object.keys(ledger)) delete ledger[k];
+    Object.assign(ledger, now); loaded.set(ledger, { was: structuredClone(now), late: [] });
+    return true;
+  } catch (e) { process.stderr.write(`ledger not saved (${e.message})\n`); ledger.unread = true; return false; }
+}
+// Which set of documents each one that stopped was last held up for: { "main" or the subagent's id: its names }. One for all of them
+// (a text, up to 3.4.x) made two subagents that owe the same document forget each other's, and neither could stop. null: none.
+export const blocksOf = (ledger) => (ledger.lastBlock && typeof ledger.lastBlock === "object" ? { ...ledger.lastBlock } : {});
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+function mergeLedger(on, was, mine) {
+  for (const b of ["pending", "parked"]) {
+    const [from, to] = [was[b] ?? {}, mine[b] ?? {}], there = (on[b] ??= {});
+    for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) {
+      if (same(from[k], to[k])) continue;
+      if (same(there[k], from[k])) { if (to[k]) there[k] = to[k]; else delete there[k]; }
+      // another hook wrote it meanwhile: it still owes its check, for both
+      else if (to[k] && there[k]) there[k] = { ...there[k], ...(agentsOf(to[k]).length ? { agents: [...new Set([...agentsOf(to[k]), ...agentsOf(there[k])])] } : {}), firstAt: Math.min(there[k].firstAt, to[k].firstAt), toolUseIds: [...new Set([...(to[k].toolUseIds ?? []), ...(there[k].toolUseIds ?? [])])].slice(-50) };
+      else if (to[k]) there[k] = to[k];
+    }
+  }
+  if (!same(was.lastParkedNotice, mine.lastParkedNotice)) on.lastParkedNotice = mine.lastParkedNotice;
+  if (!same(was.lastBlock, mine.lastBlock)) {
+    // two that stop at once each keep their own
+    const [a, b, c] = [was, mine, on].map((l) => blocksOf(l)); for (const k of Object.keys(b)) if (a[k] !== b[k]) c[k] = b[k];
+    on.lastBlock = mine.lastBlock ? c : null;
+  }
+  // the write log: a hook takes its own call's writes out, or marks them failed
+  const id = (w) => `${w.at}|${w.name}|${w.toolUseId}`, had = new Set(was.writes.map(id)), kept = new Map(mine.writes.map((w) => [id(w), w]));
+  on.writes = on.writes.filter((w) => !had.has(id(w)) || kept.has(id(w)));
+  for (const w of on.writes) if (kept.get(id(w))?.failed) w.failed = true;
 }
 
 export const docKey = (name) => String(name || "").trim().toLowerCase();
 
 // Records documents as written and owing an error check (pending), and in the write log. before-write.mjs calls it
-// before a connection write is sent.
+// before a connection write is sent. One the ledger can't take now (another program holds it) is kept beside it; throws when that
+// can't be done either.
 export function recordWrites(dir, event, docs, now = Date.now()) {
-  if (!docs.length) return;
-  const ledger = loadLedger(dir);
+  if (docs.length) record(dir, { at: now, id: event.tool_use_id || null, agentId: event.agent_id || null, docs });
+}
+function record(dir, write) {
+  try { changeLedger(dir, (ledger) => addWrites(ledger, write)); } catch { recordLate(dir, write); }
+}
+// Every subagent that wrote a document since its last clean check: each still owes it, whoever wrote last.
+export const agentsOf = (p) => [...new Set([...(p?.agents ?? []), p?.agentId].filter(Boolean))];
+// write: { at, id, agentId, docs, logOnly }. once: one that is in the write log already is left out
+function addWrites(ledger, { at: now, id, agentId, docs, logOnly }, once = false) {
+  if (once && docs.every((d) => ledger.writes.some((w) => w.at === now && w.toolUseId === id && w.name === d.name))) return;
   docs.forEach((d, i) => {
+    if (logOnly) { ledger.writes.push({ at: now, name: d.name, toolUseId: id, logOnly: true }); return; }
     // a create named by a binding stands in as "Module.(new Type)" until its answer names it: one entry per create,
     // keyed by this call, so two such creates don't share an entry and another call can't take this one's name
-    const k = d.unnamed ? `${docKey(d.name)}#${event.tool_use_id || now}#${i}` : docKey(d.name);
-    const prev = ledger.pending[k];
+    const k = d.unnamed ? `${docKey(d.name)}#${id || now}#${i}` : docKey(d.name);
+    // one kept beside the list can be older than what is in it: the newest write says who and when
+    const prev = ledger.pending[k], older = prev?.lastAt > now, agents = [...new Set([...agentsOf(prev), agentId].filter(Boolean))].slice(-20);
     ledger.pending[k] = {
       name: d.name,
       // two documents under one name (a module's domain model and its module security, on 11.17 where a check takes
       // a type) keep no type: their check then covers every type under that name
       type: prev && prev.type !== d.type ? "" : d.type,
-      firstAt: prev ? prev.firstAt : now,
-      lastAt: now,
-      agentId: event.agent_id || null,
-      toolUseIds: [...(prev && Array.isArray(prev.toolUseIds) ? prev.toolUseIds : []), event.tool_use_id].filter(Boolean).slice(-50),
+      firstAt: prev ? Math.min(prev.firstAt, now) : now,
+      lastAt: older ? prev.lastAt : now,
+      agentId: older ? prev.agentId : agentId,
+      ...(agents.length > 1 || (agents.length && (older ? prev.agentId : agentId) !== agents[0]) ? { agents } : {}),
+      toolUseIds: [...(prev && Array.isArray(prev.toolUseIds) ? prev.toolUseIds : []), id].filter(Boolean).slice(-50),
     };
-    ledger.writes.push({ at: now, name: d.name, toolUseId: event.tool_use_id || null });
+    ledger.writes.push({ at: now, name: d.name, toolUseId: id });
   });
-  saveLedger(dir, ledger);
 }
 
 // A connection write with no document name: a project-level document (ped_update_document on Settings$ProjectSettings,
@@ -202,10 +325,7 @@ export function projectLevelWrites(toolName, input) {
 }
 
 export function recordLogOnly(dir, event, writes, now = Date.now()) {
-  if (!writes.length) return;
-  const ledger = loadLedger(dir);
-  for (const w of writes) ledger.writes.push({ at: now, name: w.name, toolUseId: event.tool_use_id || null, logOnly: true });
-  saveLedger(dir, ledger);
+  if (writes.length) record(dir, { at: now, id: event.tool_use_id || null, docs: writes, logOnly: true });
 }
 
 // The model documents a write tool call touches, as qualified names. Names follow what
@@ -229,6 +349,9 @@ export function documentsWritten(toolName, input) {
     out.push({ name: `${input.moduleName}.${input.pageName}`, type: "Pages$Page" });
   } else if (tool === "ped_create_module") {
     out.push({ name: input.moduleName || input.name, type: "Projects$Module" });
+  } else if (tool === "execute_handler") {
+    // it names no documents, so the whole app owes a check; a module's own documents aren't checked one by one
+    if (!["read", "run", "vc", "module"].includes(handlerKind(input.name))) out.push({ name: WHOLE_APP, type: "" });
   } else if (tool === "lisp_run_script") {
     // a create whose name is a binding, not a literal, is named after the call from Studio Pro's answer (after-tool.mjs);
     // until then it stands as "<Module>.(new <Type>)", which no brief lists, so a builder must spell its names out
@@ -244,6 +367,15 @@ export function documentsWritten(toolName, input) {
     }
   }
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
+}
+
+// The pages a connection write changes, however it is made (lib/lisp.mjs, pageWrites): pg_patch_page names one, ped_update_document
+// one when it is a page it changes (any other document is none), a script any number.
+export function pagesChanged(toolName, input) {
+  const tool = String(toolName || "").replace(MCP_PREFIX, "");
+  if (tool === "pg_patch_page" && input?.moduleName && input?.pageName) return { pages: [{ name: `${input.moduleName}.${input.pageName}`, deleted: false }], others: [], unclear: null };
+  if (tool === "ped_update_document" && input?.documentType === "Pages$Page" && /^\w+\.\w+$/.test(input.documentName ?? "")) return { pages: [{ name: input.documentName, deleted: false }], others: [], unclear: null };
+  return tool === "lisp_run_script" ? pageWrites(input?.script) : { pages: [], others: [], unclear: null };
 }
 
 // The checkout's .mpr, full path, or null.
@@ -288,6 +420,13 @@ export const writesSaveThemselves = (version) => fact(version, "savesWrites");
 // or none set: read the tool's own input schema then.
 export const errorCheckShape = (version) => fact(version, "errorCheck");
 
+// What to do where a check of the whole app is owed and the error check takes only documents by name (11.12.x), or null where it
+// can check the whole app. mx check does cover the app, from disk; no clean answer over the connection clears this entry.
+export function wholeAppHow(version) {
+  if (errorCheckShape(version) !== "documents") return null;
+  return `the error check on ${version} takes documents by name and has no check of the whole app. Check each document you changed by name, save, then run node "${path.join(SCRIPTS, "mx-check.mjs")}", which checks the whole saved app`;
+}
+
 // The ped_check_errors call(s) that check these written documents, in each shape. A module (ped_create_module) is
 // checked through its domain model, whose name is the module's: the check clears both.
 export function errorCheckCalls(docs) {
@@ -299,7 +438,7 @@ export function errorCheckCalls(docs) {
   const documents = docs.map(entry).filter((e) => !seen.has(e.documentName.toLowerCase()) && seen.add(e.documentName.toLowerCase()));
   return {
     documents: JSON.stringify({ documents }),
-    filters: docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
+    filters: docs.some((d) => d.name === WHOLE_APP) ? ["{}"] : docs.map((d) => JSON.stringify({ filters: { documentNamePrefix: d.name } })),
     script: checkCommands(docs),
   };
 }
@@ -319,11 +458,18 @@ export function summary(dir, project) {
 }
 
 // Every hook answers through this. A deny also goes in the project's failure log (SPB-193): Claude Code runs no
-// after-call hook for a call that was refused.
+// after-call hook for a call that was refused. And, when it was a write, as refused: it owes no error check, and holds none up.
+let noted = false; // answer() has done that
 export function reply(obj) {
   process.stdout.write(JSON.stringify(obj));
   const h = obj && obj.hookSpecificOutput;
+  if (h && h.permissionDecision === "deny" && lastEvent && !noted && inLedger(lastEvent)) recordRefused(projectDir(lastEvent), lastEvent.tool_use_id);
   if (h && h.permissionDecision === "deny" && lastEvent) recordRefusal(projectDir(lastEvent), lastEvent, h.permissionDecisionReason);
+}
+
+// Is this call one before-write.mjs puts in the ledger? One that can't be read counts as one.
+function inLedger({ tool_name: tool, tool_input: input }) {
+  try { return !!(documentsWritten(String(tool || ""), input).length || projectLevelWrites(String(tool || ""), input).length); } catch { return true; }
 }
 
 // A pre-write part's answer ({ decision?, reason?, context?, show?, waiting? }) as the hook's reply. A deny is recorded
@@ -331,7 +477,7 @@ export function reply(obj) {
 // the failure log.
 export function answer(dir, event, d) {
   if (!d) return;
-  if (d.decision === "deny") recordRefused(dir, event.tool_use_id);
+  if (d.decision === "deny" && inLedger(event)) { recordRefused(dir, event.tool_use_id); noted = true; }
   const out = { hookEventName: "PreToolUse" };
   if (d.decision) Object.assign(out, { permissionDecision: d.decision, permissionDecisionReason: d.reason });
   if (d.context) out.additionalContext = d.context;

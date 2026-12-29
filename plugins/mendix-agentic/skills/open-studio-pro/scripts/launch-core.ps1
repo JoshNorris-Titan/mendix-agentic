@@ -509,6 +509,14 @@ function Get-McpFix([string]$Version, [int]$Port) {
 }
 
 # Waits until the MCP port answers with the app open (mcp-ping.mjs). Returns @{ ok; line }.
+# SPB-306: Studio Pro's Crash Report box, which a second one opened beside another now and then shows with no crash behind it, closed
+# unsent (close-save.ps1 Close-CrashReport): what was done, or what to do; nothing when there is none. Never fails an open.
+function Close-OpenCrashReport([int]$Id) {
+  try {
+    $ui = Join-Path $PSScriptRoot '..\..\autonomous\scripts'; . (Join-Path $ui 'main-window.ps1'); . (Join-Path $ui 'close-save.ps1')
+    Close-CrashReport (Get-Process -Id $Id -ErrorAction Stop)
+  } catch { }
+}
 function Wait-AppMcp([int]$Port, [int]$Minutes = 4) {
   $deadline = (Get-Date).AddMinutes($Minutes)
   do { Start-Sleep -Seconds 5; $ping = node (Join-Path $script:autoScripts 'mcp-ping.mjs') $Port; $ok = $LASTEXITCODE -eq 0 } until ($ok -or (Get-Date) -gt $deadline)

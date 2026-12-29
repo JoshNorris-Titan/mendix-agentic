@@ -24,8 +24,8 @@
 // spelling is a note, not a refusal (refused only when no spelling has one). Otherwise every entry is read: entries
 // that disagree on the active configuration, or none recorded in an app with more than one (Studio Pro's "first one"
 // is assumed, proven only with one configuration), give notes and no refusal.
-// On the 11.17 route (vc_commit over Studio Pro's connection), whether Studio Pro refuses an app with errors is
-// unproven, so the callers pass noteOnly there: the gaps are notes and the commit goes ahead.
+// A commit over Studio Pro's connection (vc_commit) asks nothing and goes through all the same (SPB-300), and doesn't carry the
+// gap, which is this computer's only: the callers pass noteOnly there, and the gaps are notes.
 //
 // Read-only throughout. A value is never printed, logged or returned: only whether it is there and can be read.
 //
@@ -111,7 +111,7 @@ export function readStored(version, mpr, { file = SETTINGS_SQLITE() } = {}) {
 
 // The spelling of the .mpr's path the Studio Pro open on it was started with (its command line): { spelling, note }.
 // spelling null: none open, opened from inside Studio Pro (no path on its command line), or Windows didn't say in
-// time (then a note). At most 10 s, so a hook's own limit (guard-handlers.mjs, 90 s) is never near.
+// time (then a note). At most 10 s, so a hook's own limit (guard-handlers.mjs, 120 s) is never near.
 export const LOOK_TIMEOUT_MS = 10000;
 export function openSpellingInfo(mpr) {
   if (process.platform !== "win32") return { spelling: null, note: null };
@@ -237,16 +237,15 @@ export function describe(result, { version, mpr } = {}) {
   return lines;
 }
 
-// Where Studio Pro's commit over its connection (vc_commit, 11.17) goes: whether it refuses an app with errors is
-// unproven (SPB-124), so there the gaps are notes and the commit goes ahead.
-export const NOTE_ONLY = "note: not refused on this route: whether Studio Pro's commit over its connection (vc_commit, 11.17) refuses an app with errors is unproven, so the commit goes ahead; if Studio Pro refuses it, this is why:";
-const asNotes = (lines) => [NOTE_ONLY, ...lines.map((l) => (/^note:/.test(l) ? l : `note: ${l.trim()}`))];
+// Where Studio Pro's commit over its connection (vc_commit) goes: the gaps are notes and the commit goes ahead.
+export const NOTE_ONLY = "note: a commit over Studio Pro's connection (vc_commit) isn't stopped by these: they aren't in what is committed, only missing on this computer. Should it go through Studio Pro's Commit window instead, that one stops at them:";
+const asNotes = (lines) => [NOTE_ONLY, ...lines.map((l) => (/^note:/.test(l) ? l : `note: ${l.trim().replace(/ and refuses the commit with "the app has errors"/, "")}`))];
 
 // One call for the callers (vc.mjs, lib/direct-vc.mjs, commit.mjs; synchronous, so a hook can use it):
 // { checked: true, refuse, missing, uncertain, lines, ... } or { checked: false, reason }. refuse: missing values on a
 // route that refuses (not noteOnly). version: the Studio Pro version whose settings hold the values (the project's
 // studioProVersion, else the .mpr's own). openAs: the spelling Studio Pro has the app open under; by default read from
-// the running Studio Pro. noteOnly: the commit goes through vc_commit (11.17): gaps are notes.
+// the running Studio Pro. noteOnly: the commit goes through vc_commit: gaps are notes.
 export function checkPrivateConstants({ mpr, version, file, decrypt, openAs, noteOnly = false } = {}) {
   try {
     if (!mpr || !fs.existsSync(mpr)) return { checked: false, reason: `no app file at ${mpr}` };

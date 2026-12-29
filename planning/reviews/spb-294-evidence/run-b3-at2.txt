@@ -1,0 +1,8 @@
+11.12.6 clash: opened in 55 s
+  pass         clash/combine
+  pass         clash/clash
+
+11.12.6: 2 pass, 0 fail, 0 not possible, 0 not run
+
+C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s294\b3-at2\11.12.6.md
+exit 0

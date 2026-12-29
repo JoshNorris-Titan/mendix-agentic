@@ -133,7 +133,7 @@ test("Studio Pro closing while its windows are closed is unsettled, not an unrea
 test("every Sign In in sp-merge.ps1 goes through Close-AfterSignIn; no single Cancel-then-fail is left", () => {
   const s = fs.readFileSync(path.join(SCRIPTS, "sp-merge.ps1"), "utf8");
   assert.doesNotMatch(s, /Press \(Find-In \$s 'Cancel'/);
-  const pull = s.slice(s.indexOf("'pull' {"), s.indexOf("'merge' {"));
+  const pull = s.slice(s.indexOf("function Pull-Here"), s.indexOf("switch ($Step)"));
   assert.match(pull, /if \(\$s\) \{ Fail \(Get-SignInRefusal \(Close-AfterSignIn \$p -only 'Sign In'\) -Started\) \}/);
   assert.equal((s.match(/Close-AfterSignIn \$p/g) || []).length, 5);
 });

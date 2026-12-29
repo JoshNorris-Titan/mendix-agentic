@@ -1,0 +1,13 @@
+sharing save pass on disk 10 s after the change, before the save was pressed; the save then said: not confirmed: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr didn't change after two saves by Ctrl+S (fallback: File > Save All* is disabled) (Save All has nothing it can save. A change made through the connection or the model service is on disk already; Studio Pro can still count an open document as unsaved and ask about it before a commit, which save-app.ps1 -ForCommit clears). Name it in your report as not confirmed and carry on; don't ask Josh to save 
+
+sharing commit pass committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed 879b4f678f on main; pushed; main at 879b4f678f; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined) 
+
+sharing pull pass updated | pulled 1 commit(s); main at caa43105c7; nothing pushed; Studio Pro note: yes | (no sign-in is saved for this Windows user: 3 Sign In box(es) declined) 
+
+sharing push pass pushed through Studio Pro's connection (Push succeeded.) | pushed 1 commit(s) on main | (no sign-in is saved for this Windows user: 2 Sign In box(es) declined) 
+
+sharing direct pass the suite's own commit: committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.) | committed e5f5f1d4c0 on main; pushed; main at e5f5f1d4c0; level with the server; Studio Pro note: yes | (no sign-in is saved for this Windows user: 4 Sign In box(es) declined) 
+
+sharing route pass the guard let both through; Committed successfully.; Push succeeded.; 48e0b917fd is on the server with Studio Pro's note (no sign-in is saved for this Windows user: 4 Sign In box(es) declined) 
+
+undefined checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite undefined

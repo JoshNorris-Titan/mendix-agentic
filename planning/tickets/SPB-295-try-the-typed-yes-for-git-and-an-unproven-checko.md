@@ -2,7 +2,7 @@
 id: SPB-295
 title: Try the typed yes for git and an unproven checkout in a live session
 type: task
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ Suite 3.5.0 went out with these tested only on made-up sessions. In a throwaway 
 - [ ] 
 
 ## Notes
+
+**Cancelled 2026-12-28 by Josh.** SPB-298 does away with typed codes, so there will be nothing left to try. **Trigger to reopen:** SPB-298 doesn't ship.

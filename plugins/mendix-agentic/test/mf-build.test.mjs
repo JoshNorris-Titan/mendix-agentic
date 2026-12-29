@@ -287,7 +287,7 @@ test("a version with no row: the connection says whether it takes scripts; a doc
     c.on("close", (status) => resolve({ status, out, files: fs.existsSync(path.join(dir, "out")) ? fs.readdirSync(path.join(dir, "out")) : [] }));
   });
   // every version with no row the same way, next to a proven one or not
-  for (const v of ["11.12.7", "11.16.0", "11.17.1", "12.0.0"]) {
+  for (const v of ["11.12.99", "11.16.99", "11.17.99", "12.0.0"]) {
     const closed = await run(v);
     assert.equal(closed.status, 2, v);
     assert.match(closed.out, /NOT PROVEN on Studio Pro .* couldn't be asked .* Open the app in Studio Pro/);
@@ -295,16 +295,16 @@ test("a version with no row: the connection says whether it takes scripts; a doc
     try {
       const docs = await run(v, "--mcp-port", String(port));
       assert.equal(docs.status, 2, v);
-      assert.match(docs.out, /It takes documents.*--version 11\.12\.6 or --version 11\.15\.0.*Nothing written/s);
+      assert.match(docs.out, /It takes documents.*--version 11\.12\.9 or --version 11\.16\.1.*Nothing written/s);
     } finally { server.close(); }
     assert.deepEqual(closed.files, []);
   }
   const { server, port } = await fakeStudioPro({}, "11.12", { tools: ["lisp_run_script"] });
   try {
-    const script = await run("11.17.1", "--mcp-port", String(port));
+    const script = await run("11.17.99", "--mcp-port", String(port));
     assert.equal(script.status, 0, script.out);
     assert.deepEqual(script.files, ["create.lisp"]);
-    assert.match(script.out, /NOTE: Studio Pro 11\.17\.1 has no row/);
+    assert.match(script.out, /NOTE: Studio Pro 11\.17\.99 has no row/);
   } finally { server.close(); }
 });
 

@@ -24,9 +24,18 @@ export const CHANGELOG_120 = CHANGELOG_110.replace("# Changelog\n\n", "# Changel
 
 export const GITHUB_SOURCE = { source: "github", repo: "JoshNorris-Titan/mendix-agentic", ref: "release" };
 
-export function setup({ installed = "1.0.0", inCache = true, recorded, source = GITHUB_SOURCE, starter = false, starterVersion = "1.0.0", projectJson } = {}) {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-"));
-  const remote = path.join(tmp, "remote");
+// The two releases, made once for a test file and copied for each test: some 20 git commands that a busy machine took most of
+// a minute over, all tests together (SPB-311).
+let releases = null;
+function releasesRepo(remote) {
+  if (!releases) {
+    releases = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-releases-"));
+    process.on("exit", () => fs.rmSync(releases, { recursive: true, force: true, maxRetries: 5 }));
+    makeReleases(releases);
+  }
+  fs.cpSync(releases, remote, { recursive: true });
+}
+function makeReleases(remote) {
   fs.mkdirSync(path.join(remote, "plugins", "mendix-agentic"), { recursive: true });
   git(remote, "init", "-q", "-b", "main");
   git(remote, "config", "user.email", "t@example.com");
@@ -40,6 +49,12 @@ export function setup({ installed = "1.0.0", inCache = true, recorded, source = 
   fs.writeFileSync(log, CHANGELOG_110);
   git(remote, "commit", "-qam", "1.1.0"); git(remote, "tag", "mendix-agentic--v1.1.0");
   git(remote, "tag", "mendix-starter--v9.0.0");
+}
+
+export function setup({ installed = "1.0.0", inCache = true, recorded, source = GITHUB_SOURCE, starter = false, starterVersion = "1.0.0", projectJson } = {}) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "mx-suite-"));
+  const remote = path.join(tmp, "remote"), log = path.join(remote, "plugins", "mendix-agentic", "CHANGELOG.md");
+  releasesRepo(remote);
 
   const config = path.join(tmp, "config");
   const plugin = inCache ? path.join(config, "plugins", "cache", "mendix-agentic", "mendix-agentic", installed) : path.join(tmp, "repo", "plugins", "mendix-agentic");

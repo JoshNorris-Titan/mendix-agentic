@@ -1,0 +1,241 @@
+
+## 1 ticket removes a constant outside the marks, its whole work
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/tools/actions: Near.js
+committed and pushed e82f067a79 to ticket/T-1
+
+
+## 1b with other work
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+committed and pushed 7b0b2a1814 to ticket/T-1
+
+HEAD has LIMIT: false
+
+## 1c removes only documentation
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/tools/actions: Near.js
+committed and pushed cacd2aeb70 to ticket/T-1
+
+HEAD has doc: false
+
+## 2 push fails, then rerun
+exit 1 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-jAmYrR\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Mine.js
+LOST OUTSIDE THE MARKS in 1 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+remote: no        
+To C:\Users\josh52\AppData\Local\Temp\mx-aside-jAmYrR\origin.git
+ ! [remote reje
+exit 0 not open: run
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-jAmYrR\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Mine.js
+LOST OUTSIDE THE MARKS in 1 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+an earlier try's commit, pushed now: committed and pushed d5baae6b8a to ticket/T-1
+
+## ticket/T-1
+remote c77039a007371fe81fdd676dde549b44d945d432	HEAD
+c77039a007371fe81fdd676dde549b44d945d432	refs/heads/main
+d5baae6b8aa9fbe5633d9b48fa53d44d58e04293	refs/heads/ticket/T-1
+3d75948960956f1fc9ce43accb7f69e6992dd86a	refs/notes/mx_metadata
+
+## 3 saved lists
+-- head, no files
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-UNTt64\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: the record of the starts is damaged (C:\Users\josh52\AppData\Local\Temp\mx-aside-UNTt64\.claude\state\autonomous\tickets\T-1-starts.json)
+  javascriptsource/tools/actions: Mine.js
+committed and pushed 956cfbc489 to ticket/T-1
+
+-- files null
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-LgWyxy\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: the record of the starts is damaged (C:\Users\josh52\AppData\Local\Temp\mx-aside-LgWyxy\.claude\state\autonomous\tickets\T-1-starts.json)
+  javascriptsource/tools/actions: Mine.js
+committed and pushed 93a2fadf4e to ticket/T-1
+
+-- truncated
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-JNngPm\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: the record of the starts is damaged (C:\Users\josh52\AppData\Local\Temp\mx-aside-JNngPm\.claude\state\autonomous\tickets\T-1-starts.json)
+  javascriptsource/tools/actions: Mine.js
+committed and pushed b71e6f6cd0 to ticket/T-1
+
+-- missing
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-iL9x8v\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javascriptsource/tools/actions: Mine.js
+committed and pushed faaea0cefb to ticket/T-1
+
+-- lost missing
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-6GyUGg\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: the record of the starts is damaged (C:\Users\josh52\AppData\Local\Temp\mx-aside-6GyUGg\.claude\state\autonomous\tickets\T-1-starts.json)
+  javascriptsource/tools/actions: Mine.js
+committed and pushed 4a300b2413 to ticket/T-1
+
+
+## 4 text attribute, CRLF committed
+status before start: [ 'javascriptsource/tools/actions/Far.js' ]
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-2U8IWL\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Far.js
+LOST OUTSIDE THE MARKS in 1 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: async function Mine(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+committed and pushed fcca44402b to ticket/T-1
+
+exit 0 not open: run
+SET ASIDE 5 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\mx-aside-2U8IWL\.claude\state\autonomous\tickets\T-1-set-aside
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Far.js
+LOST OUTSIDE THE MARKS in 1 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+NOT IN THE STARTED APP, in 5 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: async function Mine(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+fcca44402b was already on the remote
+an earlier try's commit, pushed now: committed and pushed fcca44402b to ticket/T-1
+
+
+## 5 v1 app: start first writes between review and QA
+T-1 Code Reviewer: green (files aef1163909)
+
+unit tests: none (this project has no unit tests)
+LINT      off for this project (lint.enabled is not true)
+CHECKS    none set for this project (preCommit.checks)
+RESULT    nothing here stops the commit
+6 generated file(s) Studio Pro rewrote by itself aren't part of this result
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+T-1 QA Tester: green (files aef1163909)
+
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 6 changed action file(s) are committed whole: a start wrote them by itself, but whether the ticket changed their actions can't be told (C:\Users\josh52\AppData\Local\Temp\mx-aside-dgZbFQ\main has no mprcontents folder: not an MPR v2 checkout)
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+LOST OUTSIDE THE MARKS in 6 file(s) committed whole: a start dropped this text, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/other/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Near.js: * Near | async function Near(unit = "KILOMETER") {
+  javasource/tools/actions/Check.java: import com.mendix.webui.CustomJavaAction;
+committed and pushed 5fd46bee01 to ticket/T-1
+
+
+## 6 old-generator java first written between review and QA
+exit 1 not open: run
+REFUSED: Code Reviewer passed on other files than these (recorded a620dca922, now 63f1a35be2); run it again
+
+exit 0 not open: run
+mx: C:\Program Files\nodejs\node.exe (from MENDIX_MX)
+mx check: The app contains: 0 errors.
+note: 1 changed action file(s) are committed whole: no start of the app was recorded
+  javasource/tools/actions: Check.java
+committed and pushed a52036cdd9 to ticket/T-1
+
+javasource/tools/actions/Check.java
+mprcontents/33/33/33333333-0000-0000-0000-000000000001.mxunit
+
+## 7 Java documentation in model by earlier commit; second action same name in another module
+{
+  files: [],
+  aside: [],
+  whole: [ { why: 'no start of the app was recorded', files: [Array] } ],
+  lost: {},
+  back: []
+}
+
+## 8 hand edit of a not yet rewritten file after QA, dropping text
+exit 1 not open: run
+REFUSED: Code Reviewer and QA Tester passed on other files than these (recorded 5d8eb54441, 5d8eb54441, now a1789c5226); run it again
+
+exit 1 not open: run
+REFUSED: Code Reviewer and QA Tester passed on other files than these (recorded 5d8eb54441, 5d8eb54441, now 6d3d3dbe3e); run it again
+
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146554.0683

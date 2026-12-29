@@ -47,7 +47,7 @@ import { mxPath, runMx } from "../../../lib/mx-path.mjs";
 import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import fs from "node:fs";
 import path from "node:path";
-import { isMain, writesSaveThemselves } from "../../../hooks/lib.mjs";
+import { isMain, liveWrites, loadLedger, UNREAD, writesSaveThemselves } from "../../../hooks/lib.mjs";
 import { installDir } from "../../open-studio-pro/scripts/launch.mjs";
 
 // what Josh's Studio Pro step each of these codes asks for (new-mendix-project's Sitting B3 and B4)
@@ -74,27 +74,14 @@ export function parseMxCheck(out, exitCode) {
 function readState(dir, name) {
   try { return JSON.parse(fs.readFileSync(path.join(dir, ".claude", "state", name), "utf8").replace(/^\uFEFF/, "")); } catch { return null; }
 }
-// tool calls a hook refused (refused.log, "-<id>" takes one back), read the way hooks/lib.mjs reads it, without creating it
-function refusedIds(dir) {
-  const set = new Set();
-  try {
-    for (const line of fs.readFileSync(path.join(dir, ".claude", "state", "refused.log"), "utf8").split(/\r?\n/).slice(-2000)) {
-      if (!line) continue;
-      if (line.startsWith("-")) set.delete(line.slice(1)); else set.add(line);
-    }
-  } catch {}
-  return set;
-}
-
 // The connection writes in the hooks' write log made after the last save-app.ps1 attempt that saved (saved: true),
 // skipping writes marked failed and writes a hook refused. The .mpr's time and a failed attempt don't count (header).
+// When the log can't be read that is what is listed, so it isn't taken for nothing unsaved.
 export function unsavedWrites(dir) {
-  const ledger = readState(dir, "ledger.json");
-  const writes = Array.isArray(ledger && ledger.writes) ? ledger.writes : [];
+  const ledger = loadLedger(dir); if (ledger.unread) return [UNREAD];
   const a = readState(dir, "save-attempt.json");
   const saved = a && a.saved === true && Number.isFinite(Number(a.at)) ? Number(a.at) : -Infinity;
-  const refused = refusedIds(dir);
-  return [...new Set(writes.filter((w) => w && !w.failed && !(w.toolUseId && refused.has(w.toolUseId)) && Number(w.at) > saved).map((w) => w.name))];
+  return [...new Set(liveWrites(dir, ledger).filter((w) => w && !w.failed && Number(w.at) > saved).map((w) => w.name))];
 }
 
 // May the saved model stand for the live one? { ok, note }. Refused when the write log holds writes after the last

@@ -1,0 +1,42 @@
+== P1 Save and continue, then an Error (save failed), .mpr untouched
+ exit 2 
+ did ["File > Save All*","Version Control > Commit*","Question: Save and continue","Error: Cancel"] 
+ said not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's question about Microflow 'M.A', Page 'M.B' went after Save and continue, but the app's .mpr didn't change. Studio Pro's commit then showed Error: 'The app could not be saved: disk full' 
+ err  
+ state {"saved":false,"nothingToSave":false,"at":1798204343987} clock 
+== P2 Warning (errors) first, nothing unsaved
+ exit 0 
+ did ["File > Save All*","Version Control > Commit*","Warning: No"] 
+ said nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All had nothing to save in C:\Users\josh52\AppData\Local\Temp\save-question-VzMeNq\App.mpr. The app has errors: a commit warns of them (answered No here) 
+ err  
+ state {"saved":false,"nothingToSave":true,"at":1798204371873} clock 
+== P3 Error first
+ exit 2 
+ did ["File > Save All*","Version Control > Commit*","Error: Cancel"] 
+ said not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's commit showed Error: 'Something failed before the commit' 
+ err  
+ state {"saved":false,"nothingToSave":false,"at":1798204374837} clock 
+== P4 Commit greyed for good
+ exit 2 
+ did ["File","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control","Version Control"] 
+ said not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's Commit couldn't be opened in time (Version Control > Commit* is disabled) 
+ err  
+ state {"saved":false,"nothingToSave":false,"at":1798204392175} clock 
+== P5 desktop lost after Save and continue pressed: no windows seen, .mpr untouched
+ exit 2 
+ did ["File > Save All*","Version Control > Commit*","Question: Save and continue"] 
+ said not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's question about Microflow 'M.A', Page 'M.B' went after Save and continue, but the app's .mpr didn't change 
+ err  
+ state {"saved":false,"nothingToSave":false,"at":1798204394445} clock 
+== P6 desktop lost before the first window
+ exit 2 
+ did ["File > Save All*","Version Control > Commit*"] 
+ said not confirmed: whether a commit still asks about unsaved documents couldn't be found out: Studio Pro's Commit showed no window in time 
+ err  
+ state {"saved":false,"nothingToSave":false,"at":1798204422367} clock 
+== P7 Save and continue then Commit, Cancel doesn't close it
+ exit 2 
+ did ["File > Save All*","Version Control > Commit*","Question: Save and continue","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel","Commit: Cancel"] 
+ said not confirmed: saved: C:\Users\josh52\AppData\Local\Temp\save-question-mowJHF\App.mpr (studiopro pid 15604) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'M.A', Page 'M.B'. LOOK AT STUDIO PRO: Studio Pro's Commit window is still open; close it with Cancel, never Commit 
+ err  
+ state {"saved":true,"nothingToSave":false,"at":1798204440546} clock 

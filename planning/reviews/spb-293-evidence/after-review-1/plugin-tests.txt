@@ -1,0 +1,11 @@
+96
+1 screen-demo-present
+1 studio-pro-versions
+skipped 7
+pass 1640
+fail 2
+✖ failing tests:
+✖ no live file of either plugin decides by a Studio Pro version number (1189.4454ms)
+✖ nodeProcesses: a real listing leaves the event loop free; a timer keeps firing during it (SPB-236) (3804.521ms)
+
+[exited with code 0]

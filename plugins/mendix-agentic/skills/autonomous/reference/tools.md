@@ -35,26 +35,31 @@ sees connection tools:
   gate check first, so an end racing a start still wins; if it can't make it, it says the approval is NOT ended and to
   make that file by hand (or delete `.claude/state/setup-approval.json`), then check that `status` says closed.
 
-Run them from the workspace root. Proven on Studio Pro 11.12.6 (in the
-studio-pro-box research) and 11.12.2 (on a copy of Titan Time); on another version, prove each
-before relying on it.
+Run them from the workspace root. On all 16 versions from 11.12.2 to 11.18.0 a run has opened the app, built, run it,
+tested, and committed and pushed through git. The rest (layouts, scheduled events, private values, JSON mappings,
+converting a flow, `commitVia: studio-pro`) wasn't part of those runs: `studio-pro-authoring/reference/tested-limits.md` says where each
+was tried. Where it names no run on your version, check the result before relying on it.
 
 - **Open, close, run:** `powershell -File <scripts>/open-app.ps1` (also starts the model
-  service), `close-app.ps1`, `run-app.ps1 -Action start|stop`.
+  service), `close-app.ps1`, `run-app.ps1 -Action start|stop`. `close-app.ps1` and `commit.mjs`, which closes Studio Pro too, can
+  take over 5 minutes when a save is slow: give the command a time limit of 10 minutes.
+  Studio Pro's error box "An error occurred while communicating with the debugger", which can come up as the app stops, is closed by
+  `run-app.ps1`, `close-app.ps1` and `commit.mjs`, and said. A stop that fails over any other window says whether the app still listens, or that it isn't known when it was still starting.
 - **A Windows firewall question on the screen:** `powershell -File <scripts>/windows-prompt.ps1 -Action check|rules|set-up`
   and `allow-windows-prompt.ps1`. `check` says whether one is open; the second presses Allow, only for Java or Node under
   Program Files; `rules` lists what
   Windows would still ask about; `set-up` stops those questions, once per machine, after Josh approves that exact list.
-- **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. The connection can't
-  read or write layouts at all.
+- **Layouts:** `node <scripts>/layout.mjs new|copy|add-placeholder|show …`. Up to 11.15 the connection can't
+  read or write layouts at all; from 11.16 it can (the `mendix-layouts` skill).
 - **Security:** `node <scripts>/security.mjs level|module-role|user-role|user-role-modules|page-access|show …`
   (`user-role-modules <UserRole> --add/--remove Mod.Role,...` changes an existing user role; proven on 11.12.2, 11.12.6, 11.15.0).
 - **Java actions, theme order, constants, after-startup flow:**
   `node <scripts>/settings.mjs java-action|theme-order|config-constant|after-startup …`.
 - **JSON structures and mappings:** `node <scripts>/json.mjs create|update|show <Module.Name> [sample.json]`, and
   `json.mjs mapping <Module.JSON_X> --import <Module.IMM_X> --export <Module.EMM_X>` (entities and mappings), on every
-  version: the connection refuses mappings everywhere and JSON structures on 11.12.x. See `integrations.md`.
-- **Nanoflows:** `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
+  version: the connection refuses mappings everywhere (the `ped_*` tools) and some refuse JSON structures too. See `integrations.md`.
+- **Nanoflows:** on 11.18 the connection makes and changes them, and rules (`studio-pro-authoring/reference/studio-pro-11.18.md`). Before it:
+  `node <scripts>/nanoflow.mjs new|show …` makes start → end only; anything more is
   `model.mjs create` with the activity JSON (copy the shape from an existing nanoflow with
   `show --json`). Converting a flow: `node <scripts>/convert.mjs <Module.Flow> microflow|nanoflow`.
 - **Scheduled events** (`node <scripts>/jobs.mjs …`, proven through `mx check` on 11.12.2, 11.12.6 and 11.15.0, SPB-052, SPB-055):

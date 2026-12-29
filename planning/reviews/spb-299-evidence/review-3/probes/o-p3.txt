@@ -1,0 +1,90 @@
+## two starts at once (before,write,before,after,after) 
+files [] 
+lines note: 6 changed action file(s) are committed whole: no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+LOST OUTSIDE THE MARKS in 6 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/other/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+  javascr 
+status [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+]
+## kept folder gone 
+files [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+] 
+lines SET ASIDE 6 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-wn8XCA\kept
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+NOT IN THE STARTED APP, in 6 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/to 
+status []
+after throws: ENOENT: no such file or directory, open 'C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-mCVz3q\starts\javascriptsource\tools\actions\Near.js'
+## kept folder gone during a start 
+files [] 
+lines note: 6 changed action file(s) are committed whole: no start this run recorded wrote them: the ticket made or changed them, or the app was started some other way
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+LOST OUTSIDE THE MARKS in 6 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/other/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: * Defined | async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: * Far | async function Far(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Mine.js: * Mine | async function Mine(unit = "KILOMETER") {
+  javascr 
+status [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+]
+## the ticket's new action, text dropped 
+files [] 
+lines note: 1 changed action file(s) are committed whole: a start wrote them, and the ticket changed them before or after it
+  javascriptsource/tools/actions: Brand.js
+LOST OUTSIDE THE MARKS in 1 file(s): a start dropped this, and the commit doesn't have it. What the action needs goes between the USER CODE or EXTRA CODE marks, where Studio Pro keeps it
+  javascriptsource/tools/actions/Brand.js: const Q = 1;
+    as it was before that start: C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-GeHHu5\starts\javascriptsource\tools\actions\Brand.js 
+status [ 'javascriptsource/tools/actions/Brand.js' ]
+## index.lock held THROWS 6 of 6 generated file(s) Studio Pro rewrote couldn't be put back: javascriptsource/other/actions/Defined.js, javascriptsource/tools/actions/Defined.js, javascriptsource/tools/actions/Far.js, javascriptsource/tools/actions/Mine.js, javascriptsource/tools/actions/Near.js, javasource/tools/actions/Check.java (fatal: Unable to create 'C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/s299/pr3/t/mx-aside-qEKSD7/main/.git/index.lock': File exists.
+
+Another git process seems to be running in this repository, or the lock file may be stale)
+## ...then free 
+files [
+  'javascriptsource/other/actions/Defined.js',
+  'javascriptsource/tools/actions/Defined.js',
+  'javascriptsource/tools/actions/Far.js',
+  'javascriptsource/tools/actions/Mine.js',
+  'javascriptsource/tools/actions/Near.js',
+  'javasource/tools/actions/Check.java'
+] 
+lines SET ASIDE 6 generated file(s) Studio Pro rewrote by itself as the app started; the ticket's commit leaves them out. Nobody changed them since, and their hand-written code is as in the last commit; the rewritten files are kept in C:\Users\josh52\AppData\Local\Temp\claude\s\915623424935\scratchpad\s299\pr3\t\mx-aside-qEKSD7\kept
+  javascriptsource/other/actions: Defined.js
+  javascriptsource/tools/actions: Defined.js, Far.js, Mine.js, Near.js
+  javasource/tools/actions: Check.java
+NOT IN THE STARTED APP, in 6 file(s) left out: Studio Pro dropped this text; the commit still has it, the app was started without it
+  javascriptsource/other/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Defined.js: async function Defined(unit = "KILOMETER") {
+  javascriptsource/tools/actions/Far.js: async function Far(unit = "KILOMETER") {
+  javascriptsource/to 
+status []

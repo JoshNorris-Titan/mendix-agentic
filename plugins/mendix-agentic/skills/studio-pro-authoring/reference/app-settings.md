@@ -80,5 +80,5 @@ A run configuration's `constantValues` holds `Settings$ConstantValue` elements: 
   the Mendix Portal, not the model. The starter tracks them in its per-environment register.
 - Password policy and user roles are in `Security$ProjectSecurity` but belong to the security
   chapter, not this one.
-- Settings writes save themselves on 11.15, like every other connection write
+- Settings writes save themselves where every other connection write does
   (`tested-limits.md`).

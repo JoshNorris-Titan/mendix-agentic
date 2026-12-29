@@ -1,0 +1,64 @@
+Studio Pro 11.17.0, opened in 93 s
+twins made: 33; MyFirstModule.MF_Twin id 1469c460-22cc-4b3f-a0b9-0cd56a4bb19a
+unit file there: true
+
+$ convert-flow MyFirstModule.MF_Twin nanoflow (exit 0, 105 s)
+saved: nothing was unsaved
+searched the App Explorer for 'MF_Twin'
+right-clicked the App Explorer row 'MF_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.MF_Twin
+done
+read back: MyFirstModule.NF_Twin is a new nanoflow (aa49d0c0-1f4a-4278-a9f6-9904db6a44b6); the microflow MyFirstModule.MF_Twin is gone; no other flow changed
+
+$ convert-flow MyFirstModule.NF_Twin microflow (exit 0, 82 s)
+saved: nothing was unsaved
+searched the App Explorer for 'NF_Twin'
+right-clicked the App Explorer row 'NF_Twin' under 'MyFirstModule' (found by search; still selected)
+invoked 'Convert to microflow' on MyFirstModule.NF_Twin
+done
+read back: MyFirstModule.MF_Twin is a new microflow (88284c20-b3b2-463c-805a-44955532c446); the nanoflow MyFirstModule.NF_Twin is gone; no other flow changed
+
+$ convert-flow Administration.MF_Twin nanoflow (exit 0, 81 s)
+saved: nothing was unsaved
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'MF_Twin'
+right-clicked the App Explorer row 'MF_Twin' under 'Administration' (found by search; still selected)
+invoked 'Convert to nanoflow' on Administration.MF_Twin
+done
+read back: Administration.NF_Twin is a new nanoflow (13530094-cce9-49b9-bbac-e4a6ccb9f130); the microflow Administration.MF_Twin is gone; no other flow changed
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+
+$ convert-flow Administration.NF_Twin microflow (exit 0, 81 s)
+saved: nothing was unsaved
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+searched the App Explorer for 'NF_Twin'
+right-clicked the App Explorer row 'NF_Twin' under 'Administration' (found by search; still selected)
+invoked 'Convert to microflow' on Administration.NF_Twin
+done
+read back: Administration.MF_Twin is a new microflow (63a26eac-bd80-4cf0-a73f-d2c295bb0693); the nanoflow Administration.NF_Twin is gone; no other flow changed
+WARNING: Administration is a Marketplace module (version 4.3.2): this conversion changes the module's own copy, and updating Administration from the Marketplace replaces its documents with the published ones, undoing it. Record the change so it can be redone after an update.
+
+an id no row has (exit 1)
+searching the App Explorer for 'MF_Twin' didn't show it under 'MyFirstModule'; trying the module's row
+No row named 'MF_Twin' under 'MyFirstModule' in the App Explorer, scrolled top to bottom
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ae21cdff6aa05f0c0\plugins\mendix-agentic\
+skills\autonomous\scripts\convert-ui.ps1:232 char:20
+
+no id (exit 1)
+This Studio Pro's App Explorer doesn't say which rows are folders, so 'MF_Twin' can only be found by its id: run 
+convert-flow.mjs or convert.mjs, which pass it
+At C:\Users\Josh\code\JoshNorris-Titan\mendix-agentic\.claude\worktrees\agent-ae21cdff6aa05f0c0\plugins\mendix-agentic\
+skills\autonomous\scripts\convert-ui.ps1:211 char:21
+
+with the search made to show nothing:
+
+$ convert-flow MyFirstModule.MF_Twin nanoflow (exit 0, 101 s)
+saved: nothing was unsaved
+searching the App Explorer for 'MF_Twin' didn't show it under 'MyFirstModule' (no row of that name appeared); trying the module's row
+right-clicked the App Explorer row 'MF_Twin' under 'MyFirstModule' (found by module row; still selected)
+invoked 'Convert to nanoflow' on MyFirstModule.MF_Twin
+done
+read back: MyFirstModule.NF_Twin is a new nanoflow (bb643f0a-e3b7-4cc5-924b-1f26968514ae); the microflow MyFirstModule.MF_Twin is gone; no other flow changed
+
+flows with another id than before: Administration.MF_Twin, MyFirstModule.NF_Twin; gone: MyFirstModule.MF_Twin
+checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,18 @@
+erased-ignored KILLED
+whole-change-unsaid KILLED
+committed-as-lost KILLED
+no-kept-path KILLED
+gone-put-back KILLED
+new-unnamed KILLED
+ignored-named KILLED
+case-twice KILLED
+killed-forgotten KILLED
+damaged-unsaid KILLED
+old-copies-stay KILLED
+park-forgets KILLED
+park-others KILLED
+stale-unexplained KILLED
+waiting-unsaid KILLED
+hook-run-only KILLED
+hook-text-payload KILLED
+unchanged copy passes

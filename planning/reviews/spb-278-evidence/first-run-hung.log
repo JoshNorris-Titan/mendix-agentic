@@ -1,0 +1,9 @@
+2026-12-24T03:03:52.587Z screen SPB-278 waiting for 2332 SPB-293
+2026-12-24T04:22:19.252Z screen SPB-278 start: node planning/tools/prove-hands-off.mjs 11.12.6 --minutes 60 --out C:/Users/josh52/AppData/Local/Temp/claude/s/915623424935/scratchpad/spb278/out
+04:24:38 11.12.6: opened in 135 s; getting the app ready
+Debugger listening on ws://127.0.0.1:9229/32be382b-ce5b-4b93-bf23-1c774d1678de
+For help, see: https://nodejs.org/learn/getting-started/debugging
+Debugger attached.
+Debugger ending on ws://127.0.0.1:9229/32be382b-ce5b-4b93-bf23-1c774d1678de
+For help, see: https://nodejs.org/learn/getting-started/debugging
+2026-12-24T05:41:46.712Z screen SPB-278 end, exit 1

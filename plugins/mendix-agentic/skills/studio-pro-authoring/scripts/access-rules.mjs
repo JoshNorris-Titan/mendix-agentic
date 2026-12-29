@@ -27,7 +27,7 @@
 // association name (or the short name). No match or more than one exits 1 listing the candidates with their XPath.
 // plan saves every rule with every member (the snapshot, default .claude/state/access-rules-<Entity>-<time>.json)
 // and prints one call per operation. On 11.12.2 remove rule, set default rights and set member rights are Studio Pro
-// steps for Josh; on any version other than 11.12.2, 11.12.6 and 11.15.0 every change is (SPB-015).
+// steps for Josh; on a version with no row in lib/studio-pro-versions.mjs every change is (SPB-015).
 // Member remove + add is never offered (11.12.2 half-applies it: a duplicate member).
 // check re-reads live: CHANGED for each intended difference, UNEXPECTED for any other, NOT LANDED for an intended
 // one that is missing, MOVED (information) when rule order changed; then the error check, which must be clean. Rules are keyed by roles + XPath, so a re-added rule still compares. Absent rights read None.
@@ -42,6 +42,7 @@ import { findWorkspace, readProject, parseArgs } from "./lib/workspace.mjs";
 import { connect, readDocument } from "./lib/mcp.mjs";
 import { scriptFor, persistableOf, versionCaps, entityMembers, generalizationOf, firstRuleMemberCheck, normalizeRule, buildPlan, checkRules, describeRule, ruleKey, errorCheckClean, errorCheckArgs } from "./lib/access-rules-core.mjs";
 import { errorCheckShape } from "../../../hooks/lib.mjs";
+import { cleanCounts, some, studioProNow } from "../../../lib/error-check.mjs";
 
 const [cmd, ...rest] = process.argv.slice(2);
 const { opts } = parseArgs(rest, ["new-rule", "no-xpath", "remove-rule"]);
@@ -170,7 +171,7 @@ if (cmd === "plan") {
   }
   if (caps.script && (plan.calls.length || plan.fallback.length)) {
     let text;
-    try { text = scriptFor(plan.calls, { module, ids: live.ids }); } catch (e) { stop(2, `CAN'T BUILD for 11.17: ${e.message}`); }
+    try { text = scriptFor(plan.calls, { module, ids: live.ids }); } catch (e) { stop(2, `CAN'T BUILD the script: ${e.message}`); }
     console.log(`\nSCRIPT (Studio Pro ${caps.version}): send it as one lisp_run_script call; its update saves only when every operation succeeds, and its last form is the error check:\n${text}`);
     console.log(`Then: node access-rules.mjs check --snapshot "${outFile}"${opts.port ? ` --port ${port}` : ""}`);
     process.exit(0);
@@ -202,7 +203,7 @@ try { res = checkRules(snap.rules, intent, live.rules); } catch (e) { stop(2, `C
 console.log(`== ${snap.module}.${snap.entity}: snapshot ${snap.takenAt} (${snap.rules.length} rules) vs live (${live.rules.length} rules), intent ${intent.type}${intent.ruleKey ? ` on ${intent.ruleKey}` : ""}`);
 // rules are keyed by roles + XPath, so on a retire the corrected copy carries the old rule's key and the retired
 // original shows up as the "added" [false()] rule
-if (intent.type === "retire") console.log("NOTE: retire (11.12.2): the rule listed with XPath [false()] is the retired original; the rule under the original roles + XPath is the new copy");
+if (intent.type === "retire") console.log("NOTE: retire: the rule listed with XPath [false()] is the retired original; the rule under the original roles + XPath is the new copy");
 for (const d of res.changed) console.log(`CHANGED     ${d.text}`);
 // a first rule: did Studio Pro add members the plan didn't send, or does the count differ from the entity's own?
 if (intent.type === "new-rule" && !snap.rules.length) {
@@ -221,6 +222,7 @@ if (!res.changed.length && !res.unexpected.length && !res.missing.length) consol
 let shape = errorCheckShape(snap.studioProVersion);
 if (!shape) { try { shape = (await mcp.kind()) === "script" ? "script" : "filters"; } catch { shape = "filters"; } }
 let checkText;
+async function errorCheck() {
 if (shape === "script") {
   // 11.17: the module's domain model, by type and exact name (a prefix: Mod also covers Mod2, which only adds checks)
   try { checkText = (await mcp.script(`(check-errors :type DomainModels$DomainModel :document ${snap.module})`))[0]; } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
@@ -229,7 +231,19 @@ if (shape === "script") {
   try { checkText = await mcp.call("ped_check_errors", errorCheckArgs(shape, snap.module)); } catch (e) { if (shape !== "filters") throw e; checkText = e.message; }
   if (shape === "filters" && !errorCheckClean(checkText) && /filters|documents|invalid|required/i.test(checkText) && !/Check ID/i.test(checkText)) checkText = await mcp.call("ped_check_errors", errorCheckArgs("documents", snap.module));
 } catch (e) { checkText = `ERROR CHECK FAILED: ${e.message}`; }
-const clean = shape === "script" ? /^\s*No problems found/.test(String(checkText ?? "")) : errorCheckClean(checkText);
+return shape === "script" ? /^\s*No problems found/.test(String(checkText ?? "")) : errorCheckClean(checkText);
+}
+let clean = await errorCheck();
+// just after Studio Pro opens it can answer clean for a model it hasn't looked at (lib/error-check.mjs)
+let elsewhere = [];
+for (let n = 0; clean && ws; n++) {
+  const c = await cleanCounts({ root: ws, stateDir: path.join(ws, ".claude", "state"), project, studioPro: studioProNow(project, Number(port)), kind: shape, ask: (tool, a) => mcp.call(tool, a), docs: [{ name: snap.module, type: null }] });
+  if (c.elsewhere?.length) elsewhere = c.elsewhere;
+  if (c.ok) break;
+  if (c.again && n < 4) { clean = await errorCheck(); continue; }
+  clean = false; checkText = c.errors ? `mx check of the saved app: ${some(c.errors)}` : `Studio Pro answered clean, but it can't be believed yet: ${c.why ?? "the app was changed each time it was checked"}`;
+}
+if (elsewhere.length) console.log(`ELSEWHERE: mx check also lists ${elsewhere.length} error(s) in other documents of the saved app: ${some(elsewhere)}`);
 console.log(clean ? "ERROR CHECK clean" : `ERROR CHECK NOT CLEAN: ${String(checkText).slice(0, 600)}`);
 const ok = res.ok && clean;
 console.log(ok ? "OK: every intended change landed, nothing else moved, and the error check is clean" : "FAILED");

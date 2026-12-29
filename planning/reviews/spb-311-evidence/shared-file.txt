@@ -1,0 +1,6 @@
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/lib/shared-file.mjs: 5 of 10 failed
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/plugins/mendix-agentic/lib/shared-file.mjs: 0 of 10 failed
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/lib/shared-file.mjs: 0 of 10 failed
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/plugins/mendix-agentic/lib/shared-file.mjs: 0 of 10 failed
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/plugins/mendix-agentic/lib/shared-file.mjs: 1 of 10 failed
+C:/Users/Josh/code/JoshNorris-Titan/mendix-agentic/.claude/worktrees/spb-310-upgrade-tests/plugins/mendix-agentic/lib/shared-file.mjs: 0 of 10 failed

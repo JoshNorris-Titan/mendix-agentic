@@ -1,0 +1,52 @@
+✔ helpers on a Mendix-like page: visible matches, fast failure, server waits, commits, exact picks, OK boxes (33609.4635ms)
+✔ the stand-in's sign-in is strict: a wrong password fails, and no sign-out is owed (16200.9053ms)
+✔ app errors stop the demo: the error box and a failing server call (9032.0617ms)
+✔ a deployed sign-in that hits an app error after the credentials are sent still signs out (SPB-168) (5497.9886ms)
+✔ run(): steps that run too long are stopped, and the browser still signs out and closes (7330.2669ms)
+ℹ too-long: passed on recording 1 of 3
+✔ TOO LONG: the body stops acting; no click lands while the end card and sign-out run (SPB-168) (40615.7146ms)
+✔ run(): a failed step is reported with the partial video, finish() twice is safe, setup runs off camera (8665.6302ms)
+✔ Ctrl-C: the run stops, signs out, saves what was recorded, runs the teardown, then exits 130 (SPB-168) (19503.4005ms)
+✔ keeping the sign-in: the video starts on the sign-in page, not the blank page before it (24329.2111ms)
+✔ the sign-in cut on a real recording: the first frame after the cut is not the sign-in page (SPB-176) (25868.418ms)
+✔ look only on a deployed environment: saves and deletes are refused at the network, from clicks, typing, picks and radios (SPB-169) (51750.9309ms)
+✔ masks cover the drawn tab, input values, text areas, placeholders, the title, tooltips, aria-labels and alt text; never a proof (SPB-171) (9848.038ms)
+✔ production: mustNotAppear is checked over text, values, attributes and the title; a match fails the run and no MP4 is made (SPB-171) (41075.1377ms)
+✔ the sign-in cut fails: no MP4 is made, and the run says why (SPB-171) (26491.0214ms)
+✔ a recorded tutorial: cut to the steps, title and end cards, subtitles, chapters, step list, contact sheet, checks (125030.4017ms)
+✔ NOT FOUND comes within the step's time limit, and names the widget and the step (SPB-172) (30616.78ms)
+KEPT: no new video was saved, so the last run's files for rerun are back in place
+✔ a re-run of the same name removes the earlier run's step stills and side files first (SPB-172) (17085.4874ms)
+✔ a stuck server call doesn't make every later wait run its limit (SPB-172) (18456ms)
+✔ an app error names the action it came after and the step it arrived in (SPB-172) (11456.0431ms)
+✔ the caption side is chosen after the target is scrolled into view; a bad hide selector is skipped and named (SPB-172) (7581.1445ms)
+✔ cutSignIn false keeps the title card; a mark() before the sign-in is kept (SPB-172) (48584.565ms)
+lag-cut: lag -0.004 s, timed at the card settled
+✔ Playwright's recorder: the cut is moved by its measured lag; no sign-in frame and no title card lost (SPB-172) (38442.3768ms)
+ℹ lag-cut: passed on recording 1 of 3
+✔ the title card stays its old length in the video when the browser's answer is slow (SPB-211) (77356.922ms)
+ℹ card-hold-600: passed on recording 1 of 3
+ℹ card-hold-3000: passed on recording 1 of 3
+✔ subtitles: the title over the title card, a highlight label, the end card; a new page ends a caption; an uncaptioned stretch fails (SPB-174) (87701.2482ms)
+✔ capture: the browser's own frames at full size, cut on the steps' clock; Playwright's recorder as the fallback (SPB-177) (20730.5291ms)
+✔ finish() makes the MP4 with media.mjs: poster, sped-up still screen, escaped subtitles, a step list naming the MP4, no uncut copy left (94179.0357ms)
+screen-demo-live: waiting for other test runs to finish 5 file(s) before recording (set-aside.test.mjs, error-check.test.mjs, uia-hung.test.mjs, unelevated-start.test.mjs, upgrade-studio-pro.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 4 file(s) before recording (set-aside.test.mjs, error-check.test.mjs, upgrade-studio-pro.test.mjs, windows-prompt.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 3 file(s) before recording (set-aside.test.mjs, error-check.test.mjs, upgrade-studio-pro.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 3 file(s) before recording (set-aside.test.mjs, error-check.test.mjs, upgrade-studio-pro.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 2 file(s) before recording (set-aside.test.mjs, upgrade-studio-pro.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 2 file(s) before recording (set-aside.test.mjs, error-check.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 2 file(s) before recording (set-aside.test.mjs, error-check.test.mjs) (SPB-236)
+screen-demo-live: waiting for other test runs to finish 1 file(s) before recording (error-check.test.mjs) (SPB-236)
+screen-demo-live: no other test run's files are running now; recording
+screen-demo-live: playwright's line-up: 0.023 s off on average (0.01, 0.04, 0.03, 0.01), the recorder 0.037 s later at the end card than at the title card
+screen-demo-live: screencast's line-up: 0.008 s off on average (0.00, -0.01, 0.02, 0.01), the recorder 0.000 s later at the end card than at the title card
+✔ the cut video lines up with the subtitles: Playwright's lag corrected, the screencast on the same clock (SPB-172, SPB-177) (523228.4303ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1422286.5934

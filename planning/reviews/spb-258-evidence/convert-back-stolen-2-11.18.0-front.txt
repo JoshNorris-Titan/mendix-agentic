@@ -1,0 +1,20 @@
+23:59:11.943 front: 7216 'SPB-191, 192, 193 Gate 1: updates and a failure log - Google Chrome' Chrome_WidgetWin_1
+00:00:08.389 stealer waits
+00:00:15.880 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38
+00:00:54.129 front: 20388 '' HwndWrapper[studiopro;;ea9ef81f-fb39-41fb-94a2-08649c69fc4e
+00:00:54.226 front: 18308 'Some other window' HwndWrapper[DefaultDomain;Pipeline Execution Thread;7883a1a
+00:00:54.256 stealer: menu was open, own window to the front: True
+00:00:56.309 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38
+00:00:56.328 stealer: closed
+00:01:04.384 front: 20388 '' HwndWrapper[studiopro;;398f0714-f913-45c0-a296-ffce04e93c5d
+00:01:05.931 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38
+00:01:43.899 stealer waits
+00:02:31.505 front: 20388 '' HwndWrapper[studiopro;;76e7cfa7-3109-48d6-8016-4541764d41dd
+00:02:31.613 stealer: menu was open, own window to the front: False
+00:02:31.741 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38
+00:02:33.643 stealer: closed
+00:02:43.850 front: 20388 '' HwndWrapper[studiopro;;8e22cb59-ac9c-4bd8-8107-ec52301b79d6
+00:02:45.672 front: 20388 'Progress' HwndWrapper[studiopro;;df24ca94-871c-44ae-b7d0-c3d7c34b6eef
+00:02:45.721 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38
+00:02:45.765 front: 20388 'Progress' HwndWrapper[studiopro;;3125ef5b-a5d4-4b9a-8145-adb88375cb61
+00:02:45.861 front: 20388 'Throwaway (Main line ('main'), private server, Git)' HwndWrapper[studiopro;;d8d68b89-4ec1-4a5d-89e4-2b1a8b152e38

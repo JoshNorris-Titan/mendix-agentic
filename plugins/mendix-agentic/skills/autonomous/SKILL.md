@@ -48,7 +48,9 @@ project: `--commit-via studio-pro` when a command-line commit would break its de
 load it and Josh's own sessions there never do.
 
 The no-person Studio Pro routes are proven per Studio Pro version (`handsOff` in
-`lib/studio-pro-versions.mjs`), so far **11.12.6, 11.12.2 and 11.17.0**, not the 11.15 the rest of the starter targets. On any
+`lib/studio-pro-versions.mjs`): **all 16 from 11.12.2 to 11.18.0**, each by one small ticket (a flow and its
+unit test) on a test app that went from the plan to a pushed branch, committed through git. Those runs made no screen, layout or mapping and
+didn't use `--commit-via studio-pro` (`reference/tools.md`). On any
 other version `kickoff.ps1` and `run.mjs` refuse until the project's onboarding has proven them;
 its own proof runs pass `--unproven` (`-Unproven` to the kickoff).
 
@@ -73,7 +75,8 @@ checkout is back at its restore point and nothing was pushed.
 **A batch** is one ticket after another: start the next when the last one ends. A done run closes
 Studio Pro and puts the project's own tests repo back on main; the next `--branch`
 start takes the checkout from the last ticket's branch back to main, brought up to date with the
-remote, and refuses if anything there is left uncommitted.
+remote, and refuses if anything there is left uncommitted (generated files that a start of the app in
+Josh's own session rewrote are put back instead, with copies: `reference/run.md`).
 
 ## What lives where
 

@@ -19,6 +19,7 @@ const short = (s, n = 1500) => { const t = String(s ?? "").trim(); return t.leng
 // NotRun are those; anything else thrown is a fail too, with its message, since the check was being tried.
 // check() returns the value, or undefined when it didn't pass, so a later check can say it had nothing to work on.
 export async function runPart(part, ctx, now = () => new Date().toISOString()) {
+  if (ctx?.s) ctx.s.part = part.id;   // for a timeout's message (session.mjs raw)
   const rec = { id: part.id, title: part.title, started: now(), checks: {}, facts: {} };
   // the broken thing used outside a check is setup: every later check in the part rests on it
   const faked = () => ctx?.s?.faked ?? 0; let seen = faked(), setup = false; const outside = () => (setup ||= faked() > seen);
@@ -68,12 +69,7 @@ export const NOT_HERE = { handsOff: "SPB-278's run", moduleUpdate: "marketplace-
 // (an entry holds only for what it was written about: a fail whose words, or a fact whose value, match)
 // Differences and fails on the versions this was checked against that have been looked into (SPB-256). They are only named
 // in the report: the result and the exit code stay as they are, and anything not listed here still needs explaining.
-export const EXPLAINED = {
-  "11.12.2": { sideBySide: { value: true, why: "the table's false means nobody had tried it, not that it can't. Two test apps ran side by side here, each on its own port. SPB-261 is the ticket that turns it on, after its own proof through the suite's launchers" } },
-  "11.12.6": { "clash/combine": { match: /the rebase didn't finish in time[\s\S]*ARE committed locally/, why: "what a known gap in the suite looks like, one that comes and goes (run the part again to tell it from anything new): Studio Pro cleans its git store every 10th commit, and while that runs the press on \"Push without testing\" closes the window and pushes nothing; the suite then waits 5 minutes and blames the rebase. The work is safe: combined here, not pushed. Its ticket is SPB-294" } },
-  "11.15.0": { directCommit: { value: true, why: "the table's false is SPB-074's: the call sat behind a version-control Sign In box nobody answered until the connection's 30 s limit. This run declines that box, and then the commit lands. The table stays false: a project's session doesn't answer the box" } },
-  "11.17.0": { "nanoflows/there": { match: /no App Explorer rows/, why: "a real gap in the suite, not in the test: 11.17's App Explorer names its rows \"Expand X X\", and convert-ui.ps1 looks for \"App 'X'\"; it was never tried there (tested-limits.md). Its ticket is SPB-292" } },
-};
+export const EXPLAINED = {};
 export const explain = (run) => {
   const e = EXPLAINED[run.version] ?? {}, d = suggestRow(run).differs.map((x) => ({ what: x.fact, why: e[x.fact]?.value === x.run ? e[x.fact].why : null }));
   const failed = Object.values(run.parts).flatMap((p) => Object.entries(p.checks).filter(([, c]) => c.result === "fail").map(([k, c]) => ({ what: `${p.id}/${k}`, why: e[`${p.id}/${k}`]?.match?.test(c.said) ? e[`${p.id}/${k}`].why : null })));
@@ -81,6 +77,9 @@ export const explain = (run) => {
 };
 export function suggestRow(run) {
   const facts = Object.assign({}, ...Object.values(run.parts).map((p) => p.facts));
+  // Yes only from the suite's own commit over the connection (parts/screen.mjs says so in directBy). The bare vc_commit and
+  // vc_push calls that runs before SPB-261 went by land on every version that has them, once their Sign In boxes are declined.
+  if (facts.directCommit === true && facts.directBy !== "suite") delete facts.directCommit;
   const names = Object.keys(VERSIONS["11.17.0"]).filter((n) => n !== "evidence");
   const row = Object.fromEntries(names.map((n) => [n, facts[n] ?? null]));
   const have = VERSIONS[run.version];
@@ -110,4 +109,6 @@ export function report(run) {
   return l.join("\n");
 }
 
+// what an earlier run of this result warned of, then what this one has so far
+export const withWarnings = (run, had, now) => { if (had.length + now.length) run.warnings = [...had, ...now]; return run; };
 export const save = (run, file) => { fs.writeFileSync(`${file}.json`, JSON.stringify(run, null, 1)); fs.writeFileSync(`${file}.md`, report(run)); };

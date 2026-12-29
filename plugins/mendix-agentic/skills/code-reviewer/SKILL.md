@@ -32,8 +32,8 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   `work/tickets/<TICKET>.md` (a hands-off run already has it; otherwise copy the ticket there
   word for word first, from the ticket system or from Josh's message): the reviewer reads it
   itself and forms its own view of the intent;
-- the plan file's path: the reviewer reads the **What Josh approved (the summary and the
-  acceptance criteria), Requirements, Out of scope and Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
+- the plan file's path: the reviewer reads the **Summary and acceptance criteria (in an older plan
+  "What Josh approved"), Requirements, Out of scope and Documents** sections and the **Demo** line, and nothing else in it (it checks that the Demo
   line lists every screen that can start a flow ending on a page);
 - the **base**: the commit the ticket started from (on a ticket branch, where it left main), so
   the reviewer can work out from history what this ticket changed;
@@ -46,7 +46,7 @@ as written. If it lists a `missing` angle, rerun before judging. Each reviewer g
   files are the brief. (A project that used to paste its rule sections into the brief by hand no
   longer needs to.)
 - anything Josh did by hand in Studio Pro that you know about;
-- on a version where writes aren't known to save themselves (any but 11.12.6, 11.15.0 and 11.17.0, tested-limits "Does a write save itself?"; `studioProVersion`), your
+- on a version where writes aren't known to save themselves (any but 11.12.5 to 11.12.9 and 11.15.0 to 11.18.0, tested-limits "Does a write save itself?"; `studioProVersion`), your
   flat change list: element, module, new/modified/deleted. Nothing on disk shows unsaved work, so
   the reviewer needs it, and verifies each line against the live model rather than trusting it.
 

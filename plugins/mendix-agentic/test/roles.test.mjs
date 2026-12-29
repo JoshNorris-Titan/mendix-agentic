@@ -251,7 +251,7 @@ test("style-reach: where writes aren't known to save themselves it says the mode
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "mx-reach-ws-"));
   try {
     fs.mkdirSync(path.join(ws, ".claude"));
-    for (const [v, notes] of [["11.12.2", true], ["11.17.1", true], ["11.12.6", false], ["11.15.0", false]]) {
+    for (const [v, notes] of [["11.12.2", true], ["11.17.99", true], ["11.12.6", false], ["11.15.0", false]]) {
       fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Old", studioProVersion: v }));
       const r = spawnSync("node", [REACH, "--checkout", co, "--class", "other"], { encoding: "utf8", cwd: ws, env: { ...process.env, CLAUDE_PROJECT_DIR: ws } });
       assert.equal(r.status, 0, r.stderr);

@@ -1,0 +1,84 @@
+00:53:36 Studio Pro 11.16.1: opened in 201 s; tools: compile_java, execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_delete_document, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+00:53:38 -- module Core: ok Module 'Core' created successfully.
+00:53:40 -- constant Core.CONST_IsTestEnv: ok made
+00:53:43 -- create JA_GetApplicationRootUrl: ok SUCCESS: Creating documents (1)
+00:53:43 JA_GetApplicationRootUrl in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetApplicationRootUrl","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_GetApplicationRootUrl","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+00:53:45 -- create JA_GetObjectKey: ok SUCCESS: Creating documents (1)
+00:53:46 -- read it: ok {"folderPath":"993. Change Log","results":[{"path":"/","result":{"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetObjectKey","actionTypeParameters":[{"$Type":"CodeActions$TypeParameter","name":"RecordType"}],"name":"JA_GetObjectKey","documentation":"Starter step","actionDefaultReturnName":"Result"}}]}
+00:53:46 -- its parameter, by $id(/actionTypeParameters/0): ok SUCCESS: All operations have been performed successfully.
+00:53:46 JA_GetObjectKey in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_GetObjectKey","actionTypeParameters":[{"$Type":"CodeActions$TypeParameter","name":"RecordType"}],"actionReturnType":{"$Type":"CodeActions$StringType"},"modelerActionInfo":null,"actionParameters":[{"$Type":"JavaActions$JavaActionParameter","$QualifiedName":"Core.JA_GetObjectKey.Record","actionParameterType":{"$Type":"CodeActions$BasicParameterType","type":{"$Type":"CodeActions$ParameterizedEntityType","typeParameter":"588a6e60-ce22-4bbd-bb7c-48b85a7de537"}},"name":"Record","description":"","category":"","isRequired":true}],"name":"JA_GetObjectKey","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+00:53:48 -- create JA_TestProof_Register: ok SUCCESS: Creating documents (1)
+00:53:49 JA_TestProof_Register in the model: {"$Type":"JavaActions$JavaAction","$ModuleName":"Core","$QualifiedName":"Core.JA_TestProof_Register","actionTypeParameters":[],"actionReturnType":{"$Type":"CodeActions$BooleanType"},"modelerActionInfo":null,"actionParameters":[],"name":"JA_TestProof_Register","documentation":"Starter step","excluded":false,"exportLevel":"Hidden","actionDefaultReturnName":"Result"}
+00:53:55 java files after the create: no folder
+00:54:00 -- compile_java, before any start: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.16.1\javasource\feedbackmodule\actions\ValidateEmail.java:13: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+C:\Users\josh52\Mendix\throwaway-11.16.1\javasource\feedbackmodule\actions\XSS_Sanitizer.java:15: error: cannot find symbol
+import com.mendix.webui.CustomJavaAction;
+                       ^
+  symbol:   class CustomJavaAction
+  location: package com.mendix.webui
+C:\Users\josh52\Mendix\throwaway-11.16.1\javasource\unittesting\actions\AssertUsingExpression.java:18: error: package unittesting.proxies does not exist
+import unittesting.proxies.Assertion;
+                          ^
+C:\Users\josh52\Mendix\throwaway-11.16.1\javasource\unittesting\actions\AssertUsingExpression.java:19: error: package unit
+00:54:00 java files after that: no folder
+00:55:19 app-run : exit 0 WAITING   the connection's call ran out of time; that isn't a failure, so watching the build
+RUN       sent (try 1)
+BUILD     fresh files under deployment/ (38 s after run)
+RUNNING   after 41 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8232/login.html -> 200
+URL=http://localhost:8232/
+00:55:19 java files after a start: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+00:55:27 -- stop: ok App stopped successfully.
+00:55:35 -- user code of JA_GetApplicationRootUrl: ok 3 lines; fields: 
+00:55:35 -- user code of JA_GetObjectKey: ok 5 lines; fields: private final IMendixObject Record;
+00:55:35 -- user code of JA_TestProof_Register: ok 8 lines; fields: 
+00:55:41 -- compile_java, with the starter's code: ok Compilation succeeded.
+
+Compilation successful.
+00:55:46 -- a mistake in the code is reported: ok Compilation failed
+
+C:\Users\josh52\Mendix\throwaway-11.16.1\javasource\core\actions\JA_GetApplicationRootUrl.java:29: error: cannot find symbol
+		Strin url = com.mendix.core.Core.getConfiguration().getApplicationRootUrl();
+		^
+  symbol:   class Strin
+  location: class JA_GetApplicationRootUrl
+1 error
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compile' (registered in build file 'build.gradle').
+> Compilation failed; see the compiler outpu
+00:55:51 -- compile_java, put right: ok Compilation succeeded.
+
+Compilation successful.
+00:55:59 -- the flow: ok built
+00:56:02    JA_GetApplicationRootUrl: {"$Type":"Microflows$JavaActionCallAction","queueSettings":null,"parameterMappings":[],"errorHandlingType":"Rollback","javaAction":"Core.JA_GetApplicationRootUrl","useReturnVariable":true,"outputVariableName":"Url"}
+00:56:06    JA_GetObjectKey: {"$Type":"Microflows$JavaActionCallAction","queueSettings":null,"parameterMappings":[{"$Type":"Microflows$JavaActionParameterMapping","parameterValue":{"$Type":"Microflows$BasicCodeActionParameterValue","argument":"$Rec"},"parameter":"Core.JA_GetObjectKey.Record"}],"errorHandlingType":"Rollback","javaAction":"Core.JA_GetObjectKey","useReturnVariable":true,"outputVariableName":"Key"}
+00:56:09    JA_TestProof_Register: {"$Type":"Microflows$JavaActionCallAction","queueSettings":null,"parameterMappings":[],"errorHandlingType":"Rollback","javaAction":"Core.JA_TestProof_Register","useReturnVariable":true,"outputVariableName":"Registered"}
+00:56:09 -- the three calls, over the connection: ok SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully. | SUCCESS: All operations have been performed successfully.
+00:56:10 -- the log line's arguments: ok set
+00:56:36 -- checks: ok The app contains: 0 errors. 
+00:56:36 -- start-up flow: ok Core.ASU_Proof
+00:58:25 app-run : exit 0  isn't a failure, so watching the build
+RUN       sent (try 1)
+SAVED: Studio Pro asked to save Microflow 'Core.ASU_Proof' before it ran the app; answered Save and continue
+BUILD     fresh files under deployment/ (37 s after run)
+RUNNING   after 96 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8232/login.html -> 200
+URL=http://localhost:8232/
+00:58:25 -- the log: FAIL no line of ours: read_file: ERROR: Error reading file "/app-logs/app.log": Cannot read properties of undefined (reading 'trim')
+00:58:25 -- GET test-proof/unit-tests: ok 404 
+00:58:25 -- GET nothing-here/x: ok 404 
+00:58:26 -- stop: ok App stopped successfully.
+00:58:35 closed: closing: throwaway-11.16.1, Studio Pro pid 15076 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.16.1 (Studio Pro pid 15076); lock present: False
+00:58:38 checkout, branches, remote and the app's own database are as found (3e2b6052); Studio Pro's built files are its own to rewrite

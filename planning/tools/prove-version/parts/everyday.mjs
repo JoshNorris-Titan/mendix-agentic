@@ -4,6 +4,8 @@
 import path from "node:path";
 import assert from "node:assert/strict";
 import { connect as reader, findDocuments, readDocument } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/mcp.mjs";
+import { extractFacts } from "../../../../plugins/mendix-agentic/skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
+import { handlerKind } from "../../../../plugins/mendix-agentic/lib/handlers.mjs";
 import { applyChecked, cliChecks, makePlan } from "../../../../plugins/mendix-agentic/skills/autonomous/scripts/restructure.mjs";
 import { AUTHOR, wait } from "../session.mjs";
 import { NotPossible, NotRun, Refused } from "../core.mjs";
@@ -15,7 +17,7 @@ export const reads = {
   id: "reads", title: "Opening and looking at the app",
   checks: {
     open: "Opens on its own port and answers", kind: "The connection is one of the two kinds the suite knows", modules: "Lists the app's modules",
-    find: "Finds a module's documents", domain: "Reads a domain model in full", microflow: "Reads a microflow", page: "Reads a page",
+    find: "Finds a module's documents", domain: "Reads a domain model in full", microflow: "Reads a microflow", page: "Reads a page, its title and layout included", jobs: "Every job behind execute_handler is one the suite has sorted into read or write",
     shape: "The error check takes a form the suite knows, and a clean app reads as clean", outside: "Studio Pro's own command-line check agrees the app is clean",
   },
   async run({ s, w }, check) {
@@ -42,7 +44,15 @@ export const reads = {
     });
     await check("page", async () => {
       if (!s.names.includes("pg_read_page")) throw new NotPossible(`no pg_read_page: ${s.names.join(", ")}`);
-      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page" }); assert.match(t, /widget|layout/i, t.slice(0, 300)); return { said: t.slice(0, 200) };
+      const t = await c.call("pg_read_page", { moduleName: "MyFirstModule", pageName: "Order_Page", depth: 200 }); assert.match(t, /widget|layout/i, t.slice(0, 300));
+      // what the suite's page guard gets out of it: it compares these, so a page shape it can't read would hide every loss
+      const g = extractFacts(JSON.parse(t)).widgets, p = g["(page)"]; assert.ok(p.texts.title, `no title read: ${t.slice(0, 300)}`); assert.ok(p.binds.some((b) => /layout|atlas/i.test(b)), `no layout read: ${t.slice(0, 300)}`); assert.ok(Object.keys(g).length > 1, "no widgets read");
+      return { said: `"${p.texts.title}" on ${p.binds.join(", ")}, ${Object.keys(g).length - 1} named widgets` };
+    });
+    await check("jobs", async () => {
+      if (!s.names.includes("query_handlers")) return { said: "no query_handlers: no such jobs here" };
+      const t = await c.call("query_handlers", { operation: "list" }), names = [...new Set([...t.matchAll(/"name"\s*:\s*"([^"]+)"/g)].map((m) => m[1]))]; assert.ok(names.length, `no names in the list: ${t.slice(0, 300)}`);
+      const odd = names.filter((n) => handlerKind(n) === null); assert.deepEqual(odd, [], `not in lib/handlers.mjs, so they count as changes: ${odd.join(", ")}`); return { said: names.map((n) => `${n} (${handlerKind(n)})`).join(", ") };
     });
     await check("shape", async () => {
       const shape = w.shape(), r = w.check(["MyFirstModule", "Microflow:MyFirstModule.ACT_Order_Caller"]); assert.ok(r.clean, r.out); return { said: `${shape}: ${line(r.out)}`, facts: { errorCheck: shape } };
@@ -189,13 +199,13 @@ export const microflows = {
     const said = Object.entries(small).map(([f, x]) => `${f}'s form: ${x.said}`).join(" | "), ret = forms.find((f) => small[f].ret), pos = forms.find((f) => small[f].pos);
     await check("returns", async () => { assert.ok(ret, said); return { said, facts: w.script ? {} : { returnType: ret === "11.15.0" ? "string" : "object" } }; });
     await check("places", async () => { assert.ok(pos, said); return { said, facts: w.script ? {} : { position: pos === "11.15.0" ? "xy" : "relativeMiddlePoint" } }; });
-    let form = ret && ret === pos ? ret : null;
+    let form = ret && ret === pos ? ret : null, canRange = true; // 11.13.0 takes 11.15.0's form and still can't set a range
     await check("range", async () => {
       if (!form) throw new NotRun(`no one form gives both the return type and the places: ${said}`);
       let u; // "it can't" is Studio Pro refusing the range itself, by its place in the flow; anything else is a fail
       try {
         u = await w.microflow({ name: "ZZ_Range", module: M, steps: [{ kind: "retrieve", entity: I, out: "L", range: { offset: 0, limit: 10 } }] }, form);
-      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!(e instanceof Refused) || !/retrieveSource\/range'/i.test(e.message)) throw e; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
+      } catch (e) { await w.remove("Microflows$Microflow", `${M}.ZZ_Range`).catch(() => {}); if (!(e instanceof Refused) || !/retrieveSource\/range'/i.test(e.message)) throw e; canRange = false; if (form === "11.12.6") form = "11.12.2"; return { said: `it can't: ${e.message}`, facts: { retrieveRange: false } }; }
       const r = JSON.stringify(u.objectCollection.objects.find((o) => o.action)?.action.retrieveSource?.range ?? null);
       // taken without a word and not there is a fail, never "it can't": it may be this test's own mistake
       if (!/CustomRange/.test(r) || !/"10"/.test(r)) throw new Error(`accepted, but the range reads ${r}`);
@@ -208,7 +218,7 @@ export const microflows = {
         { kind: "var", name: "Counter", type: "Integer", value: "$Start" }, { kind: "var", name: "Label", type: "String", value: "'zz'" },
         { kind: "create", entity: I, out: "NewItem", commit: "No", items: { Name: "$Label", Qty: "$Counter" } }, { kind: "change", variable: "NewItem", entity: I, items: { Qty: "$Counter + 2" }, refresh: true },
         { kind: "commit", variable: "NewItem" }, { kind: "commit", variable: "Seed", events: false }, { kind: "create", entity: T, out: "NewTag", items: { Label: "'t'" } },
-        { kind: "retrieve", entity: I, xpath: "[Qty > 0]", out: "Items", ...(form !== "11.12.2" && { range: { offset: 0, limit: 10 } }), sort: [{ attribute: "Name" }, { attribute: "Qty", order: "Descending" }] },
+        { kind: "retrieve", entity: I, xpath: "[Qty > 0]", out: "Items", ...(canRange && { range: { offset: 0, limit: 10 } }), sort: [{ attribute: "Name" }, { attribute: "Qty", order: "Descending" }] },
         { kind: "retrieve", entity: I, out: "FirstItem", first: true }, { kind: "retrieve", from: "NewTag", association: `${M}.Tag_Item`, out: "TagItem" }, { kind: "count", list: "Items", out: "ItemCount" },
         { kind: "log", level: "Warning", node: "'ZZ'", text: "{1} items, counter {2}", args: ["toString($ItemCount)", "toString($Counter)"] },
         { kind: "call", microflow: `${M}.ZZ_Helper`, args: { Value: "$ItemCount" }, out: "Plus" }, { kind: "set", variable: "Counter", value: "$Plus" },
@@ -229,11 +239,11 @@ export const microflows = {
       for (const [k, n] of Object.entries(want)) assert.equal(kinds[k], n, `${k}: ${kinds[k] ?? 0} landed, ${n} asked for (${JSON.stringify(kinds)})`);
       // what was asked for, looked up in what is there now, whichever connection took it
       const has = new Set(); (function walk(v) { if (v && typeof v === "object") Object.values(v).forEach(walk); else has.add(String(v)); })(last);
-      const asked = ["$Start", "'zz'", "$Label", "$Counter", "$Counter + 2", "'t'", "[Qty > 0]", "Descending", "Warning", "toString($ItemCount)", "toString($Counter)", "$ItemCount", "$Plus", "MyFirstModule.Order_Queue", "$Counter > 0", "'Counter was not positive'", "$Counter > 100", "false", "$Counter > 1", "Too big?", `${M}.ZZ_Helper`, `${M}.ZZ_Void`, `${M}.Tag_Item`, ...(form !== "11.12.2" ? ["10"] : [])];
+      const asked = ["$Start", "'zz'", "$Label", "$Counter", "$Counter + 2", "'t'", "[Qty > 0]", "Descending", "Warning", "toString($ItemCount)", "toString($Counter)", "$ItemCount", "$Plus", "MyFirstModule.Order_Queue", "$Counter > 0", "'Counter was not positive'", "$Counter > 100", "false", "$Counter > 1", "Too big?", `${M}.ZZ_Helper`, `${M}.ZZ_Void`, `${M}.Tag_Item`, ...(canRange ? ["10"] : [])];
       const lost = asked.filter((x) => !has.has(x)); assert.deepEqual(lost, [], `asked for and not there: ${lost.join(" | ")}`);
       return { said: `${JSON.stringify(kinds)}; all ${asked.length} expressions, names and settings looked for are there` };
     });
-    await check("clean", async () => { need(built, "the flows"); const r = w.check(flows.map((f) => `Microflow:${M}.${f.name}`)); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
+    await check("clean", async () => { need(built, "the flows"); await s.settle(w); const r = w.check(flows.map((f) => `Microflow:${M}.${f.name}`)); assert.ok(r.clean, r.out); return { said: line(r.out) }; });
     await check("queued", async () => {
       need(built, "the flows"); const b = w.build({ name: "ZZ_Bad", module: M, steps: [{ kind: "call", microflow: `${M}.ZZ_Helper`, args: { Value: "1" }, queue: "MyFirstModule.Order_Queue" }] }, form);
       assert.equal(b.status, 2, b.out); assert.match(b.out, /REFUSED/); assert.ok(!b.wrote, "it wrote payloads all the same"); return { said: b.out.split("\n")[0] };

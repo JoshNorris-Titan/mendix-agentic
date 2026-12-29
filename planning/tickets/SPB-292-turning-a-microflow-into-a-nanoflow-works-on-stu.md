@@ -2,7 +2,7 @@
 id: SPB-292
 title: Turning a microflow into a nanoflow works on Studio Pro 11.17
 type: bug
-status: in-progress
+status: done
 priority: P2
 epic: SPB-253
 estimate: M
@@ -20,9 +20,17 @@ Found by SPB-256's run on 11.17.0 (2026-12-23). On 11.17 the App Explorer names 
 
 ## Acceptance criteria
 
-- [ ] On 11.17.0, `prove-version.mjs 11.17.0 --parts nanoflows` passes both ways, and its entry in `EXPLAINED` (`prove-version/core.mjs`) is gone.
-- [ ] The same part still passes on 11.12.2, 11.12.6 and 11.15.0.
-- [ ] A row that only looks like the module or the document is never converted.
-- [ ] `tested-limits.md` says what was tried on 11.17. Released.
+- [x] On 11.17.0, `prove-version.mjs 11.17.0 --parts nanoflows` passes both ways, and its entry in `EXPLAINED` (`prove-version/core.mjs`) is gone.
+- [x] The same part still passes on 11.12.2, 11.12.6 and 11.15.0.
+- [x] A row that only looks like the module or the document is never converted.
+- [x] `tested-limits.md` says what was tried on 11.17. Released.
 
 ## Notes
+
+**Closed 2026-12-26, released in suite 3.6.0.** Each diff was reviewed by an agent with no context, and the criteria matched to the evidence by another:
+  1. prove-version 11.17.0, nanoflows part: 2 pass, 0 fail, there and back; again in the whole run. EXPLAINED in core.mjs has no 11.17.0 entry. planning/reviews/spb-292-evidence/version-runs-final/11.17.0.md
+  2. The same part: 2 pass, 0 fail on 11.12.2, 11.12.6 and 11.15.0. planning/reviews/spb-292-evidence/version-runs-final/
+  3. On 11.17.0, among 30 like-named flows and folders, only the flow asked for was converted: 'no other flow changed'. Tests for look-alike modules, folders and panes pass (convert-ui-search, 31 of 31). planning/reviews/spb-292-evidence/live-review-11.17.0.txt
+  4. tested-limits.md, section 'Turning a microflow into a nanoflow and back on 11.17.0 (SPB-292)'. Tags mendix-agentic--v3.6.0 and remote branch release both at a6cee84f (git ls-remote).
+- What the work showed to be wrong above:
+  - Context names 11.17 only. 11.16.0 failed the same way ('no App Explorer rows', spb-259-evidence/11.16.0.md) and is fixed by the same change.

@@ -15,7 +15,10 @@ Details live in three chapters next to this file:
 `reference/accounts.md` (Account, passwords, first login, the 6b pages and flows, test accounts,
 SSO readiness).
 
-## What the connection can do on 11.15
+## What the connection can do
+
+Tried on 11.15.0. Elsewhere the suite's `studio-pro-authoring/reference/security.md` decides: an access rule is changed or
+removed as `access-rules.mjs plan` says, and where the connection has `lisp_run_script`, taking a role off is Josh's step.
 
 | Step | Over the connection | Status |
 |---|---|---|
@@ -105,7 +108,7 @@ From `new-mendix-project/reference/manual-steps.md`; Claude checks each itself:
 |---|---|---|
 | A2 | Delete the template `User` user role | reading `Security$ProjectSecurity`: no `User` role |
 | A10 | Admin password set to the local value | a browser sign-in as the admin after the first run |
-| B3 | Update security, only if the whole-app check reports entity access out of date | the whole-app error check (by version: `new-mendix-project/reference/manual-steps.md` → *The whole-app error check*; on 11.12.x `mx-check.mjs`, which flags it as `CE0066`) |
+| B3 | Update security, only if the whole-app check reports entity access out of date | the whole-app error check (`new-mendix-project/reference/manual-steps.md` → *The whole-app error check*; `mx-check.mjs`, where that is the form, flags it as `CE0066`) |
 | B5 | Delete the Administration module, after 6b | `list_modules` |
 | B7 | Best Practice Recommender look | Josh's word, recorded in `docs/security.md` |
 

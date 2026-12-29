@@ -1,0 +1,65 @@
+=== lostnotes exit 0
+BEFORE
+ERR: The context menu didn't stay open, 3 times; in front of Studio Pro: chrome on try 2, chrome on try 3
+rights=1 esc=6 docstill=0
+SAID:
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 2: Studio Pro is not in the foreground; not acting (in front: chrome)
+try 3: Studio Pro is not in the foreground; not acting (in front: chrome)
+
+=== staleother exit 0
+BEFORE
+ERR: The context menu didn't stay open, 3 times; in front of Studio Pro: powershell (pid 15304) on try 1
+rights=3 esc=5 docstill=0
+SAID:
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed (powershell (pid 15304) was in front)
+try 2: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 3: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+
+=== wrongrow exit 0
+BEFORE
+ERR: Not converting: another row is selected (the App Explorer changed under the pointer)
+rights=1 esc=4 docstill=1
+SAID:
+
+=== halfgone exit 0
+BEFORE
+ERR: The context menu didn't stay open, 3 times
+rights=3 esc=12 docstill=0
+SAID:
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 2: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 3: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+
+=== late exit 0
+BEFORE
+ERR: The context menu didn't stay open, 3 times
+rights=3 esc=12 docstill=0
+SAID:
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 2: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 3: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+
+=== newbar exit 0
+BEFORE
+ERR: No 'Convert to microflow' in the context menu, nor anything else that changes it: its module looks read-only
+rights=1 esc=4 docstill=1
+SAID:
+the context menu of Main.MF_X offered: Microflow
+
+=== long exit 0
+BEFORE
+ERR: No 'Convert to microflow' in the context menu
+rights=1 esc=4 docstill=1
+SAID:
+the context menu of Main.MF_X offered: Ask agent in terminal | Open | Find usages | Show call hierarchy | Show history | Maia Explain | Add file to Maia Chat | Rename | Duplicate | Move | Delete | Copy | Add to Setup | Exclude from project | Export document to file | Set to private
+
+=== gonename exit 0
+BEFORE
+ERR: The context menu didn't stay open, 3 times
+rights=3 esc=12 docstill=1
+SAID:
+try 1: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 2: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+try 3: the context menu closed, or didn't open, before 'Convert to microflow' could be pressed
+

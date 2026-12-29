@@ -8,17 +8,23 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isCheck, recordAsked, recordSent } from "../hooks/lib.mjs";
 
 const HOOKS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "hooks");
 const PLUGIN = path.join(HOOKS, "..");
 
+let checks = 0;
 function run(hook, event, env = {}, args = []) {
+  // and connection-app.mjs, that a check was asked for
+  if (hook === "after-tool.mjs" && env.CLAUDE_PROJECT_DIR && isCheck(event.tool_name, event.tool_input)) recordAsked(env.CLAUDE_PROJECT_DIR, event.tool_use_id ??= `check-${++checks}`);
   const r = spawnSync("node", [path.join(HOOKS, hook), ...args], {
     input: JSON.stringify(event),
     encoding: "utf8",
     env: { ...process.env, ...env },
   });
   assert.equal(r.status, 0, `${hook} exited ${r.status}: ${r.stderr}`);
+  // before-write.mjs on its own stands for pre-write.mjs here, which notes that the call went out (SPB-323)
+  if (hook === "before-write.mjs" && env.CLAUDE_PROJECT_DIR) recordSent(env.CLAUDE_PROJECT_DIR, event.tool_use_id);
   return r.stdout ? JSON.parse(r.stdout) : null;
 }
 
@@ -42,6 +48,9 @@ function workspace() {
   git(app, "commit", "-q", "-m", "init");
   fs.mkdirSync(path.join(ws, ".claude"), { recursive: true });
   fs.writeFileSync(path.join(ws, ".claude", "mendix-project.json"), JSON.stringify({ name: "Demo", checkout: "app", mpr: "Demo.mpr", backup: { autoPush: true }, naming: { rules: "starter" } }));
+  // this Studio Pro's checker is known to keep up, so a clean answer counts at once (SPB-293; its own tests: error-check.test.mjs)
+  fs.mkdirSync(path.join(ws, ".claude", "state"), { recursive: true });
+  fs.writeFileSync(path.join(ws, ".claude", "state", "last-check.json"), JSON.stringify({ unknown: { steady: true, seenAt: Date.now() } }));
   return { ws, app, env: { CLAUDE_PROJECT_DIR: ws }, done: () => fs.rmSync(ws, { recursive: true, force: true }) };
 }
 
@@ -175,7 +184,7 @@ test("error gate: the block gives the error-check call in the project's version'
     r = block("11.15.0");
     assert.ok(r.includes('ped_check_errors {"filters":{"documentNamePrefix":"Main"}}, then {"filters":{"documentNamePrefix":"Main.ACT_Save"}}'), r);
     assert.doesNotMatch(r, /"documents"/);
-    for (const v of [null, "11.16.0", "12.0.0"]) {
+    for (const v of [null, "11.16.99", "12.0.0"]) {
       r = block(v);
       assert.match(r, /read ped_check_errors's input schema/, String(v));
       assert.ok(r.includes(docs) && r.includes("documentNamePrefix"), r);
@@ -240,14 +249,14 @@ test("after-tool: a repeated Check ID after a write is flagged as a stale checke
   try {
     const doc = write("ped_create_document", { documents: [{ documentType: "Microflows$Microflow", moduleName: "Main", documentName: "ACT_Save" }] });
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     // Same ID with no write in between: a plain re-check, not stale.
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(7), w.env)), /old/);
     run("before-write.mjs", doc, w.env);
-    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /checker is probably stale/);
+    assert.match(ctx(run("after-tool.mjs", listing(7), w.env)), /repeated check ID 7 .*may be old/);
     // A fresh ID after a write is fine.
     run("before-write.mjs", doc, w.env);
-    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /stale/);
+    assert.doesNotMatch(ctx(run("after-tool.mjs", listing(8), w.env)), /old/);
   } finally { w.done(); }
 });
 
@@ -256,7 +265,8 @@ test("handler guard: commit and push denied; run/stop follow allowRunApp; status
   try {
     const h = (name, payload = {}) => ({ hook_event_name: "PreToolUse", tool_name: "mcp__mendix__execute_handler", tool_input: { name, payload } });
     assert.equal(decision(run("guard-handlers.mjs", h("vc_commit", { message: "x" }), w.env)), "deny");
-    assert.equal(decision(run("guard-handlers.mjs", h("vc_push"), w.env)), "deny");
+    for (const n of ["vc_push", " vc_push", "vc_pull\n", "\tVC_Commit "]) assert.equal(decision(run("guard-handlers.mjs", h(n), w.env)), "deny", JSON.stringify(n));
+    assert.equal(decision(run("guard-handlers.mjs", h(" mendix_app", { action: "run" }), w.env)), "deny");
     for (const payload of [{ action: "run" }, { action: "stop" }, { action: "restart" }, {}]) {
       const out = run("guard-handlers.mjs", h("mendix_app", payload), w.env);
       assert.equal(decision(out), "deny"); assert.match(out.hookSpecificOutput.permissionDecisionReason, /allowRunApp isn't true.*Only Josh decides on that setting/);
@@ -496,7 +506,7 @@ test("reviewer guard on 11.17: a review agent's scripts may read, never write", 
     // a command 11.17 doesn't have counts as a write, and the refusal names it and what lists instead (SPB-234)
     const listing = run("guard-reviewers.mjs", ev("mendix-agentic:model-reviewer", "(list-documents)\n(list-modules)"), w.env);
     assert.equal(decision(listing), "deny");
-    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands on Studio Pro 11\.17.*find-document.*list-folder.*list_modules tool/);
+    assert.match(listing.hookSpecificOutput.permissionDecisionReason, /list-documents, list-modules are not read commands over this connection.*find-document.*list-folder.*list_modules tool/);
     const known = run("guard-reviewers.mjs", ev("adjudicator", "(create-module Z)"), w.env);
     assert.equal(decision(known), "deny");
     assert.doesNotMatch(known.hookSpecificOutput.permissionDecisionReason, /not a read command/, "a known write isn't called unknown");
@@ -797,7 +807,7 @@ test("a write is only called unsaved on a Studio Pro version whose writes don't 
 test("which Studio Pro versions save a write by themselves", async () => {
   const { writesSaveThemselves } = await import("../hooks/lib.mjs");
   // true only where tested-limits.md says so (lib/studio-pro-versions.mjs); untested versions keep the save note (null).
-  const cases = { "11.12.2": false, "11.12.5": null, "11.12.6": true, "11.12.7": null, "11.13.0": null, "11.14.2": null, "11.15.0": true, "11.15.3": null, "11.16.0": null, "11.17.0": true, "11.18.0": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
+  const cases = { "11.12.2": false, "11.12.4": false, "11.12.5": true, "11.12.6": true, "11.12.7": true, "11.12.99": null, "11.13.0": false, "11.14.0": false, "11.14.99": null, "11.15.0": true, "11.15.99": null, "11.16.0": true, "11.17.0": true, "11.17.1": true, "11.18.0": true, "11.18.99": null, "12.0.0": null, "10.24.0": null, "": null, "Mendix 11.15": null };
   for (const [v, want] of Object.entries(cases)) assert.equal(writesSaveThemselves(v), want, v);
   assert.equal(writesSaveThemselves(null), null);
   assert.equal(writesSaveThemselves(undefined), null);
@@ -887,10 +897,52 @@ const answer = (script, strings, extra = {}) => ({
   hook_event_name: "PostToolUse", tool_name: "mcp__mendix__lisp_run_script", tool_input: { script },
   tool_response: [{ type: "text", text: `(${strings.map((s) => JSON.stringify(s)).join(" ")})` }], ...extra,
 });
-const on1117 = (w) => {
+const onVersion = (w, v) => {
   const f = path.join(w.ws, ".claude", "mendix-project.json");
-  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: "11.17.0" }));
+  fs.writeFileSync(f, JSON.stringify({ ...JSON.parse(fs.readFileSync(f, "utf8")), studioProVersion: v }));
 };
+const on1117 = (w) => onVersion(w, "11.17.0");
+
+test("a handler that changes the app gets a restore point and owes the whole app a check, on 11.15.0 and 11.17.0 too (SPB-258, SPB-308)", () => {
+  for (const [v, name, owes] of [["11.18.0", "batch_translate", true], ["11.18.0", "a_job_nobody_sorted", true], ["11.18.0", "check_translation_status", false], ["11.18.0", "mendix_app", false], ["11.17.0", "reset_translations", true], ["11.15.0", "reset_translations", true], ["11.15.0", "a_job_nobody_sorted", true], ["11.15.0", "mendix_app", false]]) {
+    const w = workspace(), log = path.join(w.ws, ".claude", "state", "checkpoints.log");
+    try {
+      onVersion(w, v);
+      run("before-write.mjs", write("execute_handler", { name, payload: {} }), w.env);
+      assert.equal(fs.existsSync(log), owes, `${v} ${name}`);
+      assert.deepEqual(Object.keys(fs.existsSync(path.join(w.ws, ".claude", "state", "ledger.json")) ? ledger(w.ws).pending : {}), owes ? ["(whole app)"] : [], `${v} ${name}`);
+      if (!owes) continue;
+      const { reason } = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env);
+      if (v === "11.15.0") { assert.match(reason, /ped_check_errors/); run("after-tool.mjs", { ...check([]), tool_input: {} }, w.env); }
+      else { assert.match(reason, /\(check-errors\)/); run("after-tool.mjs", answer("(check-errors)", ["No problems found"]), w.env); }
+      assert.deepEqual(ledger(w.ws).pending, {});
+    } finally { w.done(); }
+  }
+});
+
+test("a handler job in a builder: refused outside its brief where it counts as a change, on every version (SPB-258, SPB-308)", () => {
+  for (const [v, name, refused] of [["11.18.0", "batch_translate", true], ["11.18.0", "find_text_usages", false], ["11.17.0", "batch_translate", true], ["11.15.0", "a_job_nobody_sorted", true], ["11.15.0", "find_text_usages", false]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      fs.mkdirSync(path.join(w.ws, ".claude", "state"), { recursive: true });
+      fs.writeFileSync(path.join(w.ws, ".claude", "state", "build-brief.json"), JSON.stringify({ at: new Date().toISOString(), documents: ["Main.ACT_Save"] }));
+      assert.equal(decision(run("builder-scope.mjs", write("execute_handler", { name, payload: {} }, { agent_type: "mendix-agentic:model-builder" }), w.env)) === "deny", refused, `${v} ${name}`);
+    } finally { w.done(); }
+  }
+});
+
+test("after a handler that changes the app, the note names the error check this Studio Pro has (SPB-258)", () => {
+  for (const [v, want] of [["11.18.0", /Unchecked until check-errors runs/], ["11.12.6", /Unchecked until ped_check_errors runs/]]) {
+    const w = workspace();
+    try {
+      onVersion(w, v);
+      const e = write("execute_handler", { name: "batch_translate", payload: {} });
+      run("before-write.mjs", e, w.env);
+      assert.match(run("after-tool.mjs", { ...e, hook_event_name: "PostToolUse", tool_response: "done" }, w.env).hookSpecificOutput.additionalContext, want, v);
+    } finally { w.done(); }
+  }
+});
 
 test("11.17: a writing script gets a restore point and owes a check; a read-only one gets neither", () => {
   const w = workspace();
@@ -969,7 +1021,12 @@ test("11.17: stand-ins: one entry per create; only their own call names them; a 
     assert.ok(Object.keys(ledger(w.ws).pending).some((k) => k.startsWith("core.(new microflows$microflow)#t2")));
     const r = run("error-gate.mjs", { hook_event_name: "Stop", stop_hook_active: false }, w.env).reason;
     assert.ok(r.includes("(check-errors :type Microflows$Microflow :document Core)"), r);
+    // still on its way for all that is known: not cleared yet; a minute later it is
     run("after-tool.mjs", answer("(check-errors :type Microflows$Microflow :document Core)", ["No problems found"], { tool_use_id: "t4" }), w.env);
+    assert.equal(Object.keys(ledger(w.ws).pending).length, 3);
+    const state = path.join(w.ws, ".claude", "state"), l = ledger(w.ws), ago = Date.now() - 60000; for (const x of l.writes) if (x.toolUseId === "t2") x.at = ago; fs.writeFileSync(path.join(state, "ledger.json"), JSON.stringify(l));
+    fs.writeFileSync(path.join(state, "sent.log"), fs.readFileSync(path.join(state, "sent.log"), "utf8").replace(/^t2\t\d+$/m, `t2\t${ago}`));
+    run("after-tool.mjs", answer("(check-errors :type Microflows$Microflow :document Core)", ["No problems found"], { tool_use_id: "t4b" }), w.env);
     assert.deepEqual(Object.keys(ledger(w.ws).pending).sort(), ["main.a", "main.b"]);
     // a check before a create doesn't clear what the create became
     const s2 = `(check-errors :document Main) (create Microflows$Microflow Main "" (let ((n (Microflow 'd'))) n))`;

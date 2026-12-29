@@ -365,14 +365,15 @@ function pageRuntime(cfg) {
 /**
  * A script that imports an old copy of this library (a versioned path copied from an older script) misses later
  * fixes. Installed plugins sit in <cache>/<marketplace>/mendix-agentic/<version>/: name a newer version beside this
- * one, or null. Pure apart from reading that folder.
+ * one, or null. With the starter installed too, Claude Code puts the release's commit on the folder's name
+ * (3.5.0-c8a6225ef04e is 3.5.0; hooks/suite-release.mjs plainVersion). Pure apart from reading that folder.
  */
 export function olderLibrary(libFile = fileURLToPath(import.meta.url), list = (d) => readdirSync(d)) {
   const root = dirname(dirname(dirname(dirname(libFile))));   // <version>/skills/screen-demo/scripts/demo-lib.mjs
   const mine = basename(root);
-  const semver = /^(\d+)\.(\d+)\.(\d+)$/;
+  const semver = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9a-f]{12})?$/;
   if (!semver.test(mine)) return null;   // a source checkout, not an installed copy
-  const key = (v) => v.split(".").map(Number).reduce((a, n) => a * 1000 + n, 0);
+  const key = (v) => v.split("-")[0].split(".").map(Number).reduce((a, n) => a * 1000 + n, 0);
   let names = [];
   try { names = list(dirname(root)); } catch { return null; }
   const newest = names.filter((n) => semver.test(n)).sort((a, b) => key(b) - key(a))[0];

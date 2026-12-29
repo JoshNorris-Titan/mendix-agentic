@@ -1,0 +1,52 @@
+21:51:22 -- the new app, by 11.18.0's mx create-project: ok Creating project from the 'Blank' template... ... Done. The app contains: 0 errors.
+21:52:11 Studio Pro 11.18.0: opened in 49 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+21:52:11 modules: WebActions, Atlas_Web_Content, Administration, FeedbackModule, NanoflowCommons, Atlas_Core, MyFirstModule, DataWidgets, System
+21:52:12 -- module Main: ok Created module Main
+21:52:24 -- module Core: ok Created module Core
+21:52:26 -- module SNP_Theme: ok Created module SNP_Theme
+21:52:26 -- the test switch: ok Core.CONST_IsTestEnv, default false
+21:52:29 -- ports of its own: ok 8255
+21:52:29 the page: 3 actions, 2 script blocks, 2 calls; compile_java is one of the connection's tools: true
+21:52:30 -- 1. (create JavaActions$JavaAction Core "998. Configuration" (JavaAction "JA_GetApplicationRootUrl" :returnName "R…: ok Created Core.JA_GetApplicationRootUrl
+21:52:31 -- 1. (create JavaActions$JavaAction Core "993. Change Log" (JavaAction "JA_GetObjectKey" :returnName "ObjectKey" :r…: ok Created Core.JA_GetObjectKey
+21:52:31 -- 1. (create JavaActions$JavaAction Core "995. Unit Tests" (JavaAction "JA_TestProof_Register" :returnName "Registe…: ok Created Core.JA_TestProof_Register
+21:52:32 -- 1. the type parameter's full id, from read-unit.mjs --ids: ok 0648941c-017a-44a1-8bfb-b9a98da52b87
+21:52:32    (update JavaActions$JavaAction Core.JA_GetObjectKey (insert (into (id "7e9a") actionParameters) (JavaActionParameter "Record" (:type "Object" :typeParameterId "0648941c-017a-44a1-8bfb-b9a98da52b87"))))
+21:52:32 -- 1. its parameter: ok ("success")
+21:52:47 -- 1. JA_GetApplicationRootUrl read back, and checked: ok CodeActions$StringType [] folder 998. Configuration; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:52:48 -- 1. JA_GetObjectKey read back, and checked: ok CodeActions$StringType [Record:CodeActions$ParameterizedEntityType of RecordType] folder 993. Change Log; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:52:48 -- 1. JA_TestProof_Register read back, and checked: ok CodeActions$BooleanType [] folder 995. Unit Tests; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:53:02 the whole app before the start, by mx check: The app contains: 0 errors.
+21:53:02 java files before the start: no folder
+21:53:36 -- 2. the app started once and stopped: ok ent (try 1); Studio Pro says http://localhost:8255/
+BUILD     fresh files under deployment/ (26 s after run)
+RUNNING   after 27 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8255/login.html -> 200
+URL=http://localhost:8255/ | App stopped successfully.
+21:53:44 java files after it: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+21:53:44 -- 3. the handler and the three blocks of code: ok JA_GetApplicationRootUrl 2 lines, JA_GetObjectKey 4 lines, JA_TestProof_Register 7 lines
+21:53:48 -- 4. compile_java: ok Compilation succeeded. Compilation successful.
+21:53:54 closed: closing: spb-316-new-app-proof, Studio Pro pid 19644 [SPB Starter New (main, private server, Git)]
+closed: spb-316-new-app-proof (Studio Pro pid 19644); lock present: False
+21:54:59 -- the Unit Testing module put in: ok The app contains: 0 errors.
+21:55:44 opened again in 45 s
+21:55:47 -- the entity Core.ChangeLog: ok ("success")
+21:55:50 -- Core.ASU_Core_OnStartup: ok built
+21:55:51 -- the three calls, over the connection: ok ("success" "success" "success")
+21:55:51 -- its log line, and an end that is true only if all three gave their value (false stops the start): ok set
+21:55:54 -- Main.ASU_App_OnStartup: ok calls Core's
+21:55:54 -- the overrides and the start-up flow: ok Main.ASU_App_OnStartup
+21:56:10 -- the whole app, by mx check: ok The app contains: 0 errors.
+21:57:06 -- the app starts with the flow that calls all three: ok red Save and continue
+BUILD     fresh files under deployment/ (41 s after run)
+RUNNING   after 47 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8255/login.html -> 200
+URL=http://localhost:8255/
+21:57:06 -- its log: ok [Info] Test-proof endpoint registered at /test-proof/unit-tests (local only). | [Info] SPB316 url=http://localhost:8255/ key=21392098230010090 registered=true
+21:57:06 -- the endpoint the third action registered: 200 with the password, 404 without: ok [[200,"{\"serverTime\":1798495026645,\"tests\":[],\"missingMembers\":[]}"],[404,""]]
+21:57:12 closed: closing: spb-316-new-app-proof, Studio Pro pid 16108 [SPB Starter New (main, private server, Git)]
+closed: spb-316-new-app-proof (Studio Pro pid 16108); lock present: False
+21:57:12 the new app is kept: C:\Users\josh52\Mendix\spb-316-new-app-proof, cc195ea Start-up flow that calls the three | ed5be08 Unit Testing module | 45c65f9 The starter's first steps and the three Java actions | 072eeac New app from the Blank template
+21:57:13 DONE, all passed

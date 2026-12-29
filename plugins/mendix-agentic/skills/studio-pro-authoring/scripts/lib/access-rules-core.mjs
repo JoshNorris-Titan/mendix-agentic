@@ -6,7 +6,7 @@
 //   defaultMemberAccessRights, documentation, members: [{ member, kind: "attribute"|"association", accessRights }] }
 // Absent accessRights / defaultMemberAccessRights read as "None" (the element default; a None can read back absent).
 
-import { fact } from "../../../../lib/studio-pro-versions.mjs";
+import { fact, release } from "../../../../lib/studio-pro-versions.mjs";
 export const RIGHTS = ["None", "ReadOnly", "ReadWrite"];
 const rights = (v) => (v == null || v === "" ? "None" : String(v));
 // XPath normalised for comparison: outside string literals, whitespace collapsed and dropped around operators
@@ -52,7 +52,7 @@ export function versionCaps(version) {
     return {
       version: v, tested: true, level: "script", script: true, call,
       removeRule: true, setDefaultRights: true, setMemberRights: true, retire: false,
-      note: "Studio Pro 11.17 can't take a module role off a rule over the connection (a role list has no handle to remove by), so that change is a Studio Pro step for Josh (SPB-071)",
+      note: `Studio Pro ${v} can't take a module role off a rule over the connection (a role list has no handle to remove by), so that change is a Studio Pro step for Josh (SPB-071)`,
     };
   }
   const call = Object.fromEntries(CHANGES.map((c) => [c, tested || (retires && PARTIAL_11122.has(c))]));
@@ -66,7 +66,7 @@ export function versionCaps(version) {
     setMemberRights: call["member-rights"],
     retire: retires,
     note: tested ? null : retires
-      ? `Studio Pro 11.12.2 refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
+      ? `Studio Pro ${release(v)} refuses remove rule, set default rights and set member rights (SPB-015); those go by retiring the rule: its XPath set to ${RETIRED_XPATH} (no rows), a corrected copy added (SPB-032)`
       : `Studio Pro ${v || "(version unknown)"} is untested for access-rule writes: every change is a Studio Pro step for Josh (SPB-015)`,
   };
 }
@@ -471,7 +471,7 @@ export function scriptFor(calls, { module, ids }) {
   const ops = calls.map(({ args }) => {
     const [{ path: p, operation: o }] = args.operations;
     const m = /^\/entities\/\d+\/accessRules(?:\/(\d+)(?:\/(.+))?)?$/.exec(p);
-    if (!m) throw new Error(`no 11.17 form for ${p}`);
+    if (!m) throw new Error(`no script form for ${p}`);
     const [, ri, rest] = m;
     if (ri == null) {
       if (o.type === "add") return `(insert (into (id "${ids.entity}") accessRules) ${ruleLisp(o.value)})`;
@@ -484,7 +484,7 @@ export function scriptFor(calls, { module, ids }) {
       if (["xPathConstraint", "defaultMemberAccessRights"].includes(rest) && o.type === "set") return `(set (id "${rule}") :${rest} ${lstr(o.value)})`;
       if (["allowCreate", "allowDelete"].includes(rest) && o.type === "set") return `(set (id "${rule}") :${rest} ${o.value ? "true" : "false"})`;
     }
-    throw new Error(`no 11.17 form for ${o.type} on ${p}`);
+    throw new Error(`no script form for ${o.type} on ${p}`);
   });
   return `(update DomainModels$DomainModel ${module}\n${ops.map((x) => ` ${x}`).join("\n")})\n(check-errors :type DomainModels$DomainModel :document ${module})\n`;
 }

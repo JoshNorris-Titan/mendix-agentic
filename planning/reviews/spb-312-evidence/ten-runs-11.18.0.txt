@@ -1,0 +1,51 @@
+Ten clash runs in a row on 11.18.0, 2026-12-27 (prove-version.mjs 11.18.0 --parts clash, branch at 16a59c3f). None needed the 20 s rescue.
+run 1 exit 0 21:34:42-21:44:05
+run 2 exit 0 21:44:05-21:52:15
+run 3 exit 0 21:52:16-22:06:05
+run 4 exit 0 22:06:05-22:10:41
+run 5 exit 0 22:10:41-22:16:46
+run 6 exit 0 22:16:47-22:22:25
+run 7 exit 0 22:22:25-22:29:51
+run 8 exit 0 22:29:51-22:35:23
+run 9 exit 0 22:35:23-22:39:43
+run 10 exit 0 22:39:43-22:43:59
+--- run 1
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 2
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 3
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 4
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 5
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 6
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 7
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 8
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 9
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run
+--- run 10
+  pass         clash/combine
+  pass         clash/clash
+11.18.0: 2 pass, 0 fail, 0 not possible, 0 not run

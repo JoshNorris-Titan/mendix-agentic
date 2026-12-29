@@ -1,0 +1,9 @@
+08:03:57 main 3704 mid 15776 holder 17932 worker 15012; doing nothing
+08:04:31 main exit 0
+08:04:32 end left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 19248 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:04:32 end json pass |  | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.8
+08:04:32 end state: .claude git-locks hands-off-last; lock False
+08:04:33 restore exit 0 : nothing to put back 
+08:04:33 restored left: bash.exe 11952 "C:\Program Files\Git\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-snapshots/sna | bash.exe 20012 "C:\Program Files\Git\bin\..\usr\bin\bash.exe" -c "source /c/Users/josh52/.claude/shell-sn | bash.exe 15384 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623 | bash.exe 19248 "C:\Program Files\Git\usr\bin\bash.exe" /c/Users/josh52/AppData/Local/Temp/claude/s/915623
+08:04:33 restored json pass |  | restored: checkout, branches, remote and the app's own database are as found (b694a5d3); Studio Pro's built files are its own to rewrite | min 0.8
+08:04:33 restored state: .claude git-locks hands-off-last; lock False

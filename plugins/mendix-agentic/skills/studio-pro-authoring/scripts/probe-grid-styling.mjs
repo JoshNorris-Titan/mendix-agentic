@@ -93,9 +93,11 @@ const styled = widgets(read()).filter((w) => w.inGrid && Object.keys(w.dp).lengt
 if (!styled.length) {
   console.log("STRIP  not run: no widget inside the grid has a design property. Set one by hand in Studio Pro (any widget in a column's content) and run again.");
 } else {
-  const slot = page0.widgets && page0.widgets[0] && Array.isArray(page0.widgets[0].widgets) ? "/widgets/0/widgets" : null;
+  // the main content's widgets: under the layout call on 11.18, at the top before
+  const call = page0.layoutCall?.arguments?.[0]?.widgets, main = call ?? page0.widgets?.[0]?.widgets;
+  const slot = Array.isArray(main) ? (call ? "/layoutCall/arguments/0/widgets" : "/widgets/0/widgets") : null;
   if (!slot) { console.log("STRIP  not run: no main content slot"); process.exit(1); }
-  const n = page0.widgets[0].widgets.length;
+  const n = main.length;
   patch([{ op: "add", path: `${slot}/-`, value: { $Type: "Pages$DynamicText", name: "txtZZGridProbe", "ct:content": "probe", renderMode: "Text", nativeTextStyle: "Text", appearance: { $Type: "Pages$Appearance", class: "", style: "", dynamicClasses: "", designProperties: {} } } }]);
   const after = widgets(read());
   for (const w of styled) {

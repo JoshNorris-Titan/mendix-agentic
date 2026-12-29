@@ -1,0 +1,4 @@
+node alone: 160 ms median, 111 ms fastest tenth (40 runs, taken in turn)
+require-approval (runs on every call already): 259 ms median, 197 ms fastest tenth (40 runs, taken in turn)
+connection-app, answer kept: 206 ms median, 123 ms fastest tenth (40 runs, taken in turn)
+netsh once 4402 ms
