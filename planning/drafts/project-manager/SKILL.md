@@ -31,12 +31,13 @@ screenshot, because you can read what a screen contains but not see it.
 - Biggest question first, five at most. Anything smaller becomes an assumption, written down.
 - Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
   say what you saw. "Not sure" is always an answer: list it as undecided.
-- "Go with your recommendations" answers all of them.
+- Ask them in the same message as the description, after it.
 
 ## 3. Write the description
 
 Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
-by their names in Studio Pro. Leave out any part that has nothing to say.
+by their names in Studio Pro. Leave out any part that has nothing to say,
+except *What goes away* and *Assumed*: write "Nothing" there, so nobody wonders whether you checked.
 
 - **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
   words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
@@ -48,6 +49,8 @@ by their names in Studio Pro. Leave out any part that has nothing to say.
   - Which screen, and how people get to it
   - Who uses it, and what they're trying to get done
   - What's there now, and what changes
+  - What they can do there, and what happens after each action
+  - Phone, computer or both
   - The information involved, and the rules about it: required, allowed values, who may see or change it
   - The unusual cases: nothing to show, very many, very long, something goes wrong
   - Wording that's already decided
@@ -64,8 +67,10 @@ If no screen changes, say so: it doesn't need a designer.
 Show the description and questions in the chat and wait for a clear yes to this description. Silence, a
 question, or a yes to something else isn't one.
 
-- They can answer and approve in one reply. Show it again only if an answer changes what they'd be approving.
+- They can answer and approve in one reply. A yes without answers accepts your recommendations; ask again only about a
+  question that had none. Show the description again only if an answer changes what they'd be approving.
 - If nothing needs to change, that explanation is the answer. Stop there.
-- Once they say yes, save the description as one Markdown file, with their answers worked in, and say where it is.
-  Put it where they ask, otherwise in the current folder, but never inside the Mendix app's own folder.
-  It's ready to hand to the designer. Don't start designing or building.
+- Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
+  accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
+  folder if the current one is the Mendix app's own. If you can't save, give them the text to copy. Say where it is:
+  it's ready to hand to the designer. Don't start designing or building.

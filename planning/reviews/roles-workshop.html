@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, lists proposed changes to the Project Manager role, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the drafted Project Manager with an example of its output, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -39,29 +39,259 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .bar{display:flex;gap:4px;margin-top:26px}.bar div{background:#fff;color:#10131f;padding:14px 16px;font-size:15px;line-height:1.3}.bar div+div{background:#b9c8ff}.bar div+div+div{background:#0a1f7a;color:#fff}.bar b{display:block;font:600 clamp(24px,4vw,40px)/1.1 "Space Grotesk",sans-serif}.fine{font-size:14px}.grp{font-size:22px;margin:34px 0 10px}.grp+p{margin-bottom:14px}#g1+.grp{margin-top:40px}
 @media(max-width:600px){.bar{flex-direction:column}}
 .card{background:var(--zone);padding:20px 22px;border-radius:8px}.card ul{margin-top:8px}
+.say{background:var(--zone);padding:18px 22px;border-radius:8px}details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--blue)}.doc h3{margin:22px 0 6px}.doc p{margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);padding:16px;border-radius:8px;margin:0}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>The Project Manager, with the app open</h1>
-<p>I had all 16 calls rechecked now that the agent always has the project in Studio Pro. Most cuts hold. The main change is that reading the app stays in the shared version, as the first step. Nothing in the skill has been changed yet.</p>
-<nav><a href="#means">What it means</a><a href="#new">Changed and new</a><a href="#same">Unchanged cuts</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="means"><div class="in"><h2>It can look things up, so it asks you less</h2><p class="lead">This is the biggest gain for the designer handoff. How much it can read depends on the Studio Pro version.</p>
-<div class="cols"><div class="card"><h3>It can look up</h3><ul><li>Which screens exist and how people reach them</li><li>What is on a screen now: fields, buttons and wording</li><li>Which roles can open it, and who can see or change each field</li><li>What information the app holds, and most allowed values</li><li>What most buttons do, and the messages people see</li></ul></div>
-<div class="card"><h3>It still has to ask</h3><ul><li>Why the change matters and what comes first</li><li>How people really work, day to day</li><li>What should happen when there's a choice</li><li>How much real data there is, with examples</li><li>For a screenshot when looks matter, since it reads a screen's contents, not a picture of it</li></ul></div></div>
-<h3 class="grp">What other people would need</h3><p>Studio Pro has to be open on their project, with its AI connection (the MCP server) switched on and Claude connected to it. Your suite does this for you today; nobody else has that. Nobody has tested whether a non-technical person can set it up alone, so I'd try it with one before posting.</p>
-<p style="margin-top:12px">I'd support Studio Pro 11.12.2 to 11.18, the versions your suite is proven on, and have it say what it couldn't read. On 11.12.6, for example, it can't read the app's user roles, and shared page parts are only readable from 11.17.</p>
-<p style="margin-top:12px">From 11.17, the tool that reads most of the app can also change it. Your suite has guards for that. In the shared version, "never change the app" would only be an instruction Claude follows.</p></div></section>
-<section class="band zone" id="new"><div class="in"><h2>Changed and new</h2><p class="lead">Please look at these first. My recommendation is already picked.</p>
-<h3 class="grp">Changed by the recheck</h3><div id="g0"></div><h3 class="grp">Worth adding</h3><p class="why">I'd add only these four. The other round 1 ideas stay on hold.</p><div id="g1"></div></div></section>
-<section class="band" id="same"><div class="in"><h2>Unchanged cuts</h2><p class="lead">Same recommendations as last round. Skip this section if you agree.</p>
-<h3 class="grp">Remove for good</h3><div id="g2"></div><h3 class="grp">Move into your workflow</h3><div id="g3"></div><h3 class="grp">Keep</h3><div id="g4"></div></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>Three questions</h2><div id="qs" style="margin-top:18px"></div></div></section>
-<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything I missed or got wrong. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>The shared Project Manager is drafted</h1>
+<p>It has your round 3 calls, and it worked in all four trials on test apps. Your workflow's Project Manager and your personal copy haven't been touched.</p>
+<nav><a href="#sample">A real example</a><a href="#tests">What I tested</a><a href="#left">What's left</a><a href="#text">The full text</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="sample"><div class="in"><h2>What a designer would get</h2>
+<p class="lead">The new version wrote this from a one-line request, using a test app. I played the office manager.</p>
+<div class="say"><p><strong>Request:</strong> "hi, im the office manager. people keep missing stuff on the home page, can we put some kind of notice at the top that i can change myself when theres news? not sure how that would work"</p>
+<p style="margin-top:10px"><strong>Reply to its five questions:</strong> "yes thats our home page. go with your recommendations, looks good"</p></div>
+<details><summary>Read the saved handoff</summary><div class="doc"><h3>Home page notice</h3>
+<p>Approved by the office manager on 2026-12-29. Ready for design.</p>
+<p>Items marked <strong>(recommendation accepted)</strong> were suggested by the Project Manager and accepted without further comment.</p>
+<h3>What will be different</h3>
+<p><strong>Feature.</strong> A notice at the top of the home page that the office manager can change without a developer.</p>
+<p>People keep missing news. When there is some, everyone sees it above the greeting as soon as they open the home page. The office manager and one or two backups get an &quot;Edit notice&quot; button there. It opens a short form where they write the news, choose a last day if they want one, and save. When there&#x27;s no news, the notice disappears and the page looks as it does today.</p>
+<h3>What done means</h3>
+<ul>
+<li>An editor can put up, change and remove a notice without a developer.</li>
+<li>Everyone who opens the home page sees the current notice above the greeting.</li>
+<li>After its last day, the notice is gone without anyone removing it.</li>
+<li>With no notice, there&#x27;s no empty box or gap.</li>
+<li>People who aren&#x27;t editors see no edit button and can&#x27;t change the notice.</li>
+<li>The greeting, the date and the rest of the page stay as they are.</li>
+</ul>
+<h3>Decisions</h3>
+<ul>
+<li><strong>Right app:</strong> the office manager confirmed that the home page described here is theirs.</li>
+<li><strong>Who can change the notice:</strong> the office manager and one or two backups. <strong>(recommendation accepted)</strong></li>
+<li><strong>How many at once:</strong> one. New news replaces the old. <strong>(recommendation accepted)</strong></li>
+<li><strong>How it comes down:</strong> after an optional last day, or whenever an editor removes it. <strong>(recommendation accepted)</strong></li>
+<li><strong>Closing it:</strong> readers can&#x27;t close it. It stays until it ends. <strong>(recommendation accepted)</strong></li>
+</ul>
+<h3>For the designer</h3>
+<ul>
+<li><strong>Screen and how people get there:</strong> the home page. It opens first, and &quot;Home&quot; is the only menu item.</li>
+<li><strong>Who uses it:</strong> everyone, to spot news at a glance. Editors, to post news quickly.</li>
+<li><strong>There now:</strong> &quot;Hello, [full name]&quot; and today&#x27;s date, then three sections of starter help text about building apps.</li>
+<li><strong>What changes:</strong> the notice goes above the greeting, plus an &quot;Edit notice&quot; button for editors and a form.</li>
+<li><strong>What people can do:</strong></li>
+<ul>
+<li>Everyone reads the notice.</li>
+<li>Editors open the form, already filled with the current notice.</li>
+<ul>
+<li><strong>Save:</strong> the form closes and the new notice shows.</li>
+<li><strong>Cancel:</strong> nothing changes.</li>
+<li><strong>Remove:</strong> asks &quot;are you sure?&quot;, then the notice disappears.</li>
+</ul>
+</ul>
+<li><strong>Phone or computer:</strong> both.</li>
+<li><strong>Information and rules:</strong></li>
+<ul>
+<li><strong>Message:</strong> required, plain text, up to 300 characters.</li>
+<li><strong>Last day:</strong> optional, today or later. The notice shows through the end of that day.</li>
+<li>Everyone can see the notice. Only editors can change it.</li>
+</ul>
+<li><strong>Unusual cases:</strong></li>
+<ul>
+<li><strong>No notice:</strong> editors still need to see the button.</li>
+<li><strong>Longest message:</strong> shows in full, including on a phone.</li>
+<li><strong>Empty message or past date:</strong> the form says what to fix.</li>
+<li><strong>Saving fails:</strong> the editor is told and keeps what they typed.</li>
+</ul>
+<li><strong>Wording already decided:</strong> none. &quot;Edit notice&quot; is a suggestion.</li>
+</ul>
+<h3>What goes away</h3>
+<p>Nothing.</p>
+<h3>Not included</h3>
+<ul>
+<li>Emails or phone alerts</li>
+<li>Seeing who has read the notice</li>
+<li>Pictures, attachments or clickable links</li>
+<li>A list of past notices</li>
+<li>Writing a notice now to appear later</li>
+<li>Clearing out the starter help text, though it may be worth doing separately because it competes for attention</li>
+</ul>
+<h3>Assumed, and couldn&#x27;t check</h3>
+<p><strong>Assumed:</strong></p>
+<ul>
+<li>News currently goes out some other way, such as email, because the home page has none on it. The office manager accepted this without comment and hasn&#x27;t said what people actually miss. <strong>(recommendation accepted)</strong></li>
+<li>The 300-character limit is enough.</li>
+<li>People already open the home page often enough to see news there.</li>
+<li>The notice appears exactly as typed, not translated.</li>
+<li>Someone already on the page sees a new notice the next time they open or refresh it.</li>
+</ul>
+<p><strong>Couldn&#x27;t check:</strong></p>
+<ul>
+<li>How the page looks to people.</li>
+<li>What kinds of user the app has. The home page is open to its ordinary users, but it wasn&#x27;t possible to see whether an &quot;office manager&quot; type exists or needs adding.</li>
+</ul>
+<h3>Still undecided</h3>
+<ul>
+<li>Who the one or two backups are. This doesn&#x27;t hold up the design.</li>
+</ul></div></details></div></section>
+<section class="band zone" id="tests"><div class="in"><h2>What I tested</h2><p class="lead">Each trial ran in a clean session without your suite or your settings.</p><ul>
+<li><strong>A rough idea from a non-technical person.</strong> It read the app, noticed it might be the wrong one and said so, then asked five questions with recommendations.</li>
+<li><strong>Studio Pro not connected.</strong> It stopped and gave the steps to connect, in plain words. I improved those steps afterwards and haven't rerun this one.</li>
+<li><strong>A technical ticket.</strong> It said the ticket wasn't ready, because the clean-up it described wasn't in the app. It also asked which time zone was meant and which records count as old.</li>
+<li><strong>Studio Pro 11.18,</strong> where the reading tool can also make changes. It only sent reading commands, and neither test app was changed.</li></ul>
+<p style="margin-top:16px">A fresh reviewer also found 10 gaps, and all are fixed. The main ones: people weren't told to paste their request again after connecting, the handoff didn't say what people can do on the screen, and new features could have been mistaken for the wrong app.</p>
+<p style="margin-top:12px">After the last trial I made one small wording change, so that questions always come after the description. The trials had put them in different places.</p></div></section>
+<section class="band" id="left"><div class="in"><h2>What's left</h2><ul>
+<li><strong>Connecting it to your workflow.</strong> You're leaving this for another session. Until then, everything marked "move" is simply absent from the shared version and still in your workflow's copy. The unused setting (D7) also stays until then.</li>
+<li><strong>A real person trying the setup.</strong> I tested the instructions it gives, but nobody has followed them from scratch. Connecting from Studio Pro's own terminal is also untested.</li>
+<li><strong>Real apps.</strong> Both test apps are small. A large app will take longer to read.</li></ul></div></section>
+<section class="band zone" id="text"><div class="in"><h2>The full text</h2><p class="lead">The main file is about 4.9k characters. Today's is 13.5k.</p>
+<details><summary>The skill</summary><pre>---
+name: project-manager
+description: Turns a rough idea, a request, a ticket or a bug report for a Mendix app into a clear, plain-language description a UI/UX designer can start from. Reads the app in Studio Pro first, so it only asks what the app can&#x27;t answer, then says what will change, what &quot;done&quot; means and what is still undecided, and waits for a yes. Use when someone wants to describe, scope or clarify a change to a Mendix app, write or tidy a ticket, check whether a ticket is ready to start, or prepare work for a designer, or says &quot;project manager&quot;. Not for designing screens, planning the build or building.
+---
+
+# Project Manager
+
+Work out what is really being asked for and write it down so a designer can start without coming back to
+ask what was meant. The person may be technical or not: write for the one who isn&#x27;t.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Read before you say anything
+
+1. **The request**, in full, with any comments and attachments. Treat a ticket as a starting point, not a
+   contract: say what should really be built, and where that differs from what it says.
+2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: it says how to connect, what can be
+   read and how to be sure it&#x27;s the right app. If the app can&#x27;t be reached, stop and give the
+   person the steps there. Don&#x27;t carry on from guesses.
+
+Look at the screens involved, how people reach them, who can open them, what they show, and what
+their buttons do. Look for the same thing elsewhere in the app: a screen that already does this, or another
+with the same problem.
+
+## 2. Ask only what the app can&#x27;t answer
+
+Never ask something you can look up. Ask when the answer changes the work: why it matters, how people
+really work, which behaviour is wanted, how much data there really is. When looks matter, ask for a
+screenshot, because you can read what a screen contains but not see it.
+
+- Biggest question first, five at most. Anything smaller becomes an assumption, written down.
+- Give each two to four options, with the recommended one first, labelled, and why. If the app supports it,
+  say what you saw. &quot;Not sure&quot; is always an answer: list it as undecided.
+- Ask them in the same message as the description, after it.
+
+## 3. Write the description
+
+Plain language, no technical terms. Name screens, menus and buttons the way people see them in the app, never
+by their names in Studio Pro. Leave out any part that has nothing to say,
+except *What goes away* and *Assumed*: write &quot;Nothing&quot; there, so nobody wonders whether you checked.
+
+- **What will be different.** Bug or feature, then one sentence, then a short paragraph (about 120
+  words at most) on what changes for the people using it and why. For a bug: what goes wrong now, and whether
+  someone saw it happen or you found it by reading the app.
+- **What done means.** Three to six things anyone could check by using the app, including what must not change
+  when that&#x27;s a real risk.
+- **For the designer.** Only when a screen changes: what people see in a screen, pop-up, message, menu or document.
+  When in doubt, it does.
+  - Which screen, and how people get to it
+  - Who uses it, and what they&#x27;re trying to get done
+  - What&#x27;s there now, and what changes
+  - What they can do there, and what happens after each action
+  - Phone, computer or both
+  - The information involved, and the rules about it: required, allowed values, who may see or change it
+  - The unusual cases: nothing to show, very many, very long, something goes wrong
+  - Wording that&#x27;s already decided
+- **What goes away.** Anything removed, renamed or moved, and what else was found using it. Say &quot;found in what I
+  read&quot;, because you can&#x27;t prove nothing else does.
+- **Not included.** What someone might expect but won&#x27;t get.
+- **Assumed, and couldn&#x27;t check.** Keep both apart from what you saw in the app.
+- **Still undecided.** The open questions.
+
+If no screen changes, say so: it doesn&#x27;t need a designer.
+
+## 4. Stop for a yes
+
+Show the description and questions in the chat and wait for a clear yes to this description. Silence, a
+question, or a yes to something else isn&#x27;t one.
+
+- They can answer and approve in one reply. A yes without answers accepts your recommendations; ask again only about a
+  question that had none. Show the description again only if an answer changes what they&#x27;d be approving.
+- If nothing needs to change, that explanation is the answer. Stop there.
+- Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
+  accepted without comment marked as such. Put it where they ask, otherwise in the current folder, or their Documents
+  folder if the current one is the Mendix app&#x27;s own. If you can&#x27;t save, give them the text to copy. Say where it is:
+  it&#x27;s ready to hand to the designer. Don&#x27;t start designing or building.
+</pre></details><details><summary>The Studio Pro setup file</summary><pre># Reading the app in Studio Pro
+
+## Connect
+
+Look for a Mendix connection among your tools: one that offers `list_modules` and `pg_read_page`. Its name varies
+(often `mendix` or `mendix-studio-pro`). If it&#x27;s there, go to *Before the first read*.
+
+If not, stop and give the person these steps, in plain words. They need Studio Pro 11.10 or later; an older version has no
+connection to turn on, so this skill can&#x27;t read that app: say so.
+
+1. Open the app in Studio Pro.
+2. Go to **Preferences &gt; AI &gt; MCP Server**, tick **Enable MCP Server**, and note the port shown there.
+3. Connect Claude, one of two ways:
+   - **Studio Pro 11.18 or later (easiest; a beta in 11.17):** choose **View &gt; Terminal**, type `claude` and press Enter.
+     Studio Pro connects it by itself. Claude Code has to be installed and signed in already. This may add a few settings
+     files to the app&#x27;s folder.
+   - **11.10 to 11.17, or to use your own terminal:** close Claude Code, run this in the folder you use it from, with your own port, and start it again:
+     `claude mcp add --transport http mendix http://localhost:&lt;port&gt;/mcp`
+     Keep `localhost` exactly as shown.
+4. Ask for the Project Manager again and paste your request: the new session won&#x27;t remember it.
+
+If it&#x27;s set up but doesn&#x27;t answer: check Studio Pro is open and has finished loading, switch the MCP server off and on
+again in Preferences, then reconnect with `/mcp`. A first call can fail while the app loads, so try once more.
+
+## Before the first read
+
+1. Read the connection&#x27;s resource `mendix://studio-pro/system-prompt`, if it has one. Studio Pro asks for that first.
+2. **Check it&#x27;s the right app.** Another open Studio Pro can answer instead, and nothing in the answer says so. List the
+   modules, read the app&#x27;s title from its navigation, and tell the person which app you&#x27;re reading. If they name a screen or area
+   that should already exist and it isn&#x27;t there, stop and ask. Something new won&#x27;t be there, and that&#x27;s fine.
+
+## What to read with
+
+Use only these. Much of the rest can change the app or run it.
+
+- **Both kinds:** `list_modules`, `pg_read_page`, `read_file`, `glob`.
+- **Studio Pro 11.12 to 11.16:** `ped_find_document`, `ped_list_folder`, `ped_read_document`, `ped_get_schema`.
+- **Studio Pro 11.17 and later:** `lisp_run_script`, which **can also change the app**. Send only `find-document`,
+  `list-folder`, `read` and `describe`. Any other command counts as a change.
+
+| To find out | Read |
+|---|---|
+| What&#x27;s on a screen, its wording, and who can open it | the page |
+| How people reach it, and each role&#x27;s home page | the navigation (one for the whole app: give no name, or `nil` in a script) |
+| What information there is, and who may see or change it | the module&#x27;s domain model, with its access rules |
+| Allowed values | the enumeration |
+| What a button does, its checks and messages | the microflow it calls |
+
+## What can&#x27;t be read
+
+Say so in the description when it matters; never fill the gap with a guess.
+
+| | Readable |
+|---|---|
+| Nanoflows (logic that runs in the browser) | from 11.18 |
+| Snippets (parts shared between pages) | from 11.17 |
+| Layouts (the frame around a page) | from 11.16 |
+| The app&#x27;s user roles and overall security | from 11.15; not on 11.12.6, untested in between. A page still lists its module&#x27;s own roles: describe them in plain words and list that as an assumption |
+| Scheduled events | don&#x27;t count on it |
+| Real data, and how a screen looks | never |
+
+Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every version. On another version, go by the tools the connection offers, and say it&#x27;s untested.
+</pre></details></div></section>
+<section class="band" id="questions"><div class="in"><h2>Two questions</h2><div id="qs" style="margin-top:18px"></div></div></section>
+<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
 <section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=3,$=i=>document.getElementById(i);
+const ROUND=4,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -91,34 +321,9 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[
-['W1','Split "How to read a Mendix app"','Before: move all of it out. Now: reading the app, reading the whole request and never changing anything stay for everyone. Project settings and your ticket board still move to your workflow.'],
-['S1','Looking at the app becomes the required first step','Before: I said it couldn\'t be a requirement. Now it can. It would also check it has the right app, because another open Studio Pro can answer instead.'],
-['S2','Allow the names people see on screen','The skill bans page names, but a designer has to know which screen. It would use menu labels, page titles and button text, and still leave out technical names.'],
-['D1','Cut the list of roles, but keep one line about the designer','Before: cut all of it. Now: keep "hand this to the designer, or say that no screen changes", since that handoff is the main job.']],[
-['N1','Never ask what the app can answer','This makes my round 1 idea about better questions a firm rule. When the app supports a recommendation, it says what it saw.'],
-['N2','Separate what it saw from what it assumed','It would also list what it couldn\'t read. For a bug, it would say whether it found the cause in the app\'s design or someone saw it happen.'],
-['N3','A set shape for the designer handoff','Which screen and how people reach it, who uses it, what\'s there now, what changes, the information and rules involved, empty and error cases, wording, and what must stay the same.'],
-['N4','A short setup page for the connection','Kept in a separate file and read only when needed, so the main skill stays small.']],[
-['D2','Notes about keeping two copies in step, and the old "Gate 1" name','"Gate 1" would still work in your workflow. Question 3 covers your personal copy.'],
-['D3','Things it says twice','Each would be said once.'],
-['D4','Your name and private wording','The shared version would speak to whoever is asking.'],
-['D5','"Every request starts with the Project Manager"','Your workflow has its own copy of this rule.'],
-['D6','Using "Where my reading has moved" as a history of rounds','It would only say where the request differs from its own reading, or from what the app does today.'],
-['D7','The setting that hides the approval choice','None of the 67 past records used it.']],[
-['W2','The design level question','Your workflow would still ask it in chat before the page.'],
-['W3','Saved approvals, round counting and the page builder','The builder can\'t run if the skill is copied on its own. The shared version would have a simpler output.'],
-['W4','Handling old Gate 1 records','I\'d check your other machines before dropping any of it.'],
-['W5','The quiet mode section','The rule would go in your quiet mode skill too.'],
-['W6','"What changes outside the workspace"','Anything there that changes what a person sees would still go in the summary.'],
-['W7','The "ticket it" half of "Not sure, ticket it"','Other people get a plain "Not sure".']],[
-['K1','Saying what goes away','Stronger now, because it can check what is there. It would say "found in what I read", since it can\'t prove nothing else uses something.'],
-['K2','Picking the recommended answer in advance','Unchanged.']]];
-const words=[['Do it','Leave it as it was'],['Add it','Leave it out'],['Cut it','Keep it'],['Move it','Leave it in'],['Cut it','Keep it']];
-const ch=groups.flat();
-const qs=[['Q1','If Studio Pro isn\'t connected, what should it do?','',[['Stop and give the few steps to turn it on','Fits "always has access", and nobody gets a handoff built on guesses.'],['Carry on, marking everything as not checked','Easier for a non-technical person, but the handoff is weaker.']]],
-['Q2','How should your workflow and the shared version stay in step?','',[['One shared version, with a small add-on in your workflow','Improve it once and both get it. The add-on holds everything that moves to your workflow.'],['Two separate copies','Every improvement has to be made twice.']]],
-['Q3','What about your projects that aren\'t Mendix?','Your personal Project Manager covers those today, and it shares its wording with this one. Needing Studio Pro would break that.',[['Leave your personal copy as it is, on its own from now on','Simplest. The two would drift apart over time.'],['Make one version that reads the code when there is no Mendix app','One text, but it adds a second way of working and weakens "always".'],['Retire the personal copy','Those projects would have no Project Manager.']]]];
+const groups=[],words=[],ch=[];
+const qs=[['Q1','Is the example handoff what you want a designer to get?','',[['Yes, that is the right amount',''],['Too long, trim it','Say what you would drop in the comment.'],['Something is missing','Say what in the comment.']]],
+['Q2','When should it go to the organization repo?','',[['After one non-technical person has tried it','The setup is the part most likely to trip someone up.'],['Now','Put the repo in the comment.'],['Later, once it is connected to your workflow','You would post it once, in its final form.']]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -133,7 +338,7 @@ const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('text
 try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
 document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
 const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
-$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Project Manager`,'','Calls',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'','Questions',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Project Manager`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'Questions',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
 const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
 $('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
 }</script></body></html>
