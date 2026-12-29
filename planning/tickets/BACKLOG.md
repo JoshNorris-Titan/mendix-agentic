@@ -3,16 +3,16 @@
 
 # Backlog
 
-_334 tickets, 9 open._
+_334 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
-| backlog | 7 |
+| backlog | 6 |
 | in-progress | 2 |
 | done | 274 |
-| cancelled | 51 |
+| cancelled | 52 |
 
 ## Now
 
@@ -387,7 +387,7 @@ _backlog · 14/20 done_
 | [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | done | P3 | M |
 | [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | done | P2 | M |
 | [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | done | P3 | M |
-| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | backlog | P3 | S |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | cancelled | P3 | S |
 | [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | done | P2 |  |
 | [SPB-313](SPB-313-follow-the-whole-new-release-guide-on-the-next-r.md) | Follow the whole new-release guide on the next real Studio Pro release | task | backlog | P2 |  |
 | [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | done | P2 |  |
@@ -721,6 +721,7 @@ _backlog · 14/20 done_
 | [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | done | P3 | M |
 | [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | done | P2 | M |
 | [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | done | P3 | M |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | cancelled | P3 | S |
 | [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | done | P2 |  |
 | [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | done | P2 |  |
 | [SPB-315](SPB-315-save-app-ps1-names-the-document-studio-pro-still.md) | save-app.ps1 names the document Studio Pro still counts as unsaved | task | done | P2 |  |
