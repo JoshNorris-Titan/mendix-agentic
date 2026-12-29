@@ -1,0 +1,19 @@
+  75s 11.15.0 opened in 74 s
+ 101s ui look
+tabs:            
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 101s --- set up: a second microflow, X_Cancel beside X, committed and open in a tab
+ 170s set up: guard 20.9 s, vc_commit 11.3 s, timed out: no, commit made: 68fd9a20
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 68fd9a20ed on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 170s git: clean
+ 186s ui go:SUB_Number_Double_Cancel
+dialogs after Ctrl+G: Go To
+  tabs:     [SUB_Number_Double_Cancel [MyFirstModule]|FRONT]        
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 186s --- a person's real edit in X_Cancel beside a suite change in X
+ 205s ui person:SUB_Number_Double_Cancel
+EDITED: the Mark as used switch clicked in the Properties pane
+ 205s made it unsaved by mouse and keys: true; git: clean
+ 205s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798506460390,"pid":21772,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}

@@ -1,0 +1,24 @@
+  45s 11.17.0 opened in 44 s
+  68s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]          
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  68s --- set up: a second microflow, X_Cancel beside X, committed and open in a tab
+ 120s set up: guard 14.8 s, vc_commit 7.0 s, timed out: no, commit made: 6fe82bf5
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 6fe82bf557 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 121s git: clean
+ 134s ui go:SUB_Number_Double_Cancel
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Home_Web [MyFirstModule]] [SUB_Number_Double [MyFirstModule]] [Order_Page [MyFirstModule]]  [SUB_Number_Double_Cancel [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 134s --- a person's real edit in X_Cancel beside a suite change in X
+ 165s ui person:SUB_Number_Double_Cancel
+no edit took
+ 165s made it unsaved by mouse and keys: false; git: clean
+ 165s --- the same document changed by both
+ 165s skipped: no edit
+ 168s ui settle
+
+ 175s closing: throwaway-11.17.0, Studio Pro pid 18056 [Throwaway (Main line ('main'), private server, Git)] | closed: throwaway-11.17.0 (Studio Pro pid 18056); lock present: False
+ 176s checkout, branches, remote and the app's own database are as found (cb75a648); Studio Pro's built files are its own to rewrite
