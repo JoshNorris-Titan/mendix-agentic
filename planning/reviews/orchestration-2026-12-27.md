@@ -172,3 +172,5 @@ SPB-311, three full runs: run 1 1989 pass, 0 fail, 7 skipped (08:02 to 09:31, 09
 SPB-311, run 2: 1988 pass, 1 fail (`side-by-side.test.mjs`, "the port guard puts the port back, through a busy database"). The test read the settings file without waiting while the guard was writing ("database is locked"). Fixed in the test (it waits up to 5 s); 24 of 24 under load. Run 3 stopped, since it started before the fix; the count of three starts again (`full37d`).
 
 SPB-311, second set (`full37d`, port guard test fixed): run 1 (11:10 to 12:47) and run 2 (12:47 to 14:38) each 1988 pass, 1 fail, 7 skipped: only the screen-demo line-up test, both "recorded under load" (off by 0.193 s and 0.094 s, limit 0.05 s). Its own comments call it unreliable on a busy machine, and it took 59 minutes of each run, waiting for quiet included. That is SPB-330's reopening trigger. Run 3 stopped at 15:39 to free the screen queue and main for the 2026-12-28 session. No full runs from here until Josh answers on SPB-330.
+
+2026-12-29: Josh dropped SPB-311 and SPB-330 for now. 311 is back in the backlog with two of three criteria met; 330 stays cancelled. This session has nothing running.

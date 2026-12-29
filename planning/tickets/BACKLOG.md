@@ -9,8 +9,8 @@ _334 tickets, 10 open._
 
 | Status | Count |
 | --- | --- |
-| backlog | 7 |
-| in-progress | 3 |
+| backlog | 8 |
+| in-progress | 2 |
 | done | 274 |
 | cancelled | 50 |
 
@@ -20,7 +20,6 @@ _334 tickets, 10 open._
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
 | [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
-| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
 
 ## Ready to pick up
 
@@ -388,7 +387,7 @@ _backlog · 14/20 done_
 | [SPB-308](SPB-308-version-questions-nobody-has-tried-yet.md) | Version questions nobody has tried yet | spike | done | P3 | M |
 | [SPB-309](SPB-309-small-holes-in-the-checks-around-a-model-change.md) | Small holes in the checks around a model change | bug | done | P2 | M |
 | [SPB-310](SPB-310-upgrade-readiness-path-length-generated-files-a.md) | Upgrade readiness: path length, generated files, a starter left behind | story | done | P3 | M |
-| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | in-progress | P3 | S |
+| [SPB-311](SPB-311-tests-that-take-the-screen-or-fail-under-load.md) | Tests that take the screen or fail under load | chore | backlog | P3 | S |
 | [SPB-312](SPB-312-a-commit-that-must-combine-sometimes-never-start.md) | A commit that must combine sometimes never starts the rebase on 11.18.0 | task | done | P2 |  |
 | [SPB-313](SPB-313-follow-the-whole-new-release-guide-on-the-next-r.md) | Follow the whole new-release guide on the next real Studio Pro release | task | backlog | P2 |  |
 | [SPB-314](SPB-314-generated-files-studio-pro-rewrites-still-go-int.md) | Generated files Studio Pro rewrites still go into some commits | task | done | P2 |  |
