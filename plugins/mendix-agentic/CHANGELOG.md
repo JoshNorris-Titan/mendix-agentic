@@ -2,17 +2,19 @@
 
 ## 3.8.0 (2026-12-28)
 
-**What a project must do:** nothing beyond the update and a new session. Restart every session open in the same workspace, so that all of them change the list of documents that owe an error check one at a time.
+**What a project must do:** nothing beyond the update and a new session. Restart every session open in the same workspace, so that all of them change the list of documents that owe an error check one at a time. Except where one of these fits:
+- **A project script that reads `.claude/state/ledger.json`:** count the `ledger-late-*.json` files beside it too, and take `lastBlock` as an object, not text.
+- **A project rule that asks for a snapshot before every `ped_update_document` on a page:** it can go, except for a change of roles.
 
 **Commits behind an unsaved document (SPB-328)**
-- **Fixed:** a commit over Studio Pro's connection no longer times out after 30 s because a suite script changed a document that was open there. Before the commit, open documents the suite changed are saved, and the answer names them. An edit of your own in one of those documents is saved with it, and the answer says so.
-- If Studio Pro also has unsaved work the suite didn't make, nothing is saved, and the commit is refused with every such document named. If Studio Pro shows an error there, the commit is stopped with its text.
-- With a changed document open in a tab, the commit takes about half a minute longer, up to about four minutes on a very busy computer. Don't interrupt it.
-- Not covered: when none of the changed documents is open in a tab, your own unsaved document can still hold a commit for 30 s, as before. Nothing is saved, and the answer names it. On a fully loaded computer a commit can also take longer than Studio Pro's 30 s to answer; git is read afterwards, as before.
+- **Fixed:** a commit over Studio Pro's connection no longer times out after 30 s because a suite script changed a document that was open there (11.15.0 to 11.18.0; tried on 11.15.0 and 11.17.0). Before the commit, open documents the suite changed are saved, and the answer names them. An edit of your own in one of those documents is saved with it, and the answer says so.
+- If Studio Pro also has unsaved work the suite didn't make, nothing is saved, and the commit is refused with every such document named. If Studio Pro shows an error there, the commit is stopped with its text. It is also refused when the computer was too slow for this, or a window may still be open in Studio Pro, and the answer says which.
+- With a changed document open in a tab, the commit takes about half a minute longer, up to about four minutes on a very busy computer. Studio Pro's Commit window opens and is cancelled meanwhile. Don't interrupt it.
+- Not covered: when Studio Pro can't be looked at (a locked screen, another window open), the commit goes ahead as before and the answer says so. When none of the changed documents is open in a tab, your own unsaved document can still hold a commit for 30 s, as before. Nothing is saved, and the answer names it. On a fully loaded computer a commit can also take longer than Studio Pro's 30 s to answer; git is read afterwards, as before.
 
 **Page settings and titles (SPB-317, SPB-318)**
-- **Pages changed with `ped_update_document` are watched like any other page write**: kept before, compared after, put back by `page-guard.mjs revert`, and in `role-visibility.mjs check`. That covers the address, roles, class, pop-up size, name and title. A changed path that isn't compared is named. A snapshot before such a write is no longer needed, except for a change of roles, which can affect buttons on other pages. It adds about 2 s to each such write on a page; a `pg_patch_page` up to 11.16 takes about 1 s longer than before.
-- **A page title keeps its languages.** A write that would drop one is refused with the languages named, a script's on 11.17 and 11.18 too. One taken out on purpose, by its number or id, is named.
+- **Pages changed with `ped_update_document` are watched like any other page write**: kept before, compared after, put back by `page-guard.mjs revert`, and in `role-visibility.mjs check`. That covers the address, roles, class, pop-up size, name and title. On a page with a Data grid 2 the put-back can strip column styling; `revert` says so. A changed path that isn't compared is named. A snapshot before such a write is no longer needed, except for a change of roles, which can affect buttons on other pages. It adds about 2 s to each such write on a page; a `pg_patch_page` up to 11.16 takes about 1 s longer than before.
+- **A page title keeps its languages.** A write that would drop one is refused with the languages named, a script's on 11.17 and 11.18 too. One taken out on purpose, by its number or id, is named. When it can't be told whether a script changed a language of the title, Claude is told to look at the title afterwards.
 - **Up to 11.15, any `pg_patch_page` leaves the page's title in `en_US` only**, even one that changes something else (seen on 11.12.6 and 11.15.0). Claude is told before it, and the check after it prints the calls that put the other languages back, keeping any new words. A title that isn't plain text is refused there, on a new page too. Titles that lost a language before this release are not found or repaired.
 - A put-back that `revert` printed passes these checks for an hour, sent exactly as printed; after that, run `revert` again. Calls sent from a shell with `mcp-call.mjs` pass no checks.
 
@@ -31,7 +33,7 @@
 
 **Docs**
 - Claude making a Java action is now proven on 11.16.0 and 11.17.1 too, and `read-unit.mjs --ids` gives the full id a type parameter needs (SPB-316).
-- A push that a git hook refuses can still reach a remote in a local folder on 11.17.0: Studio Pro's own git library then writes it without running the hook. The suite asks the remote, so its answer is right. A server over the network wasn't tried (SPB-327).
+- A push that a hook on the server refuses can still reach a remote in a local folder on 11.17.0: Studio Pro's own git library then writes it without running the hook. The suite asks the remote, so its answer is right. A server over the network wasn't tried (SPB-327).
 
 ## 3.7.0 (2026-12-28)
 

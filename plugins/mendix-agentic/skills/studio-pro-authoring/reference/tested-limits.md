@@ -42,6 +42,8 @@ Each version's test app, opened by `planning/tools/prove-version.mjs`; results i
   in 30 s, and no commit. The suite answers it Cancel and says how to save; after that the commit went through (SPB-305).
 - **A push the server turns down** (11.15.0, 11.17.0, 11.17.1) gets no answer in 30 s either: Studio Pro shows "Your changes could not be sent to the remote
   repository". The suite closes that box and says the commit is here only (SPB-305). Once the server took it, the same push went through.
+  On a remote in a local folder a server hook doesn't stop Studio Pro's push (11.17.0, 8 of 8, SPB-327): git's own push is refused, then Studio Pro's
+  git library writes the commit there without running the hook. The suite asks the remote, so "pushed" is true. A server over the network wasn't tried.
 - **Two Studio Pros can swap a port**, and the connection doesn't say whose app it is: a commit over it would be the other app's. So a script of
   the suite's proves before each that the process on the port is the one in the app's `.mpr.lock` (`lib/connection-owner.mjs`, SPB-300), and so does the guard before
   Claude's own `vc_commit` or `vc_push`.

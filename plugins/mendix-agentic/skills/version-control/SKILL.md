@@ -19,7 +19,7 @@ the workspace the command runs in, and a session in a workspace may run version 
 **On Studio Pro 11.15.0 to 11.18.0, the versions it is proven on (`lib/studio-pro-versions.mjs`), commit and push by calling Studio Pro directly (SPB-153).** Call the
 connection's `execute_handler` with `{ "name": "vc_commit", "payload": { "message": "<KEY>: <what changed>" } }`,
 then `{ "name": "vc_push", "payload": {} }`. A commit doesn't push. Before each call the guard runs `vc.mjs`'s
-checks (a commit's can take a minute, since the whole app is checked for errors): the message (no dash first, nothing `outward.forbid` bans), the branch Josh's message names, no agent files
+checks (a commit's can take a minute, since the whole app is checked for errors, and longer after a suite script changed an open document): the message (no dash first, nothing `outward.forbid` bans), the branch Josh's message names, no agent files
 among the changes, the branch on the server and the server reachable, the server not ahead, something to push,
 Studio Pro's sign-in box, and, before a commit, that the app has no errors. A failed check is a deny with the reason, and nothing is sent. After each call the suite
 reads git and says whether the commit was made and whether the push reached the server, also when the call ran out of time, and what
@@ -144,10 +144,10 @@ run keeps its `commit.mjs`, and a subagent doesn't commit.
   another hook or a deny rule, a box that comes up is still cancelled for up to 40 s, a person's own too.)
 - **Before a commit over Studio Pro's connection (11.15.0 to 11.18.0), your own `vc_commit` and `vc.mjs` alike, documents a suite script
   changed are saved first** when one is open in a tab, since Studio Pro would hold the commit over them (SPB-328). It takes about
-  a quarter of a minute, only after such a change; Studio Pro's Commit window opens and is cancelled. The answer names what was saved, with any
+  half a minute, only after such a change; Studio Pro's Commit window opens and is cancelled. The answer names what was saved, with any
   edit of Josh's in that same document: tell him. When Studio Pro also has unsaved work the suite didn't make, nothing is
   saved and the commit is refused with the names: ask Josh, save as the refusal says once he agrees, then commit again. On a busy
-  computer it can take up to two minutes, or be refused because there was no time for it: nothing was done, so commit again.
+  computer it can take up to about four minutes, or be refused because there was no time for it: nothing was done, so commit again.
   An Error box Studio Pro shows there stops the commit too, with its text: put that right first.
 - **"UNSAVED: ..."** means Studio Pro asked about unsaved documents, was answered Cancel, and did nothing. It takes a document
   that was open in a tab while a suite script changed it for unsaved, though it is on disk, and File > Save All can't clear
