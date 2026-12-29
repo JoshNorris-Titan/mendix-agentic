@@ -33,7 +33,7 @@ The app keeps running. The comment is seen by everyone in the Portal: say what i
 
 Without a number: the newest finished one. It lands in `Mendix backups\<app>` in Josh's Windows user folder and stays until he deletes it. Tell him where it is, how big it is,
 and any it names as older than 30 days. Never copy or move it into a repository or a served folder, and don't open it to look at people's data
-unless he asks. Production asks each time, because it is real people's data.
+unless he asks. Production needs his own words each time, because it is real people's data.
 
 ## Restore one
 

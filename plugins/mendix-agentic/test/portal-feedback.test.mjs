@@ -196,7 +196,7 @@ test("the app lock: nothing without an app in its address can be read or planned
   assert.deepEqual(seen, []);
 });
 
-test("stories: from arguments or a file, read back, and from feedback only with Josh's typed yes", async () => {
+test("stories: from arguments or a file, read back, and from feedback only with Josh's yes", async () => {
   let r = await go("story-create", { feedback: "none", title: "Add a filter", type: "bug", points: "3" });
   assert.equal(r.ok, true, r.line); assert.equal(r.plan.why, null); assert.match(r.line, /TEST-2 "Add a filter"/);
   assert.deepEqual(JSON.parse(sent()[0].body), [{ title: "Add a filter", storyType: "Bug", storyPoints: 3, storyLevel: "Backlog" }]);

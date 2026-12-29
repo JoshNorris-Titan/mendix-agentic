@@ -72,7 +72,7 @@ test("each check refuses a command from Monitor as it does from Bash", () => {
   for (const [hook, command, o] of REFUSED) {
     const b = ask(hook, "Bash", command, o), m = ask(hook, "Monitor", command, o);
     assert.equal(b.d, "deny", `Bash, ${hook}: ${command}`); assert.equal(m.d, "deny", `Monitor, ${hook}: ${command}`);
-    // the typed yes is for one tool's call: its code, and the lines that name the tool and the background, differ
+    // the yes is for one tool's call: its code, and the lines that name the tool and the background, differ
     if (hook !== "guard-discard.mjs") assert.equal(m.why, b.why, `${hook}: ${command}`);
     else assert.match(m.why, /WAITING FOR JOSH[^]*Bash \(Monitor\) command:[^]*It runs in the background\./);
   }

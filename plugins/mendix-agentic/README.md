@@ -73,9 +73,9 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
   before-and-after videos), `handoff`,
   `design-options` (the helper workflow behind the Designer's levels 3 and 4), `pre-commit-check`, `check-logs`, `release-runbook`, `cloud-deploy`
   (builds a commit and deploys a build when Josh asks: backup first on Production, a look at whether it runs, and the way back), `cloud-backups`
-  (makes, downloads, restores and deletes backups, and empties an environment: a fresh backup first, and Josh's yes for anything that loses data), `cloud-environment`
+  (makes, downloads, restores and deletes backups, and empties an environment: a fresh backup first, a restore on Josh's own request, an emptying or a deletion after his yes), `cloud-environment`
   (settings, start, stop, scaling, tags and webhooks; it says which lines of the environment register to update), `portal-project`
-  (the project's team, permissions and technical contact, making a Mendix project and deleting one; people's access waits for Josh's yes, a deletion for its name), `company-lookup`
+  (the project's team, permissions and technical contact, making a Mendix project and deleting one; people's access goes on Josh's own request, a deletion and a change to his own access after his yes), `company-lookup`
   (looks things up in the company's Catalog, project categories and audit log; it changes nothing), `feedback-and-stories`
   (lists new app feedback with its screenshots, drafts tickets that are filed after Josh's yes, changes a feedback item's status, reads Mendix's own board, adds epics, stories and tasks to it, and changes stories), `deployment-summary`
   (the tickets a build carries, written up for management with their videos). The cloud skills
@@ -267,10 +267,10 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
   it.** Claude runs it with a few of his own words (`run <code> --asked "deploy the latest to Production"`), and the guard looks
   them up in Claude Code's record of the session. Words he didn't send there in the last day don't count, nor do words he took back
   since. Any no in the message he asked with, or in one after it, makes Claude ask first ("don't", "stop", "without", "later"), and so does any message Claude hasn't read yet; also when it was
-  about something else: that costs one question, and his yes is then the words. One message starts one deploy or restore on an environment, and any
+  about something else: that costs one question, and his yes is then the words. A condition or another moment in it ("if", "tonight") makes Claude ask too, and what he pasted isn't his words. One message starts one deploy or restore on an environment, and any
   other change once for each value; trying again takes a new word from him, unless nothing was sent the first time. He is shown the change and the words it went by.
 - **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
-  webhook or a setting's value, emptying an environment, changing his own access, and the git commands above. A question, a condition or another subject isn't a yes.
+  webhook or a setting's value, emptying an environment, changing his own access, and the git commands above. A question, a condition or another subject isn't a yes. One yes covers one of them, unless he says both, all or them.
 - **A yes to writes on an unproven checkout covers the session,** until he sends only `no` or `stop`, Studio Pro restarts or a day
   passes without a write.
 - His messages count from a terminal, from the desktop app, and when sent while Claude works. Not counted: a suggestion

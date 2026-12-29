@@ -10,7 +10,6 @@
 //   * Deleting one is shown to Josh and waits for his yes (lib/portal-yes.mjs), and is refused for an app on a licensed node.
 import { UUID, errorCode, day, final, is, no, unsure, until } from "./portal-deploy.mjs";
 import { bare } from "./portal-hide.mjs";
-import { flat } from "./portal-yes.mjs";
 export const PERSON = /^[^\r\n]{1,200}$/;
 export const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}$/;
 export const ROLE = /^[^\r\n]{1,200}$/;

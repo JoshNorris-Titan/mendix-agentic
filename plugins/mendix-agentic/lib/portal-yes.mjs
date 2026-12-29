@@ -46,14 +46,18 @@ export const codeFor = (...parts) => crypto.createHash("sha256").update(JSON.str
 // where guessing which no is meant started a deploy he had stopped (SPB-298's reviews). No list has every way to call something off,
 // so this only backs up Claude, who has read these messages. One he hasn't read yet stops the change whatever it says (unread).
 const NO = /\b(?:no|nope|nah|not|never|never ?mind|nvm|neither|nor|none|nothing|cannot|\p{L}+n't|(?:do|ca|wo|is|are|was|did|does|have|has|should|would|could)nt|stop|cancel|abort|halt|quit|kill|pause|wait|without|unless|until|hold|hang on|later|postpone|delay|forget (?:it|that|about)|my mind|second thoughts?|let me)\b/u;
-const saysNo = (text) => NO.test(plain(text));
+// said along with a request, and no sign of a no
+const HARMLESS = /\blet me know (?:when|once) (?:it|it's|that|that's|this|this is|it is) ?(?:is )?(?:done|finished|live|deployed|up|through)\b|\bno need to (?:wait|ask|check)\b/g;
+const saysNo = (text) => NO.test(plain(text).replace(HARMLESS, " "));
+const DEPENDS = /\b(?:if|tonight|tomorrow)\b/;   // a request for another moment, or under a condition
+const ownWords = (text) => plain(String(text ?? "").replace(/<pasted_content\b[^>]*>[^]*?(?:<\/pasted_content\b[^>]*>|$)/g, " "));   // what he pasted is somebody's text, not his request
 /** Whether a message sent after his request may take it back. */
-export const takesBack = (text) => saysNo(text) || /\b(?:undo|revert|keep|leave|instead|skip|scrap|scratch|drop|back out|wrong|actually|too (?:early|soon)|first|tomorrow|mistake)\b/.test(plain(text));
+export const takesBack = (text) => saysNo(text) || /\b(?:undo|revert|keep|leave|instead|skip|scrap|scratch|drop|back out|wrong|actually|other|roll (?:it )?back|belay|nm|too (?:early|soon)|first|tomorrow|mistake)\b/.test(plain(text));
 /** The first message since `at` that Claude hasn't read yet and that isn't a plain yes. */
 const unread = (got, at) => got.waiting.find((x) => x.at >= at && !isYes(x.text));
 const bareWords = (s) => ` ${s.replace(/[^\p{L}\p{N}']+/gu, " ").trim()} `;
-const LEAD = "yes|yep|yeah|yup|yea|y|confirm|confirmed|approve|approved|absolutely|definitely|proceed|go ahead|go for it", FILL = "ok|okay|sure|please|and|now|thanks|thank you";
-const DOES = "(?:do|delete|empty|remove|discard|throw) (?:it|that|this|them)(?: all| both)?(?: away)?", NAMES = "(?:delete|empty|remove|discard) (?:the|my) (?:backup|project|environment|webhook|setting|value|changes)";
+const LEAD = "yes|yep|yeah|yup|yea|y|confirm|confirmed|approve|approved|absolutely|definitely|proceed|go ahead|go for it|please do|i'm sure|that's fine", FILL = "ok|okay|sure|please|and|now|thanks|thank you";
+const DOES = "(?:do|run|delete|empty|remove|discard|reset|throw) (?:it|that|this|them)(?: all| both)?(?: away)?", NAMES = "(?:delete|empty|remove|discard) (?:the|my|that|this) (?:backup|project|environment|webhook|setting|value|changes)";
 const PLAIN_YES = new RegExp(`^(?:ok|okay|sure|(?:(?:${FILL}) )*(?:(?:${LEAD})(?: (?:${LEAD}|${FILL}|${DOES}|${NAMES}))*|${DOES}(?: (?:${LEAD}|${FILL}))*))$`);
 /** Whether a whole message is a plain yes and nothing else. Naming the thing ("delete the backup") is one only after a yes: by itself it may be another request. */
 export const isYes = (text) => PLAIN_YES.test(plain(text).replace(/[.,!]+/g, " ").replace(/ +/g, " ").trim());
@@ -71,14 +75,15 @@ export function asked(event, { words, once, code, planned, began = () => true })
   if (!safe(event.session_id)) return no("Claude Code didn't say which session this is, so what Josh asked in it can't be looked up.");
   const want = bareWords(plain(words)), got = heard(event, Date.now() - SESSION_MS);
   if (!got.known) return no(UNKNOWN);
-  const odd = got.odd.at(-1), said = got.messages.filter((m) => want.trim() && bareWords(plain(m.text)).includes(want));
+  const odd = got.odd.at(-1), said = got.messages.filter((m) => want.trim() && bareWords(ownWords(m.text)).includes(want));
   if (!said.length) return no(`Josh didn't send "${words}" in this session in the last day.${odd ? ` ${ODD[odd.odd]}` : ""}`);
   const m = said.at(-1);   // the last time he said it
   if (saysNo(m.text)) return no(`Josh's message ("${flat(m.text).slice(0, 80)}") also has a no in it, so it may not mean this.`);
-  if (want.trim().split(" ").length < 2 && m.at < planned) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
+  if (DEPENDS.test(plain(m.text).replace(HARMLESS, " "))) return no(`Josh's message ("${flat(m.text).slice(0, 80)}") has a condition or another moment in it. Ask him whether it should go now.`);
+  if (want.trim().split(" ").length < 2 && m.at < planned && !(isYes(m.text) && m === got.messages.at(-1))) return no(`"${words}" is one word from before this change was planned, so it doesn't show that he asked for it. Name the words he asked with.`);
   const ended = got.messages.slice(got.messages.indexOf(m) + 1).concat(got.odd.filter((x) => x.at >= m.at)).find((x) => takesBack(x.text)) ?? unread(got, m.at);   // an accepted suggestion can't allow it, but can stop it
   if (ended) return no(`After that Josh sent "${flat(ended.text).slice(0, 80)}". Ask him whether it should still go.`);
-  const used = file(event.session_id, codeFor(once, m.id), "used"), before = readNote(used);
+  const used = file("message", codeFor(once, m.id), "used"), before = readNote(used);
   if (before && before.code !== code && (began(before.code) ?? Date.now() - before.at < 60000)) return no("That message already started this once. Tell Josh how it went and ask whether to do it again.");
   if (before) writeNote(used, { code, at: Date.now() });
   else if (!claim(used, { code, at: Date.now() })) return no("That message is starting this in another call right now.");   // a run that has only just started has noted nothing yet
@@ -86,21 +91,23 @@ export function asked(event, { words, once, code, planned, began = () => true })
 }
 
 const show = (event, code) => writeNote(file(event.session_id, code, "shown"), { at: Date.now() });
-// null when all he sent since `at` is a plain yes, else why not ("" when he sent nothing yet)
+// { yes: his message } when all he sent since `at` is a plain yes, else { why } ("" when he sent nothing yet)
 function unanswered(event, at) {
   const got = heard(event, at);
-  if (!got.known) return UNKNOWN;
-  if (!got.messages.length) return got.odd.length ? ODD[got.odd.at(-1).odd] : "";
+  if (!got.known) return { why: UNKNOWN };
+  if (!got.messages.length) return { why: got.odd.length ? ODD[got.odd.at(-1).odd] : "" };
   const other = got.messages.find((m) => !isYes(m.text)) ?? got.odd.find((m) => takesBack(m.text)) ?? unread(got, at);
-  return other ? `What Josh sent since ("${flat(other.text).slice(0, 80)}") isn't a plain yes to this.` : null;
+  return other ? { why: `What Josh sent since ("${flat(other.text).slice(0, 80)}") isn't a plain yes to this.` } : { yes: got.messages.at(-1) };
 }
 /** Whether Josh said yes after this was shown to him: { ok } or { ok: false, why }. Not yet, or something else: it counts as shown now,
  *  so the caller must show it. A yes is used up. `lost`: it can't be noted, so no yes can count. */
 export function agreed(event, code) {
   if (!safe(event.session_id)) return { ok: false, lost: true, why: "Claude Code didn't say which session this is, so Josh's yes can't be tied to it." };
   const f = file(event.session_id, code, "shown"), n = readNote(f);
-  const why = n && Date.now() - n.at < KEEP_MS ? unanswered(event, n.at) : "";
-  if (why === null && claim(file(event.session_id, `${code}-${n.at}`, "used"), {})) { drop(f); return { ok: true }; }   // else another call took it
+  let { yes, why } = n && Date.now() - n.at < KEEP_MS ? unanswered(event, n.at) : { why: "" };
+  // one yes is for one thing, unless he said both or all: two deletions may have been shown before it
+  if (yes && !/\b(?:both|all|them)\b/.test(plain(yes.text)) && !claim(file("message", codeFor("yes", yes.id), "used"), { code })) why = "That yes already counted for something else, or in another call.";
+  else if (yes && claim(file(event.session_id, `${code}-${n.at}`, "used"), {})) { drop(f); return { ok: true }; }   // else another call took it
   show(event, code);
   return { ok: false, why: why ?? "" };
 }
@@ -111,7 +118,7 @@ export function stands(event, code) {
   if (n && now - n.at < SESSION_MS) {
     const got = heard(event, n.at);
     if (!got.known) return { ok: false, lost: true, why: UNKNOWN };
-    if (![...got.messages, ...got.waiting].some((m) => /^(?:no|stop)[.! ]*$/.test(plain(m.text)))) { writeNote(f, { at: Math.max(n.at, now - 60000) }); return { ok: true }; }   // a minute's slack: a message may reach the record late
+    if (![...got.messages, ...got.waiting].some((m) => /^(?:no[,.! ]+)?(?:(?:no|stop)[.! ]*$|(?:stop|don't|do not) (?:writ|chang|mak)(?:e|ing)\b)/.test(plain(m.text)))) { writeNote(f, { at: Math.max(n.at, now - 60000) }); return { ok: true }; }   // a minute's slack: a message may reach the record late
     drop(f);
   }
   const a = agreed(event, code);

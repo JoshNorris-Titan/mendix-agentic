@@ -16,7 +16,7 @@
 //   destroys  true when it destroys data; access: true when it changes what people may do
 //   says      (values) => the lines Josh is shown: exactly what will change
 //   check     (get, values) => { ok, line }: reads the result back afterwards. Required.
-// Josh is asked for every change to Production or the whole company, and every one that destroys data or changes
+// Josh's own request is needed for every change to Production or the whole company, and every one that destroys data or changes
 // people's access (SPB-263; lib/portal.mjs needsYes).
 //
 // A change of more than one request has, instead of method, url, body and check (lib/portal-deploy.mjs):

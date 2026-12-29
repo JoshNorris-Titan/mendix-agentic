@@ -23,7 +23,7 @@ export const BACKUP_NOTE = "Before a deploy";
 export const describeBuild = (v) => `Built from commit ${v.commit.slice(0, 8)}`;
 export const no = (m) => { const e = new Error(m); e.refuse = true; throw e; };
 const firstLine = (s) => String(s ?? "").split(/\r?\n/)[0].trim().slice(0, 100);
-export const day = (d) => { const x = new Date(d); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
+export const day = (d) => { const x = new Date(d ?? NaN); return Number.isNaN(+x) ? "unknown date" : x.toISOString().slice(0, 16).replace("T", " ") + " UTC"; };
 const nums = (v) => String(v ?? "").split(".").slice(0, 3).map((x) => Number.parseInt(x, 10) || 0);
 export const older = (a, b) => { const [x, y] = [nums(a), nums(b)]; for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] < y[i]; return false; };
 export const errorCode = (e) => { try { return JSON.parse(e.body).errorCode ?? null; } catch { return null; } };
@@ -132,10 +132,10 @@ export const backUp = (t, start = "backup-start", given = {}) => t.step("Back up
   }); } catch (e) { throw Object.assign(e, { snapshot: id }); }   // it was started, whatever the looks say
 });
 export function appSwitch(t) {
-  const sw = { lost: null };
+  const sw = { lost: null, stopSent: false };   // stopSent: Mendix took the stop, or may have
   const sendOnce = async (id) => { try { return await t.part(id, {}); } catch (e) { if (!unsure(e) || (e.status === 500 && errorCode(e))) throw e; sw.lost = e.message; return null; } };
   sw.stop = () => t.step("Stop the app", async () => {
-    await sendOnce("stop");
+    await sendOnce("stop"); sw.stopSent = true;
     return until(t, 10, "Stopping", async () => (is((await t.part("status", {})).Status, "Stopped") ? true : undefined));
   });
   sw.start = () => t.step("Start the app", async () => {

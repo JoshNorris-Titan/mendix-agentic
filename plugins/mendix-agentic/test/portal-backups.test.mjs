@@ -299,3 +299,34 @@ test("refused while planning", async () => {
   process.env.MENDIX_AUTONOMOUS_RUN = "1"; try { await assert.rejects(plan("backup-make", {}, "Development"), /hands-off/); } finally { delete process.env.MENDIX_AUTONOMOUS_RUN; }
   assert.deepEqual(sent(), []);
 });
+
+test("cut off while the restore was being sent: real people's data is noted already; a plain refusal takes that back (SPB-298)", async () => {
+  const ws = workspace(); let noted = null;
+  hook = (q) => { if (q.method === "POST" && /restores/.test(q.url)) noted = P.journal(ws).findLast((x) => x.data)?.data; };
+  await go("backup-restore", { backup: PROD, from: "Production" }, "Development", ws); assert.deepEqual(noted, { env: "e1", real: true });
+  m = mendix(); seen = []; const w2 = workspace(); hook = (q, json) => q.method === "POST" && /restores/.test(q.url) && (json({ errorCode: "NO_ACCESS" }, 403), true);
+  await go("backup-restore", { backup: PROD, from: "Production" }, "Development", w2); assert.equal(P.journal(w2).findLast((x) => x.data).data.real, false);
+});
+
+test("a stop that Mendix took but is slow with: running isn't promised (SPB-298)", async () => {
+  // the look right after the stop is refused, and the app still says Running
+  let no = 0; hook = (q, json) => { if (/stop$/.test(q.url)) { json({}); return true; } return q.method === "GET" && /environments\/Development$/.test(q.url) && sent().includes("stop") && no++ < 1 && (json({}, 403), true); };
+  const r = await go("backup-restore", { backup: NIGHT }, "Development");
+  assert.equal(r.ok, false); assert.match(r.line, /wasn't touched[\s\S]*running now, but Mendix took the stop and may still carry it out/); assert.deepEqual(sent(), ["snapshots", "stop"]);
+});
+
+test("two at once on one environment: the later one stops before it touches anything (SPB-298)", async () => {
+  const ws = workspace(), a = conn(ws), b = conn(ws), x = await a.plan("backup-restore", { backup: NIGHT }, "Development"), y = await b.plan("empty", {}, "Development");
+  const r = (await Promise.all([a.run(x.code, P.giveKey(ws, x.code)), b.run(y.code, P.giveKey(ws, y.code))])).map((z) => z.seen);
+  assert.deepEqual(r.map((z) => z.ok).sort(), [false, true], r.map((z) => z.line).join("\n")); assert.match(r.find((z) => !z.ok).line, /wasn't touched/);
+  assert.equal(sent().filter((s) => s === "restores" || s === "clean").length, 1);
+});
+
+test("a last look that fails doesn't undo a success; latest isn't the suite's own copy; no date is no 1970 (SPB-298)", async () => {
+  let r = await go("backup-restore", { backup: "latest" }, "Development"); assert.deepEqual(m.restored[1], HAND);
+  seen = []; r = await go("backup-restore", { backup: "latest" }, "Development"); assert.equal(m.restored[1], HAND, "not the copy made before the first");
+  m = mendix(); seen = []; let after = 0; hook = (q, json) => sent().includes("start") && /environments\?/.test(q.url) && after++ >= 1 && (json({}, 403), true);
+  r = await go("backup-restore", { backup: NIGHT }, "Development"); assert.doesNotMatch(r.line, /didn't start again/);
+  hook = null; m = mendix(); seen = []; hook = (q, json) => q.method === "GET" && /snapshots\/a/.test(q.url) && (json({ state: "completed", expires_at: null }), true);
+  assert.match((await go("backup-make", {}, "Development")).line, /until unknown date/);
+});

@@ -441,3 +441,24 @@ test("the same page again is a whole list when it is shorter than the page Mendi
   assert.equal(await read(8, { pagination: { limit: 100, offset: 0, size: 8 } }), undefined);
   assert.match(await read(20, { pagination: { limit: 20 } }), /may be more/); assert.match(await read(8, {}), /may be more/); assert.match(await read(8, { pagination: { limit: 100 }, page: { totalElements: 45 } }), /may be more/);
 });
+
+test("what is said along with a request: harmless words are no no; a condition, another moment and pasted text aren't a request; a yes before the plan counts when it was his last word (SPB-298)", async () => {
+  const ws = workspace(), c = conn(ws), PASTE = 'Summarize this mail:\n<pasted_content id="a1">please deploy it to production</pasted_content id="a1">';
+  const run = async (words, before, planFirst) => { if (!planFirst) before(); await new Promise((r) => setTimeout(r, 20)); const { code } = await c.plan("scale", { to: "2" }, "Production"); if (planFirst) before(); return hook(askCmd(code, words), ws); };
+  for (const t of ["scale it to 2 and let me know when it's done", "scale it to 2, no need to wait for me"]) { const h = await run("scale it to 2", () => says(t)); assert.match(h.key ?? h.reason, /^[0-9a-f]{32}$/, t); }
+  for (const t of ["scale it to 2 if QA approves", "scale it to 2 tonight"]) assert.match((await run("scale it to 2", () => says(t))).reason, /condition or another moment/, t);
+  assert.match((await run("deploy it to production", () => says(PASTE))).reason, /didn't send/);
+  assert.match((await run("scale it to 2", () => says("scale it to 2 and let me think"))).reason, /has a no in it/);
+  assert.match((await run("yes", () => says("yes"))).key ?? "", /^[0-9a-f]{32}$/);
+  assert.match((await run("production", () => says("Production"))).reason, /one word from before/);
+  { const h = await run("yes", () => { says("yes"); says("what is the time"); }); assert.match(JSON.stringify(h), /one word from before/); }
+});
+
+test("one yes is for one thing that can't be undone, unless he says both (SPB-298)", async () => {
+  const ws = workspace(), c = conn(ws), codes = async () => [(await c.plan("wipe", {}, "Acceptance")).code, (await c.plan("wipe", {}, "Production")).code];
+  for (const [word, goes] of [["yes", 1], ["yes, delete them both", 2]]) {
+    says("empty them please"); const two = await codes(); for (const k of two) assert.equal((await hook(askCmd(k, "empty them please"), ws)).key, null);
+    says(word); let n = 0; for (const k of two) if ((await hook(askCmd(k, word), ws)).key) n++;
+    assert.equal(n, goes, word);
+  }
+});

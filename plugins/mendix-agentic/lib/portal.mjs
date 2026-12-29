@@ -106,7 +106,7 @@ export function request(a, v) {
 }
 
 export const isProduction = (env) => env.isProduction !== false || /prod/i.test(env.name);
-/** Whether Josh must say yes, and why, in his words (decided 2026-12-22, SPB-263). */
+/** Whether it needs Josh's own request (his yes, when it is `final`), and why, in his words (decided 2026-12-22, SPB-263). */
 export function needsYes(a, env) {
   if (a.risk === "read") return null;
   const why = [];

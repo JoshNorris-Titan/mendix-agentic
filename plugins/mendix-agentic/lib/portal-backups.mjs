@@ -30,10 +30,10 @@ async function backupsOf(t, envName) {
   }
   return [...all.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
-async function pick(t, envName, which) {
+async function pick(t, envName, which, skip = []) {
   const all = await backupsOf(t, envName);
-  const s = is(which, "latest") ? all.find((x) => is(x.state, "completed")) : all.find((x) => is(x.snapshot_id, which));
-  if (!s) no(is(which, "latest") ? `${envName} has no finished backup.` : `${envName} has no backup ${which} (Mendix deletes them when their time is up). To use another environment's, name it with --from.`);
+  const s = is(which, "latest") ? all.find((x) => is(x.state, "completed") && !skip.includes(x.comment)) : all.find((x) => is(x.snapshot_id, which));
+  if (!s) no(is(which, "latest") ? `${envName} has no finished backup${skip.length ? " but the ones made right before a restore or an emptying. Name one of those by its number" : ""}.` : `${envName} has no backup ${which} (Mendix deletes them when their time is up). To use another environment's, name it with --from.`);
   return { all, s: { id: s.snapshot_id, build: s.model_version ?? null, comment: s.comment ?? "", created: s.created_at, expires: s.expires_at ?? null, state: s.state } };
 }
 const finished = (s) => is(s.state, "completed") || no(`that backup isn't finished: Mendix calls it "${s.state}".`);
@@ -125,7 +125,7 @@ export async function prepareRestore(t, v, env, production) {
   await notFree(t, "Claude doesn't restore those, since no backup can be made first. It can be done in the Portal.");
   const state = await upOrDown(t, env);
   const from = v.from ? (await t.environments()).find((e) => is(e.name, v.from)) ?? no(`this app has no environment called "${v.from}".`) : env;
-  const { all, s } = await pick(t, from.name, v.backup); finished(s);
+  const { all, s } = await pick(t, from.name, v.backup, [BEFORE_RESTORE, BEFORE_EMPTY]); finished(s);   // "latest" is never the copy an earlier try made
   // Production's own data, or a backup of an environment that had been given it before that backup was made
   // Mendix's own flag: `production` is also true for a name like "Preprod", which is right for asking and wrong here.
   const same = from.id === env.id, had = givenReal(t, from.id, s.created), real = env.isProduction !== true && ((!same && from.isProduction !== false) || !!had);
@@ -167,6 +167,7 @@ export function restoreSays(v, f, name = v.env) {
 // what a restore and emptying share: backup, stop, the thing itself, start
 async function replaceData(t, env, f, { backup, doing, act, done, data }) {
   const name = env.name, sw = appSwitch(t); let safe = null, at = "nothing", began = null;
+  const me = crypto.randomUUID(), since = Date.now();
   // Both of Mendix's services are asked: the list of environments may be behind the environment itself.
   const look = async () => ({ v4: (await t.env()).state, up: is((await t.part("status", {})).Status, "Running") });
   const settled = () => until(t, 5, "Seeing whether the app runs", async () => { const x = await look(); return is(x.v4, "starting") || is(x.v4, "stopping") ? undefined : x; });
@@ -182,29 +183,35 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
       return quiet >= 2 ? true : undefined;
     });
   };
-  const bringBack = async () => { try { await startIfDown(); await running(); return "The app is running."; } catch (x) { return `The app was running before, and it couldn't be started again: ${x.message}.`; } };
+  // Mendix took the stop and may be slow with it: then one look that says "running" is no proof that it stays so
+  const wentDown = async () => { try { return await until(t, 10, "The stop", async () => { try { return (await look()).up ? undefined : true; } catch { return undefined; } }); } catch { return false; } };
+  const bringBack = async () => { try { const down = at !== "stopping" || !sw.stopSent || await wentDown(); await startIfDown(); await running(); return down ? "The app is running." : "The app is running now, but Mendix took the stop and may still carry it out: look again in a while."; } catch (x) { return `The app was running before, and it couldn't be started again: ${x.message}.`; } };
   const end = (ok, ...l) => ({ ok, line: l.filter(Boolean).join("\n") });
   try {
     safe = await backUp(t, backup);
     const e = await t.env(), { state } = await ownState(t, e);
     if (!is(e.package?.id, f.pkg) || state !== f.state) throw new Error(`${name} changed while the backup was made (it is ${state} on ${e.package?.modelVersion ?? "no build"}), so its data was left alone`);
+    // two at once would replace each other's data: the first to get here goes on
+    const first = await t.alone(() => { if (t.journal().some((x) => x.replacing && is(x.replacing, env.id) && x.run !== me && Date.parse(x.at) >= since)) return false; t.note({ step: doing, result: "goes on", replacing: env.id, run: me }); return true; });
+    if (!first) throw new Error(`another restore or emptying of ${name} went on while the backup was made, so this one stopped`);
     if (f.state === "running") { at = "stopping"; await sw.stop(); }
     at = "acting";
+    const had = !!givenReal(t, env.id, new Date().toISOString());
     await t.step(doing, async () => {
       for (let i = 0; ; i++) {
         try { return await act(); } catch (x) {
           // Mendix may need a moment after the stop. A plain no means nothing was touched; anything else, that it isn't known.
           if (!x.job && /^(ENVIRONMENT_BUSY|INVALID_STATE|ERROR_NOT_ALLOWED|ENVIRONMENT_NOT_STOPPED)$/.test(errorCode(x)) && !unsure(x) && i < 5) { await t.pause(); continue; }
-          if (!x.job && !unsure(x)) at = "refused";
+          if (!x.job && !unsure(x)) { at = "refused"; if (data.real) t.note({ step: doing, result: "refused", data: { ...data, real: had } }); }
           throw x;
         }
       }
-    });
+    }, data.real ? { data } : {});   // noted before it is sent: a session that is cut off leaves this
     at = "acted";
     if (f.restart) { at = "starting"; began = Date.now(); await startIfDown(); }
     await t.step("Check", f.restart ? running : keepStopped);
-    const now = await until(t, 5, "The check", () => t.env());
-    return end(true, `${done} ${name} is ${now.state}.`, !is(now.package?.id, f.pkg) && `Its build is ${now.package?.modelVersion ?? "gone"} now; it was ${f.build}.`,
+    const now = await until(t, 5, "The check", () => t.env()).catch(() => null);   // it was seen already; this only words it
+    return end(true, `${done} ${name} is ${now?.state ?? (f.restart ? "running" : "stopped")}.`, now && !is(now.package?.id, f.pkg) && `Its build is ${now.package?.modelVersion ?? "gone"} now; it was ${f.build}.`,
       f.state === "running" && !f.restart && "It was left stopped on purpose.", wayBack(name, safe.snapshot_id));
   } catch (e) {
     const out = [`${e.message}.${sw.lost ? ` An answer from Mendix was lost on the way: ${sw.lost}.` : ""}`];
@@ -213,8 +220,8 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
     else if (at === "refused") {
       out.push(`Mendix refused it, so the data in ${name} wasn't touched.`);
       if (f.state === "running") out.push(await bringBack());
-    } else if (at === "acting") { if (!e.job && data.real) t.note({ step: doing, result: "not known", data }); out.push(e.job ? `The data in ${name} may be half replaced, or Mendix may still be busy with it. The app wasn't started. Don't start it before this is settled.${e.restore ? ` How it is going: read restore --env "${name}" --restore ${e.restore}` : ""}`
-      : `It isn't known whether Mendix did it. The app wasn't started, and nothing was sent twice. Look at ${name} in the Portal before anything else.`); }
+    } else if (at === "acting") out.push(e.job ? `The data in ${name} may be half replaced, or Mendix may still be busy with it. The app wasn't started. Don't start it before this is settled.${e.restore ? ` How it is going: read restore --env "${name}" --restore ${e.restore}` : ""}`
+      : `It isn't known whether Mendix did it. The app wasn't started, and nothing was sent twice. Look at ${name} in the Portal before anything else.`);
     else out.push(`${done} ${at === "starting" ? "But the app didn't start again." : `But it wasn't seen to be stopped. Make sure it is${f.real ? ", because its scheduled jobs would work on real people's data" : ""}.`}`);
     if (began) {
       try { const l = await t.log(began); out.push(l.length ? `From the log:\n${l.map((x) => `  ${x}`).join("\n")}` : "The log shows no error lines for this start (yet)."); }
