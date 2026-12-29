@@ -369,10 +369,12 @@ export function documentsWritten(toolName, input) {
   return out.filter((d) => d.name && !String(d.name).startsWith("undefined"));
 }
 
-// The pages a connection write changes, however it is made (lib/lisp.mjs, pageWrites): pg_patch_page names one, a script any number.
+// The pages a connection write changes, however it is made (lib/lisp.mjs, pageWrites): pg_patch_page names one, ped_update_document
+// one when it is a page it changes (any other document is none), a script any number.
 export function pagesChanged(toolName, input) {
   const tool = String(toolName || "").replace(MCP_PREFIX, "");
   if (tool === "pg_patch_page" && input?.moduleName && input?.pageName) return { pages: [{ name: `${input.moduleName}.${input.pageName}`, deleted: false }], others: [], unclear: null };
+  if (tool === "ped_update_document" && input?.documentType === "Pages$Page" && /^\w+\.\w+$/.test(input.documentName ?? "")) return { pages: [{ name: input.documentName, deleted: false }], others: [], unclear: null };
   return tool === "lisp_run_script" ? pageWrites(input?.script) : { pages: [], others: [], unclear: null };
 }
 

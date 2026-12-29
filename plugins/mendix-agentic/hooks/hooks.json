@@ -86,7 +86,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__(pg_patch_page|lisp_run_script)$",
+        "matcher": "^mcp__mendix__(ped_update_document|pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]
@@ -112,7 +112,7 @@
         ]
       },
       {
-        "matcher": "^mcp__mendix__(pg_patch_page|lisp_run_script)$",
+        "matcher": "^mcp__mendix__(ped_update_document|pg_patch_page|lisp_run_script)$",
         "hooks": [
           { "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/after-page-write.mjs\"", "timeout": 60 }
         ]

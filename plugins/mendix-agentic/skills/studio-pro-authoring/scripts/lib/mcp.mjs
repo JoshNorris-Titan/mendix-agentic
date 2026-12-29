@@ -45,7 +45,7 @@ export async function connect(port, { timeoutMs = 120000 } = {}) {
     async kind() {
       if (!this._kind) {
         const res = await post({ jsonrpc: "2.0", id: nextId++, method: "tools/list", params: {} });
-        const names = ((res && res.result && res.result.tools) || []).map((t) => t.name);
+        const names = this.names = ((res && res.result && res.result.tools) || []).map((t) => t.name);
         this._kind = names.includes("lisp_run_script") ? "script" : "documents";
       }
       return this._kind;

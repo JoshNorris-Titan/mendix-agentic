@@ -221,8 +221,8 @@ who could see each widget in the build before each page's first write with the b
 BUILD` means the app hasn't run on the change: run it and check again. `NOT COMPARED` (exit 2)
 means a page had no build at all before its first write, so who could see what before is
 unknown: report it as NOT RUN for that page, never as passed. A page new in this change shows
-its gates as `ADDED`; check each is meant. A page changed with `ped_update_document` isn't in this check, and "No page written"
-doesn't count it: for one, run `compare` on the snapshot taken before the write, or report it as NOT RUN if there is none.
+its gates as `ADDED`; check each is meant. If a page's own roles changed, also run `compare` on the snapshot taken before
+that write (`check` looks only at the pages written, and those roles decide who sees the buttons that open the page), or report that as NOT RUN if there is none.
 
 ## 4. The pre-commit sweep
 

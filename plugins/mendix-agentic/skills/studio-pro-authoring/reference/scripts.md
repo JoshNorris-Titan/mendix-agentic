@@ -573,8 +573,9 @@ node page-guard.mjs revert <record> [--root] [--over-later-changes]
                                                   prints the pg_patch_page call that restores it: only the
                                                   parts that changed since (read live); --root, or no
                                                   connection, gives the whole-page replace. Before it, a
-                                                  lisp_run_script call when a script changed settings that
-                                                  call can't write (11.17, 11.18). A page changed again
+                                                  lisp_run_script call, or ped_update_document calls before
+                                                  11.17, for changed settings that call can't write. It says when to run it
+                                                  again after that call (up to 11.15, for the title's languages). A page changed again
                                                   since: lists that and exits 1, unless --over-later-changes
 node page-guard.mjs self-test
 node role-visibility.mjs check [--since ISO] [--allow-stale]
@@ -586,8 +587,8 @@ The records come from `hooks/model-preflight.mjs` (before) and `hooks/after-page
 (`deployment/web/pages/*.js`), so it needs Josh's save and a run; it refuses a build older than the
 model unless `--allow-stale`. `check` exits 0 no change, 1 a change or a stale build, 2 when a
 written page could not be compared (no build before its first write, or no compiled page now):
-NOT COMPARED is never a pass. A page changed with `ped_update_document` has no record, so `check`
-doesn't see it: `snapshot` before the write, `compare` after the run. Ported from Titan Time's `check_role_visibility.py`.
+NOT COMPARED is never a pass. `check` looks only at the pages
+written; after a change to a page's roles, compare a `snapshot` of all pages (`pages.md`). Ported from Titan Time's `check_role_visibility.py`.
 
 ## failures.mjs: what keeps failing in this project
 

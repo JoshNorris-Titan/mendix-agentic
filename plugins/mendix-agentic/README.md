@@ -46,7 +46,7 @@ The table by version is in `skills/studio-pro-authoring/reference/tested-limits.
     Windows always needs over 15 seconds the app is never proven and the note is all that comes of it, and where it needs 5 to 15 the note
     ends after those 2 minutes. Only a connection named `mendix` is watched; session start names any
     other that leads to a Studio Pro (SPB-309);
-  - before every page write, by patch or by script, a before-value record, and after it a report of what the write lost
+  - before every page write, whichever connection tool makes it, a before-value record, and after it a report of what the write lost
     that the error check can't see, Data grid 2 styling included (`page-guard.mjs`); who can see
     each widget is compared at QA once the app has run (`role-visibility.mjs`);
   - a builder agent the Developer uses (`model-builder`) that can write only the documents in its brief;

@@ -1,5 +1,5 @@
 // Page writes: the before-value records and the checks the error check can't do.
-// Before every pg_patch_page, and every script that updates or deletes a page, the suite reads the page and keeps it in
+// Before every pg_patch_page, every ped_update_document on a page, and every script that updates or deletes a page, the suite reads the page and keeps it in
 // .claude/state/pages/<Module.Page>/ (hooks/model-preflight.mjs), and compares straight after
 // (hooks/after-page-write.mjs). This script is the manual side of the same records.
 //
@@ -11,8 +11,8 @@
 //   node page-guard.mjs revert <record> [--root] [--over-later-changes]
 //                                                   prints the pg_patch_page call that puts the
 //                                                   page back as the record has it (applies nothing), and
-//                                                   before it a script for the page's own settings when a
-//                                                   script changed those:
+//                                                   before it a script (or ped_update_document calls) for
+//                                                   the page's own settings when the write changed those:
 //                                                   only the parts that changed since, read from the
 //                                                   live page; --root (or no connection) gives the
 //                                                   whole-page replace. A page changed again after
@@ -27,9 +27,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findWorkspace, readProject } from "./lib/workspace.mjs";
 import { connect } from "./lib/mcp.mjs";
-import { changeLines, emptyPage, noSuchPage, ownBack, pageFindings, readOwn } from "./lib/page-own.mjs";
+import { changeLines, emptyPage, noSuchPage, notCompared, ownBack, ownBackPed, pageFindings, readOwnFor } from "./lib/page-own.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
+import { notePrinted } from "./lib/page-printed.mjs";
+import { languagesOf } from "./lib/page-title.mjs";
 
 const [cmd, a1, a2] = process.argv.slice(2);
 const root = findWorkspace();
@@ -65,8 +67,20 @@ async function readLive(page) {
 // The page's own settings now, for a record that has them; null (and a line said) when they can't be read
 async function ownLive(rec, page) {
   if (!rec.own) return null;
-  try { return await readOwn(await connect(project.mcpPort), page); }
+  try { return await readOwnFor(await connect(project.mcpPort), page); }
   catch (e) { console.log(`# The page's own settings that pg_read_page leaves out (name, address, documentation) couldn't be read now (${e.message.split("\n")[0]}), so nothing here says whether they changed.`); return null; }
+}
+
+// A record kept before its page's own settings were (up to 11.15): the title is one bare text there, and pg_patch_page would drop
+// the other languages with it. The language whose text pg_read_page showed is given its words back alone.
+async function wordsBack(page, was, now) {
+  const at = { script: null, calls: [], hand: [], values: ["title"] };
+  try {
+    const { title } = await readOwnFor(await connect(project.mcpPort), page), i = (title?.translations ?? []).findIndex((t) => t.text === now);
+    if (i < 0) throw new Error("no language of it has the words the page shows");
+    at.calls.push({ documentType: "Pages$Page", documentName: page, operations: [{ path: `/title/translations/${i}/text`, operation: { type: "set", value: was } }] });
+  } catch (e) { at.hand.push(`title (was "${was}"; its languages couldn't be read: ${e.message.split("\n")[0]})`); }
+  return at;
 }
 
 const SAMPLE = {
@@ -166,6 +180,7 @@ try {
     const live = await readLive(a1), findings = pageFindings(rec.before, rec.own, live, await ownLive(rec, a1));
     console.log(`== ${a1}: live page vs ${path.relative(root, file)} (${rec.at})`);
     for (const f of findings) console.log(`  ${f.kind.padEnd(10)} ${f.text}`);
+    if (notCompared(rec).length) console.log(`  Not compared, look at it yourself: ${notCompared(rec).join(", ")}, which that write named.`);
     console.log(findings.length ? `${findings.length} change(s). Each must be intended.` : "No losses, no moves.");
     process.exit(findings.length ? 1 : 0);
   }
@@ -187,9 +202,11 @@ try {
     // the page as it was right after that write (after-page-write.mjs); older ones hold the page alone
     let after = null;
     try { after = JSON.parse(fs.readFileSync(file.replace(/\.json$/, ".after.json"), "utf8")); if (!after.page && !after.deleted) after = { page: after }; } catch {}
-    const page = after?.renamed ?? rec.page;
+    let page = after?.renamed ?? rec.page;
     let now = null, why = "", gone = false;
     try { now = await readLive(page); } catch (e) { gone = noSuchPage(e.message); why = `the page could not be read now (${e.message.split("\n")[0]})`; }
+    // renamed by that write, and its old name given back since
+    if (gone && page !== rec.page) { try { now = await readLive(rec.page); page = rec.page; gone = false; why = ""; } catch {} }
     if (gone && rec.script) {
       console.log(`# ${page} isn't there. Make it again, empty, with this script (lisp_run_script), then run this command again for what it held:`);
       if (rec.folder === undefined) console.log("# Which folder it was in isn't known, so this makes it at the top of the module.");
@@ -198,8 +215,14 @@ try {
     }
     if (gone) console.log(`# ${page} isn't there: create an empty page of that name first, then send this.`);
     const ownNow = now ? await ownLive(rec, page) : null;
-    const back = rec.own && ownNow ? ownBack(page, rec.own, ownNow, now) : null;
-    const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.hand.length;
+    let back = rec.own && ownNow ? (rec.own.$id ? ownBack : ownBackPed)(page, rec.own, ownNow, now) : null;
+    if (!back && now && typeof rec.before.title === "string" && now.title !== rec.before.title) back = await wordsBack(page, rec.before.title, now.title);
+    if (back?.calls && typeof now.title === "string" && rec.own) {
+      const rest = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => !back.values.includes(k)));
+      // a grid's styling can differ for good: only a call that will be printed counts
+      if (flags.includes("--root") || revertPatches(rest(rec.before), rest(now)).ops.length) back = ownBackPed(page, rec.own, ownNow, now, { titleLater: true });
+    }
+    const done = now && stable(now) === stable(rec.before) && !back?.script && !back?.calls?.length && !back?.hand.length;
     // someone's change since that write would be undone with it: never without being told
     if (now && !done && !flags.includes("--over-later-changes")) {
       const later = after?.deleted
@@ -215,7 +238,13 @@ try {
     }
     if (now && !after) console.log("# Whether the page was changed again after that write can't be told: its after-record is missing. Read what this puts back before sending it.");
     if (flags.includes("--root") && now) { why = "asked for with --root"; now = null; }
-    for (const l of revertReport(rec, now, { why, file, own: back })) console.log(l);
+    let has = null;
+    if (!rec.own && typeof now?.title === "string") try { has = languagesOf((await readOwnFor(await connect(project.mcpPort), page)).title).filter((t) => t.text).map((t) => `${t.code} ("${t.text}")`).join(", ") || null; } catch {}
+    const lines = revertReport(rec, now, { why, file, own: back, has });
+    // so the pre-write check knows these calls as the suite's own
+    try { notePrinted(path.join(root, ".claude", "state"), lines.filter((l) => l.startsWith("{")).map((l) => JSON.parse(l))); }
+    catch (e) { console.log(`# These calls couldn't be noted for the pre-write check (${e.message}), which may refuse one that takes a language out of the title.`); }
+    for (const l of lines) console.log(l);
     process.exit(0);
   }
 } catch (e) {
