@@ -81,3 +81,11 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - Hook limit 120 to 235 s: worst case 45 s of checks, up to 125 s for the save plus lock waits, then the last checks. 26 to 42 s live.
 - Changelog fragment:
   > **Commits no longer time out after a suite script changed an open document (SPB-328).** Before a commit over Studio Pro's connection, documents the suite changed are saved first, and the answer names them. If Studio Pro also has unsaved work the suite didn't make, nothing is saved and the commit is refused with the names. After such a change a commit takes about half a minute longer, up to about four minutes on a very busy computer. Projects need do nothing.
+
+### Second review of 328/327 (03fe094c): 1 high, 3 medium, 6 low; 384 of 384 tests. Fix round 2 (last) sent
+
+- High: a name ending in "Cancel" is cut, so a person's `ACT_Order_Cancel` is saved and reported as `ACT_Order`.
+- Medium: with about 15 documents a window left open isn't noticed; the same cut leaves names out; an Error box after the save doesn't stop the commit.
+- Criteria as reviewed: 328 #1 met at normal load only, #2 NOT met; 327 #1 not met as worded (the writer is inferred), #2 met for a local remote.
+- The reviewer found the 235 s hook limit justified (worst case about 228 s).
+- After this round I rerun the probes (`review-328b`) myself and merge.
