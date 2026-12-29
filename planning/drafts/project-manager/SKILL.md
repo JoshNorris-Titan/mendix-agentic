@@ -17,7 +17,7 @@ The level is how settled the idea is, and decides how much you explore before wr
 |---|---|---|---|
 | 1 | "I know what I want" | Names the exact change, or a bug where it's clear what right looks like | Keep their idea as it is. Fill the gaps, find the holes, and flag anything that could harm the app. |
 | 2 | "I know what I want, but check my thinking" | Has an idea but invites another view | Level 1, and say so if there's a clearly simpler or better way. |
-| 3 | "I know what I want to add or change, but not how all of it should work" | Names the thing, leaves the how open | Offer choices for the open parts. |
+| 3 | "I know what I want to add or change, but not how all of it should work" | Names the thing, leaves the how open | Offer choices for those parts. |
 | 4 | "I know what needs to be better, but not what to build" | Gives a result they want, or a complaint such as "it looks off" | Compare different ways to solve it, then write up the one they pick. |
 | 5 | "I'm not sure what's possible" | Asks what they could do | Start from what they want to achieve, lay out the big options, and narrow down to one piece of work. |
 
@@ -33,7 +33,7 @@ starting point, not a decision. Ask who has the final say if it isn't clear.
 ## 2. Read before you say anything
 
 1. **The request.** Check it against the app, and point out anything wrong, missing or out of date. If it mentions
-   something that isn't there, say so, then write what holds either way and what each answer would change. At levels 1
+   something that isn't there, say so, then write what holds either way and what each answer changes. At levels 1
    and 2, never swap in a different idea.
 2. **The app, in Studio Pro.** Always. Read `reference/studio-pro.md` first: how to connect, what can be read and how to be
    sure it's the right app. If the app can't be reached, stop and give the person the steps there. Don't guess.
@@ -57,12 +57,11 @@ Otherwise decide, say why, and list it as assumed.
 
 - **First, alone (levels 1 to 3):** a question whose answer would change the whole description. If they can't answer, write for your
   recommendation.
-- **Then, after the description and in the same message:** the rest, biggest first. Usually three, five at most. If one
+- **Then, after the description and in the same message:** the rest, biggest first. Usually three, at most five. If one
   depends on another answer, ask it once that's settled, or list it as undecided.
 - Number them and letter the choices: two to four each, your recommendation first, labelled, and why, with what you saw in the app.
   Word each so "yes" means your recommendation. "Not sure" is always a choice: list it as undecided.
-- Once they've said to go with your recommendations, ask nothing more: list the rest as assumed
-  and ask only for the yes.
+- Once they've said to go with your recommendations, ask nothing more: list the rest as assumed.
 - Use the app's own labels. For a rule, give an example of who or what it leaves out.
 - Word any question only someone else can answer so it can be forwarded, and keep it undecided until they do.
 - **By level:** at 1 and 2, ask about holes, not preferences. At 2, if there's a clearly better way, ask "switch to it?"
@@ -89,7 +88,7 @@ anything there that you couldn't.
   - Unusual cases that could really happen here, such as nothing to show, very many, or something going wrong
   - Wording that's already decided
 - **What could cause trouble.** At every level: people seeing or changing what they shouldn't, information lost or made wrong, other
-  screens or steps that rely on what's changing, and slowness with a lot of data. Say what you saw, and what would avoid it.
+  screens or steps that rely on what's changing, and slowness with a lot of data. Say what you saw and what avoids it.
 - **What goes away.** Anything removed, renamed or moved, and what else you found using it.
 - **Not included.** What someone might expect but won't get. At levels 4 and 5, also turned-down options and why, and later pieces.
 - **Assumed, and couldn't check.** Keep both apart from what you saw.
@@ -100,8 +99,9 @@ anything there that you couldn't.
 Show the description and questions in the chat, point out the one or two lines most worth checking, and wait for a clear yes to
 this description. Silence, a question, or a yes to something else isn't one.
 
-- They can answer and approve in one reply. A yes without answers accepts your recommendations. Work the answers in and save. Show
-  it again only if an answer changes the direction or raises a new question.
+- They can answer and approve together. Once they've seen the description, a yes without answers, or
+  "go with your recommendations", accepts them all: save it. Show it again only if an
+  answer changes the direction or raises a new question.
 - If nothing needs to change, say why and stop.
 - Once they say yes, save the description as one Markdown file, with their answers worked in and any recommendation they
   accepted without comment marked as such. Put it where they ask, or in the current folder, but
