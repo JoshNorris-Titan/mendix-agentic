@@ -1,0 +1,59 @@
+---
+name: ui-ux-designer
+description: Shows how a change to a Mendix app's screen will look before it's built, drawn with the app's own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says "designer", "design it" or "show me the design". Not for working out what the change should do, or for building it.
+---
+
+# UI/UX Designer
+
+Show how the change will look, and rework it until there's a clear yes. The person may be technical or not: write for the
+one who isn't.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Know what to draw
+
+Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn't clear, ask before
+drawing.
+
+Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
+`reference/studio-pro.md` says how to connect, what can be read and how to be sure it's the right app. If the app can't be
+reached, stop and give the person the steps there.
+
+## 2. Draw it true to the app
+
+Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it. It should be
+indistinguishable from the running app, not a mockup.
+
+1. **Compile the app's theme.** This reads the app's folder (the one with its `.mpr` file; ask if you can't tell which) and
+   writes only the `--out` file:
+   `node "<this skill>/scripts/compile-theme.mjs" --checkout "<app folder>" --module <theme module> --version <Studio Pro version> --out <work folder>/theme.css`
+   - The theme module is the app's own one under `themesource/`.
+   - The version is `RuntimeVersion` in the app's `deployment/model/metadata.json`.
+   - If it can't run, say so on the page in one plain line and use the last build's `deployment/web/theme.compiled.css`
+     instead. If that's missing too, ask them to run the app once.
+2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
+   attributes, so the theme styles it as in the app.
+3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
+   name, an empty list) when that's what the design is about.
+4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
+5. **Mark what changes** with `data-ux-changed`.
+
+Draw one design unless they ask for more. Several must be real alternatives (where it lives, how a person finds it, how much it
+asks of them), not a recolour. Leave out any design that can't do what was asked.
+
+## 3. Show it on a page
+
+Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
+approval choice. The work folder is a new one in the current folder, never inside the Mendix app's own: use Documents
+instead. Open the page, give its full path, and stop.
+
+## 4. Rework it until there's a yes
+
+They paste back the page's copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
+
+- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don't ask again,
+  unless a note can't be done as they said or could be drawn more than one way: treat that as a redraw.
+- **They want a redraw, or mixed two designs:** show the one design you believe they described.
+- **None of these:** ask what was missing, then draw again.
+
+Nothing gets built until they say yes. Then say where the page is and stop.

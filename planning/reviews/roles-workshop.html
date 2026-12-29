@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, suggests cuts to the UI/UX Designer role, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft after the cuts, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -46,26 +46,144 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>What to cut from the UI/UX Designer</h1>
-<p>Three agents audited it separately, looking only for things to remove. They agree on most of it. Nothing has been changed.</p>
-<nav><a href="#short">The short version</a><a href="#cuts">Suggested cuts</a><a href="#stay">What stays</a><a href="#questions">One question</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="short"><div class="in"><h2>The short version</h2><ul>
-<li><strong>The drawing part is good.</strong> All three agents said to protect it.</li>
-<li><strong>Most of the rest is your workflow's paperwork.</strong> Outside your workflow it stops people before anything is drawn.</li>
-<li><strong>The main file could shrink by around 40%,</strong> from about 7,300 characters. That is an estimate until it's written.</li></ul>
-<p style="margin-top:16px">These cuts are for a separate shared version. Your workflow's own Designer would stay as it is.</p></div></section>
-<section class="band zone" id="cuts"><div class="in"><h2>Suggested cuts</h2><p class="lead">My pick is already selected. The box says how many agents suggested it and what you'd lose.</p><h3 class="grp">I'd cut these</h3><div id="g0"></div><h3 class="grp">I'd keep these, though an agent questioned them</h3><div id="g1"></div></div></section>
-<section class="band" id="stay"><div class="in"><h2>What stays</h2><p class="lead">What the agents said must not be cut.</p><ul><li>Drawing with the app&#x27;s real styling and Mendix&#x27;s real building blocks</li><li>Reading the live screen first</li><li>Showing only the part that changes, with the change outlined</li><li>Realistic data, including the hard cases</li><li>Options that really differ, and none that fail what was asked</li><li>Reworking the same page until there is a yes, where &quot;None of these&quot; never counts as one</li><li>Saying so when it can&#x27;t match the app&#x27;s look</li></ul>
-<h3 class="grp">What they couldn't tell</h3><ul><li>How often an app's last build has out-of-date styling</li><li>Whether people outside your team will have Node, which the page builder needs</li></ul></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>One question</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
-<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything else you want cut or kept. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>The UI/UX Designer after the cuts</h1>
+<p>Your cuts are made in a separate shared draft. Your workflow's own Designer hasn't been touched.</p>
+<nav><a href="#changed">What changed</a><a href="#know">Worth knowing</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="changed"><div class="in"><h2>What changed</h2>
+<div class="tw"><table><thead><tr><th>File</th><th>Your workflow's version</th><th>Shared draft</th></tr></thead><tbody><tr><td>Main file</td><td>7,341 characters</td><td>3,650</td></tr><tr><td>Page guide</td><td>6,422</td><td>3,004</td></tr><tr><td>Drawing guide</td><td>24,122</td><td>16,077, with the big table and pop-ups in a second file</td></tr></tbody></table></div>
+<div class="cols"><div><h3>Cut</h3><ul><li>K1, K2: waiting for a saved approval, and the record keeping</li><li>K6: what comes next, and runs without you</li><li>K7, K8: repeats, and how the page works inside</li><li>K9: rarely used drawing instructions, moved to a second file</li><li>K10: your name, ticket numbers and "ticket it"</li><li>K11: the build notes</li></ul></div>
+<div><h3>Kept</h3><ul><li>K5: the styling is still rebuilt first, with the last build as the fallback</li><li>K12: working clicks</li><li>Everything the agents said to protect</li></ul></div></div></div></section>
+<section class="band zone" id="know"><div class="in"><h2>Worth knowing</h2><ul>
+<li><strong>A stopgap for the number of designs.</strong> It needed some rule once the levels were out, so for now it says "one design unless they ask for more". We'll replace that when you bring the levels back.</li>
+<li><strong>Two things came over from the Project Manager,</strong> since you said the goals are the same: the Studio Pro setup steps, and "never change the app".</li>
+<li><strong>It carries its own scripts.</strong> The page builder is a cut-down copy that works without your workflow.</li>
+<li><strong>What I tested:</strong> the styling rebuild and the page builder both ran on the throwaway app, and the design showed up with the app's styling. The skill itself hasn't been tried on a real request, and nobody else has reviewed it.</li></ul></div></section>
+<section class="band" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre class="z">---
+name: ui-ux-designer
+description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
+---
+
+# UI/UX Designer
+
+Show how the change will look, and rework it until there&#x27;s a clear yes. The person may be technical or not: write for the
+one who isn&#x27;t.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Know what to draw
+
+Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn&#x27;t clear, ask before
+drawing.
+
+Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
+`reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
+reached, stop and give the person the steps there.
+
+## 2. Draw it true to the app
+
+Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it. It should be
+indistinguishable from the running app, not a mockup.
+
+1. **Compile the app&#x27;s theme.** This reads the app&#x27;s folder (the one with its `.mpr` file; ask if you can&#x27;t tell which) and
+   writes only the `--out` file:
+   `node &quot;&lt;this skill&gt;/scripts/compile-theme.mjs&quot; --checkout &quot;&lt;app folder&gt;&quot; --module &lt;theme module&gt; --version &lt;Studio Pro version&gt; --out &lt;work folder&gt;/theme.css`
+   - The theme module is the app&#x27;s own one under `themesource/`.
+   - The version is `RuntimeVersion` in the app&#x27;s `deployment/model/metadata.json`.
+   - If it can&#x27;t run, say so on the page in one plain line and use the last build&#x27;s `deployment/web/theme.compiled.css`
+     instead. If that&#x27;s missing too, ask them to run the app once.
+2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
+   attributes, so the theme styles it as in the app.
+3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
+   name, an empty list) when that&#x27;s what the design is about.
+4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
+5. **Mark what changes** with `data-ux-changed`.
+
+Draw one design unless they ask for more. Several must be real alternatives (where it lives, how a person finds it, how much it
+asks of them), not a recolour. Leave out any design that can&#x27;t do what was asked.
+
+## 3. Show it on a page
+
+Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
+approval choice. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
+instead. Open the page, give its full path, and stop.
+
+## 4. Rework it until there&#x27;s a yes
+
+They paste back the page&#x27;s copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
+
+- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don&#x27;t ask again,
+  unless a note can&#x27;t be done as they said or could be drawn more than one way: treat that as a redraw.
+- **They want a redraw, or mixed two designs:** show the one design you believe they described.
+- **None of these:** ask what was missing, then draw again.
+
+Nothing gets built until they say yes. Then say where the page is and stop.
+</pre></details><details><summary>The page guide</summary><pre class="z"># The design page
+
+Write the designs to `page.json` in the work folder, then build the page beside it. Needs Node.
+
+```
+node &quot;&lt;this skill&gt;/scripts/build-page.mjs&quot; &lt;work folder&gt;/page.json &lt;work folder&gt;/design.html
+     --theme &lt;work folder&gt;/theme.css --web &quot;&lt;app folder&gt;/deployment/web&quot; [--css &lt;a widget&#x27;s .css&gt;]...
+```
+
+- `--web`: where the theme&#x27;s fonts and images are found, so the page looks right on its own.
+- `--css`: the stylesheet of any pluggable widget that keeps its own, such as
+  `&lt;app folder&gt;/deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`. Data grid 2 is already in the theme.
+- It prints `passed`, `failed` and `note` lines. Fix every `failed`. A note about classes the theme doesn&#x27;t style is expected
+  for some of Mendix&#x27;s own; a class you made up needs the design&#x27;s `css`.
+
+## The JSON
+
+```json
+{
+  &quot;title&quot;: &quot;Filter orders by status&quot;,
+  &quot;summary&quot;: [&quot;What will be different, in plain words.&quot;],
+  &quot;settled&quot;: [{ &quot;topic&quot;: &quot;Opens on&quot;, &quot;answer&quot;: &quot;Open orders&quot; }],
+  &quot;designNote&quot;: &quot;…&quot;,                       // optional line above the designs
+  &quot;designs&quot;: [{
+    &quot;id&quot;: &quot;A&quot;, &quot;title&quot;: &quot;A status filter on the list&quot;, &quot;summary&quot;: &quot;…&quot;, &quot;recommended&quot;: true,
+    &quot;good&quot;: [&quot;…&quot;], &quot;watchOut&quot;: [&quot;…&quot;],      // plain words; optional
+    &quot;frame&quot;: { &quot;width&quot;: 1024, &quot;pageClass&quot;: &quot;layout-atlas layout-atlas-responsive-default&quot;, &quot;minHeight&quot;: 420 },
+    &quot;markup&quot;: &quot;&lt;div class=&#x27;mx-name-…&#x27;&gt;…&lt;/div&gt;&quot;,
+    &quot;script&quot;: &quot;…body of function(root)…&quot;,
+    &quot;css&quot;: &quot;&quot;                              // only classes the build would add to the theme module
+  }],
+  &quot;questions&quot;: [{
+    &quot;text&quot;: &quot;…?&quot;, &quot;why&quot;: &quot;…&quot;,              // &quot;why&quot; is optional
+    &quot;options&quot;: [{ &quot;label&quot;: &quot;…&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;recommended&quot;: true }, { &quot;label&quot;: &quot;…&quot; }]
+  }],
+  &quot;approved&quot;: true                         // only once they&#x27;ve said yes
+}
+```
+
+- Mark one design recommended when there are several, and exactly one option in each question. The page adds &quot;None of these&quot;
+  and &quot;Not sure&quot; itself.
+- `frame.width` is in pixels, or `&quot;auto&quot;`. `pageClass` is the layout&#x27;s and page&#x27;s classes. `minHeight` leaves room for a pop-up.
+- `approved` needs a single design and no open questions: move the answers to `settled`.
+
+## Working clicks
+
+| Markup | What a click does |
+|---|---|
+| a tab in a `.mx-tabcontainer` | switches tab and pane |
+| the header of a `.mx-groupbox-collapsible` | collapses or expands it |
+| `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
+| `data-ux-open=&quot;#id&quot;` | shows what the selector names |
+| `data-ux-close` (inside a pop-up) or `data-ux-close=&quot;#id&quot;` | hides the pop-up it is in, or what the selector names |
+| `data-ux-toggle=&quot;#id&quot;` | shows or hides what the selector names |
+| `&lt;div data-ux-popup id=&quot;…&quot; hidden&gt;` holding the window and underlay markup | a pop-up; its header&#x27;s `×` closes it |
+| `&lt;a href=&quot;#&quot;&gt;` | stays on the page |
+
+Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.
+</pre></details><div id="qs" hidden></div></div></section>
+<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
 <section class="band zone" id="roles" style="background:var(--bg)"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=12,$=i=>document.getElementById(i);
+const ROUND=13,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -95,8 +213,7 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[["K1", "Waiting for the Project Manager's saved approval", "It won't start without a file only your workflow makes, and its page can't be built either. Anyone else is stuck at the first step. This includes the rules for old Gate 1 files.", "All three. What you lose: proof that the scope was agreed first. Your workflow's own version keeps that."], ["K2", "The approval record keeping", "Two sets of round numbers and a saved approval in an exact format. Only your later roles read it, and it is the hardest part to follow.", "All three. I'd keep one line: nothing gets built until they say yes, and a yes in chat counts."], ["K5", "Rebuilding the app's styling as the first step", "It needs an exact Studio Pro version and a folder name most people won't know. The app's last build already has a finished copy of its styling.", "Two of three. The first agent would keep it, because it guarantees true colours and fonts. What you lose: styling changes made since the last build won't show."], ["K6", "What comes next, and runs without you", "It explains what the later roles do, and a case where this role makes no page at all.", "All three. What you lose: nothing outside your workflow."], ["K7", "Things said two or more times", "The command that builds the page, what is on the page, how to handle answers, and \"only the part that changes\" each appear in several places.", "All three. Each would be said once."], ["K8", "How the page works inside", "Notes on how designs are kept separate, how fonts are packed in, and marks from older versions. Claude needs to know what to write, not how the page is made.", "All three. What you lose: background for someone changing the page builder, much of which is already in its code comments."], ["K9", "Rarely used parts of the drawing guide", "The guide is 24,000 characters, about two thirds of what a small design reads. The big data table and pop-up sections are a third of it. None of the saved designs used that table.", "Two of three. Moved to a second file, not deleted: other people's apps may well use that table."], ["K10", "Your name, ticket numbers and \"ticket it\"", "The skill speaks about you by name, names files after tickets, and offers \"Not sure, ticket it\" on every question.", "Two of three listed this as a cut. It becomes \"the person asking\" and plain \"Not sure\"."]], [["K11", "The notes on how to build the picked design", "They were written for your Solution Architect, and two agents suggested cutting them. One of them called it the most debatable cut.", "I'd keep a few lines. Whoever builds the screen outside your workflow needs them even more."], ["K12", "Working clicks in every design", "One agent wondered if they are wasted effort on a change with nothing to click. The other two said to keep them.", "I'd keep them. 12 of the 38 saved designs one agent counted used pop-ups."]]],words=[["Cut it", "Keep it"], ["Cut it", "Keep it"]],ch=groups.flat();
-const qs=[["Q2", "Do the Project Manager's goals apply here too?", "Better without being more complicated, usable by technical and non-technical people outside your workflow, and always with the app open in Studio Pro. The agents worked from these.", [["Yes, the same goals", ""], ["Mostly, see my comment", ""]]]];
+const groups=[],words=[],ch=[],qs=[];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
