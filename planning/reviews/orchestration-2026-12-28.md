@@ -89,3 +89,13 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - Criteria as reviewed: 328 #1 met at normal load only, #2 NOT met; 327 #1 not met as worded (the writer is inferred), #2 met for a local remote.
 - The reviewer found the 235 s hook limit justified (worst case about 228 s).
 - After this round I rerun the probes (`review-328b`) myself and merge.
+
+## SPB-317 and SPB-318: fix round 1 done, second review started
+
+- Head 4a1f5ac6 (a1fdc8ee merge of main, 871939f8 fixes, 4a1f5ac6 docs). Not merged.
+- **Found live: on 11.12.6 and 11.15.0 EVERY `pg_patch_page`, even one on a widget's class, leaves the page title in en_US only.** The tool can't keep them there, so the hook says it before and the after-check prints the calls that put them back. 11.16+ refuses a write that drops one. 11.17.1 and 11.18.0: a script that sets `:title` drops them too; now refused.
+- To file: titles already cut to one language by earlier `pg_patch_page` writes on 11.12 to 11.15 projects aren't found or repaired. Tell Josh (Titan Time 11.12.6, Ameristar and Talon 11.15.0 could have them if their pages have more than one language).
+- Role check shown live on 11.15.0 after a rebuild. 11.12.2 not run. `designProperties`: named by tests only.
+- Changelog fragment (REPLACES the earlier one):
+  > **Pages changed with `ped_update_document` are guarded like the rest (SPB-317).** Before 11.17 such a write is kept before, compared after, put back by `page-guard.mjs revert`, and covered by `role-visibility.mjs check`. A written path the check can't compare is named.
+  > **A page title keeps its languages (SPB-318).** A write that would drop one is refused with the languages named, whichever tool makes it, scripts on 11.17 and 11.18 included. Up to 11.15 every `pg_patch_page` leaves a title in en_US only: you are told before, and the check after prints the calls that put the rest back. Send those last. Nothing to do in a project.

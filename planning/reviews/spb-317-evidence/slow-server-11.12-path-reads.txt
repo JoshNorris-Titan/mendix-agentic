@@ -1,0 +1,24 @@
+title read path by path; 0 ms a call; one language's text: before 7802 ms, 5 calls, passes Which app the connection serves is not fully proven: --    app is not open in Studio Pro (no .mpr lock); --    port 60544 is served by pid 12036 (node.exe), not by Studio Pro.
+      after 816 ms (no word)
+title read path by path; 0 ms a call; a widget: before 865 ms, 5 calls, passes Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in en_US only, so this one takes nl_NL ("Gebruikers") from the title of M.P. The check after it gives the calls that put that back: send them. A small change made with ped_update_document keeps the
+      after 873 ms (no word)
+title read path by path; 3000 ms a call; one language's text: before 15836 ms, 5 calls, passes 
+      after 15835 ms (no word)
+title read path by path; 3000 ms a call; a widget: before 15633 ms, 5 calls, passes Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in en_US only, so this one takes nl_NL ("Gebruikers") from the title of M.P. The check after it gives the calls that put that back: send them. A small change made with ped_update_document keeps the
+      after 16069 ms (no word)
+title read path by path; 8000 ms a call; one language's text: before 40669 ms, 5 calls, passes 
+      after 40770 ms (no word)
+title read path by path; 8000 ms a call; a widget: before 40471 ms, 5 calls, passes Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in en_US only, so this one takes nl_NL ("Gebruikers") from the title of M.P. The check after it gives the calls that put that back: send them. A small change made with ped_update_document keeps the
+      after 40481 ms (no word)
+title read path by path; 12000 ms a call; one language's text: before 60569 ms, 5 calls, passes 
+      after 45200 ms The page check after this write ran out of time re-reading M.P. Re-read it yourself and compare with C:\Users\josh52\AppData\Local\Temp\mx-pgs-mHk9br\ws\.claude\state\pages\M.P\2026-12-29T00-40-58-051
+title read path by path; 12000 ms a call; a widget: before 60535 ms, 5 calls, passes Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in en_US only, so this one takes nl_NL ("Gebruikers") from the title of M.P. The check after it gives the calls that put that back: send them. A small change made with ped_update_document keeps the
+      after 45199 ms The page check after this write ran out of time re-reading M.P. Re-read it yourself and compare with C:\Users\josh52\AppData\Local\Temp\mx-pgs-mHk9br\ws\.claude\state\pages\M.P\2026-12-29T00-42-43-813
+title read path by path; 18000 ms a call; one language's text: before 75191 ms, 5 calls, deny BLOCKED: the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a suba
+      after 353 ms (no word)
+title read path by path; 18000 ms a call; a widget: before 75155 ms, 5 calls, deny BLOCKED: the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a suba
+      after 163 ms (no word)
+title read path by path; 27000 ms a call; one language's text: before 75086 ms, 3 calls, deny BLOCKED: the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a suba
+      after 136 ms (no word)
+title read path by path; 27000 ms a call; a widget: before 75071 ms, 3 calls, deny BLOCKED: the suite's pre-write check (which app, is the checkout current, the page's before-record) didn't finish in time, so nothing was written. Try the same write once more. If it is refused again, run the workspace doctor and tell Josh what it says (a suba
+      after 118 ms (no word)
