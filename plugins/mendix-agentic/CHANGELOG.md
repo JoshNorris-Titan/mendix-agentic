@@ -7,11 +7,11 @@
 **Not tried on a real Mendix environment:** no change has been made through the new way yet, and backups (make, download, restore, delete, empty) were tried only against a pretend Mendix.
 
 **Josh asking is the yes: no more codes to type (SPB-298)**
-- "Deploy the latest package to Production" is enough. Claude shows what goes where and does it; so do restores, access changes and the rest of the Portal. It asks when it isn't clear what he means, and when his message has a no, a condition or another moment in it, also when that was about something else ("stop the app in Production" costs one question).
+- "Deploy the latest package to Production" is enough. Claude shows what goes where and does it; so do restores, access changes and the rest of the Portal. It asks when it isn't clear what he means, and when his message has a no, a condition or another moment in it (such as "if", "when", "after" or "tonight"), also when that was about something else ("stop the app in Production" costs one question).
 - What can't be undone (deleting a project, a backup, a webhook or a setting's value, emptying an environment, changing Josh's own access), a git command that throws away work, and writing to an unproven checkout
-  are shown first and take a plain yes. One yes covers one of them, unless he says both, all or them.
+  are shown first and take a plain yes. One yes covers one of them, unless he says both, all or them ("yes to both").
 - It works from the desktop app too, and for messages sent while Claude is working.
-- For Production, the whole company, people's access and anything that destroys data, still refused: a change he sent no words for in that session, words he only pasted, a suggestion accepted with one key press, a message a program or another agent sent, a hands-off run and a subagent. Whether his words really ask for this change is Claude's to judge.
+- For Production, the whole company, people's access and anything that destroys data, still refused: a change he sent no words for in that session, words he only pasted, a suggestion accepted with one key press, a message a program or another agent sent, and anything from a hands-off run or a subagent, on any environment. Whether his words really ask for this change is Claude's to judge.
 - The hook that read the codes (`portal-yes.mjs`) is gone. A session that was open during the update keeps the old way until it is restarted.
 
 **New: `cloud-backups` (SPB-267)**
@@ -20,7 +20,7 @@
 - **Production's data in another environment** is said plainly, and the app there stays stopped until Josh says otherwise, since its scheduled jobs could reach real people.
   The release runbook's "never restore a production backup elsewhere" is now "only when Josh asks for it himself"; a project's own ban still wins.
 - Downloads go to `Mendix backups\<app>` in the Windows user folder, never into a repository. A Production download needs Josh's own words each time.
-- `--backup latest` never picks the copy made right before an earlier restore or emptying. Of two at once on one environment, the later one stops.
+- A restore of `latest` never picks the copy made right before an earlier restore or emptying. Of two restores or emptyings at once on one environment from one workspace, the later one stops; from two workspaces or computers they don't see each other.
 - A restore, a wipe and a delete are each sent once. When it isn't known how one ended, the app stays stopped and nothing more is done.
 
 **Changed**

@@ -312,7 +312,7 @@ test("a stop that Mendix took but is slow with: running isn't promised (SPB-298)
   // the look right after the stop is refused, and the app still says Running
   let no = 0; hook = (q, json) => { if (/stop$/.test(q.url)) { json({}); return true; } return q.method === "GET" && /environments\/Development$/.test(q.url) && sent().includes("stop") && no++ < 1 && (json({}, 403), true); };
   const r = await go("backup-restore", { backup: NIGHT }, "Development");
-  assert.equal(r.ok, false); assert.match(r.line, /wasn't touched[\s\S]*running now, but Mendix took the stop and may still carry it out/); assert.deepEqual(sent(), ["snapshots", "stop"]);
+  assert.equal(r.ok, false); assert.match(r.line, /wasn't touched[\s\S]*running now, but Mendix took the stop, or may have, and could still carry it out/); assert.deepEqual(sent(), ["snapshots", "stop"]);
 });
 
 test("two at once on one environment: the later one stops before it touches anything (SPB-298)", async () => {
@@ -329,4 +329,15 @@ test("a last look that fails doesn't undo a success; latest isn't the suite's ow
   r = await go("backup-restore", { backup: NIGHT }, "Development"); assert.doesNotMatch(r.line, /didn't start again/);
   hook = null; m = mendix(); seen = []; hook = (q, json) => q.method === "GET" && /snapshots\/a/.test(q.url) && (json({ state: "completed", expires_at: null }), true);
   assert.match((await go("backup-make", {}, "Development")).line, /until unknown date/);
+});
+
+test("a second one that starts while the first is replacing the data stops too; one that was cut off is no reason (SPB-298)", async () => {
+  const ws = workspace(), a = conn(ws), b = conn(ws); env("Development").state = "stopped";
+  const x = await a.plan("backup-restore", { backup: NIGHT }, "Development"), y = await b.plan("empty", {}, "Development"); let second = null;
+  hook = (q, json) => { if (q.method === "GET" && /restores\//.test(q.url)) { second ??= b.run(y.code, P.giveKey(ws, y.code)); if (!sent().includes("clean") && P.journal(ws).filter((l) => l.over).length < 1) { json({ state: "running" }); return true; } } return false; };
+  const first = await a.run(x.code, P.giveKey(ws, x.code)), z = await second;
+  assert.equal(first.seen.ok, true, first.seen.line); assert.equal(z.seen.ok, false); assert.match(z.seen.line, /another restore or emptying[\s\S]*wasn't touched/); assert.ok(!sent().includes("clean"));
+  hook = null; seen = []; const w2 = workspace(); fs.mkdirSync(path.join(w2, ".claude", "state", "portal"), { recursive: true });
+  const c = await conn(w2).plan("empty", {}, "Development"); fs.appendFileSync(path.join(w2, ".claude", "state", "portal", "changes.jsonl"), `${JSON.stringify({ at: new Date(Date.now() - 1000).toISOString(), replacing: "e1", run: "gone", pid: 999999999 })}\n`);
+  assert.equal((await conn(w2).run(c.code, P.giveKey(w2, c.code))).seen.ok, true);
 });

@@ -164,6 +164,8 @@ export function restoreSays(v, f, name = v.env) {
     ...alsoLive(f),
   ];
 }
+// a run that is still going: its program is, and no restore is watched for over five hours (a number can be used again)
+const alive = (x) => { if (Date.now() - Date.parse(x.at) > 5 * 3600e3) return false; try { process.kill(x.pid, 0); return true; } catch (e) { return e.code === "EPERM"; } };
 // what a restore and emptying share: backup, stop, the thing itself, start
 async function replaceData(t, env, f, { backup, doing, act, done, data }) {
   const name = env.name, sw = appSwitch(t); let safe = null, at = "nothing", began = null;
@@ -185,24 +187,24 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
   };
   // Mendix took the stop and may be slow with it: then one look that says "running" is no proof that it stays so
   const wentDown = async () => { try { return await until(t, 10, "The stop", async () => { try { return (await look()).up ? undefined : true; } catch { return undefined; } }); } catch { return false; } };
-  const bringBack = async () => { try { const down = at !== "stopping" || !sw.stopSent || await wentDown(); await startIfDown(); await running(); return down ? "The app is running." : "The app is running now, but Mendix took the stop and may still carry it out: look again in a while."; } catch (x) { return `The app was running before, and it couldn't be started again: ${x.message}.`; } };
+  const bringBack = async () => { try { const down = at !== "stopping" || !sw.stopSent || await wentDown(); await startIfDown(); await running(); return down ? "The app is running." : "The app is running now, but Mendix took the stop, or may have, and could still carry it out: look again in a while."; } catch (x) { return `The app was running before, and it couldn't be started again: ${x.message}.`; } };
   const end = (ok, ...l) => ({ ok, line: l.filter(Boolean).join("\n") });
   try {
     safe = await backUp(t, backup);
     const e = await t.env(), { state } = await ownState(t, e);
     if (!is(e.package?.id, f.pkg) || state !== f.state) throw new Error(`${name} changed while the backup was made (it is ${state} on ${e.package?.modelVersion ?? "no build"}), so its data was left alone`);
     // two at once would replace each other's data: the first to get here goes on
-    const first = await t.alone(() => { if (t.journal().some((x) => x.replacing && is(x.replacing, env.id) && x.run !== me && Date.parse(x.at) >= since)) return false; t.note({ step: doing, result: "goes on", replacing: env.id, run: me }); return true; });
-    if (!first) throw new Error(`another restore or emptying of ${name} went on while the backup was made, so this one stopped`);
+    const first = await t.alone(() => { if (t.journal().some((x, i, l) => x.replacing && is(x.replacing, env.id) && x.run !== me && (Date.parse(x.at) >= since || (alive(x) && !l.some((y) => y.over === x.run))))) return false; t.note({ step: doing, result: "goes on", replacing: env.id, run: me, pid: process.pid }); return true; });
+    if (!first) throw new Error(`another restore or emptying of ${name} is going on or went on while the backup was made, so this one stopped`);
     if (f.state === "running") { at = "stopping"; await sw.stop(); }
     at = "acting";
-    const had = !!givenReal(t, env.id, new Date().toISOString());
+    const had = givenReal(t, env.id, new Date().toISOString());
     await t.step(doing, async () => {
       for (let i = 0; ; i++) {
         try { return await act(); } catch (x) {
           // Mendix may need a moment after the stop. A plain no means nothing was touched; anything else, that it isn't known.
           if (!x.job && /^(ENVIRONMENT_BUSY|INVALID_STATE|ERROR_NOT_ALLOWED|ENVIRONMENT_NOT_STOPPED)$/.test(errorCode(x)) && !unsure(x) && i < 5) { await t.pause(); continue; }
-          if (!x.job && !unsure(x)) { at = "refused"; if (data.real) t.note({ step: doing, result: "refused", data: { ...data, real: had } }); }
+          if (!x.job && !unsure(x)) { at = "refused"; if (data.real) t.note({ step: doing, result: "refused", data: { ...data, real: !!had, ...(had ? { since: had } : {}) } }); }
           throw x;
         }
       }
@@ -230,7 +232,7 @@ async function replaceData(t, env, f, { backup, doing, act, done, data }) {
     out.push(await howNow(t, name));
     if (safe && ["acting", "acted", "starting"].includes(at)) out.push(wayBack(name, safe.snapshot_id));
     return { ...end(false, ...out), record: end(false, ...out.filter((x) => !x.startsWith("From the log"))).line };
-  }
+  } finally { t.note({ step: doing, result: "over", over: me }); }
 }
 export const runRestore = (t, v, env, f) => replaceData(t, env, f, { backup: "backup-before-restore", doing: "Restore", data: { env: env.id, real: f.real },
   act: async () => {

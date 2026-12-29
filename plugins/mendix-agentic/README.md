@@ -267,7 +267,7 @@ For git, the Portal and writes to an unproven checkout alike, what counts is wha
   it.** Claude runs it with a few of his own words (`run <code> --asked "deploy the latest to Production"`), and the guard looks
   them up in Claude Code's record of the session. Words he didn't send there in the last day don't count, nor do words he took back
   since. Any no in the message he asked with, or in one after it, makes Claude ask first ("don't", "stop", "without", "later"), and so does any message Claude hasn't read yet; also when it was
-  about something else: that costs one question, and his yes is then the words. A condition or another moment in it ("if", "tonight") makes Claude ask too, and what he pasted isn't his words. One message starts one deploy or restore on an environment, and any
+  about something else: that costs one question, and his yes is then the words. A condition or another moment in it ("if", "when", "after", "tonight") makes Claude ask too, and what he pasted isn't his words. One message starts one deploy or restore on an environment, and any
   other change once for each value; trying again takes a new word from him, unless nothing was sent the first time. He is shown the change and the words it went by.
 - **What can't be undone is shown to him first and waits for a plain yes,** also when he asked for it: deleting a project, a backup, a
   webhook or a setting's value, emptying an environment, changing his own access, and the git commands above. A question, a condition or another subject isn't a yes. One yes covers one of them, unless he says both, all or them.

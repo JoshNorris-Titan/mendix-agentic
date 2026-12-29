@@ -106,7 +106,7 @@ export async function runBuild(t, v, env, f) {
 
 // ---- real people's data in an environment that isn't Production, as far as changes.jsonl knows ----
 /** When it was given Production's data before that moment, or null (a restore made in the Portal isn't in changes.jsonl). */
-export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.at : null; };
+export const givenReal = (t, envId, before) => { const l = t.journal().findLast((x) => x.data && is(x.data.env, envId) && Date.parse(x.at) <= Date.parse(before)); return l?.data.real ? l.data.since ?? l.at : null; };
 export const REAL = "it can start scheduled jobs on real people's data";   // why anything that starts the app there asks
 export const realData = (t, env) => (env.isProduction !== true ? givenReal(t, env.id, new Date().toISOString()) : null);
 export const realSays = (name, f) => `${name} was given REAL PEOPLE'S DATA from Production on ${day(f.given)}, and its scheduled jobs could reach real people`;
