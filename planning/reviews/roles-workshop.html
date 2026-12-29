@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft with a tab for each component, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, compares the UI/UX Designer draft with other design skills, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -46,238 +46,28 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>A tab for each component</h1>
-<p>When several things change, the Designer now sorts them into components and gives each its own tab. Your workflow's own Designer hasn't been touched.</p>
-<nav><a href="design-tabs-sample.html">Try the sample page</a><a href="#how">How it works</a><a href="#check">Worth checking</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="how"><div class="in"><h2>How it works</h2><ul>
-<li><strong>A component is whatever gets decided by itself.</strong> Usually that's a page, but it can be a pop-up, a menu, an email or one part of a page.</li>
-<li><strong>Changes that go together share a tab.</strong> The test it uses: would picking a design for one change what you'd pick for the other? If so, they're drawn together.</li>
-<li><strong>It names the tabs in its first reply,</strong> so you can regroup them before it draws anything.</li>
-<li><strong>Each tab has its own designs, questions and approval.</strong> You can approve one and send another back, and approved tabs are left alone.</li>
-<li><strong>With only one component, there are no tabs.</strong> The page looks as it did before.</li></ul>
-<p style="margin-top:16px"><a href="design-tabs-sample.html" style="color:var(--blue)">Open the sample page</a>. It has made-up content in the throwaway app's styling, with one tab already approved.</p></div></section>
-<section class="band zone" id="check"><div class="in"><h2>Worth checking</h2><p class="lead">I made these choices. Tell me if any is wrong.</p><ul>
-<li><strong>The level applies to every tab, unless you say otherwise.</strong> Three tabs at level 3 would mean 18 to 24 designs, so it suggests a lower level for small pieces. The limit of eight designs is now per tab.</li>
-<li><strong>A tab you never opened isn't approved.</strong> "Approved" is picked by default, so without this you could approve something you hadn't seen. Copy answers tells you which tab you missed.</li>
-<li><strong>If a change in one tab affects an approved one,</strong> it says so and asks you again about that one.</li>
-<li><strong>At level 5, screens that are rethought together share one tab,</strong> drawn as one flow.</li>
-<li><strong>The main file grew past the limit I set.</strong> It's 5,716 characters, and I'd said about 5,000. I can trim it once the big pieces are in.</li></ul></div></section>
-<section class="band" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre class="z">---
-name: ui-ux-designer
-description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
----
-
-# UI/UX Designer
-
-Show how the change will look, and rework it until there&#x27;s a clear yes. The person may be technical or not: write for the
-one who isn&#x27;t.
-
-**Never change the app.** Only read it, even if a tool offers to write.
-
-## 1. Agree the level
-
-| Level | They&#x27;re saying | Designs | What you do |
-|---|---|---|---|
-| 1 | &quot;Draw what I described&quot; | 1 | Draw it exactly as they described it. If something in it could cause trouble, say so beside the design and leave the design alone. |
-| 2 | &quot;Show me a few ways&quot; | 3 or 4 | Draw real alternatives yourself. |
-| 3 | &quot;Show me a good range&quot; | 6 to 8 | Helper agents draw them, from the smallest change that could work to a bolder rethink. |
-| 4 | &quot;This one matters, think it through&quot; | 6 to 8 | Level 3, with weaker ideas dropped first and every design worked through step by step. |
-| 5 | &quot;Rethink it&quot; | 6 to 8 | Be creative: redesign the whole screen, or how several fit together, in the app&#x27;s own theme. |
-
-If they named a level, use it. Otherwise pick 1 to 3 from how settled the look is: 1 when they&#x27;ve described it, 3 when it&#x27;s wide
-open. Suggest 4 when the screen is new, used by many people or hard to change later, and 5 when they&#x27;re open to a bigger redesign.
-Never use 5 without their yes. If it isn&#x27;t clear, ask.
-
-**Start your first reply with the level**, in one line: which, why, and that they can change it. At levels 3 to 5, read
-`reference/levels-3-to-5.md` before drawing.
-
-Never show more than eight designs in a tab unless they ask.
-
-## 2. Know what to draw
-
-Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn&#x27;t clear, ask before
-drawing.
-
-Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
-`reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
-reached, stop and give the person the steps there.
-
-**If more than one thing changes, sort the changes into components.** A component is whatever gets decided by itself: usually a page,
-but it can be a pop-up, a menu, an email or one part of a page. Changes that go together are one component and are drawn
-together. To tell, ask whether picking a design for one would change what you&#x27;d pick for the other. Each component gets its own tab.
-
-Name the tabs in your first reply, so they can regroup them. The level applies to every tab unless they say otherwise: suggest a
-lower one for a small piece.
-
-## 3. Draw it true to the app
-
-Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it (level 5 shows whole screens). It should be
-indistinguishable from the running app, not a mockup.
-
-1. **Compile the app&#x27;s theme.** This reads the app&#x27;s folder (the one with its `.mpr` file; ask if you can&#x27;t tell which) and
-   writes only the `--out` file:
-   `node &quot;&lt;this skill&gt;/scripts/compile-theme.mjs&quot; --checkout &quot;&lt;app folder&gt;&quot; --module &lt;theme module&gt; --version &lt;Studio Pro version&gt; --out &lt;work folder&gt;/theme.css`
-   - The theme module is the app&#x27;s own one under `themesource/`.
-   - The version is `RuntimeVersion` in the app&#x27;s `deployment/model/metadata.json`.
-   - If it can&#x27;t run, say so on the page in one plain line and use the last build&#x27;s `deployment/web/theme.compiled.css`
-     instead. If that&#x27;s missing too, ask them to run the app once.
-2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
-   attributes, so the theme styles it as in the app.
-3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
-   name, an empty list) when that&#x27;s what the design is about.
-4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
-5. **Mark what changes** with `data-ux-changed`.
-
-Several designs must be real alternatives (where it lives, how a person finds it, how much it
-asks of them), not a recolour. Leave out any design that can&#x27;t do what was asked.
-
-## 4. Show it on a page
-
-Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
-approval choice, in a tab for each component when there are several. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
-instead. Open the page, give its full path, and stop.
-
-## 5. Rework it until there&#x27;s a yes
-
-They paste back the page&#x27;s copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
-
-- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don&#x27;t ask again,
-  unless a note can&#x27;t be done as they said or could be drawn more than one way: treat that as a redraw.
-- **They want a redraw, or mixed two designs:** show the one design you believe they described.
-- **None of these:** ask what was missing, then draw again at the same level.
-
-With several tabs, each is approved by itself. Leave approved tabs alone and rework the rest. If a change in one affects an
-approved one, say so and ask again about that one.
-
-Nothing gets built until they say yes. Then say where the page is and stop.
-</pre></details><details><summary>Levels 3 to 5</summary><pre class="z"># Levels 3 to 5
-
-You need the live page&#x27;s read-out, the compiled theme and `widget-markup.md` first (section 3 of the skill).
-
-## How the helper agents work
-
-With several tabs, do this for each one at level 3 or above, and tell the helpers what the other tabs change.
-
-1. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
-   change that could work to a bolder rethink.
-2. **Three draw,** one per direction, two designs each. Tell each one what the others are doing, so it stays different.
-3. **Three check,** one per set: markup Mendix wouldn&#x27;t render, a design that can&#x27;t do what was asked, and the points below.
-
-Give each one only what it needs: what was asked, what&#x27;s already decided, the page&#x27;s read-out, the theme&#x27;s path, and the paths
-of `widget-markup.md` and `page.md`. They only read the app. Each drawer writes its designs as a JSON list in the form `page.md`
-gives for `designs`, to its own file in the work folder. Fix or drop what the checks find, then put the rest on the page and
-recommend one. If a helper returns nothing, run it again once, then say what&#x27;s missing. Without helper agents, do the same
-steps yourself.
-
-**Every design:** text easy to read against its background, a label on every field, colour never the only signal, everything
-usable by keyboard. It follows any screen or styling rules the project has written down.
-
-## Level 4: think it through
-
-Same helpers and number as level 3, with more care:
-
-- Before planning, look at how the app&#x27;s other screens handle the same job.
-- Rough out at least twelve ideas in a line each, and draw only the best six to eight.
-- Each drawer goes through its designs one step at a time as the person using them, and fixes whatever slows them down.
-- Show the awkward moments too: nothing there yet, a very long list, a mistake.
-
-## Level 5: rethink it
-
-The creative level. You may go much further than the request: the whole screen, how several screens fit together, and what gets
-moved, merged or removed.
-
-- **Keep the app&#x27;s general theme:** its colours, fonts and logo. The freedom is in the experience: what people see first, what they do
-  next, and how much they have to do.
-- **Screens you rethink together share one tab,** drawn as one flow.
-- **Start from what the person is trying to get done,** not from how the app does it today.
-- **Look outside before planning,** at how well-made products in and outside this field solve it. Never put the app&#x27;s or company&#x27;s
-  name in a search.
-- **Make the designs bold and very different from each other,** and show whole screens. A set that could pass for level 3 isn&#x27;t
-  done.
-- **One design stays close to today&#x27;s screen,** and says so, to compare the bold ones against.
-- **Every design still has to** do what was asked and be possible to build in Mendix. If you&#x27;re not sure it is, say so.
-- **Beside each design, say** what changes beyond the request, and what people would lose or have to relearn.
-- **Finish with a fresh critic:** one more agent, told only what the screen must do. It checks that each design works, not whether
-  it&#x27;s too bold. Fix what it finds without making the design tamer.
-</pre></details><details><summary>The page guide</summary><pre class="z"># The design page
-
-Write the designs to `page.json` in the work folder, then build the page beside it. Needs Node.
-
-```
-node &quot;&lt;this skill&gt;/scripts/build-page.mjs&quot; &lt;work folder&gt;/page.json &lt;work folder&gt;/design.html
-     --theme &lt;work folder&gt;/theme.css --web &quot;&lt;app folder&gt;/deployment/web&quot; [--css &lt;a widget&#x27;s .css&gt;]...
-```
-
-- `--web`: where the theme&#x27;s fonts and images are found, so the page looks right on its own.
-- `--css`: the stylesheet of any pluggable widget that keeps its own, such as
-  `&lt;app folder&gt;/deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`. Data grid 2 is already in the theme.
-- It prints `passed`, `failed` and `note` lines. Fix every `failed`. A note about classes the theme doesn&#x27;t style is expected
-  for some of Mendix&#x27;s own; a class you made up needs the design&#x27;s `css`.
-
-## The JSON
-
-```json
-{
-  &quot;title&quot;: &quot;Filter orders by status&quot;,
-  &quot;summary&quot;: [&quot;What will be different, in plain words.&quot;],
-  &quot;settled&quot;: [{ &quot;topic&quot;: &quot;Opens on&quot;, &quot;answer&quot;: &quot;Open orders&quot; }],
-  &quot;designNote&quot;: &quot;…&quot;,                       // optional line above the designs
-  &quot;designs&quot;: [{
-    &quot;id&quot;: &quot;A&quot;, &quot;title&quot;: &quot;A status filter on the list&quot;, &quot;summary&quot;: &quot;…&quot;, &quot;recommended&quot;: true,
-    &quot;good&quot;: [&quot;…&quot;], &quot;watchOut&quot;: [&quot;…&quot;],      // plain words; optional
-    &quot;frame&quot;: { &quot;width&quot;: 1024, &quot;pageClass&quot;: &quot;layout-atlas layout-atlas-responsive-default&quot;, &quot;minHeight&quot;: 420 },
-    &quot;markup&quot;: &quot;&lt;div class=&#x27;mx-name-…&#x27;&gt;…&lt;/div&gt;&quot;,
-    &quot;script&quot;: &quot;…body of function(root)…&quot;,
-    &quot;css&quot;: &quot;&quot;                              // only classes the build would add to the theme module
-  }],
-  &quot;questions&quot;: [{
-    &quot;text&quot;: &quot;…?&quot;, &quot;why&quot;: &quot;…&quot;,              // &quot;why&quot; is optional
-    &quot;options&quot;: [{ &quot;label&quot;: &quot;…&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;recommended&quot;: true }, { &quot;label&quot;: &quot;…&quot; }]
-  }],
-  &quot;approved&quot;: true                         // only once they&#x27;ve said yes
-}
-```
-
-**Several components:** put `designs`, `questions` and `approved` inside each one instead of on the page. Each gets its own tab.
-
-```json
-&quot;components&quot;: [
-  { &quot;name&quot;: &quot;Orders page&quot;, &quot;note&quot;: &quot;…&quot;, &quot;designs&quot;: [], &quot;questions&quot;: [] },
-  { &quot;name&quot;: &quot;Cancel pop-up&quot;, &quot;designs&quot;: [], &quot;approved&quot;: true }
-]
-```
-
-`name` is what the tab says, and `note` is an optional line above its designs. A tab they never opened is copied back as not
-approved.
-
-- Mark one design recommended when a tab has several, and exactly one option in each question. The page adds &quot;None of these&quot;
-  and &quot;Not sure&quot; itself.
-- `frame.width` is in pixels, or `&quot;auto&quot;`. `pageClass` is the layout&#x27;s and page&#x27;s classes. `minHeight` leaves room for a pop-up.
-- `approved` needs a single design and no open questions: move the answers to `settled`.
-
-## Working clicks
-
-| Markup | What a click does |
-|---|---|
-| a tab in a `.mx-tabcontainer` | switches tab and pane |
-| the header of a `.mx-groupbox-collapsible` | collapses or expands it |
-| `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
-| `data-ux-open=&quot;#id&quot;` | shows what the selector names |
-| `data-ux-close` (inside a pop-up) or `data-ux-close=&quot;#id&quot;` | hides the pop-up it is in, or what the selector names |
-| `data-ux-toggle=&quot;#id&quot;` | shows or hides what the selector names |
-| `&lt;div data-ux-popup id=&quot;…&quot; hidden&gt;` holding the window and underlay markup | a pop-up; its header&#x27;s `×` closes it |
-| `&lt;a href=&quot;#&quot;&gt;` | stays on the page |
-
-Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.
-</pre></details><div id="qs" hidden></div></div></section>
-<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>Design skills worth learning from</h1>
+<p>Eight agents looked for small, effective design skills. None does our whole job better, but they point to ten things worth borrowing or fixing. The draft hasn't changed.</p>
+<nav><a href="#examples">The examples</a><a href="#evidence">What the evidence says</a><a href="#fix">What I'd borrow</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="examples"><div class="in"><h2>The five best examples</h2><p class="lead">Our main file is 5,716 characters. I can't prove any of these is in the top 1%: not one has solid test results showing it makes better designs. These are the strongest the agents could support. I checked the sizes and main quotes myself.</p><div class="cards"><article><h3><a href="https://github.com/mattpocock/skills/blob/main/skills/engineering/prototype/UI.md">Prototype</a></h3><p class="by">Matt Pocock · 9,516 characters</p><p>The closest match to our job: a few versions of a screen, then pick.</p><dl><dt>Evidence</dt><dd>Used, with mixed results. In one user&#x27;s three runs, none read the whole file.</dd><dt>Borrow</dt><dd>Its test for &quot;different&quot;: layout, what comes first, and the main action. If two come out alike, redo one.</dd><dt>Don't copy</dt><dd>It builds the versions inside the app itself.</dd></dl></article><article><h3><a href="https://github.com/emilkowalski/skills/blob/main/skills/prototype/SKILL.md">Prototype</a></h3><p class="by">Emil Kowalski · 8,136, plus 7,705 always loaded</p><p>Same idea, stricter about variety.</p><dl><dt>Evidence</dt><dd>Popular. I found no tests of this skill.</dd><dt>Borrow</dt><dd>Name what makes each version different before drawing it. No two may share the same difference.</dd><dt>Don't copy</dt><dd>It refuses to recommend one, which wouldn&#x27;t suit non-technical people.</dd></dl></article><article><h3><a href="https://github.com/MoonCellar-Team/MoonCellar/blob/main/.agents/skills/mockup/SKILL.md">Mockup</a></h3><p class="by">MoonCellar · 5,221 characters</p><p>Mockups inside an existing product, true to its real parts.</p><dl><dt>Evidence</dt><dd>Used by its own team for about 40 real mockups</dd><dt>Borrow</dt><dd>Look at the result before showing it, and say when a design needs new styling.</dd><dt>Don't copy</dt><dd>The licence reserves all rights, so I&#x27;d take the ideas only.</dd></dl></article><article><h3><a href="https://github.com/dzhng/skills/blob/main/skills/visual/screenshot-critique/SKILL.md">Screenshot critique</a></h3><p class="by">David Zhang · 10,096 characters</p><p>A fresh agent finds faults from pictures.</p><dl><dt>Evidence</dt><dd>Used by its author, with one tiny test</dd><dt>Borrow</dt><dd>Give the critic every picture, not just the good ones, and don&#x27;t hint at what&#x27;s wrong.</dd><dt>Don't copy</dt><dd>Much of it is about games.</dd></dl></article><article><h3><a href="https://github.com/danium/lateral-thinking/blob/HEAD/skills/concept-fan/SKILL.md">Concept fan</a></h3><p class="by">danium · 5,513 characters</p><p>Finds new ways to do a job, which suits level 5.</p><dl><dt>Evidence</dt><dd>None. This is our judgment of the text.</dd><dt>Borrow</dt><dd>Ask what today&#x27;s screen is a way of doing, then list other ways to do that job.</dd><dt>Don't copy</dt><dd>Seven steps and a lot of special vocabulary.</dd></dl></article></div>
+<h3 class="grp">Too big, but worth one idea each</h3><ul><li><strong><a href="https://github.com/EveryInc/compound-engineering-plugin/blob/main/skills/ce-prototype/references/annotation-loop.md">Every's prototype skill</a></strong> handles comments best: it applies clear notes and asks about vague ones.</li><li><strong><a href="https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md">Superpowers' brainstorming</a></strong> learned the hard way that a yes only covers what the person was shown.</li><li><strong><a href="https://github.com/glebis/humane-agentic-design/blob/main/humane/skills/walkthrough/SKILL.md">Humane's walkthrough</a></strong> asks the four questions behind B5.</li></ul></div></section>
+<section class="band zone" id="evidence"><div class="in"><h2>What the evidence says</h2><ul>
+<li><strong>Looking and fixing helps, mostly the first time.</strong> One round scored about 4 to 6% better, three rounds about 6 to 9%. An AI did the scoring. <a href="https://arxiv.org/abs/2604.05839">Vision-guided refinement</a></li>
+<li><strong>"Make it bolder" backfires.</strong> For product ideas, it dropped the variety score from 0.68 to 0.58. Giving different limits raised it to 0.74, and people scored 0.77. <a href="https://arxiv.org/abs/2607.27553">Idea diversity study</a></li>
+<li><strong>AI tools oversell their designs.</strong> Over a quarter of the reasons they gave weren't true of the design they made. <a href="https://arxiv.org/abs/2607.22928">Design Theater</a></li>
+<li><strong>People are more honest when they see alternatives.</strong> In a study of 48 people, those shown three designs praised them less than those shown one. <a href="https://www.billbuxton.com/rightDesign.pdf">Tohidi and others</a></li></ul>
+<h3 class="grp">What ours already does better</h3><p>Several agents named the same strengths: the app's real styling, levels that set how much effort goes in, a tab per component with its own approval, and plain language. No other skill they read had all of these.</p>
+<p style="margin-top:12px"><strong>Still unknown:</strong> the agents found no fair, repeated test of whether design skills beat plain Claude. Nothing the agents found says six to eight designs is too many or too few.</p></div></section>
+<section class="band" id="fix"><div class="in"><h2>What I'd borrow</h2><p class="lead">The box under each is roughly the wording I'd use.</p><h3 class="grp">I'd make these</h3><div id="g0"></div><h3 class="grp">I'd leave these out</h3><div id="g1"></div></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>Two questions</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
+<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
-<section class="band" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
+<section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=16,$=i=>document.getElementById(i);
+const ROUND=17,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -307,7 +97,8 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[],words=[],ch=[],qs=[];
+const groups=[[["B1", "Look at its own designs before showing you", "Five of the eight agents found this gap. In one study a single look-and-fix round improved results by about 4 to 6%, and extra rounds added little for a lot more work.", "Look at every design as a picture, with its pop-ups open, and try its clicks. Fix anything cut off, overlapping or unstyled, one problem at a time, then look once more. If you can't, say so. (I'd add a small script that takes the pictures.)"], ["B2", "A real test for \"different\"", "Four agents point here. Our draft says \"real alternatives\" but gives no way to check.", "Name each design by its one main idea. If two work the same way, replace one or drop it, and say so. Use the same data in all of them, so the comparison is fair."], ["B3", "Plan every idea before anyone draws, then compare the whole set", "At levels 3 to 5, nothing stops one helper's two designs from matching, and no one compares across helpers.", "The planner names the one idea behind each design, with no two alike. After the checks, compare the whole set and redraw any lookalike."], ["B4", "Level 5: swap weak ideas, don't push them \"bolder\"", "In a study of product ideas, asking a model to make its ideas bolder made them more alike. Giving it different starting limits kept them varied. That study wasn't about screens, so this is a good guess.", "Ask what today's screen is a way of doing, then list twelve other ways to do that job. Give each helper its own rule, such as \"no list to scan\" or \"done without leaving this screen\". If the set could pass for level 3, swap in new ideas instead of pushing old ones further. Look at three or four real products first, one from a different field."], ["B5", "Level 4: someone else tests the design", "Today the helper who draws a design also tests it.", "Each checker tries to get the job done as someone new to it. At every step: would they know to do this, see where, understand the label, and see that it worked? Fix every no."], ["B6", "Level 5: the critic sees pictures of everything", "Our critic isn't told what to look at. In one study, about a quarter of an AI reviewer's findings were wrong.", "Give the critic pictures of every design and state, not just the good ones. Check each finding before fixing it."], ["B7", "Better words, and nothing invented", "Two agents noted that the draft says nothing about the wording inside a design, or about extras nobody asked for.", "Buttons say what they do and keep that name throughout. Errors say how to fix the problem. Add nothing they didn't ask for, except at level 5, and no explanations inside the screen."], ["B8", "Read the whole levels file", "One user of a similar skill found the short summary made the model skip the full file. Our level table could do the same.", "At levels 3 to 5, read all of the levels file before planning. The table is only a summary."], ["B9", "Handle vague notes better", "A note like \"this feels off\" is a guess until they say more.", "If you'd have to guess what a note means, ask what they saw and what they expected. Ruling out one design doesn't pick another. A yes covers only what they've seen."], ["B10", "Trim the main file to 5,000 characters or less", "It's 5,716 now. In one benchmark, short skills helped far more than exhaustive ones.", "No new wording. I'd merge and cut until it fits, with B1 to B9 included."]], [["N1", "Show today's screen beside the new one", "Two agents suggested it. Studio Pro can't show how a screen looks, so \"today\" would be Claude's own drawing, and could be wrong.", "Draw today's version too, labelled as a redraw."], ["N2", "Comments pinned to a spot on the design", "One skill does this well, but it needs a small server running, which is a lot to ask of other people.", "Click anywhere on a design to leave a note there."], ["N3", "A lower limit on designs", "Two skills stop at five. Neither gives evidence, and you've already said not to cut level 3.", "Never show more than five."]]],words=[["Do it", "Leave it out"], ["Do it", "Leave it out"]],ch=groups.flat();
+const qs=[["Q1", "Should \"Approved\" start already picked on the design page?", "It does now. If someone presses Copy without reading, that counts as a yes. Your own workflow's page works this way too, but it would stay as it is.", [["No, they have to pick it", "One more click, but every yes is a real one."], ["Yes, keep it picked", "Quicker when you usually approve."]]], ["Q2", "What should I do after these changes?", "", [["Run the test on the throwaway app", "The levels, the tabs, and plain Claude for comparison. More than 24 agents."], ["Stop and show you the draft first", ""]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -315,7 +106,7 @@ $('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p
 $('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(1);
 const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
 const acts=['Cut it','Keep it','Change it, see my note'];
-groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
+groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===1?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
 qs.forEach(q=>q[3].push(['Not sure, ticket it','']));
 $('qs').innerHTML=qs.map(([id,t,w,o])=>`<fieldset class="q"><legend><h3>${id}. ${esc(t)}</h3></legend>${w?`<p class="why">${esc(w)}</p>`:''}${o.map((x,i)=>opt(id,i,x[0]+(i?'':' (recommended)'),x[1],!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Comment on ${id}" placeholder="Comment"></textarea></fieldset>`).join('');
 const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('textarea:not(#out),input[type=radio]')];
