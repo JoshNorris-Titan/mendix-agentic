@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft after the cuts, and collects decisions and answers to copy back.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(25px,3.4vw,33px)}h3{font-size:18px;line-height:1.3}
+p{margin:0;max-width:70ch}ul{margin:0;padding-left:1.2em}li{margin:5px 0;max-width:68ch}
+.band{padding:clamp(28px,4vw,52px) max(5vw,16px)}.in{max-width:1180px;margin:auto}.zone{background:var(--zone)}
+.strip{background:var(--strip);color:#fff}.strip p{margin-top:12px}.strip a{color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:16px}nav a{padding:10px 0}
+.lead{color:var(--soft);margin:10px 0 24px}
+.route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.route::before{content:"";position:absolute;top:19px;left:7.14%;right:7.14%;height:6px;background:var(--blue)}
+.route button{display:flex;flex-direction:column;justify-content:flex-start;position:relative;font:inherit;color:inherit;background:none;border:0;padding:0 6px 12px;cursor:pointer;text-align:center;border-radius:8px}
+.dot{display:block;width:28px;height:28px;margin:8px auto 14px;border-radius:50%;border:6px solid var(--blue);background:var(--bg)}
+.stop .dot{background:var(--blue)}
+.route b,.route small{width:100%}.route b{display:block;font-family:"Space Grotesk";font-weight:600;line-height:1.2}.route small{display:block;font-size:14px;line-height:1.4;color:var(--soft);margin-top:6px}
+.route [aria-pressed=true]{background:var(--zone);box-shadow:inset 0 -4px var(--blue)}
+.route [aria-pressed=true] .dot{outline:4px solid var(--line)}
+#detail{background:var(--zone);padding:clamp(18px,3vw,32px);margin-top:18px;border-radius:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;margin-top:20px}
+.item{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 36px}.item fieldset{display:flex;flex-wrap:wrap;gap:0 22px}.item legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.item p{margin-top:6px}.why{color:var(--soft)}.kind{color:var(--blue);font-weight:600}
+fieldset{border:0;padding:0;margin:0}legend{padding:0}
+label.o{display:flex;gap:10px;padding:10px 0;min-height:44px;cursor:pointer}label.o input{width:20px;height:20px;flex:none;margin:2px 0;accent-color:var(--blue)}
+label.o span span{display:block;color:var(--soft);font-size:15px}
+textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:6px;padding:10px;min-height:46px;resize:vertical}
+.q{border-top:1px solid var(--line);padding:24px 0}.q textarea{max-width:760px;margin-top:8px}
+.act{font:600 16px Inter,sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:6px;background:var(--blue);color:var(--on);cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}#out{margin-top:14px;min-height:220px}
+@media(max-width:820px){.route{grid-template-columns:1fr}.route::before{left:25px;right:auto;top:20px;bottom:40px;width:6px;height:auto}.route button{display:grid;grid-template-columns:44px 1fr;text-align:left;padding:8px}.dot{margin:0;grid-row:1/3;position:relative;left:6px}.route b{align-self:center}.cols,.item{grid-template-columns:1fr}}
+.bar{display:flex;gap:4px;margin-top:26px}.bar div{background:#fff;color:#10131f;padding:14px 16px;font-size:15px;line-height:1.3}.bar div+div{background:#b9c8ff}.bar div+div+div{background:#0a1f7a;color:#fff}.bar b{display:block;font:600 clamp(24px,4vw,40px)/1.1 "Space Grotesk",sans-serif}.fine{font-size:14px}.grp{font-size:22px;margin:34px 0 10px}.grp+p{margin-bottom:14px}#g1+.grp{margin-top:40px}
+@media(max-width:600px){.bar{flex-direction:column}}
+.card{background:var(--zone);padding:20px 22px;border-radius:8px}.card ul{margin-top:8px}
+.say{background:var(--zone);padding:18px 22px;border-radius:8px}details{margin-top:16px;border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:600;color:var(--blue)}.doc h3{margin:22px 0 6px}.doc p{margin:6px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;background:var(--bg);padding:16px;border-radius:8px;margin:0}
+.lad{list-style:none;padding:0;margin:0}.lad li{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;max-width:none;margin:0;padding:16px 0;border-top:1px solid var(--line)}.lad b{font:600 30px/64px "Space Grotesk",sans-serif;text-align:center;border-radius:50%;background:var(--blue);color:var(--on)}.lad p{margin-top:4px}.white{background:var(--bg)}pre.z{background:var(--zone)}
+.quote{background:var(--zone);padding:12px 14px;border-radius:6px;font-size:15px}#g0+.grp{margin-top:40px}.lad p+p{margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:24px}.cards article{border:1px solid var(--line);border-radius:8px;padding:20px 22px}.cards .by{font-size:14px;margin:4px 0 10px;opacity:.75}.cards dl{margin:14px 0 0}.cards dt{font-weight:600;font-size:14px;margin-top:10px}.cards dd{margin:2px 0 0;font-size:15px}main a,.in ul a,.cards a{color:var(--blue)}
+.tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
+.zone .quote{background:var(--bg)}
+</style></head><body>
+<header class="band strip"><div class="in"><h1>The UI/UX Designer after the cuts</h1>
+<p>Your cuts are made in a separate shared draft. Your workflow's own Designer hasn't been touched.</p>
+<nav><a href="#changed">What changed</a><a href="#know">Worth knowing</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="changed"><div class="in"><h2>What changed</h2>
+<div class="tw"><table><thead><tr><th>File</th><th>Your workflow's version</th><th>Shared draft</th></tr></thead><tbody><tr><td>Main file</td><td>7,341 characters</td><td>3,650</td></tr><tr><td>Page guide</td><td>6,422</td><td>3,004</td></tr><tr><td>Drawing guide</td><td>24,122</td><td>16,077, with the big table and pop-ups in a second file</td></tr></tbody></table></div>
+<div class="cols"><div><h3>Cut</h3><ul><li>K1, K2: waiting for a saved approval, and the record keeping</li><li>K6: what comes next, and runs without you</li><li>K7, K8: repeats, and how the page works inside</li><li>K9: rarely used drawing instructions, moved to a second file</li><li>K10: your name, ticket numbers and "ticket it"</li><li>K11: the build notes</li></ul></div>
+<div><h3>Kept</h3><ul><li>K5: the styling is still rebuilt first, with the last build as the fallback</li><li>K12: working clicks</li><li>Everything the agents said to protect</li></ul></div></div></div></section>
+<section class="band zone" id="know"><div class="in"><h2>Worth knowing</h2><ul>
+<li><strong>A stopgap for the number of designs.</strong> It needed some rule once the levels were out, so for now it says "one design unless they ask for more". We'll replace that when you bring the levels back.</li>
+<li><strong>Two things came over from the Project Manager,</strong> since you said the goals are the same: the Studio Pro setup steps, and "never change the app".</li>
+<li><strong>It carries its own scripts.</strong> The page builder is a cut-down copy that works without your workflow.</li>
+<li><strong>What I tested:</strong> the styling rebuild and the page builder both ran on the throwaway app, and the design showed up with the app's styling. The skill itself hasn't been tried on a real request, and nobody else has reviewed it.</li></ul></div></section>
+<section class="band" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre class="z">---
+name: ui-ux-designer
+description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
+---
+
+# UI/UX Designer
+
+Show how the change will look, and rework it until there&#x27;s a clear yes. The person may be technical or not: write for the
+one who isn&#x27;t.
+
+**Never change the app.** Only read it, even if a tool offers to write.
+
+## 1. Know what to draw
+
+Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn&#x27;t clear, ask before
+drawing.
+
+Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
+`reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
+reached, stop and give the person the steps there.
+
+## 2. Draw it true to the app
+
+Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it. It should be
+indistinguishable from the running app, not a mockup.
+
+1. **Compile the app&#x27;s theme.** This reads the app&#x27;s folder (the one with its `.mpr` file; ask if you can&#x27;t tell which) and
+   writes only the `--out` file:
+   `node &quot;&lt;this skill&gt;/scripts/compile-theme.mjs&quot; --checkout &quot;&lt;app folder&gt;&quot; --module &lt;theme module&gt; --version &lt;Studio Pro version&gt; --out &lt;work folder&gt;/theme.css`
+   - The theme module is the app&#x27;s own one under `themesource/`.
+   - The version is `RuntimeVersion` in the app&#x27;s `deployment/model/metadata.json`.
+   - If it can&#x27;t run, say so on the page in one plain line and use the last build&#x27;s `deployment/web/theme.compiled.css`
+     instead. If that&#x27;s missing too, ask them to run the app once.
+2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
+   attributes, so the theme styles it as in the app.
+3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
+   name, an empty list) when that&#x27;s what the design is about.
+4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
+5. **Mark what changes** with `data-ux-changed`.
+
+Draw one design unless they ask for more. Several must be real alternatives (where it lives, how a person finds it, how much it
+asks of them), not a recolour. Leave out any design that can&#x27;t do what was asked.
+
+## 3. Show it on a page
+
+Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
+approval choice. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
+instead. Open the page, give its full path, and stop.
+
+## 4. Rework it until there&#x27;s a yes
+
+They paste back the page&#x27;s copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
+
+- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don&#x27;t ask again,
+  unless a note can&#x27;t be done as they said or could be drawn more than one way: treat that as a redraw.
+- **They want a redraw, or mixed two designs:** show the one design you believe they described.
+- **None of these:** ask what was missing, then draw again.
+
+Nothing gets built until they say yes. Then say where the page is and stop.
+</pre></details><details><summary>The page guide</summary><pre class="z"># The design page
+
+Write the designs to `page.json` in the work folder, then build the page beside it. Needs Node.
+
+```
+node &quot;&lt;this skill&gt;/scripts/build-page.mjs&quot; &lt;work folder&gt;/page.json &lt;work folder&gt;/design.html
+     --theme &lt;work folder&gt;/theme.css --web &quot;&lt;app folder&gt;/deployment/web&quot; [--css &lt;a widget&#x27;s .css&gt;]...
+```
+
+- `--web`: where the theme&#x27;s fonts and images are found, so the page looks right on its own.
+- `--css`: the stylesheet of any pluggable widget that keeps its own, such as
+  `&lt;app folder&gt;/deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`. Data grid 2 is already in the theme.
+- It prints `passed`, `failed` and `note` lines. Fix every `failed`. A note about classes the theme doesn&#x27;t style is expected
+  for some of Mendix&#x27;s own; a class you made up needs the design&#x27;s `css`.
+
+## The JSON
+
+```json
+{
+  &quot;title&quot;: &quot;Filter orders by status&quot;,
+  &quot;summary&quot;: [&quot;What will be different, in plain words.&quot;],
+  &quot;settled&quot;: [{ &quot;topic&quot;: &quot;Opens on&quot;, &quot;answer&quot;: &quot;Open orders&quot; }],
+  &quot;designNote&quot;: &quot;…&quot;,                       // optional line above the designs
+  &quot;designs&quot;: [{
+    &quot;id&quot;: &quot;A&quot;, &quot;title&quot;: &quot;A status filter on the list&quot;, &quot;summary&quot;: &quot;…&quot;, &quot;recommended&quot;: true,
+    &quot;good&quot;: [&quot;…&quot;], &quot;watchOut&quot;: [&quot;…&quot;],      // plain words; optional
+    &quot;frame&quot;: { &quot;width&quot;: 1024, &quot;pageClass&quot;: &quot;layout-atlas layout-atlas-responsive-default&quot;, &quot;minHeight&quot;: 420 },
+    &quot;markup&quot;: &quot;&lt;div class=&#x27;mx-name-…&#x27;&gt;…&lt;/div&gt;&quot;,
+    &quot;script&quot;: &quot;…body of function(root)…&quot;,
+    &quot;css&quot;: &quot;&quot;                              // only classes the build would add to the theme module
+  }],
+  &quot;questions&quot;: [{
+    &quot;text&quot;: &quot;…?&quot;, &quot;why&quot;: &quot;…&quot;,              // &quot;why&quot; is optional
+    &quot;options&quot;: [{ &quot;label&quot;: &quot;…&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;recommended&quot;: true }, { &quot;label&quot;: &quot;…&quot; }]
+  }],
+  &quot;approved&quot;: true                         // only once they&#x27;ve said yes
+}
+```
+
+- Mark one design recommended when there are several, and exactly one option in each question. The page adds &quot;None of these&quot;
+  and &quot;Not sure&quot; itself.
+- `frame.width` is in pixels, or `&quot;auto&quot;`. `pageClass` is the layout&#x27;s and page&#x27;s classes. `minHeight` leaves room for a pop-up.
+- `approved` needs a single design and no open questions: move the answers to `settled`.
+
+## Working clicks
+
+| Markup | What a click does |
+|---|---|
+| a tab in a `.mx-tabcontainer` | switches tab and pane |
+| the header of a `.mx-groupbox-collapsible` | collapses or expands it |
+| `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
+| `data-ux-open=&quot;#id&quot;` | shows what the selector names |
+| `data-ux-close` (inside a pop-up) or `data-ux-close=&quot;#id&quot;` | hides the pop-up it is in, or what the selector names |
+| `data-ux-toggle=&quot;#id&quot;` | shows or hides what the selector names |
+| `&lt;div data-ux-popup id=&quot;…&quot; hidden&gt;` holding the window and underlay markup | a pop-up; its header&#x27;s `×` closes it |
+| `&lt;a href=&quot;#&quot;&gt;` | stays on the page |
+
+Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.
+</pre></details><div id="qs" hidden></div></div></section>
+<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
+<button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
+<section class="band zone" id="roles" style="background:var(--bg)"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
+<div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
+
+<script>{
+const ROUND=13,$=i=>document.getElementById(i);
+const roles=[
+{n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
+does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
+gives:'A local page with the summary, the "done" list, questions and an approval choice.',stop:'Every time. Nothing starts until you approve.',
+keep:['Plain wording exposes a misunderstanding fastest','A ticket is a blueprint, not a contract'],tied:['The general part already works outside Mendix, through your personal copy','That copy has to match the suite word for word','The rest covers saved approvals, old Gate 1 records and the design level']},
+{n:'UI/UX Designer',s:1,t:'Draws the part of the screen that changes',job:'Shows you how the change will look before it is built. Skipped when no screen changes.',
+does:['Starts once the Project Manager is approved','Draws one design, or up to fifteen, at the level you picked','Uses the app\'s real styling, realistic data and working clicks','Reworks the design from your notes'],
+gives:'A local page with the designs, and build notes for the one you pick.',stop:'Every time a screen changes.',
+keep:['Show only the part that changes, in place','Each option is a real alternative, not a recolour','A design that can\'t meet the "done" list isn\'t shown'],tied:['Drawing relies on Mendix\'s theme and widgets','Needs the Project Manager\'s saved approval to start']},
+{n:'Solution Architect',s:1,t:'Works out how it will be built',job:'Turns the approved result into a short technical plan that you approve.',
+does:['Looks into everything the change might touch','Lists the requirements and every part to be created, changed or deleted','Says how each "done" statement will be checked','Rates the risk and suggests a review level','Has a fresh critic pick holes in risky plans before you read them'],
+gives:'A plan file that the reviewer, tester and release manager all check against.',stop:'Every time, unless a project turns this stop off.',
+keep:['For a bug: one suspected cause, its evidence, and what would disprove it','When you disagree, narrow it down instead of trying fixes','Split work that is too big for one session'],tied:['Long sections on Mendix access rules, roles and deletions','The risk ratings are defined by Mendix part types']},
+{n:'Developer',s:0,t:'Builds what was approved',job:'Builds the approved plan and design, and nothing outside it.',
+does:['Checks the approvals first','Builds only what the plan lists, checking each part for errors','Can split a large build between helpers','Reports each choice the build forced, and how to reverse it','Recommends a review level from what was really built'],
+gives:'The finished build and a decision report.',stop:'Only for your review-level pick, or when blocked.',
+keep:['Make the call, then report it','A silent choice is the failure this role exists to prevent','Speak only when blocked or finished'],tied:['Building and error checks go through Studio Pro','Needs a plan file to start']},
+{n:'Code Reviewer',s:0,t:'Has fresh eyes check the build',job:'Finds what the builder missed, using reviewers who never hear the builder\'s reasoning.',
+does:['Sends in one to three reviewers, depending on the level','Gives them the facts and the approved result only','Fixes each finding, disproves it with evidence, or brings it to you','Tries a logic fix in the running app before calling it fixed'],
+gives:'Every finding, unsoftened, with a verdict beside it.',stop:'Only when a finding needs you, or a reviewer says the level was too low.',
+keep:['Dismissing a finding costs evidence','A clean error check doesn\'t prove a fix works'],tied:['The reviewers read the app through Studio Pro','Their checklist is mostly Mendix rules']},
+{n:'QA Tester',s:0,t:'Proves it works',job:'Shows with evidence that each "done" statement is true.',
+does:['Builds and starts the app','Runs the tests and writes missing ones','Records a demo as each affected kind of user','Puts the real screen beside the approved design and names every difference','Checks where a styling change could reach'],
+gives:'A report with a result and evidence for each "done" statement, and a list of what wasn\'t checked.',stop:'Only when something needs your decision.',
+keep:['"It passed" without output is not a result','A new test counts only once it has been shown to fail','Always say what was not checked'],tied:['The longest skill, at about 21,500 characters','Much of it is Mendix commands, version differences and rules for runs without you']},
+{n:'Release Manager',s:1,t:'Writes up what changed',job:'Makes sure the record matches what really changed, then hands it over.',
+does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
+gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
+keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
+const groups=[],words=[],ch=[],qs=[];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
+$('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
+const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+$('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p><div class="cols"><div><h3>What it does</h3>${li(r.does)}</div><div><h3>What you get</h3><p>${esc(r.gives)}</p><h3 style="margin-top:18px">When it stops for you</h3><p>${esc(r.stop)}</p></div><div><h3>Worth keeping anywhere</h3>${li(r.keep)}</div><div><h3>What ties it to this workflow</h3>${li(r.tied)}</div></div>`};
+$('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(1);
+const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
+const acts=['Cut it','Keep it','Change it, see my note'];
+groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===1?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
+qs.forEach(q=>q[3].push(['Not sure, ticket it','']));
+$('qs').innerHTML=qs.map(([id,t,w,o])=>`<fieldset class="q"><legend><h3>${id}. ${esc(t)}</h3></legend>${w?`<p class="why">${esc(w)}</p>`:''}${o.map((x,i)=>opt(id,i,x[0]+(i?'':' (recommended)'),x[1],!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Comment on ${id}" placeholder="Comment"></textarea></fieldset>`).join('');
+const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('textarea:not(#out),input[type=radio]')];
+try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
+document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
+const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: UI/UX Designer`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
+$('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
+}</script></body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft after the cuts, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, proposes new design levels for the UI/UX Designer, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -46,144 +46,24 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>The UI/UX Designer after the cuts</h1>
-<p>Your cuts are made in a separate shared draft. Your workflow's own Designer hasn't been touched.</p>
-<nav><a href="#changed">What changed</a><a href="#know">Worth knowing</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="changed"><div class="in"><h2>What changed</h2>
-<div class="tw"><table><thead><tr><th>File</th><th>Your workflow's version</th><th>Shared draft</th></tr></thead><tbody><tr><td>Main file</td><td>7,341 characters</td><td>3,650</td></tr><tr><td>Page guide</td><td>6,422</td><td>3,004</td></tr><tr><td>Drawing guide</td><td>24,122</td><td>16,077, with the big table and pop-ups in a second file</td></tr></tbody></table></div>
-<div class="cols"><div><h3>Cut</h3><ul><li>K1, K2: waiting for a saved approval, and the record keeping</li><li>K6: what comes next, and runs without you</li><li>K7, K8: repeats, and how the page works inside</li><li>K9: rarely used drawing instructions, moved to a second file</li><li>K10: your name, ticket numbers and "ticket it"</li><li>K11: the build notes</li></ul></div>
-<div><h3>Kept</h3><ul><li>K5: the styling is still rebuilt first, with the last build as the fallback</li><li>K12: working clicks</li><li>Everything the agents said to protect</li></ul></div></div></div></section>
-<section class="band zone" id="know"><div class="in"><h2>Worth knowing</h2><ul>
-<li><strong>A stopgap for the number of designs.</strong> It needed some rule once the levels were out, so for now it says "one design unless they ask for more". We'll replace that when you bring the levels back.</li>
-<li><strong>Two things came over from the Project Manager,</strong> since you said the goals are the same: the Studio Pro setup steps, and "never change the app".</li>
-<li><strong>It carries its own scripts.</strong> The page builder is a cut-down copy that works without your workflow.</li>
-<li><strong>What I tested:</strong> the styling rebuild and the page builder both ran on the throwaway app, and the design showed up with the app's styling. The skill itself hasn't been tried on a real request, and nobody else has reviewed it.</li></ul></div></section>
-<section class="band" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre class="z">---
-name: ui-ux-designer
-description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
----
-
-# UI/UX Designer
-
-Show how the change will look, and rework it until there&#x27;s a clear yes. The person may be technical or not: write for the
-one who isn&#x27;t.
-
-**Never change the app.** Only read it, even if a tool offers to write.
-
-## 1. Know what to draw
-
-Start from what they give you: a description, a ticket or a plain request. If what the screen must do isn&#x27;t clear, ask before
-drawing.
-
-Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
-`reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
-reached, stop and give the person the steps there.
-
-## 2. Draw it true to the app
-
-Show **only the part of the screen that changes**, in place, with a slim edge of what surrounds it. It should be
-indistinguishable from the running app, not a mockup.
-
-1. **Compile the app&#x27;s theme.** This reads the app&#x27;s folder (the one with its `.mpr` file; ask if you can&#x27;t tell which) and
-   writes only the `--out` file:
-   `node &quot;&lt;this skill&gt;/scripts/compile-theme.mjs&quot; --checkout &quot;&lt;app folder&gt;&quot; --module &lt;theme module&gt; --version &lt;Studio Pro version&gt; --out &lt;work folder&gt;/theme.css`
-   - The theme module is the app&#x27;s own one under `themesource/`.
-   - The version is `RuntimeVersion` in the app&#x27;s `deployment/model/metadata.json`.
-   - If it can&#x27;t run, say so on the page in one plain line and use the last build&#x27;s `deployment/web/theme.compiled.css`
-     instead. If that&#x27;s missing too, ask them to run the app once.
-2. **Write the markup Mendix renders** for each widget, from `reference/widget-markup.md`: the same elements, classes and
-   attributes, so the theme styles it as in the app.
-3. **Use realistic data**: names, numbers, dates and lengths people really see, including the hard case (many rows, a long
-   name, an empty list) when that&#x27;s what the design is about.
-4. **Make the clicks work**: tabs, pop-ups, combo boxes, and showing or hiding things.
-5. **Mark what changes** with `data-ux-changed`.
-
-Draw one design unless they ask for more. Several must be real alternatives (where it lives, how a person finds it, how much it
-asks of them), not a recolour. Leave out any design that can&#x27;t do what was asked.
-
-## 3. Show it on a page
-
-Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
-approval choice. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
-instead. Open the page, give its full path, and stop.
-
-## 4. Rework it until there&#x27;s a yes
-
-They paste back the page&#x27;s copied answers, or just reply in the chat. A yes in chat counts. Rewrite the same page each time:
-
-- **They picked a design and approved:** keep only that one, apply their notes, and mark it approved. Don&#x27;t ask again,
-  unless a note can&#x27;t be done as they said or could be drawn more than one way: treat that as a redraw.
-- **They want a redraw, or mixed two designs:** show the one design you believe they described.
-- **None of these:** ask what was missing, then draw again.
-
-Nothing gets built until they say yes. Then say where the page is and stop.
-</pre></details><details><summary>The page guide</summary><pre class="z"># The design page
-
-Write the designs to `page.json` in the work folder, then build the page beside it. Needs Node.
-
-```
-node &quot;&lt;this skill&gt;/scripts/build-page.mjs&quot; &lt;work folder&gt;/page.json &lt;work folder&gt;/design.html
-     --theme &lt;work folder&gt;/theme.css --web &quot;&lt;app folder&gt;/deployment/web&quot; [--css &lt;a widget&#x27;s .css&gt;]...
-```
-
-- `--web`: where the theme&#x27;s fonts and images are found, so the page looks right on its own.
-- `--css`: the stylesheet of any pluggable widget that keeps its own, such as
-  `&lt;app folder&gt;/deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`. Data grid 2 is already in the theme.
-- It prints `passed`, `failed` and `note` lines. Fix every `failed`. A note about classes the theme doesn&#x27;t style is expected
-  for some of Mendix&#x27;s own; a class you made up needs the design&#x27;s `css`.
-
-## The JSON
-
-```json
-{
-  &quot;title&quot;: &quot;Filter orders by status&quot;,
-  &quot;summary&quot;: [&quot;What will be different, in plain words.&quot;],
-  &quot;settled&quot;: [{ &quot;topic&quot;: &quot;Opens on&quot;, &quot;answer&quot;: &quot;Open orders&quot; }],
-  &quot;designNote&quot;: &quot;…&quot;,                       // optional line above the designs
-  &quot;designs&quot;: [{
-    &quot;id&quot;: &quot;A&quot;, &quot;title&quot;: &quot;A status filter on the list&quot;, &quot;summary&quot;: &quot;…&quot;, &quot;recommended&quot;: true,
-    &quot;good&quot;: [&quot;…&quot;], &quot;watchOut&quot;: [&quot;…&quot;],      // plain words; optional
-    &quot;frame&quot;: { &quot;width&quot;: 1024, &quot;pageClass&quot;: &quot;layout-atlas layout-atlas-responsive-default&quot;, &quot;minHeight&quot;: 420 },
-    &quot;markup&quot;: &quot;&lt;div class=&#x27;mx-name-…&#x27;&gt;…&lt;/div&gt;&quot;,
-    &quot;script&quot;: &quot;…body of function(root)…&quot;,
-    &quot;css&quot;: &quot;&quot;                              // only classes the build would add to the theme module
-  }],
-  &quot;questions&quot;: [{
-    &quot;text&quot;: &quot;…?&quot;, &quot;why&quot;: &quot;…&quot;,              // &quot;why&quot; is optional
-    &quot;options&quot;: [{ &quot;label&quot;: &quot;…&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;recommended&quot;: true }, { &quot;label&quot;: &quot;…&quot; }]
-  }],
-  &quot;approved&quot;: true                         // only once they&#x27;ve said yes
-}
-```
-
-- Mark one design recommended when there are several, and exactly one option in each question. The page adds &quot;None of these&quot;
-  and &quot;Not sure&quot; itself.
-- `frame.width` is in pixels, or `&quot;auto&quot;`. `pageClass` is the layout&#x27;s and page&#x27;s classes. `minHeight` leaves room for a pop-up.
-- `approved` needs a single design and no open questions: move the answers to `settled`.
-
-## Working clicks
-
-| Markup | What a click does |
-|---|---|
-| a tab in a `.mx-tabcontainer` | switches tab and pane |
-| the header of a `.mx-groupbox-collapsible` | collapses or expands it |
-| `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
-| `data-ux-open=&quot;#id&quot;` | shows what the selector names |
-| `data-ux-close` (inside a pop-up) or `data-ux-close=&quot;#id&quot;` | hides the pop-up it is in, or what the selector names |
-| `data-ux-toggle=&quot;#id&quot;` | shows or hides what the selector names |
-| `&lt;div data-ux-popup id=&quot;…&quot; hidden&gt;` holding the window and underlay markup | a pop-up; its header&#x27;s `×` closes it |
-| `&lt;a href=&quot;#&quot;&gt;` | stays on the page |
-
-Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.
-</pre></details><div id="qs" hidden></div></div></section>
-<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>Plan: new levels for the UI/UX Designer</h1>
+<p>The number of designs stops at three. Levels 4 and 5 put more work into those three instead. This is proposed wording: the draft hasn't changed yet.</p>
+<nav><a href="#levels">The five levels</a><a href="#plan">The plan</a><a href="#wording">The wording</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="levels"><div class="in"><h2>The five levels</h2><p class="lead">Levels 1 to 3 are about how open the look is. Levels 4 and 5 are about how much effort each design gets.</p><div class="tw"><table><thead><tr><th>Level</th><th>They're saying</th><th>Designs</th><th>What goes into them</th></tr></thead><tbody><tr><td>1</td><td>&quot;Draw what I described&quot;</td><td>1</td><td>Exactly as they said it. It points out a problem but doesn&#x27;t change the idea.</td></tr><tr><td>2</td><td>&quot;Here&#x27;s my idea, but check it&quot;</td><td>1 or 2</td><td>Theirs, plus one other if there&#x27;s a clearly better way.</td></tr><tr><td>3</td><td>&quot;I know what it must do, not how it should look&quot;</td><td>3</td><td>Three that really work differently.</td></tr><tr><td>4</td><td>&quot;This one matters, think it through&quot;</td><td>3</td><td>Rougher ideas are tried and dropped first, and each design is tested step by step.</td></tr><tr><td>5</td><td>&quot;Give me your best&quot;</td><td>3</td><td>Everything in level 4, plus outside examples, a fresh critic, and a redraw before you see it.</td></tr></tbody></table></div>
+<p style="margin-top:20px"><strong>What you'd notice:</strong> levels 3, 4 and 5 all give you three designs to compare. Higher levels take longer and should come back with fewer problems for you to find. I haven't tested that yet.</p></div></section>
+<section class="band zone" id="plan"><div class="in"><h2>The plan</h2><p class="lead">Nothing starts until you send this page back.</p><ul class="lad"><li><b>1</b><div><h3>Agree the wording</h3><p>You mark up the levels and answer three questions below.</p></div></li><li><b>2</b><div><h3>Put the levels in the draft</h3><p>The table and levels 1 to 3 go in the main file. The extra steps for levels 4 and 5 go in a separate file, read only when someone picks them. The main file is 3,650 characters now, and I&#x27;d keep it under about 5,000.</p></div></li><li><b>3</b><div><h3>Test that more effort gives better designs</h3><p>I&#x27;d run the same made-up request on the throwaway app at levels 3, 4 and 5, then have two fresh judges compare the designs without knowing which is which. I&#x27;d also run one small request each at levels 1 and 2, to check they stay small.</p></div></li><li><b>4</b><div><h3>Cut what doesn&#x27;t earn its place</h3><p>If level 4 doesn&#x27;t beat 3, or 5 doesn&#x27;t beat 4, I&#x27;d tell you, and suggest fixing or merging them.</p></div></li><li><b>5</b><div><h3>Show you the results</h3><p>The real designs from each level go on this page side by side, so you can judge them yourself.</p></div></li></ul>
+<div class="cols"><div><h3>What could go wrong</h3><ul><li><strong>More effort might not show.</strong> Step 3 is there to catch that.</li><li><strong>Level 5 could be slow or costly.</strong> I'll report how long each level took and how many agents it used.</li><li><strong>The skill could get bulky again.</strong> Levels 4 and 5 stay in their own file.</li></ul></div>
+<div><h3>Not part of this</h3><ul><li>Your workflow's own Designer keeps its four levels</li><li>The Project Manager stays as it is</li><li>Posting it anywhere</li></ul></div></div></div></section>
+<section class="band" id="wording"><div class="in"><h2>The wording</h2><p class="lead">The box under each is what I'd put in the skill. "Use it" is already picked.</p><h3 class="grp">Each level</h3><div id="g0"></div><h3 class="grp">How the level is chosen</h3><div id="g1"></div></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>Three questions</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
+<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
-<section class="band zone" id="roles" style="background:var(--bg)"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
+<section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=13,$=i=>document.getElementById(i);
+const ROUND=14,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -213,7 +93,8 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[],words=[],ch=[],qs=[];
+const groups=[[["L1", "Level 1: exactly as described", "Same as today.", "One design, exactly as they described it. If something in it could cause trouble, say so beside the design and leave the design alone."], ["L2", "Level 2: their idea, checked", "Today this gives three or four designs. This matches the Project Manager's level 2.", "Their idea, plus one alternative only if it's clearly better. Say why."], ["L3", "Level 3: three real choices", "Today this gives six to eight, drawn by helper agents.", "Three designs that really differ: where it lives, how a person finds it, how much it asks of them."], ["L4", "Level 4: three designs, thought through", "Today this gives ten to fifteen. The extra work now goes into making three good ones.", "Look at how the app's other screens handle the same job. Rough out at least six ideas in a line each, and draw only the best three. Go through each one step by step as the person using it, and fix whatever slows them down. Show the awkward moments too: nothing there yet, a very long list, a mistake."], ["L5", "Level 5: the best it can do", "New. It adds an outside view and a second attempt.", "Do level 4. Before drawing, look at how well-made products solve the same problem, without putting the app's or company's name in a search. Then have a fresh agent, told only what the screen must do, try to find fault with each design. Redraw from what it finds. Beside each design, say in a line or two what that changed."]], [["H1", "Choose the level at the start", "Same as the Project Manager, so there is one way to learn. Levels 1 to 3 follow how settled the look is. Levels 4 and 5 are for screens that matter more.", "If they named a level, use it. Otherwise pick 1 to 3 from how settled the look is, and suggest 4 or 5 when the screen is new, used by many people, or hard to change later. Start the first reply with the level, why, and that they can change it. If it isn't clear, ask."], ["H2", "Never go past three unless asked", "This replaces the stopgap, \"one design unless they ask for more\".", "Never show more than three designs at once unless they ask. If none fit, ask what was missing before drawing more."]]],words=[["Use it", "Leave it out"], ["Use it", "Leave it out"]],ch=groups.flat();
+const qs=[["Q1", "How many designs at levels 3 to 5?", "You said anything over level 3 was too many. Today's level 3 gives six to eight.", [["Three", "Easy to compare on one page."], ["Four", "A little more range."], ["Six to eight, as level 3 does today", "Only levels 4 and 5 would change."]]], ["Q2", "Should level 5 use helper agents?", "They were parked with the levels. Today's top level starts about 13.", [["One, as the fresh critic", "It hasn't seen the reasoning, so it finds what the designer missed."], ["Four: one per design, plus the critic", "The three designs would be more different from each other, but it costs more."], ["None", "It checks its own work, which misses more."]]], ["Q3", "Should it look outside the app at level 5?", "This means web searches for how other products handle the same kind of screen.", [["Yes, at level 5 only", ""], ["Yes, at levels 4 and 5", ""], ["No, stay inside the app", ""]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -221,7 +102,7 @@ $('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p
 $('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(1);
 const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
 const acts=['Cut it','Keep it','Change it, see my note'];
-groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===1?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
+groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
 qs.forEach(q=>q[3].push(['Not sure, ticket it','']));
 $('qs').innerHTML=qs.map(([id,t,w,o])=>`<fieldset class="q"><legend><h3>${id}. ${esc(t)}</h3></legend>${w?`<p class="why">${esc(w)}</p>`:''}${o.map((x,i)=>opt(id,i,x[0]+(i?'':' (recommended)'),x[1],!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Comment on ${id}" placeholder="Comment"></textarea></fieldset>`).join('');
 const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('textarea:not(#out),input[type=radio]')];
