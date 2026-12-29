@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft with its new levels, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the UI/UX Designer draft with a tab for each component, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -46,21 +46,23 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>The new levels are in the draft</h1>
-<p>Level 4 is the careful one and level 5 is the creative one. Your workflow's own Designer hasn't been touched.</p>
-<nav><a href="#levels">The five levels</a><a href="#five">How level 5 reads now</a><a href="#next">Not done yet</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="levels"><div class="in"><h2>The five levels</h2><div class="tw"><table><thead><tr><th>Level</th><th>They're saying</th><th>Designs</th><th>What goes into them</th></tr></thead><tbody><tr><td>1</td><td>&quot;Draw what I described&quot;</td><td>1</td><td>Exactly as they said it. It points out a problem but doesn&#x27;t change the idea.</td></tr><tr><td>2</td><td>&quot;Show me a few ways&quot;</td><td>3 or 4</td><td>Real alternatives, not the same one in new colours.</td></tr><tr><td>3</td><td>&quot;Show me a good range&quot;</td><td>6 to 8</td><td>Designs that really work differently, drawn by helper agents. Unchanged.</td></tr><tr><td>4</td><td>&quot;This one matters, think it through&quot;</td><td>6 to 8</td><td>Weaker ideas are tried and dropped first, and each design is tested step by step.</td></tr><tr><td>5</td><td>&quot;Rethink it&quot;</td><td>6 to 8</td><td>Free to redesign the whole screen, or how several screens work together, not just the part that changes.</td></tr></tbody></table></div>
-<p style="margin-top:20px">Levels 1 to 3 give as many designs as they do in your workflow today. The main file is 4,939 characters, up from 3,650. The details for levels 3 to 5 are in a second file of 3,015, read only when one of those is picked.</p></div></section>
-<section class="band zone" id="five"><div class="in"><h2>How level 5 reads now</h2><ul>
-<li><strong>It keeps the app's general theme:</strong> its colours, fonts and logo. The freedom is in the experience: what people see first, what they do next, and how much they have to do.</li>
-<li><strong>It can redesign the whole screen,</strong> or how several fit together, and move, merge or remove things.</li>
-<li><strong>One design stays close to today's screen,</strong> so there's something to compare the bold ones against.</li>
-<li><strong>If the designs could pass for level 3, it isn't done.</strong> I added this so it doesn't play safe.</li>
-<li><strong>It never runs without a yes,</strong> and each design says what goes beyond the request and what people would have to relearn.</li></ul></div></section>
-<section class="band" id="next"><div class="in"><h2>Not done yet</h2><ul>
-<li><strong>The test from the plan.</strong> No level has been run yet, so I can't say whether 4 is really better made than 3, or 5 really bolder. It would run the same request at levels 3, 4 and 5, small ones at 1 and 2, and use about 24 agents in all.</li>
-<li><strong>A fresh review</strong> of the wording by someone who hasn't seen this work.</li></ul></div></section>
-<section class="band zone" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre>---
+<header class="band strip"><div class="in"><h1>A tab for each component</h1>
+<p>When several things change, the Designer now sorts them into components and gives each its own tab. Your workflow's own Designer hasn't been touched.</p>
+<nav><a href="design-tabs-sample.html">Try the sample page</a><a href="#how">How it works</a><a href="#check">Worth checking</a><a href="#text">The full text</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="how"><div class="in"><h2>How it works</h2><ul>
+<li><strong>A component is whatever gets decided by itself.</strong> Usually that's a page, but it can be a pop-up, a menu, an email or one part of a page.</li>
+<li><strong>Changes that go together share a tab.</strong> The test it uses: would picking a design for one change what you'd pick for the other? If so, they're drawn together.</li>
+<li><strong>It names the tabs in its first reply,</strong> so you can regroup them before it draws anything.</li>
+<li><strong>Each tab has its own designs, questions and approval.</strong> You can approve one and send another back, and approved tabs are left alone.</li>
+<li><strong>With only one component, there are no tabs.</strong> The page looks as it did before.</li></ul>
+<p style="margin-top:16px"><a href="design-tabs-sample.html" style="color:var(--blue)">Open the sample page</a>. It has made-up content in the throwaway app's styling, with one tab already approved.</p></div></section>
+<section class="band zone" id="check"><div class="in"><h2>Worth checking</h2><p class="lead">I made these choices. Tell me if any is wrong.</p><ul>
+<li><strong>The level applies to every tab, unless you say otherwise.</strong> Three tabs at level 3 would mean 18 to 24 designs, so it suggests a lower level for small pieces. The limit of eight designs is now per tab.</li>
+<li><strong>A tab you never opened isn't approved.</strong> "Approved" is picked by default, so without this you could approve something you hadn't seen. Copy answers tells you which tab you missed.</li>
+<li><strong>If a change in one tab affects an approved one,</strong> it says so and asks you again about that one.</li>
+<li><strong>At level 5, screens that are rethought together share one tab,</strong> drawn as one flow.</li>
+<li><strong>The main file grew past the limit I set.</strong> It's 5,716 characters, and I'd said about 5,000. I can trim it once the big pieces are in.</li></ul></div></section>
+<section class="band" id="text"><div class="in"><h2>The full text</h2><details><summary>The skill</summary><pre class="z">---
 name: ui-ux-designer
 description: Shows how a change to a Mendix app&#x27;s screen will look before it&#x27;s built, drawn with the app&#x27;s own styling, realistic data and working clicks, on a page the person can try, comment on and approve. Use when someone wants to see, design, mock up or redesign a screen, pop-up or part of one in a Mendix app, or says &quot;designer&quot;, &quot;design it&quot; or &quot;show me the design&quot;. Not for working out what the change should do, or for building it.
 ---
@@ -89,7 +91,7 @@ Never use 5 without their yes. If it isn&#x27;t clear, ask.
 **Start your first reply with the level**, in one line: which, why, and that they can change it. At levels 3 to 5, read
 `reference/levels-3-to-5.md` before drawing.
 
-Never show more than eight designs at once unless they ask.
+Never show more than eight designs in a tab unless they ask.
 
 ## 2. Know what to draw
 
@@ -99,6 +101,13 @@ drawing.
 Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
 `reference/studio-pro.md` says how to connect, what can be read and how to be sure it&#x27;s the right app. If the app can&#x27;t be
 reached, stop and give the person the steps there.
+
+**If more than one thing changes, sort the changes into components.** A component is whatever gets decided by itself: usually a page,
+but it can be a pop-up, a menu, an email or one part of a page. Changes that go together are one component and are drawn
+together. To tell, ask whether picking a design for one would change what you&#x27;d pick for the other. Each component gets its own tab.
+
+Name the tabs in your first reply, so they can regroup them. The level applies to every tab unless they say otherwise: suggest a
+lower one for a small piece.
 
 ## 3. Draw it true to the app
 
@@ -125,7 +134,7 @@ asks of them), not a recolour. Leave out any design that can&#x27;t do what was 
 ## 4. Show it on a page
 
 Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
-approval choice. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
+approval choice, in a tab for each component when there are several. The work folder is a new one in the current folder, never inside the Mendix app&#x27;s own: use Documents
 instead. Open the page, give its full path, and stop.
 
 ## 5. Rework it until there&#x27;s a yes
@@ -137,12 +146,17 @@ They paste back the page&#x27;s copied answers, or just reply in the chat. A yes
 - **They want a redraw, or mixed two designs:** show the one design you believe they described.
 - **None of these:** ask what was missing, then draw again at the same level.
 
+With several tabs, each is approved by itself. Leave approved tabs alone and rework the rest. If a change in one affects an
+approved one, say so and ask again about that one.
+
 Nothing gets built until they say yes. Then say where the page is and stop.
-</pre></details><details><summary>Levels 3 to 5</summary><pre># Levels 3 to 5
+</pre></details><details><summary>Levels 3 to 5</summary><pre class="z"># Levels 3 to 5
 
 You need the live page&#x27;s read-out, the compiled theme and `widget-markup.md` first (section 3 of the skill).
 
 ## How the helper agents work
+
+With several tabs, do this for each one at level 3 or above, and tell the helpers what the other tabs change.
 
 1. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
    change that could work to a bolder rethink.
@@ -174,6 +188,7 @@ moved, merged or removed.
 
 - **Keep the app&#x27;s general theme:** its colours, fonts and logo. The freedom is in the experience: what people see first, what they do
   next, and how much they have to do.
+- **Screens you rethink together share one tab,** drawn as one flow.
 - **Start from what the person is trying to get done,** not from how the app does it today.
 - **Look outside before planning,** at how well-made products in and outside this field solve it. Never put the app&#x27;s or company&#x27;s
   name in a search.
@@ -184,15 +199,85 @@ moved, merged or removed.
 - **Beside each design, say** what changes beyond the request, and what people would lose or have to relearn.
 - **Finish with a fresh critic:** one more agent, told only what the screen must do. It checks that each design works, not whether
   it&#x27;s too bold. Fix what it finds without making the design tamer.
+</pre></details><details><summary>The page guide</summary><pre class="z"># The design page
+
+Write the designs to `page.json` in the work folder, then build the page beside it. Needs Node.
+
+```
+node &quot;&lt;this skill&gt;/scripts/build-page.mjs&quot; &lt;work folder&gt;/page.json &lt;work folder&gt;/design.html
+     --theme &lt;work folder&gt;/theme.css --web &quot;&lt;app folder&gt;/deployment/web&quot; [--css &lt;a widget&#x27;s .css&gt;]...
+```
+
+- `--web`: where the theme&#x27;s fonts and images are found, so the page looks right on its own.
+- `--css`: the stylesheet of any pluggable widget that keeps its own, such as
+  `&lt;app folder&gt;/deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`. Data grid 2 is already in the theme.
+- It prints `passed`, `failed` and `note` lines. Fix every `failed`. A note about classes the theme doesn&#x27;t style is expected
+  for some of Mendix&#x27;s own; a class you made up needs the design&#x27;s `css`.
+
+## The JSON
+
+```json
+{
+  &quot;title&quot;: &quot;Filter orders by status&quot;,
+  &quot;summary&quot;: [&quot;What will be different, in plain words.&quot;],
+  &quot;settled&quot;: [{ &quot;topic&quot;: &quot;Opens on&quot;, &quot;answer&quot;: &quot;Open orders&quot; }],
+  &quot;designNote&quot;: &quot;…&quot;,                       // optional line above the designs
+  &quot;designs&quot;: [{
+    &quot;id&quot;: &quot;A&quot;, &quot;title&quot;: &quot;A status filter on the list&quot;, &quot;summary&quot;: &quot;…&quot;, &quot;recommended&quot;: true,
+    &quot;good&quot;: [&quot;…&quot;], &quot;watchOut&quot;: [&quot;…&quot;],      // plain words; optional
+    &quot;frame&quot;: { &quot;width&quot;: 1024, &quot;pageClass&quot;: &quot;layout-atlas layout-atlas-responsive-default&quot;, &quot;minHeight&quot;: 420 },
+    &quot;markup&quot;: &quot;&lt;div class=&#x27;mx-name-…&#x27;&gt;…&lt;/div&gt;&quot;,
+    &quot;script&quot;: &quot;…body of function(root)…&quot;,
+    &quot;css&quot;: &quot;&quot;                              // only classes the build would add to the theme module
+  }],
+  &quot;questions&quot;: [{
+    &quot;text&quot;: &quot;…?&quot;, &quot;why&quot;: &quot;…&quot;,              // &quot;why&quot; is optional
+    &quot;options&quot;: [{ &quot;label&quot;: &quot;…&quot;, &quot;detail&quot;: &quot;…&quot;, &quot;recommended&quot;: true }, { &quot;label&quot;: &quot;…&quot; }]
+  }],
+  &quot;approved&quot;: true                         // only once they&#x27;ve said yes
+}
+```
+
+**Several components:** put `designs`, `questions` and `approved` inside each one instead of on the page. Each gets its own tab.
+
+```json
+&quot;components&quot;: [
+  { &quot;name&quot;: &quot;Orders page&quot;, &quot;note&quot;: &quot;…&quot;, &quot;designs&quot;: [], &quot;questions&quot;: [] },
+  { &quot;name&quot;: &quot;Cancel pop-up&quot;, &quot;designs&quot;: [], &quot;approved&quot;: true }
+]
+```
+
+`name` is what the tab says, and `note` is an optional line above its designs. A tab they never opened is copied back as not
+approved.
+
+- Mark one design recommended when a tab has several, and exactly one option in each question. The page adds &quot;None of these&quot;
+  and &quot;Not sure&quot; itself.
+- `frame.width` is in pixels, or `&quot;auto&quot;`. `pageClass` is the layout&#x27;s and page&#x27;s classes. `minHeight` leaves room for a pop-up.
+- `approved` needs a single design and no open questions: move the answers to `settled`.
+
+## Working clicks
+
+| Markup | What a click does |
+|---|---|
+| a tab in a `.mx-tabcontainer` | switches tab and pane |
+| the header of a `.mx-groupbox-collapsible` | collapses or expands it |
+| `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
+| `data-ux-open=&quot;#id&quot;` | shows what the selector names |
+| `data-ux-close` (inside a pop-up) or `data-ux-close=&quot;#id&quot;` | hides the pop-up it is in, or what the selector names |
+| `data-ux-toggle=&quot;#id&quot;` | shows or hides what the selector names |
+| `&lt;div data-ux-popup id=&quot;…&quot; hidden&gt;` holding the window and underlay markup | a pop-up; its header&#x27;s `×` closes it |
+| `&lt;a href=&quot;#&quot;&gt;` | stays on the page |
+
+Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.
 </pre></details><div id="qs" hidden></div></div></section>
-<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
-<section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
+<section class="band" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=15,$=i=>document.getElementById(i);
+const ROUND=16,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],

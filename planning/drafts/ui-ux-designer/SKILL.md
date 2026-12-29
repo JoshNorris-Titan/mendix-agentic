@@ -27,7 +27,7 @@ Never use 5 without their yes. If it isn't clear, ask.
 **Start your first reply with the level**, in one line: which, why, and that they can change it. At levels 3 to 5, read
 `reference/levels-3-to-5.md` before drawing.
 
-Never show more than eight designs at once unless they ask.
+Never show more than eight designs in a tab unless they ask.
 
 ## 2. Know what to draw
 
@@ -37,6 +37,13 @@ drawing.
 Then read the live page in Studio Pro for the widgets, their names and classes, and the layout around the change.
 `reference/studio-pro.md` says how to connect, what can be read and how to be sure it's the right app. If the app can't be
 reached, stop and give the person the steps there.
+
+**If more than one thing changes, sort the changes into components.** A component is whatever gets decided by itself: usually a page,
+but it can be a pop-up, a menu, an email or one part of a page. Changes that go together are one component and are drawn
+together. To tell, ask whether picking a design for one would change what you'd pick for the other. Each component gets its own tab.
+
+Name the tabs in your first reply, so they can regroup them. The level applies to every tab unless they say otherwise: suggest a
+lower one for a small piece.
 
 ## 3. Draw it true to the app
 
@@ -63,7 +70,7 @@ asks of them), not a recolour. Leave out any design that can't do what was asked
 ## 4. Show it on a page
 
 Follow `reference/page.md` to build one local page with the designs, any questions about how they look or behave, and an
-approval choice. The work folder is a new one in the current folder, never inside the Mendix app's own: use Documents
+approval choice, in a tab for each component when there are several. The work folder is a new one in the current folder, never inside the Mendix app's own: use Documents
 instead. Open the page, give its full path, and stop.
 
 ## 5. Rework it until there's a yes
@@ -74,5 +81,8 @@ They paste back the page's copied answers, or just reply in the chat. A yes in c
   unless a note can't be done as they said or could be drawn more than one way: treat that as a redraw.
 - **They want a redraw, or mixed two designs:** show the one design you believe they described.
 - **None of these:** ask what was missing, then draw again at the same level.
+
+With several tabs, each is approved by itself. Leave approved tabs alone and rework the rest. If a change in one affects an
+approved one, say so and ask again about that one.
 
 Nothing gets built until they say yes. Then say where the page is and stop.

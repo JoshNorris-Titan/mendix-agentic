@@ -58,6 +58,14 @@ ul.plain, ol.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max
 .settled li { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .sect-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
+.tabs-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs button { font: 600 15px/1.3 var(--body); color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; min-height: 44px; cursor: pointer; text-align: left; }
+.tabs button small { display: block; font-weight: 400; font-size: 13px; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.panel { display: grid; gap: 36px; min-width: 0; }
+.panel[hidden] { display: none; }
+.panel > * { min-width: 0; }
 .mark { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .design { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
 .design-head { display: grid; gap: 6px; }
@@ -117,20 +125,42 @@ export const PAGE_SCRIPT = String.raw`
     }
   });
 
-  data.designs.forEach(function (d) {
-    var slot = document.querySelector('.frame-slot[data-design="' + CSS.escape(d.id) + '"]');
+  data.components.forEach(function (c) { c.designs.forEach(function (d) {
+    var slot = document.querySelector('.frame-slot[data-design="' + CSS.escape(d.key) + '"]');
     if (!slot) return;
     var f = document.createElement("iframe");
-    f.title = "Design " + d.id + ": " + d.title;
+    f.title = (c.name ? c.name + ", design " : "Design ") + d.id + ": " + d.title;
     f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
     f.style.height = d.minHeight + "px";
     f.setAttribute("loading", "eager");
     // scripts run, but in an origin of their own: a design can't reach this page (no allow-same-origin)
     f.setAttribute("sandbox", "allow-scripts");
-    frames[d.id] = { el: f, min: d.minHeight };
+    frames[d.key] = { el: f, min: d.minHeight };
     f.srcdoc = d.html;
     slot.appendChild(f);
+  }); });
+
+  // One tab per component. A tab counts as looked at once it has been shown.
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]')), seen = {};
+  function showTab(i, focus) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+    seen[data.components[i].key] = true;
+    if (focus) tabs[i].focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { showTab(i); });
+    t.addEventListener("keydown", function (e) {
+      var n = tabs.length, to = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+      if (to !== undefined) { e.preventDefault(); showTab(to, true); }
+    });
   });
+  if (tabs.length) showTab(0);
+  function unseen(c) { return tabs.length > 0 && !c.approved && !seen[c.key]; }
 
   if (mark) mark.addEventListener("change", function () {
     Object.keys(frames).forEach(function (id) {
@@ -142,49 +172,55 @@ export const PAGE_SCRIPT = String.raw`
   function val(sel) { var el = document.querySelector(sel); return el ? el.value.trim() : ""; }
   function answers() {
     var lines = ["Answers on the design: " + data.title];
-    var picked = null;
-    if (data.designs.length > 1) {
-      picked = document.querySelector('input[name="design"]:checked');
-      var title = "";
-      data.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
-      lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
-    }
-    data.designs.forEach(function (d) {
-      var n = val('[data-design-note="' + CSS.escape(d.id) + '"]');
-      if (n) lines.push("Notes on design " + d.id + " (" + d.title + "): " + n);
+    data.components.forEach(function (c) {
+      if (c.name) lines.push("", "== " + c.name + (c.approved ? " (already approved)" : ""));
+      var picked = null;
+      if (c.designs.length > 1) {
+        picked = document.querySelector('input[name="design-' + c.key + '"]:checked');
+        var title = "";
+        c.designs.forEach(function (d) { if (picked && d.id === picked.value) title = d.title; });
+        lines.push("Design: " + (!picked ? "(none picked)" : picked.value === "none" ? "None of these" : picked.value + ". " + title));
+      }
+      c.designs.forEach(function (d) {
+        var n = val('[data-design-note="' + CSS.escape(d.key) + '"]');
+        if (n) lines.push("Notes on design " + d.id + " (" + d.title + "): " + n);
+      });
+      c.questions.forEach(function (q, i) {
+        var a = document.querySelector('input[name="q-' + c.key + '-' + i + '"]:checked');
+        lines.push(q.id + ". " + q.text);
+        lines.push("  Answer: " + (a ? a.value : "(none)"));
+        var n = val('[data-qi="' + c.key + '-' + i + '"]');
+        if (n) lines.push("  Comment: " + n);
+      });
+      if (!c.approved) {
+        var ap = document.querySelector('input[name="approval-' + c.key + '"]:checked'), said = ap ? ap.value : "(none)";
+        // an approval with no design behind it, or of a tab nobody opened, approves nothing
+        if (unseen(c)) said = "Not yet (this tab wasn't opened)";
+        else if (c.designs.length > 1 && (!picked || picked.value === "none") && /^Approved/.test(said)) said = "Not yet (no design picked)";
+        lines.push("Approval: " + said);
+        var ac = val("#approval-note-" + c.key);
+        if (ac) lines.push("  Comment: " + ac);
+      }
     });
-    data.questions.forEach(function (q, i) {
-      var c = document.querySelector('input[name="q-' + i + '"]:checked');
-      lines.push(q.id + ". " + q.text);
-      lines.push("  Answer: " + (c ? c.value : "(none)"));
-      var n = val('[data-qi="' + i + '"]');
-      if (n) lines.push("  Comment: " + n);
-    });
-    if (data.offerApproval) {
-      var a = document.querySelector('input[name="approval"]:checked'), said = a ? a.value : "(none)";
-      // an approval with no design behind it approves nothing
-      if (data.designs.length > 1 && (!picked || picked.value === "none") && /^Approved/.test(said)) said = "Not yet (no design picked)";
-      lines.push("Approval: " + said);
-      var ac = val("#approval-note");
-      if (ac) lines.push("  Comment: " + ac);
-    }
     var notes = val("#notes");
-    if (notes) lines.push("Notes: " + notes);
+    if (notes) lines.push(tabs.length ? "\nNotes: " + notes : "Notes: " + notes);
     return lines.join("\n");
   }
 
   document.getElementById("copy").addEventListener("click", function () {
     var text = answers();
+    var skipped = data.components.filter(unseen).map(function (c) { return c.name; });
+    var missed = skipped.length ? " Not approved, because you haven't opened it: " + skipped.join(", ") + "." : "";
     var status = document.getElementById("status"), out = document.getElementById("out");
     function fallback() {
       out.value = text; out.hidden = false; out.rows = Math.min(24, text.split("\n").length + 1);
       out.focus(); out.select();
-      status.textContent = "Copy was blocked. The text is selected below: press Ctrl+C.";
+      status.textContent = "Copy was blocked. The text is selected below: press Ctrl+C." + missed;
     }
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) return fallback();
       navigator.clipboard.writeText(text).then(function () {
-        out.hidden = true; status.textContent = "Copied. Paste it into the chat.";
+        out.hidden = true; status.textContent = "Copied. Paste it into the chat." + missed;
       }, fallback);
     } catch (err) { fallback(); }
   });

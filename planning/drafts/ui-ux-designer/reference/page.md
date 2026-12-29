@@ -37,7 +37,19 @@ node "<this skill>/scripts/build-page.mjs" <work folder>/page.json <work folder>
 }
 ```
 
-- Mark one design recommended when there are several, and exactly one option in each question. The page adds "None of these"
+**Several components:** put `designs`, `questions` and `approved` inside each one instead of on the page. Each gets its own tab.
+
+```json
+"components": [
+  { "name": "Orders page", "note": "…", "designs": [], "questions": [] },
+  { "name": "Cancel pop-up", "designs": [], "approved": true }
+]
+```
+
+`name` is what the tab says, and `note` is an optional line above its designs. A tab they never opened is copied back as not
+approved.
+
+- Mark one design recommended when a tab has several, and exactly one option in each question. The page adds "None of these"
   and "Not sure" itself.
 - `frame.width` is in pixels, or `"auto"`. `pageClass` is the layout's and page's classes. `minHeight` leaves room for a pop-up.
 - `approved` needs a single design and no open questions: move the answers to `settled`.

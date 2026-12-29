@@ -4,6 +4,8 @@ You need the live page's read-out, the compiled theme and `widget-markup.md` fir
 
 ## How the helper agents work
 
+With several tabs, do this for each one at level 3 or above, and tell the helpers what the other tabs change.
+
 1. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
    change that could work to a bolder rethink.
 2. **Three draw,** one per direction, two designs each. Tell each one what the others are doing, so it stays different.
@@ -34,6 +36,7 @@ moved, merged or removed.
 
 - **Keep the app's general theme:** its colours, fonts and logo. The freedom is in the experience: what people see first, what they do
   next, and how much they have to do.
+- **Screens you rethink together share one tab,** drawn as one flow.
 - **Start from what the person is trying to get done,** not from how the app does it today.
 - **Look outside before planning,** at how well-made products in and outside this field solve it. Never put the app's or company's
   name in a search.

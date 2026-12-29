@@ -11,6 +11,9 @@
 // Each design is an <iframe srcdoc> document of its own. The theme is in the page once and is handed to every frame by
 // postMessage, so it styles the designs and never touches the page around them.
 //
+// One component (a page, a pop-up, a menu...) is shown straight on the page; several get a tab each, with their own
+// designs, questions and approval.
+//
 // Prints one line per check (passed / failed / note) and exits 1 when the page can't be built.
 
 import fs from "node:fs";
@@ -34,8 +37,8 @@ if (!inPath || !outPath) {
   process.exit(2);
 }
 
-const fail = (msg) => { console.log(`failed  ${msg}`); process.exit(1); };
-const note = (msg) => console.log(`note    ${msg}`);
+const failAll = (msg) => { console.log(`failed  ${msg}`); process.exit(1); }, fail = failAll;
+const noteAll = (msg) => console.log(`note    ${msg}`), note = noteAll;
 const pass = (msg) => console.log(`passed  ${msg}`);
 
 let page;
@@ -58,10 +61,27 @@ const idOf = (x, fallback, what) => {
   if (typeof x !== "string") fail(`${what} id must be a string, not ${JSON.stringify(x)}`);
   return x.trim() || fallback;
 };
-if (!Array.isArray(page.designs) || !page.designs.length) fail('the page needs at least one design in "designs"');
+// Several components: "components": [{ "name", "note", "designs", "questions", "approved" }]. One: the same fields on the page itself.
+const many = page.components !== undefined;
+if (many && (!Array.isArray(page.components) || !page.components.length || !page.components.every(isObj))) fail('"components" must be a list of objects, one per tab');
+if (many && ["designs", "questions", "approved", "designNote"].some((k) => page[k] !== undefined)) fail('with "components", each component carries its own "designs", "questions", "approved" and "note"; take them off the page itself');
+const components = (many ? page.components : [{ ...page, name: "", note: page.designNote }]).map(readComponent);
+const tabbed = components.length > 1;
+{
+  const names = components.map((c) => c.name.toLowerCase());
+  if (new Set(names).size !== names.length) fail("two components have the same name");
+}
+
+function readComponent(page, ci) {
+const name = str(page.name);
+if (many && !name) failAll(`component ${ci + 1} has no "name" (what its tab says)`);
+oneLine(name, `component ${ci + 1}'s name`);
+const at = name ? `${name}: ` : "";
+const fail = (msg) => failAll(at + msg), note = (msg) => noteAll(at + msg);
+if (!Array.isArray(page.designs) || !page.designs.length) fail('needs at least one design in "designs"');
 if (page.questions !== undefined && !Array.isArray(page.questions)) fail('"questions" must be a list');
 arr(page.designs).forEach((d, i) => { if (!isObj(d)) fail(`design ${i + 1} is not an object`); });
-const designs = arr(page.designs).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) }));
+const designs = arr(page.designs).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) })).map((d) => ({ ...d, key: `t${ci}-${d.id}`, label: `${at}design ${d.id}` }));
 const ids = new Set();
 for (const d of designs) {
   if (!ID_RE.test(d.id)) fail(`design id "${d.id}" may hold only letters, digits, _ and -`);
@@ -104,8 +124,11 @@ for (const q of questions) {
 const designOpen = designs.length > 1;
 const approved = page.approved === true;
 if (approved && (designOpen || questions.length)) fail('"approved" is set but there are still open questions or more than one design: move each answered question to "settled" and keep only the picked design');
-const approval = !approved;
-pass(`${designs.length} design(s), ${questions.length} open question(s)${approved ? ", approved" : ""}`);
+pass(`${at}${designs.length} design(s), ${questions.length} open question(s)${approved ? ", approved" : ""}`);
+return { key: `t${ci}`, name, note: str(page.note), designs, questions, approved };
+}
+const designs = components.flatMap((c) => c.designs);
+const allApproved = components.every((c) => c.approved);
 
 // ---- the theme -------------------------------------------------------------------------------------
 let themeCss = "";
@@ -196,9 +219,9 @@ function prepareCss(css) {
     const used = [...String(d.markup).matchAll(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/)).filter(Boolean);
     // mx-name-* is the widget's name, and the theme rarely styles every Mendix structural class (row, tr, …): those are expected
     const missing = [...new Set(used.filter((c) => !known.has(c) && !/^mx-name-/.test(c)))];
-    if (missing.length) note(`design ${d.id}: ${missing.length} class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);
-    if (!/\bdata-ux-changed\b/.test(d.markup)) note(`design ${d.id}: nothing is marked data-ux-changed, so the page can't outline what changes`);
-    if (/\bstyle\s*=/.test(d.markup)) note(`design ${d.id}: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut`);
+    if (missing.length) note(`${d.label}: ${missing.length} class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);
+    if (!/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
+    if (/\bstyle\s*=/.test(d.markup)) note(`${d.label}: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut`);
   }
 }
 
@@ -207,65 +230,78 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const jsonForScript = (v) => JSON.stringify(v).replace(/</g, String.fromCharCode(92) + "u003c"); // JSON.parse reads it back; no "<" survives to end the block
 // Raw text going into a script element: neither a closing tag nor "<!--" may appear as written.
 const scriptSafe = (t) => String(t).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--");
-const eyebrow = ["Design", approved ? "approved" : designOpen || questions.length ? "waiting for your answers" : "waiting for your approval"].join(" · ");
+const eyebrow = ["Design", allApproved ? "approved" : components.some((c) => !c.approved && (c.designs.length > 1 || c.questions.length)) ? "waiting for your answers" : "waiting for your approval"].join(" · ");
 
 const para = (t) => `<p>${esc(t)}</p>`;
 const list = (items) => `<ul class="plain">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 const settled = arr(page.settled).filter((s) => s && (str(s.topic) || str(s.answer)));
-const designSection = `
-  <section class="designs" aria-labelledby="h-design">
+const markBox = '<label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>';
+const designSection = ({ key, name, note, designs }) => `
+  <section class="designs" aria-labelledby="h-design-${key}">
     <div class="sect-head">
-      <h2 id="h-design">${designs.length > 1 ? "Designs" : "The design"}</h2>
-      <label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>
+      <h2 id="h-design-${key}">${tabbed ? esc(name) : designs.length > 1 ? "Designs" : "The design"}</h2>
+      ${tabbed ? "" : markBox}
     </div>
-    <p class="muted">${esc(str(page.designNote) || (designs.length > 1
+    <p class="muted">${esc(note || (designs.length > 1
       ? "Each design shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work. Pick one and say what you would change."
       : "This shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work."))}</p>
     ${designs.map((d) => `
-    <article class="design" id="design-${esc(d.id)}">
+    <article class="design" id="design-${esc(d.key)}">
       <header class="design-head">
         <h3><span class="letter">${esc(d.id)}</span> ${esc(d.title)}${d.recommended === true && designs.length > 1 ? ' <span class="rec">Recommended</span>' : ""}</h3>
         ${str(d.summary) ? `<p>${esc(d.summary)}</p>` : ""}
       </header>
-      <div class="frame-wrap"><div class="frame-slot" data-design="${esc(d.id)}"></div></div>
-      <p class="frame-error" data-error-for="${esc(d.id)}" hidden></p>
+      <div class="frame-wrap"><div class="frame-slot" data-design="${esc(d.key)}"></div></div>
+      <p class="frame-error" data-error-for="${esc(d.key)}" hidden></p>
       ${arr(d.good).length || arr(d.watchOut).length ? `<div class="pros">
         ${arr(d.good).length ? `<div><h4>Good</h4>${list(arr(d.good).map(str))}</div>` : ""}
         ${arr(d.watchOut).length ? `<div><h4>Watch out</h4>${list(arr(d.watchOut).map(str))}</div>` : ""}
       </div>` : ""}
       <div class="pick">
-        ${designs.length > 1 ? `<label class="opt"><input type="radio" name="design" value="${esc(d.id)}"${d.recommended === true ? " checked" : ""}><span>Pick design ${esc(d.id)}</span></label>` : ""}
-        <textarea class="note" data-design-note="${esc(d.id)}" aria-label="Your notes on design ${esc(d.id)}" placeholder="Notes on design ${esc(d.id)}: what to change, keep or drop (optional)"></textarea>
+        ${designs.length > 1 ? `<label class="opt"><input type="radio" name="design-${key}" value="${esc(d.id)}"${d.recommended === true ? " checked" : ""}><span>Pick design ${esc(d.id)}</span></label>` : ""}
+        <textarea class="note" data-design-note="${esc(d.key)}" aria-label="Your notes on design ${esc(d.id)}" placeholder="Notes on design ${esc(d.id)}: what to change, keep or drop (optional)"></textarea>
       </div>
     </article>`).join("")}
-    ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design" value="none"><span>None of these, see my notes</span></label>` : ""}
+    ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design-${key}" value="none"><span>None of these, see my notes</span></label>` : ""}
   </section>`;
 
-const yes = designs.length > 1 ? "Approved, build the design I picked" : "Approved, build this design";
 const no = "Not yet, redraw it from my notes first";
-const questionSection = `
-  <section aria-labelledby="h-q">
-    <h2 id="h-q">${questions.length ? "Questions" : "Your call"}</h2>
-    ${approved ? `<p class="approved"><b>Approved.</b></p>` : questions.length ? "" : `<p class="muted">${designOpen ? "Pick a design above and approve, or say what still needs to change." : "Approve, or say what still needs to change."}</p>`}
+const questionSection = ({ key, designs, questions, approved }) => {
+const yes = designs.length > 1 ? "Approved, build the design I picked" : "Approved, build this design";
+return `
+  <section aria-labelledby="h-q-${key}">
+    <h2 id="h-q-${key}">${questions.length ? "Questions" : "Your call"}</h2>
+    ${approved ? `<p class="approved"><b>Approved.</b></p>` : questions.length ? "" : `<p class="muted">${designs.length > 1 ? "Pick a design above and approve, or say what still needs to change." : "Approve, or say what still needs to change."}</p>`}
     ${questions.map((q, qi) => `
     <fieldset class="q" data-q="${esc(q.id)}">
       <legend>${esc(q.id)}. ${esc(q.text)}</legend>
       ${str(q.why) ? `<p class="why">${esc(q.why)}</p>` : ""}
-      ${arr(q.options).map((o, oi) => `<label class="opt"><input type="radio" name="q-${qi}" value="${esc(o.label)}"${o.recommended === true ? " checked" : ""}><span>${esc(o.label)}${o.recommended === true ? ' <span class="rec">Recommended</span>' : ""}${str(o.detail) ? `<small>${esc(o.detail)}</small>` : ""}</span></label>`).join("")}
-      <label class="opt"><input type="radio" name="q-${qi}" value="Not sure"><span>Not sure</span></label>
-      <textarea class="note" data-q-note="${esc(q.id)}" data-qi="${qi}" aria-label="Comment on ${esc(q.id)}" placeholder="Comment (optional)"></textarea>
+      ${arr(q.options).map((o, oi) => `<label class="opt"><input type="radio" name="q-${key}-${qi}" value="${esc(o.label)}"${o.recommended === true ? " checked" : ""}><span>${esc(o.label)}${o.recommended === true ? ' <span class="rec">Recommended</span>' : ""}${str(o.detail) ? `<small>${esc(o.detail)}</small>` : ""}</span></label>`).join("")}
+      <label class="opt"><input type="radio" name="q-${key}-${qi}" value="Not sure"><span>Not sure</span></label>
+      <textarea class="note" data-q-note="${esc(q.id)}" data-qi="${key}-${qi}" aria-label="Comment on ${esc(q.id)}" placeholder="Comment (optional)"></textarea>
     </fieldset>`).join("")}
-    ${approval ? `
-    <fieldset class="q" id="approval">
+    ${!approved ? `
+    <fieldset class="q">
       <legend>Approve?</legend>
-      <label class="opt"><input type="radio" name="approval" value="${esc(yes)}" checked><span>${esc(yes)}</span></label>
-      <label class="opt"><input type="radio" name="approval" value="${esc(no)}"><span>${esc(no)}</span></label>
-      <textarea class="note" id="approval-note" aria-label="Comment on the approval" placeholder="Comment (optional)"></textarea>
+      <label class="opt"><input type="radio" name="approval-${key}" value="${esc(yes)}" checked><span>${esc(yes)}</span></label>
+      <label class="opt"><input type="radio" name="approval-${key}" value="${esc(no)}"><span>${esc(no)}</span></label>
+      <textarea class="note" id="approval-note-${key}" aria-label="Comment on the approval" placeholder="Comment (optional)"></textarea>
     </fieldset>` : ""}
   </section>`;
+};
+// One tab per component. Every panel is on the page; the script shows one at a time.
+const componentSection = tabbed ? `
+  <div class="tabs-head">
+    <div class="tabs" role="tablist" aria-label="What changes">
+      ${components.map((c, i) => `<button type="button" role="tab" id="tab-${c.key}" aria-controls="panel-${c.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${esc(c.name)}<small>${c.approved ? "Approved" : c.designs.length > 1 ? `${c.designs.length} designs` : "1 design"}</small></button>`).join("\n      ")}
+    </div>
+    ${markBox}
+  </div>
+  ${components.map((c, i) => `<div class="panel" role="tabpanel" id="panel-${c.key}" aria-labelledby="tab-${c.key}"${i === 0 ? "" : " hidden"}>${designSection(c)}${questionSection(c)}</div>`).join("\n  ")}` : designSection(components[0]) + questionSection(components[0]);
 
-const designData = designs.map((d) => ({
+const designData = (designs) => designs.map((d) => ({
   id: d.id,
+  key: d.key,
   title: str(d.title),
   html: frameDoc(d),
   width: isObj(d.frame) && d.frame.width === "auto" ? "auto" : Number(d.frame && d.frame.width) > 0 ? Number(d.frame.width) : 1024,
@@ -284,8 +320,8 @@ ${[...fontLinks].map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("")
 <style id="ux-frame">#ux-root{display:flow-root;padding:16px}[data-ux-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.ux-nomark [data-ux-changed]{outline:none}[data-ux-popup][hidden]{display:none!important}[data-ux-popup] .mx-underlay{left:0}</style>
 ${str(d.css) ? `<style id="ux-design">${d.css.replace(/<\/style/gi, "<\\/style")}</style>` : ""}
 </head><body><div id="ux-root">${markup}</div>
-<script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.id))}</script>${userScript}
-<script>if(window.__uxerr)parent.postMessage.call(parent,{ux:1,id:${jsonForScript(d.id)},type:"error",msg:window.__uxerr},"*")</script>
+<script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.key))}</script>${userScript}
+<script>if(window.__uxerr)parent.postMessage.call(parent,{ux:1,id:${jsonForScript(d.key)},type:"error",msg:window.__uxerr},"*")</script>
 </body></html>`;
 }
 
@@ -310,8 +346,7 @@ ${PAGE_CSS}
     ${summary.map(para).join("\n    ")}
   </section>
   ${settled.length ? `<section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2><ul class="settled">${settled.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul></section>` : ""}
-  ${designSection}
-  ${questionSection}
+  ${componentSection}
   <section aria-labelledby="h-notes">
     <h2 id="h-notes">Anything else</h2>
     <textarea class="note" id="notes" aria-label="Anything else" placeholder="Notes for me (optional)"></textarea>
@@ -319,7 +354,7 @@ ${PAGE_CSS}
     <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
   </section>
 </main>
-<script type="application/json" id="ux-data">${jsonForScript({ title: str(page.title), designs: designData, questions: questions.map((q) => ({ id: q.id, text: str(q.text) })), offerApproval: approval })}</script>
+<script type="application/json" id="ux-data">${jsonForScript({ title: str(page.title), components: components.map((c) => ({ key: c.key, name: tabbed ? c.name : "", approved: c.approved, designs: designData(c.designs), questions: c.questions.map((q) => ({ id: q.id, text: str(q.text) })) })) })}</script>
 <script type="text/plain" id="ux-theme">${scriptSafe(themeCss)}</script>
 <script type="application/json" id="ux-fonts">${jsonForScript([...fontLinks])}</script>
 <script>
