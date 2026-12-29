@@ -759,22 +759,23 @@ Not tried: snippets inside a layout, a phone or tablet layout, and the starter's
 
 ### The starter's Java steps (Sitting A4 to A6) with 11.16's and later Java actions
 
-**Yes: Claude did all three without Josh on 11.16.1, 11.17.0 and 11.18.0** (11.16.0 and 11.17.1 weren't run). Run with the starter's own definitions and code (`JA_GetApplicationRootUrl`, `JA_GetObjectKey`, `JA_TestProof_Register` in `Core`),
+**Yes: Claude did all three without Josh on 11.16.1, 11.17.0 and 11.18.0** (SPB-308), **and on 11.16.0, 11.17.1 and a newly made 11.18.0 app** (SPB-316,
+`planning/reviews/spb-316-evidence/`; same steps, and the endpoint the third one registers answered 200 with its password and 404 without). Run with the starter's own definitions and code (`JA_GetApplicationRootUrl`, `JA_GetObjectKey`, `JA_TestProof_Register` in `Core`),
 in this order (`java-11.16.1.txt`, `java-11.17.0.txt`, `java-11.18.0.txt`; the script: `java.mjs`):
 
 | Step | 11.16.1 | 11.17.0 and 11.18.0 |
 |---|---|---|
 | The definition: folder, return type, documentation | `ped_create_document` with `folderPath`; `returnType: {"type": "String"}`, `returnName` | `(create JavaActions$JavaAction Core "Folder" (JavaAction …))` |
 | Type parameter `RecordType` | `typeParameters: ["RecordType"]` in the create | `:typeParameters ("RecordType")` in the create |
-| Parameter `Record` of that type parameter | then `ped_update_document`, `add` on `/actionParameters`, `type: {"type": "Object", "typeParameterId": "$id(/actionTypeParameters/0)"}` | then an insert into `actionParameters`, `(:type "Object" :typeParameterId "<full id>")`. The read's short id is refused (as text on 11.17.0, as `(id "…")` on both): the full one is in the model service's read of the action. |
+| Parameter `Record` of that type parameter | then `ped_update_document`, `add` on `/actionParameters`, `type: {"type": "Object", "typeParameterId": "$id(/actionTypeParameters/0)"}` | then an insert into `actionParameters`, `(:type "Object" :typeParameterId "<full id>")`. The read's short id is refused (as text on 11.17.0, as `(id "…")` on both): the full one is in the model service's read of the action, or `read-unit.mjs <Module.Action> --ids` a few seconds after the create (`TypeParameters`, `$ID`; 11.17.1 and 11.18.0, SPB-316). |
 | The `.java` file | Isn't there after the create, nor after a `compile_java`: **start the app once**, stop it, then write between the `USER CODE` markers | the same |
 | `compile_java` | Before that first start it fails over other modules' files. After it: `Compilation succeeded.` in 4 to 15 s, and a deliberate mistake is named by file and line | the same; one call on 11.18.0 ran past the connection's 30 s |
 | Calls from a microflow | `Microflows$JavaActionCallAction`, set on the activity, then a mapping per parameter. **A type parameter takes no mapping of its own** (`Reference … not found`); it follows the object given | `(set (id …) :action (JavaActionCallAction …))` |
 | Run | A start-up flow calling all three: 0 errors, and the app started, which it does only if the root URL, the object's key and the registering all came back | the same on 11.17.0 and 11.18.0; the log also shows `Test-proof endpoint registered` |
 
 - **A `typeParameterId` left out isn't refused cleanly** (11.16.1): the call answers a 500 (`contains invalid by-id reference`, in Studio Pro's log: `java-500-log-line.txt`), yet the parameter is there, pointing at no type parameter. So after a 500, read the action back before trying again.
-- **`/app-logs/app.log` couldn't be read on 11.16.1** (`Cannot read properties of undefined (reading 'trim')`), so what the flow logged wasn't seen; its end returned true only if all three gave their value (Mendix stops a start whose start-up flow returns false).
-- The starter still asks Josh for A4 to A6 on every version; nothing in it was changed.
+- **`/app-logs/app.log` couldn't be read on 11.16.0 and 11.16.1** (`Cannot read properties of undefined (reading 'trim')`), so what the flow logged wasn't seen; its end returned true only if all three gave their value (Mendix stops a start whose start-up flow returns false).
+- The starter has Claude make them wherever the connection has `compile_java` (11.16.0 and later), and asks Josh for A4 to A6 elsewhere (SPB-316).
 
 ## Studio Pro 11.16.0 and 11.16.1 — their test apps (SPB-259, 2026-12-24)
 
@@ -872,7 +873,7 @@ search, `mendix_app` (run / stop / status), `reset_translations`, `search_mendix
 | `/app-logs/app.log` | Empty over the connection for the whole of that run. Readable in a later run (SPB-030, 2026-11-16): `read_file /app-logs/app.log` returned the whole runtime log, the after-startup flow's lines included. On 11.12.2 there is no `/app-logs` route at all ("No virtual file system plugin matches"). |
 | Create a layout, snippet or scheduled event | Refused (layouts and snippets above; scheduled events the same). Scheduled events: `jobs.mjs` through the model service (`scripts.md`, *Scheduled events*; SPB-052). |
 | Read a scheduled event | Not reachable over the connection. `jobs.mjs show event`, or the unit from disk with `scripts/read-unit.mjs`. |
-| Java action create and update | Both refused (above). Reading works. Definitions are Josh's (`java-actions.md`). |
+| Java action create and update | Both refused (above). Reading works. Definitions are Josh's on this version; from 11.16.0 Claude makes them (`java-actions.md`). |
 | Move, rename or delete a document, folder or module | No tool on the connection. Done through the model service with `restructure.mjs` (`scripts.md`, *Delete, rename and move*); module rename is refused there too (`MODULE_RENAME_FORBIDDEN`): Josh's Studio Pro step. |
 
 Clean-up: the connection has no delete tool (`restructure.mjs` deletes through the model service now). Josh deleted `ZZ_ConnTest` in Studio Pro; on

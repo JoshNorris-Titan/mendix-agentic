@@ -1,0 +1,163 @@
+  73s 11.15.0 opened in 73 s
+  97s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+  97s --- fields the service gives
+  97s Microflows$Microflow: list {"$ID":"28ae0753-4864-45d9-8b38-d5785c4255c9","$Type":"Microflows$Microflow","$UnitID":"28ae0753-4864-45d9-8b38-d5785c4255c9","$BaseTypes":["Microflows$ServerSideMicroflow","Microflows$MicroflowBase","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"MyFirstModule","$QualifiedName":"MyFirstModule.SUB_Number_Double","name":"SUB_Number_Double"} get {"$ID":"28ae0753-4864-45d9-8b38-d5785c4255c9","$Type":"Microflows$Microflow","$UnitID":"28ae0753-4864-45d9-8b38-d5785c4255c9","$BaseTypes":["Microflows$ServerSideMicroflow","Microflows$MicroflowBase","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"MyFirstModule","$QualifiedName":"MyFirstModule.SUB_Number_Double","name":"SUB_Number_Double"}
+  97s DomainModels$DomainModel: list {"$ID":"84776610-13b2-48cb-a265-d5e984d63129","$Type":"DomainModels$DomainModel","$UnitID":"84776610-13b2-48cb-a265-d5e984d63129","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"MyFirstModule"} get {"$ID":"84776610-13b2-48cb-a265-d5e984d63129","$Type":"DomainModels$DomainModel","$UnitID":"84776610-13b2-48cb-a265-d5e984d63129","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"MyFirstModule"}
+  97s Navigation$NavigationDocument: list {"$ID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","$Type":"Navigation$NavigationDocument","$UnitID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","$BaseTypes":["Projects$ProjectDocument"]} get {"$ID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","$Type":"Navigation$NavigationDocument","$UnitID":"b62986ab-1ec9-5c84-9d33-1f0829ffce9b","$BaseTypes":["Projects$ProjectDocument"]}
+  97s Security$ModuleSecurity: list {"$ID":"3f64baa2-b85c-4999-9a3c-3cc38382eb54","$Type":"Security$ModuleSecurity","$UnitID":"3f64baa2-b85c-4999-9a3c-3cc38382eb54","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"MyFirstModule"} get {"$ID":"3f64baa2-b85c-4999-9a3c-3cc38382eb54","$Type":"Security$ModuleSecurity","$UnitID":"3f64baa2-b85c-4999-9a3c-3cc38382eb54","$BaseTypes":["Projects$ModuleDocument"],"$ModuleName":"MyFirstModule"}
+  97s Settings$ProjectSettings: list {"$ID":"4e70063d-53e1-477a-ab92-6b763330c293","$Type":"Settings$ProjectSettings","$UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","$BaseTypes":["Projects$ProjectDocument"]} get {"$ID":"4e70063d-53e1-477a-ab92-6b763330c293","$Type":"Settings$ProjectSettings","$UnitID":"4e70063d-53e1-477a-ab92-6b763330c293","$BaseTypes":["Projects$ProjectDocument"]}
+  97s Pages$Page: list {"$ID":"d97b8d49-10b3-48d1-996d-e618fe197095","$Type":"Pages$Page","$UnitID":"d97b8d49-10b3-48d1-996d-e618fe197095","$BaseTypes":["Pages$FormBase","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"Administration","$QualifiedName":"Administration.Account_Overview","name":"Account_Overview"} get {"$ID":"d97b8d49-10b3-48d1-996d-e618fe197095","$Type":"Pages$Page","$UnitID":"d97b8d49-10b3-48d1-996d-e618fe197095","$BaseTypes":["Pages$FormBase","Projects$Document","Projects$ModuleDocument"],"$ModuleName":"Administration","$QualifiedName":"Administration.Account_Overview","name":"Account_Overview"}
+  97s --- first commit after opening, nothing noted
+ 129s warm up: guard 19.0 s, vc_commit 12.2 s, timed out: no, commit made: 3ef4ee74
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 3ef4ee743c on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 129s --- nothing unsaved: before and after the change
+ 149s nothing unsaved, old guard: guard 6.4 s, vc_commit 12.7 s, timed out: no, commit made: 138754b3
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 138754b361 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 169s nothing unsaved, new guard: guard 6.8 s, vc_commit 12.2 s, timed out: no, commit made: f29eb3dc
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed f29eb3dcb2 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 199s nothing unsaved, old guard again: guard 16.0 s, vc_commit 13.4 s, timed out: no, commit made: 2863034a
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 2863034a97 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 220s nothing unsaved, new guard again: guard 7.9 s, vc_commit 12.7 s, timed out: no, commit made: 47ff10a4
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 47ff10a455 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 243s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 243s --- held before the change (old guard), let through by the new one
+ 244s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798498772292,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 346s microflow in a tab, old guard: guard 27.0 s, vc_commit 30.0 s, timed out: YES, commit made: NO
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: no commit was made (main is still at 47ff10a455), and none is coming: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Save the app first (skills/autonomous/scripts/save-app.ps1 -Mpr \"C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr\" -ForCommit), then commit again."}}
+ 346s noted: 1; git: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit
+ 401s the same, new guard: guard 41.8 s, vc_commit 12.2 s, timed out: no, commit made: 07f936f0
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 07f936f008 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 401s --- microflow in a tab, new guard 1
+ 402s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798498930058,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 453s microflow in a tab, new guard 1: guard 35.1 s, vc_commit 11.6 s, timed out: no, commit made: d5d50459
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed d5d50459f2 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 453s git: clean; noted: 0
+ 453s --- microflow in a tab, new guard 2
+ 454s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798498982022,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 501s microflow in a tab, new guard 2: guard 30.9 s, vc_commit 11.9 s, timed out: no, commit made: 8d2e7b85
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 8d2e7b853e on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 501s git: clean; noted: 0
+ 501s --- changed, not open in a tab
+ 502s model.mjs ops on Microflows$Microflow MyFirstModule.MyFirstLogic: exit 0; noted: {"at":1798499030170,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.MyFirstLogic"}
+ 527s changed, not in a tab: guard 7.7 s, vc_commit 13.1 s, timed out: no, commit made: 6321a3e1
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 6321a3e1f7 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 527s --- domain model and page
+ 528s model.mjs ops on DomainModels$DomainModel MyFirstModule: exit 0; noted: {"at":1798499056073,"pid":17980,"type":"DomainModel","module":"MyFirstModule","qname":null}
+ 580s domain model: guard 34.1 s, vc_commit 13.5 s, timed out: no, commit made: 8d72d03b
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Domain model of module 'MyFirstModule'). A commit doesn't push: call vc_push next. Aft
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 8d72d03be3 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 581s model.mjs ops on Pages$Page MyFirstModule.Home_Web: exit null; noted: {"at":1798499109067,"pid":17980,"type":"Page","module":"MyFirstModule","qname":"MyFirstModule.Home_Web"}
+ 608s page: guard 8.5 s, vc_commit 14.2 s, timed out: no, commit made: 0e873018
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 0e873018e2 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 608s --- the same with every core busy
+ 630s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 632s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798499159689,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 728s microflow in a tab, every core busy (12 loops) 1: guard 58.9 s, vc_commit 30.0 s, timed out: YES, commit made: 30e7ada9
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: Studio Pro's commit didn't answer in time, but it landed: 30e7ada946 on main; Studio Pro note: yes. It is NOT on the server yet: push it now (vc_push). Never commit it again. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 745s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 747s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798499274564,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 843s microflow in a tab, every core busy (12 loops) 2: guard 61.5 s, vc_commit 29.7 s, timed out: no, commit made: e73ce5e7
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed e73ce5e7e3 on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 848s --- the suite's script route (vc.mjs)
+ 849s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798499376725,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 911s vc.mjs commit exit 0 in 58 s: note: no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused
+note: if 'Default' is the active one, its private constants all have a value
+note: saved first, any edit of Josh's in it too, so tell him: C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double' declined a Sign In box
+Doing: COMMIT AND PUSH on main through Studio Pro's connection, no window (2 file(s) changed on disk; model changes in Studio Pro aren't counted here).
+Project: throwaway-11.15.0
+Checkout: C:\Users\josh52\Mendix\throwaway-11.15.0
+Branch now: main
+Commit message: spb-328 by vc.mjs
+Here: HEAD went from e73ce5e7e3 to f19351cff1; this run's commit: f19351cff1; its files still changed on disk: none
+committed and pushed through Studio Pro's connection (Committed successfully. Push succeeded.)
+committed f19351cff1 on main; pushed; main at f19351cff1; level with the server; Studio Pro note: yes
+note: Studio Pro's Sign In box came up and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+note: Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'
+(no sign-in is saved for this Windows user: 4 Sign In b
+      HEAD: f19351c spb-328 by vc.mjs
+ 911s --- a person's own unsaved edit beside a suite change
+ 925s ui go:SUB_Order_Target
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 933s ui edit:{RIGHT}{RIGHT}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 941s ui edit:{DEL}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 941s a person's edit made it unsaved: false; git: clean
+ 941s model.mjs ops on MyFirstModule.SUB_Number_Double: exit 0; noted: {"at":1798499469432,"pid":17980,"type":"Microflow","module":"MyFirstModule","qname":"MyFirstModule.SUB_Number_Double"}
+ 983s a person's edit and a suite change: guard 27.6 s, vc_commit 9.1 s, timed out: no, commit made: 1857ff27
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value; saved first, any edit of Josh's in it too, so tell him: C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr (studiopro pid 17980) by Studio Pro's own question before a commit (Save and continue), which named Microflow 'MyFirstModule.SUB_Number_Double'). A commit doesn't push: call vc_push next
+      Studio Pro: Committed successfully.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: committed 1857ff271c on main; Studio Pro note: yes. Not pushed yet: push it now (vc_push), then tell Josh the commit and how the push ended. Studio Pro's Sign In box came up 2 times and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+ 983s denied: false; git before: M Throwaway.mpr,  M mprcontents/28/ae/28ae0753-4864-45d9-8b38-d5785c4255c9.mxunit; after: clean
+ 987s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+ 987s still unsaved there: false
+1011s then save-app.ps1 -ForCommit exit 0: nothing is unsaved: a commit asks about no document (it was cancelled), and File > Save All is greyed out, so it has nothing to save in C:\Users\josh52\Mendix\throwaway-11.15.0\Throwaway.mpr
+1011s git: clean
+1020s after that save: guard 5.1 s, vc_commit 3.3 s, timed out: no, commit made: NO
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: Nothing to commit - the working copy is clean.
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":"after-vc: no commit was made (main is still at 1857ff271c). Studio Pro answered: Nothing to commit - the working copy is clean. Put right what it says, then commit again. Studio Pro's Sign In box came up and was cancelled, nothing entered. Only Josh can sign in: once in Studio Pro, with 'Keep me signed in'."}}
+1020s --- a person's own unsaved edit alone
+1034s ui go:SUB_Number_Double
+dialogs after Ctrl+G: Go To
+  tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=False, Save All=False, Close=True, Close All=True, Close App=True
+1042s ui edit:{RIGHT}{RIGHT}
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+1087s a person's edit alone: guard 5.1 s, vc_commit 30.0 s, timed out: YES, commit made: NO
+      guard: {"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"guard-handlers: the commit on main passed the suite's checks (no active run configuration is recorded for this app and it has 2; Studio Pro is assumed to use the first one, 'Default' (assumed: only proven with one configuration), so nothing is refused; if 'Default' is the active one, its private constants all have a value). A commit doesn't push: call vc_push next. After Studio Pro answers, the suite checks git and says what happened; tell Josh that."}}
+      Studio Pro: execute_handler: tools/call: {"code":-32000,"message":"Request timed out"}. The change may still have landed; run this part again (--parts <name>)
+      after: {"hookSpecificOutput":{"hookEventName":"PostToolUseFailure","additionalContext":"after-vc: no commit was made (main is still at 1857ff271c), and none is coming: Studio Pro has unsaved changes in Microflow 'MyFirstModule.SUB_Number_Double' and asked to save them before the commit. It was answered Cancel, so the commit didn't go ahead. Save the app first (powershell -NoProfile -File \"C:\\Users\\Josh\\code\\JoshNorris-Titan\\mendix-agentic\\.claude\\worktrees\\agent-a45f0f1176fe13e1e\\plugins\\mendix-agentic\\skills\\autonomous\\scripts\\save-app.ps1\" -Mpr \"C:\\Users\\josh52\\Mendix\\throwaway-11.15.0\\Throwaway.mpr\" -ForCommit), then commit again. It saves every open document: when one tha
+1091s ui look
+tabs:    [SUB_Order_Target [MyFirstModule]|FRONT] [Domain Model [MyFirstModule]] [Order_Page [MyFirstModule]] [SUB_Number_Double [MyFirstModule]|FRONT]         
+  File: Save=True, Save All=True, Close=True, Close All=True, Close App=True
+1091s git: ?? resources/spb-328-16.txt
+1093s ui settle
+
+1102s NOT closed: Studio Pro pid 17980 is asking: Question. Left open; answer it in Studio Pro (Cancel keeps it open) | discarded and closed: Studio Pro pid 17980
+1104s checkout, branches, remote and the app's own database are as found (58479c6c); Studio Pro's built files are its own to rewrite

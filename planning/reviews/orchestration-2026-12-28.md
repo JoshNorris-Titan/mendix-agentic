@@ -47,3 +47,45 @@ Studio Pro and the screen: one at a time, through the queue SPB-311's session us
   Fragment: (1) Studio Pro's debugger error box ("An error occurred while communicating with the debugger") is now closed by `run-app.ps1`, `close-app.ps1`, `commit.mjs` and `revive.mjs`, and they say so. No other Error box is touched. `revive.mjs --no-force` only names it. A stop that another window gets in the way of, or that runs out of time, now says whether the app stopped, or that it isn't known. (2) Copies in `session-starts/` and `session-set-aside/`, and old entries of `session-starts.json`, are removed 90 days after they were last kept, at the next recorded start of the app; nothing goes that an unfinished ticket (parked, stopped and abandoned ones included) or an uncommitted change may need; a damaged file keeps everything, and a note names it. (3) `set-mcp-port.mjs` and `set-run-config.mjs` wait up to 10 s while another program writes Studio Pro's settings, then say what holds them up and change nothing; the backup is complete in WAL mode too. (4) The approval page's browser tests run with the screen-demo's own Playwright instead of being skipped. *Must do:* nothing.
 - Merged code on main: 86 of 86 and 87 of 87 in the main test files of both groups. Pushed.
 - **328 review, round 1:** 2 high (the save step has 15 s to reach the Commit menu and a busy machine uses that up; `vc.mjs` tells Claude to save a person's unfinished work right after saying to ask), 1 medium (errors reported during the save step don't stop `vc.mjs`'s commit), 5 low. #1 not shown live, #2 not met on the `vc.mjs` route. Held: no double commit, no wrong app, 0.9 ms with nothing noted. Sent back before its live run; told to merge main first. Its hook limit goes from 120 to 235 s: look at that again before merging.
+- 325's live try on 11.17.0 (16:02): three starts and stops, close, all normal; the debugger's box never came up, so closing it is shown on stand-ins only. Evidence `spb-325-evidence/live-11.17.0.txt`. Its worktree can go.
+- **316 reported** (dcbaa3a7). Fresh review running. Live: 11.16.0, 11.17.1 and a new local app on 11.18.0 (Blank template, local bare remote): compiled, `mx check` 0 errors, endpoint 200 with its password and 404 without. Not shown: a Claude session following the starter end to end; Portal or Team Server.
+  Starter fragment: *Must do:* nothing; the starter only sets up new apps. *Changed:* where the Studio Pro connection can compile Java (11.16.0 and later), Claude makes, codes and compiles the starter's three Java actions itself, before Josh's first sitting, which no longer lists them. On older versions Josh's steps A4 to A6 are unchanged.
+  Suite fragment: *Docs:* Claude making a Java action is now proven on 11.16.0 and 11.17.1 too, and `read-unit.mjs --ids` gives the full id a type parameter needs. Starter still needs suite 3.6.0 or later.
+  On disk, deletable at the end: `C:\Users\josh52\Mendix\spb-316-new-app-proof`, `spb-316-new-app-proof-remote.git`, and its model token file.
+- **316 review, round 1:** 0 high, 2 medium (`unattended-run.md` still gives Java actions to Josh; the page's proof names a flow a real setup doesn't have), 6 low. #1 and #2 met; **#3 not shown as worded** (no Claude session ran the starter): at closing, split it into a ticket with the trigger "the next real new app". Sent back.
+- **316 fixes read by the orchestrator, merged into main** (295528d7). 45 of 45 starter and doc tests. Not run live: `--restart` on that start, the `run-app.ps1` route, the two new unit tests. **The starter's lowest suite version goes up to the coming release** (3.6.0's docs contradict the new page).
+  Fragments, replacing the first: Starter: *Must do:* nothing; the starter only sets up new apps. Needs mendix-agentic <coming release>. *Changed:* where the Studio Pro connection can compile Java (11.16.0 and later), Claude makes, codes and compiles the starter's three Java actions itself, before Josh's first sitting, which no longer lists them. If one is refused, only that one goes to Josh. On older versions his steps A4 to A6 are unchanged. Two new first unit tests prove the root address and the object key actions. *Fixed:* on a connection without `execute_handler`, the setup steps for the Java files name the script that can start the app there. Suite: *Docs:* Claude making a Java action is now proven on 11.16.0 and 11.17.1 too, and the list of what the connection can't do says so. `read-unit.mjs --ids` gives the full id a type parameter needs.
+
+## 17:45 SPB-317 and SPB-318 reported, in review
+
+- Branch `spb-317-page-guard`, f5772440 (317) and 465eb0a2 (318); base e9e3bc47. Fresh review started. Not merged.
+- Not shown: a changed role reported by `role-visibility.mjs check` on a rebuilt app (unit test only); 11.12.2 not run; whole-value writes to texts other than the page title are only reported afterwards; title changes by script on 11.17+ aren't checked for dropped languages.
+- Changelog fragment (final unless the review changes it):
+  > **Pages changed with `ped_update_document` are now watched (SPB-317).** The suite keeps the page before the write, reports what was lost after it, and can put it back: address, roles, class, pop-up size, name and title languages included. `role-visibility.mjs check` covers these pages. It adds about 2 s to each such write on a page, and about 0.1 s on other documents.
+  > **A write that would drop a language from a page title is refused (SPB-318)**, by `ped_update_document` or `pg_patch_page`, with the languages named. Set `/title/translations/<n>/text` instead.
+  > Nothing to do in a project.
+- To file: (1) `ped_delete_document` (11.16+) is missing from the write tools list and the hook matchers, low; (2) undoing a `pg_patch_page` write with a whole-page replace on 11.12 to 11.15 can lose the title's other languages without saying so.
+- SPB-328: more commits after the review (head 03fe094c); a last live run on 11.15.0 is going since 17:37, report not in yet.
+
+### First review of 317/318 (0 commits merged): 1 high, 2 medium, 1 medium/low, 5 low; 392 of 392 tests
+
+High: a whole-page replace with `pg_patch_page` drops the title's languages with no word before or after, and `revert` calls it a match. Also: a script that sets the title (11.17+) isn't checked; `revert` misses an added language; settings outside the fixed list aren't mentioned. All sent back to the builder (fix round 1). Probes: scratchpad `review-317`.
+SPB-318 criterion 1 is not met as worded until the high one is fixed.
+
+## SPB-328 and SPB-327 reported, in second review
+
+- Branch `spb-328-commits`, head 03fe094c (main merged in at 79f70b21). Not merged into main.
+- Live on 11.15.0 and 11.17.0: commits after a model-service change land in 9 to 14 s; the old guard timed out at 30 s. Limit: with every core overloaded, 2 of 6 commits took over 30 s to answer, though both landed and were reported so.
+- A person's unsaved work: refused by name on 11.17.0 with a real edit; on 11.15.0 with an unsaved document the suite had no note of (the simulated edit didn't take). A person's edit inside a document the suite also changed IS saved, and the answer says so.
+- 327: Studio Pro's log shows its git push refused by the hook, then the commit on the local remote. Its built-in git library is the likely writer (inferred step): called alone it landed 5 of 5 without running the hook. A remote over the network not tried.
+- Hook limit 120 to 235 s: worst case 45 s of checks, up to 125 s for the save plus lock waits, then the last checks. 26 to 42 s live.
+- Changelog fragment:
+  > **Commits no longer time out after a suite script changed an open document (SPB-328).** Before a commit over Studio Pro's connection, documents the suite changed are saved first, and the answer names them. If Studio Pro also has unsaved work the suite didn't make, nothing is saved and the commit is refused with the names. After such a change a commit takes about half a minute longer, up to about four minutes on a very busy computer. Projects need do nothing.
+
+### Second review of 328/327 (03fe094c): 1 high, 3 medium, 6 low; 384 of 384 tests. Fix round 2 (last) sent
+
+- High: a name ending in "Cancel" is cut, so a person's `ACT_Order_Cancel` is saved and reported as `ACT_Order`.
+- Medium: with about 15 documents a window left open isn't noticed; the same cut leaves names out; an Error box after the save doesn't stop the commit.
+- Criteria as reviewed: 328 #1 met at normal load only, #2 NOT met; 327 #1 not met as worded (the writer is inferred), #2 met for a local remote.
+- The reviewer found the 235 s hook limit justified (worst case about 228 s).
+- After this round I rerun the probes (`review-328b`) myself and merge.

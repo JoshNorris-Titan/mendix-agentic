@@ -1,0 +1,42 @@
+21:41:19 Studio Pro 11.16.0: opened in 96 s; tools: compile_java, execute_handler, glob, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_delete_document, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+21:41:26 -- module Core: ok Module 'Core' created successfully.
+21:41:27 -- the test switch: ok Core.CONST_IsTestEnv, default false
+21:41:30 -- ports of its own: ok 8231
+21:41:30 the page: 3 actions, 2 script blocks, 2 calls; compile_java is one of the connection's tools: true
+21:41:31 -- 1. create JA_GetApplicationRootUrl: ok SUCCESS: Creating documents (1)
+21:41:33 -- 1. create JA_GetObjectKey: ok SUCCESS: Creating documents (1)
+21:41:33 -- 1. create JA_TestProof_Register: ok SUCCESS: Creating documents (1)
+21:41:34 -- 1. its parameter: ok SUCCESS: All operations have been performed successfully.
+21:41:57 -- 1. JA_GetApplicationRootUrl read back, and checked: ok CodeActions$StringType [] folder 998. Configuration; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:41:59 -- 1. JA_GetObjectKey read back, and checked: ok CodeActions$StringType [Record:CodeActions$ParameterizedEntityType of RecordType] folder 993. Change Log; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:42:00 -- 1. JA_TestProof_Register read back, and checked: ok CodeActions$BooleanType [] folder 995. Unit Tests; {"checked":1,"clean":1,"errors":0,"stale":0,"unknown":0,"lastCheckId":null,"results":[{"doc":"JavaActions$JavaAction:Cor
+21:42:17 the whole app before the start, by mx check: The app contains: 0 errors.
+21:42:17 java files before the start: no folder
+21:43:12 -- 2. the app started once and stopped: ok ilure, so watching the build
+RUN       sent (try 1)
+BUILD     fresh files under deployment/ (39 s after run)
+RUNNING   after 40 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8231/login.html -> 200
+URL=http://localhost:8231/ | App stopped successfully.
+21:43:20 java files after it: JA_GetApplicationRootUrl.java, JA_GetObjectKey.java, JA_TestProof_Register.java
+21:43:20 -- 3. the handler and the three blocks of code: ok JA_GetApplicationRootUrl 2 lines, JA_GetObjectKey 4 lines, JA_TestProof_Register 7 lines
+21:43:24 -- 4. compile_java: ok Compilation succeeded. Compilation successful.
+21:43:25 -- the entity Core.ChangeLog: ok SUCCESS: All operations have been performed successfully.
+21:43:29 -- Core.ASU_Core_OnStartup: ok built
+21:43:33 -- the three calls, over the connection: ok three calls
+21:43:33 -- its log line, and an end that is true only if all three gave their value (false stops the start): ok set
+21:43:34 -- the overrides and the start-up flow: ok Core.ASU_Core_OnStartup
+21:43:57 -- the whole app, by mx check: ok The app contains: 0 errors.
+21:45:01 -- the app starts with the flow that calls all three: ok red Save and continue
+BUILD     fresh files under deployment/ (38 s after run)
+RUNNING   after 51 s
+URL FROM  status appUrl
+ANSWERS   http://localhost:8231/login.html -> 200
+URL=http://localhost:8231/
+21:45:01 -- its log: FAIL read_file: ERROR: Error reading file "/app-logs/app.log": Cannot read properties of undefined (reading 'trim')
+21:45:01 -- the endpoint the third action registered: 200 with the password, 404 without: ok [[200,"{\"serverTime\":1798494301066,\"tests\":[{\"name\":\"UnitTesting.TEST_WithSingleAssertion\",\"result\":null,\"lastRun\":null,\"message\":null,\"lastStep\":null},{\"name\":\"UnitTesting.UT_WithErrorHandling\",\"result\":nul"],[404,""]]
+21:45:08 closed: closing: throwaway-11.16.0, Studio Pro pid 16972 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.16.0 (Studio Pro pid 16972); lock present: False
+21:45:10 checkout, branches, remote and the app's own database are as found (eda28d03); Studio Pro's built files are its own to rewrite
+21:45:10 DONE with 1 failed

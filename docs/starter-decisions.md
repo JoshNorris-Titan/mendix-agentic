@@ -420,6 +420,16 @@ Built in mendix-agentic 1.7.0 and mendix-starter 1.2.0:
 - **A new app's `CLAUDE.md` is its own sections only.** Brookfield's and Ameristar's are cut back in
   their move onto the suite, once they load 1.7.0.
 
+## The starter's Java actions (2026-12-28, SPB-316)
+
+- **The connection's tools decide who makes the three Java actions, not the version:** with `compile_java` (11.16.0 and later)
+  Claude makes, codes and compiles them; without it they stay Josh's (Sitting A4 to A6). One rule, in `java-helpers.md`: an action whose
+  create is refused goes to Josh, parked and not sent again, and only that one.
+- **Before security, not after:** the `.java` files exist only once the app has started, and it can start while it has no
+  errors. The switch to production security can bring errors until Josh's own deletions.
+- **Proven by unit tests, not by a flow made for it:** two tests call the root address and the object key; the endpoint
+  answering is the third one's proof. The tests stay in the app.
+
 ## Skills to build (when unparked)
 
 Entry skill `new-mendix-project` runs scaffold-workspace, scaffold-guardrails, studio-pro-authoring,

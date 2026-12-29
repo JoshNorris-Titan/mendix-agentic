@@ -14,8 +14,8 @@ reason when it returns `false`:
 
 1. `@Core.CONST_IsTestEnv` is `true` (default `False`; `True` only in the local configuration and
    in Cloud environments the register lists).
-2. The app is not production: `$RootUrl` from `Core.JA_GetApplicationRootUrl` (Josh's Sitting
-   A4; custom error handler; on error, not allowed) does **not** start with `@Core.CONST_ProductionUrl`, compared
+2. The app is not production: `$RootUrl` from `Core.JA_GetApplicationRootUrl` (`java-helpers.md`;
+   custom error handler; on error, not allowed) does **not** start with `@Core.CONST_ProductionUrl`, compared
    lower-case. When `CONST_ProductionUrl` is blank, only a root URL starting `http://localhost`
    or `http://127.0.0.1` is allowed.
 3. Only the administrator can reach it: every `ACT_TestData_*` flow allows only the
