@@ -2,7 +2,7 @@
 id: SPB-297
 title: A typed yes that no hook noted says why instead of asking again
 type: bug
-status: backlog
+status: cancelled
 priority: P2
 epic: 
 estimate: 
@@ -23,3 +23,5 @@ requested_by:
 - [ ] 
 
 ## Notes
+
+**Cancelled 2026-12-29.** SPB-298 (3.9.0) took the typed codes and the hook that noted them (`portal-yes.mjs`) away, so this can no longer happen.

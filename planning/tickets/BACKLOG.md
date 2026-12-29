@@ -3,23 +3,24 @@
 
 # Backlog
 
-_334 tickets, 8 open._
+_335 tickets, 8 open._
 
 ## Status
 
 | Status | Count |
 | --- | --- |
 | backlog | 6 |
-| in-progress | 2 |
+| in-progress | 1 |
+| in-review | 1 |
 | done | 274 |
-| cancelled | 52 |
+| cancelled | 53 |
 
 ## Now
 
 | ID | Title | Type | Status | P | Est |
 | --- | --- | --- | --- | --- | --- |
 | [SPB-252](SPB-252-use-the-role-names-in-the-personal-skill-global.md) | Use the role names in the personal skill, global instructions and this repo | task | in-progress | P2 | M |
-| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
+| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-review | P1 | M |
 
 ## Ready to pick up
 
@@ -166,7 +167,7 @@ _backlog · 14/20 done_
 | [SPB-289](SPB-289-portal-access-access-reads-only-the-first-page-o.md) | portal-access access reads only the first page of permissions | bug | done | P3 | S |
 | [SPB-290](SPB-290-starter-s-environments-page-still-says-portal-ch.md) | Starter's environments page still says Portal changes are always Josh's | chore | done | P3 | S |
 | [SPB-291](SPB-291-one-shared-reader-for-the-environment-register-s.md) | One shared reader for the environment register's table | chore | done | P3 | S |
-| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-progress | P1 | M |
+| [SPB-298](SPB-298-josh-asking-for-a-cloud-action-is-the-yes-with-n.md) | Josh asking for a cloud action is the yes, with no code to type back | story | in-review | P1 | M |
 
 ### No epic
 
@@ -377,6 +378,7 @@ _backlog · 14/20 done_
 | [SPB-284](SPB-284-running-or-stopping-the-app-refuses-instead-of-a.md) | Running or stopping the app refuses instead of asking | task | done | P3 |  |
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | cancelled | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | done | P2 |  |
+| [SPB-297](SPB-297-a-typed-yes-that-no-hook-noted-says-why-instead.md) | A typed yes that no hook noted says why instead of asking again | bug | cancelled | P2 |  |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | done | P1 |  |
 | [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | done | P2 |  |
 | [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | done | P1 |  |
@@ -709,6 +711,7 @@ _backlog · 14/20 done_
 | [SPB-294](SPB-294-a-combine-that-stops-short-says-what-studio-pro.md) | A combine that stops short says what Studio Pro did, at once | bug | done | P2 | M |
 | [SPB-295](SPB-295-try-the-typed-yes-for-git-and-an-unproven-checko.md) | Try the typed yes for git and an unproven checkout in a live session | task | cancelled | P2 |  |
 | [SPB-296](SPB-296-the-shell-guards-also-cover-commands-run-through.md) | The shell guards also cover commands run through the Monitor tool | bug | done | P2 |  |
+| [SPB-297](SPB-297-a-typed-yes-that-no-hook-noted-says-why-instead.md) | A typed yes that no hook noted says why instead of asking again | bug | cancelled | P2 |  |
 | [SPB-299](SPB-299-a-ticket-s-commit-leaves-out-source-files-studio.md) | A ticket's commit leaves out source files Studio Pro rewrote by itself | bug | done | P1 |  |
 | [SPB-300](SPB-300-commit-with-no-window-on-11-15-and-11-16-test-wh.md) | Commit with no window on 11.15 and 11.16: test what it does with errors, then turn it on | task | done | P2 |  |
 | [SPB-301](SPB-301-a-change-the-suite-s-scripts-make-to-a-document.md) | A change the suite's scripts make to a document open in a tab stays unsaved, and Save All can't save it | bug | done | P1 |  |

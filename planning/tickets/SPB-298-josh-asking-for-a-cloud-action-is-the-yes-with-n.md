@@ -2,7 +2,7 @@
 id: SPB-298
 title: Josh asking for a cloud action is the yes, with no code to type back
 type: story
-status: in-progress
+status: in-review
 priority: P1
 epic: SPB-263
 estimate: M
@@ -22,11 +22,11 @@ Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can
 
 - [ ] You ask for a package to be deployed to an environment, Production included, and it is deployed without another question.
 - [ ] Restoring a backup works the same way, and still makes a fresh backup first so you can go back.
-- [ ] You never have to type a code for anything.
+- [x] You never have to type a code for anything.
 - [ ] It works from your laptop and in the desktop app, not only in a terminal on the box.
 - [ ] If your request could mean two packages or environments, Claude asks, and a normal answer is enough.
 - [ ] Claude still can't deploy, restore or delete anything you didn't ask for, and a stray key press starts nothing.
-- [ ] The backups part (SPB-267, cancelled as a ticket) ships in the same release, and the changelog says it was tried only against a pretend Mendix
+- [x] The backups part (SPB-267, cancelled as a ticket) ships in the same release, and the changelog says it was tried only against a pretend Mendix
 
 ## Notes
 
@@ -39,3 +39,5 @@ Josh, 2026-12-23, after the typed yes for the trial restore failed twice: he can
 - 2026-12-29: main (3.8.0) merged in at a9ed989f; becomes 3.9.0, starter 3.2.1. Two more fresh reviews (guards: 4 medium, 6 low; backups and docs: 2 medium, 5 low, 8 doc lines). Fixed: a cut-off restore of Production's data is noted before it is sent; a slow stop is no longer called running; the later of two restores or emptyings stops; "let me know when it's done" is no longer a no; a condition or another moment makes Claude ask; pasted text isn't his words; one yes covers one thing that can't be undone; a "yes" just before the plan counts.
 - Left as they are: an environment other than Production needs no words of his, only the rule in the skill; any two of his words in a row can be named, so judging them is Claude's; a queued entry that never comes back can cost one question.
 - 2026-12-29: the fixes had a fresh review of their own (4 medium, 6 low), all fixed: a yes counts for one thing only, whichever guard takes it, and a bare yes from before a plan counts for 30 minutes; "yes to both" works; a restore or emptying stops while another is still going. The reviewer's probes were run again on the result by the session itself, and all came out right.
+- 2026-12-29: released in mendix-agentic 3.9.0 and mendix-starter 3.2.1, on 78636cb4. Every test on that commit: suite 2107 of 2107, starter 32 of 32, planning tools 176 of 176, 0 skipped.
+- Evidence: no code to type (no guard asks for one: guards review, 2026-12-29); backups are in 3.9.0 and its changelog says they were tried only against a pretend Mendix. The other boxes wait for Josh's one real try from the laptop, in the desktop app: a deploy to Titan Time Development.
