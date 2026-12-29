@@ -127,3 +127,9 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
   > - **A put-back that `revert` printed passes these checks for an hour**, sent exactly as printed; after that, run `revert` again. Calls sent from a shell with `mcp-call.mjs` pass no checks.
   > - Nothing for a project to do.
 - Next: full tests on main (three sets), release, close the tickets.
+
+## Release 3.8.0 and starter 3.2.0: being tested (lock held, nothing pushed under plugins/)
+
+- Full run 1 on c1e12608 (20:02 to 20:32): starter 32 of 32, tools 176 of 176, suite 2088 of 2089, 0 skipped. **The line-up test passed.** The failure: `combine-short` 42, "a commit that lands after its time-out": the stand-in's commit, sent off after 4 s, wasn't there within the 15 s look. Alone it passed 3 of 3. The answer given was the safe one (may still come, never commit again), and the wait isn't changed in this release. To file: that test depends on how busy the machine is.
+- A fresh check of the notes against the code: nothing badly wrong; two docs and several notes put right.
+- Full run 2 on the corrected commit started.
