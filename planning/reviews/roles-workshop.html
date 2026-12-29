@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, lists proposed cuts to the Project Manager role, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, lists proposed changes to the Project Manager role, and collects decisions and answers to copy back.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
@@ -38,35 +38,30 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 @media(max-width:820px){.route{grid-template-columns:1fr}.route::before{left:25px;right:auto;top:20px;bottom:40px;width:6px;height:auto}.route button{display:grid;grid-template-columns:44px 1fr;text-align:left;padding:8px}.dot{margin:0;grid-row:1/3;position:relative;left:6px}.route b{align-self:center}.cols,.item{grid-template-columns:1fr}}
 .bar{display:flex;gap:4px;margin-top:26px}.bar div{background:#fff;color:#10131f;padding:14px 16px;font-size:15px;line-height:1.3}.bar div+div{background:#b9c8ff}.bar div+div+div{background:#0a1f7a;color:#fff}.bar b{display:block;font:600 clamp(24px,4vw,40px)/1.1 "Space Grotesk",sans-serif}.fine{font-size:14px}.grp{font-size:22px;margin:34px 0 10px}.grp+p{margin-bottom:14px}#g1+.grp{margin-top:40px}
 @media(max-width:600px){.bar{flex-direction:column}}
+.card{background:var(--zone);padding:20px 22px;border-radius:8px}.card ul{margin-top:8px}
 </style></head><body>
-<header class="band strip"><div class="in"><h1>What to cut from the Project Manager</h1>
-<p>Three separate audits agree: about a third of the skill is a Project Manager anyone could use. The rest is repeats, or belongs in your Mendix workflow. Nothing has been changed yet.</p>
-<div class="bar"><div style="flex:38"><b>38%</b> stays</div><div style="flex:46"><b>46%</b> moves to your workflow</div><div style="flex:16"><b>16%</b> goes</div></div>
-<p class="fine">Shares of the main skill file's text if you take every cut. They're approximate, because some passages would be split.</p>
-<nav><a href="#cuts">The cuts</a><a href="#keep">What stays</a><a href="#questions">One question</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="cuts"><div class="in"><h2>The cuts</h2><p class="lead">My recommendation is already picked for each. Where the audits disagreed, it says so.</p>
-<h3 class="grp">Remove for good</h3><div id="g0"></div>
-<h3 class="grp">Move into your Mendix workflow</h3><p class="why">Your workflow would work as it does now. These parts just wouldn't be in the version other people get.</p><div id="g1"></div>
-<h3 class="grp">Considered, but I'd keep these</h3><div id="g2"></div></div></section>
-<section class="band zone" id="keep"><div class="in"><h2>What stays</h2><p class="lead">The audits singled these out as the parts doing the work.</p><ul>
-<li><strong>Looking at how things work today first.</strong> In past tickets this kept finding real scope, such as the same fault in neighbouring screens. It can't be a requirement, though, because a non-technical person may have nothing to look at.</li>
-<li><strong>Plain language, with no technical terms.</strong> A search of 67 past summaries found no real slips.</li>
-<li><strong>The "done" list, including what must not change.</strong></li>
-<li><strong>Treating a ticket as a blueprint,</strong> and saying where its own reading differs.</li>
-<li><strong>Questions with options, a reason and a recommendation.</strong> Most of the settled answers are things a designer needs: who sees it, defaults, empty screens and wording.</li>
-<li><strong>Waiting for a clear yes,</strong> and letting you answer and approve in one reply.</li>
-<li><strong>Working out whether a screen changes,</strong> which decides if there is a designer handoff at all.</li></ul></div></section>
-<section class="band" id="questions"><div class="in"><h2>One question</h2><p class="lead">It decides where the moved parts land.</p><div id="qs"></div>
-<p class="why">The additions I suggested in round 1 are on hold until the cuts are settled. After that I'd bring back only the ones that make the designer handoff clearer.</p>
-<p class="why" style="margin-top:12px">One correction to round 1: it counted 71 past summaries, but four were duplicates. The right figures are 67 summaries with a typical length of 242 words.</p></div></section>
-<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything else you want cut, or anything I should leave alone. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>The Project Manager, with the app open</h1>
+<p>I had all 16 calls rechecked now that the agent always has the project in Studio Pro. Most cuts hold. The main change is that reading the app stays in the shared version, as the first step. Nothing in the skill has been changed yet.</p>
+<nav><a href="#means">What it means</a><a href="#new">Changed and new</a><a href="#same">Unchanged cuts</a><a href="#questions">Questions</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="means"><div class="in"><h2>It can look things up, so it asks you less</h2><p class="lead">This is the biggest gain for the designer handoff. How much it can read depends on the Studio Pro version.</p>
+<div class="cols"><div class="card"><h3>It can look up</h3><ul><li>Which screens exist and how people reach them</li><li>What is on a screen now: fields, buttons and wording</li><li>Which roles can open it, and who can see or change each field</li><li>What information the app holds, and most allowed values</li><li>What most buttons do, and the messages people see</li></ul></div>
+<div class="card"><h3>It still has to ask</h3><ul><li>Why the change matters and what comes first</li><li>How people really work, day to day</li><li>What should happen when there's a choice</li><li>How much real data there is, with examples</li><li>For a screenshot when looks matter, since it reads a screen's contents, not a picture of it</li></ul></div></div>
+<h3 class="grp">What other people would need</h3><p>Studio Pro has to be open on their project, with its AI connection (the MCP server) switched on and Claude connected to it. Your suite does this for you today; nobody else has that. Nobody has tested whether a non-technical person can set it up alone, so I'd try it with one before posting.</p>
+<p style="margin-top:12px">I'd support Studio Pro 11.12.2 to 11.18, the versions your suite is proven on, and have it say what it couldn't read. On 11.12.6, for example, it can't read the app's user roles, and shared page parts are only readable from 11.17.</p>
+<p style="margin-top:12px">From 11.17, the tool that reads most of the app can also change it. Your suite has guards for that. In the shared version, "never change the app" would only be an instruction Claude follows.</p></div></section>
+<section class="band zone" id="new"><div class="in"><h2>Changed and new</h2><p class="lead">Please look at these first. My recommendation is already picked.</p>
+<h3 class="grp">Changed by the recheck</h3><div id="g0"></div><h3 class="grp">Worth adding</h3><p class="why">I'd add only these four. The other round 1 ideas stay on hold.</p><div id="g1"></div></div></section>
+<section class="band" id="same"><div class="in"><h2>Unchanged cuts</h2><p class="lead">Same recommendations as last round. Skip this section if you agree.</p>
+<h3 class="grp">Remove for good</h3><div id="g2"></div><h3 class="grp">Move into your workflow</h3><div id="g3"></div><h3 class="grp">Keep</h3><div id="g4"></div></div></section>
+<section class="band zone" id="questions"><div class="in"><h2>Three questions</h2><div id="qs" style="margin-top:18px"></div></div></section>
+<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything I missed or got wrong. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
 <section class="band zone" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=2,$=i=>document.getElementById(i);
+const ROUND=3,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -97,24 +92,33 @@ does:['Writes the summary and the deploy checklist','Checks the summary against 
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
 const groups=[[
-['D1','The list of all seven roles, and which one comes next','All three audits picked this. Your workflow already states the order in its own rules, and outside it those roles don\'t exist.'],
-['D2','Notes about keeping two copies in step, and the old "Gate 1" name','These are notes to whoever maintains the skill. "Gate 1" would still work in your workflow.'],
-['D3','Things it says twice','The plain-language rule, the reasons behind it, and the list of what the page contains are each repeated. Each would be said once.'],
-['D4','Your name and private wording','It says "Josh" and "he" throughout, with phrases like "skip the roles". The shared version would speak to whoever is asking.'],
-['D5','"Every request starts with the Project Manager"','For someone else, this would hold up a typo fix for approval. Your workflow has its own copy of the rule and keeps it.'],
-['D6','Using "Where my reading has moved" as a history of rounds','It should be one sentence, but the typical one is 97 words, and 25 of 63 just retell earlier rounds. It would only say where its reading differs from the request.'],
-['D7','The setting that hides the approval choice','None of the 67 past records used it. This one also means a small change to the page builder, which the Designer\'s page shares.']],[
-['W1','How to read a Mendix app, and where tickets come from','It points to Studio Pro, project settings and other skills that nobody outside your workflow has.'],
-['W2','The design level question','It asks how much effort to put into drawing, which most people couldn\'t answer. In your workflow it would still be asked in chat before the page, as you decided on December 22. This replaces my round 1 idea of giving it to the Designer.'],
-['W3','Saved approvals, round counting and the page builder','Your later roles check these, so your workflow needs them. Anyone else just needs it to wait for a yes, and the page builder wouldn\'t run if the skill were copied on its own.'],
-['W4','Handling old Gate 1 records','All 67 old records on this machine are approved, so I\'d keep only the line saying they still count. I\'d check your other machines before dropping the rest.'],
-['W5','The quiet mode section','It refers to a personal skill of yours. Your non-Mendix repos rely on it, so I\'d put the rule in the quiet mode skill too.'],
-['W6','"What changes outside the workspace"','The audits disagreed. It was filled in for 33 of 67 records, mostly with deployment steps and cloud settings, which help the plan more than a designer.'],
-['W7','The "ticket it" half of "Not sure, ticket it"','Other people may not have a ticket system. They would get a plain "Not sure", and yours would stay as it is.']],[
-['K1','Saying what goes away','The audits disagreed. One would cut it because few records use it. I\'d keep one plain line, because removing something people rely on is easy to miss and matters to a designer.'],
-['K2','Picking the recommended answer in advance','One audit suggested moving this, with low confidence: whole sets of recommendations were often accepted at once, so a pre-picked answer may not have been considered. It also saves people a lot of clicking.']]];
+['W1','Split "How to read a Mendix app"','Before: move all of it out. Now: reading the app, reading the whole request and never changing anything stay for everyone. Project settings and your ticket board still move to your workflow.'],
+['S1','Looking at the app becomes the required first step','Before: I said it couldn\'t be a requirement. Now it can. It would also check it has the right app, because another open Studio Pro can answer instead.'],
+['S2','Allow the names people see on screen','The skill bans page names, but a designer has to know which screen. It would use menu labels, page titles and button text, and still leave out technical names.'],
+['D1','Cut the list of roles, but keep one line about the designer','Before: cut all of it. Now: keep "hand this to the designer, or say that no screen changes", since that handoff is the main job.']],[
+['N1','Never ask what the app can answer','This makes my round 1 idea about better questions a firm rule. When the app supports a recommendation, it says what it saw.'],
+['N2','Separate what it saw from what it assumed','It would also list what it couldn\'t read. For a bug, it would say whether it found the cause in the app\'s design or someone saw it happen.'],
+['N3','A set shape for the designer handoff','Which screen and how people reach it, who uses it, what\'s there now, what changes, the information and rules involved, empty and error cases, wording, and what must stay the same.'],
+['N4','A short setup page for the connection','Kept in a separate file and read only when needed, so the main skill stays small.']],[
+['D2','Notes about keeping two copies in step, and the old "Gate 1" name','"Gate 1" would still work in your workflow. Question 3 covers your personal copy.'],
+['D3','Things it says twice','Each would be said once.'],
+['D4','Your name and private wording','The shared version would speak to whoever is asking.'],
+['D5','"Every request starts with the Project Manager"','Your workflow has its own copy of this rule.'],
+['D6','Using "Where my reading has moved" as a history of rounds','It would only say where the request differs from its own reading, or from what the app does today.'],
+['D7','The setting that hides the approval choice','None of the 67 past records used it.']],[
+['W2','The design level question','Your workflow would still ask it in chat before the page.'],
+['W3','Saved approvals, round counting and the page builder','The builder can\'t run if the skill is copied on its own. The shared version would have a simpler output.'],
+['W4','Handling old Gate 1 records','I\'d check your other machines before dropping any of it.'],
+['W5','The quiet mode section','The rule would go in your quiet mode skill too.'],
+['W6','"What changes outside the workspace"','Anything there that changes what a person sees would still go in the summary.'],
+['W7','The "ticket it" half of "Not sure, ticket it"','Other people get a plain "Not sure".']],[
+['K1','Saying what goes away','Stronger now, because it can check what is there. It would say "found in what I read", since it can\'t prove nothing else uses something.'],
+['K2','Picking the recommended answer in advance','Unchanged.']]];
+const words=[['Do it','Leave it as it was'],['Add it','Leave it out'],['Cut it','Keep it'],['Move it','Leave it in'],['Cut it','Keep it']];
 const ch=groups.flat();
-const qs=[['Q1','How should your workflow and the shared version stay in step?','You said your workflow will keep using this agent, and that it will also be posted to the organization repo.',[['One shared version, with a small Mendix add-on in your workflow','Improve it once and both get it. The add-on holds everything under "Move into your Mendix workflow".'],['Two separate copies','They can go their own way, but every improvement has to be made twice.']]]];
+const qs=[['Q1','If Studio Pro isn\'t connected, what should it do?','',[['Stop and give the few steps to turn it on','Fits "always has access", and nobody gets a handoff built on guesses.'],['Carry on, marking everything as not checked','Easier for a non-technical person, but the handoff is weaker.']]],
+['Q2','How should your workflow and the shared version stay in step?','',[['One shared version, with a small add-on in your workflow','Improve it once and both get it. The add-on holds everything that moves to your workflow.'],['Two separate copies','Every improvement has to be made twice.']]],
+['Q3','What about your projects that aren\'t Mendix?','Your personal Project Manager covers those today, and it shares its wording with this one. Needing Studio Pro would break that.',[['Leave your personal copy as it is, on its own from now on','Simplest. The two would drift apart over time.'],['Make one version that reads the code when there is no Mendix app','One text, but it adds a second way of working and weakens "always".'],['Retire the personal copy','Those projects would have no Project Manager.']]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -122,14 +126,14 @@ $('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p
 $('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(0);
 const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
 const acts=['Cut it','Keep it','Change it, see my note'];
-groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p></div><fieldset><legend>Your call on ${id}</legend>${[k===1?'Move it':'Cut it',k===1?'Leave it in':'Keep it',acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===2?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
+groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===4?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
 qs.forEach(q=>q[3].push(['Not sure, ticket it','']));
 $('qs').innerHTML=qs.map(([id,t,w,o])=>`<fieldset class="q"><legend><h3>${id}. ${esc(t)}</h3></legend>${w?`<p class="why">${esc(w)}</p>`:''}${o.map((x,i)=>opt(id,i,x[0]+(i?'':' (recommended)'),x[1],!i)).join('')}<textarea id="${id}-note" rows="1" aria-label="Comment on ${id}" placeholder="Comment"></textarea></fieldset>`).join('');
 const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('textarea:not(#out),input[type=radio]')];
 try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
 document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
 const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
-$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Project Manager`,'','Cuts',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'','Questions',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Project Manager`,'','Calls',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'','Questions',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
 const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
 $('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
 }</script></body></html>
