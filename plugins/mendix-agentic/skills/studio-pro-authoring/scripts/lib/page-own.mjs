@@ -24,6 +24,7 @@ export async function readOwn(mcp, name) {
   const [answer] = results(await mcp.call("lisp_run_script", { script: `(read (Pages$Page ${name} :depth 4))` }));
   const v = readObjects(answer)[0]?.value;
   if (!v?.$id || typeof v.name !== "string") throw new Error("Studio Pro's answer held no page");
+  if (v.title?.translations) v.$title = v.title; // not compared here: the ids a script names a language by (page-title.mjs)
   for (const k of IN_PAGE_READ) delete v[k];
   return v; // with the ids: a put-back needs them
 }
@@ -55,7 +56,7 @@ export const readOwnFor = async (mcp, name) => ((await mcp.kind()) === "script" 
 // record's id. null when it isn't one of them. ped_update_document names the page it changes, so there it is the name it set.
 export async function renamedTo(mcp, record) {
   if (record.operations) {
-    const to = record.operations.filter((o) => o?.path === "/name").at(-1)?.operation?.value;
+    const to = record.operations.filter((o) => /^\/*name\/*$/.test(o?.path ?? "")).at(-1)?.operation?.value;
     return /^\w+$/.test(to ?? "") ? `${record.page.split(".")[0]}.${to}` : null;
   }
   const [moduleName] = record.page.split("."), names = new Set();
@@ -128,7 +129,7 @@ export function ownBackPed(page, was, now, patched, { titleLater = false } = {})
   if (was.title?.translations && now.title?.translations) {
     values.push("title");
     const texts = titleCalls(at, was.title, now.title);
-    if (titleLater && (texts.length || was.title.translations.length > 1)) later = true; else calls.push(...texts);
+    if (titleLater && (texts.length || was.title.translations.some((t) => t.text && t.languageCode !== "en_US"))) later = true; else calls.push(...texts);
   }
   return { script: null, calls, hand: [], values, later };
 }

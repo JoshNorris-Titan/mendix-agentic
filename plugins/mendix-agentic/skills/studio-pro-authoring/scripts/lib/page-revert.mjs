@@ -113,14 +113,14 @@ export { stable };
 // replace): comment lines, then the pg_patch_page call as the last line. `own` (page-own.mjs, ownBack) is the script
 // (or ped_update_document calls, `own.calls`) for the settings that call can't write, printed before it: it may have to give the page its name back first. Grid styling that differs
 // is always listed for Josh, also when nothing else needs putting back.
-export function revertReport(rec, now, { why = "", file = "<record>", own = null } = {}) {
+export function revertReport(rec, now, { why = "", file = "<record>", own = null, has = null } = {}) {
   const [moduleName, pageName] = rec.page.split(".");
   // the plain settings are the script's; a whole-page replace still carries the page as the record has it
   const without = (p) => Object.fromEntries(Object.entries(p).filter(([k]) => !own?.values.includes(k)));
   const some = now ? revertPatches(without(rec.before), without(now)) : null;
   const r = some && !some.root ? some : { root: true, ops: [{ op: "replace", path: "", value: rec.before }] };
   const hand = now ? compareFacts(extractFacts(rec.before), extractFacts(now)).filter((f) => f.kind === "GRID-STYLE") : [];
-  const lines = [], unseen = notCompared(rec);
+  const lines = [], unseen = notCompared(rec), bare = typeof rec.before.title === "string";
   const said = () => { if (unseen.length) lines.push(`# That write also named ${unseen.join(", ")}, which isn't among what is kept and compared: look at it in Studio Pro and put it back yourself.`); };
   const ownLines = () => {
     for (const h of own?.hand ?? []) lines.push(`# Not put back, set it in Studio Pro: the page's own ${h}.`);
@@ -137,6 +137,7 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
   if (!r.ops.length) {
     lines.push(`${rec.page} already matches the record of ${rec.at}${unseen.length ? " in all that is compared" : ""}: nothing to put back over the connection.`);
     said();
+    if (bare && !rec.own) lines.push("Which languages its title had isn't in this record, which is from before the suite kept them: look at them yourself.");
     if (hand.length) lines.push("Design properties inside a Data grid 2 that differ, for Josh to set by hand in Studio Pro:");
     for (const f of hand) lines.push(`  ${f.text}`);
     return lines;
@@ -149,10 +150,10 @@ export function revertReport(rec, now, { why = "", file = "<record>", own = null
     : `# ${r.ops.length} targeted operation(s): only the parts that changed (${[...new Set(r.ops.map((o) => o.op))].join(", ")}).`);
   lines.push("# Design properties inside a Data grid 2 do not come back over the connection, whichever way: any write to the page strips the ones in column content (11.12.6). Set those by hand in Studio Pro" + (hand.length ? ":" : "."));
   for (const f of hand) lines.push(`#   ${f.text}`);
-  const again = "Once it is sent, run this command again with --over-later-changes: it prints what is still to put back.", bare = typeof rec.before.title === "string";
+  const again = "Once it is sent, run this command again with --over-later-changes: it prints what is still to put back.";
   // a page it makes again starts with none of these (11.12.6 to 11.16.1); one that is there keeps all but the title's languages
   if (r.root && !now && !own && !rec.script) lines.push(`# If the page isn't there, this makes it without its own settings (roles, class, address and more)${bare ? "; and either way it leaves the title in one language" : ""}. ${rec.own ? again : "The record doesn't hold those: set them yourself."}`);
-  else if (own?.later || (r.root && bare)) lines.push(`# Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in one language. ${rec.own ? again : "Look at the title's other languages after it."}`);
+  else if (own?.later || (bare && (r.root || !own?.values.includes("title") || !rec.own))) lines.push(`# Up to Studio Pro 11.15 any pg_patch_page leaves a page's title in en_US only, and from a shell no check says so. ${rec.own ? again : `This record is from before the suite kept a title's languages. ${has ? `The page's title now has ${has}` : "Read them first (ped_read_document at /title)"}: after the call below, put back the ones it took with ped_update_document, by add at /title/translations.`}`);
   // the write that changed it left the grid's styling alone; this call wouldn't
   if (rec.operations && gridStyling(extractFacts(rec.before)).length) lines.push(`# The write this undoes was made with ped_update_document, which keeps that styling. To keep it now, put a changed value back the same way, at the path it was written to (${[...new Set(rec.operations.map((o) => o?.path))].join(", ")}), instead of sending the call below.`);
   lines.push("# Apply it with pg_patch_page (from a shell: save the last line to a file and run mcp-call.mjs <port> pg_patch_page @<file>),");

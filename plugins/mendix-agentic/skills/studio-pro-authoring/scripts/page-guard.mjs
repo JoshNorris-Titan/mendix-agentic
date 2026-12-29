@@ -30,6 +30,8 @@ import { connect } from "./lib/mcp.mjs";
 import { changeLines, emptyPage, noSuchPage, notCompared, ownBack, ownBackPed, pageFindings, readOwnFor } from "./lib/page-own.mjs";
 import { extractFacts, compareFacts, gridStyling } from "./lib/page-facts.mjs";
 import { revertPatches, applyPatches, stable, revertReport } from "./lib/page-revert.mjs";
+import { notePrinted } from "./lib/page-printed.mjs";
+import { languagesOf } from "./lib/page-title.mjs";
 
 const [cmd, a1, a2] = process.argv.slice(2);
 const root = findWorkspace();
@@ -236,7 +238,13 @@ try {
     }
     if (now && !after) console.log("# Whether the page was changed again after that write can't be told: its after-record is missing. Read what this puts back before sending it.");
     if (flags.includes("--root") && now) { why = "asked for with --root"; now = null; }
-    for (const l of revertReport(rec, now, { why, file, own: back })) console.log(l);
+    let has = null;
+    if (!rec.own && typeof now?.title === "string") try { has = languagesOf((await readOwnFor(await connect(project.mcpPort), page)).title).filter((t) => t.text).map((t) => `${t.code} ("${t.text}")`).join(", ") || null; } catch {}
+    const lines = revertReport(rec, now, { why, file, own: back, has });
+    // so the pre-write check knows these calls as the suite's own
+    try { notePrinted(path.join(root, ".claude", "state"), lines.filter((l) => l.startsWith("{")).map((l) => JSON.parse(l))); }
+    catch (e) { console.log(`# These calls couldn't be noted for the pre-write check (${e.message}), which may refuse one that takes a language out of the title.`); }
+    for (const l of lines) console.log(l);
     process.exit(0);
   }
 } catch (e) {

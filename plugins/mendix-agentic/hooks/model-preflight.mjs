@@ -29,10 +29,10 @@ import { checkoutCurrent, describe, branchWarning } from "../skills/studio-pro-a
 import { codeFor, planned, shown, stands, typedIn, words } from "../lib/portal-yes.mjs";
 import { connect } from "../skills/studio-pro-authoring/scripts/lib/mcp.mjs";
 import { noSuchPage, readOwnFor } from "../skills/studio-pro-authoring/scripts/lib/page-own.mjs";
-import { asOperations, scriptOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
+import { asOperations, newPageTitle, scriptOperations, titleRefusal } from "../skills/studio-pro-authoring/scripts/lib/page-title.mjs";
+import { wasPrinted } from "../skills/studio-pro-authoring/scripts/lib/page-printed.mjs";
 import { documentsListed, results } from "../lib/lisp.mjs";
 import { extractFacts, gridStyling } from "../skills/studio-pro-authoring/scripts/lib/page-facts.mjs";
-import { stable } from "../skills/studio-pro-authoring/scripts/lib/page-revert.mjs";
 import { scanGates, buildTime } from "../skills/studio-pro-authoring/scripts/lib/role-gates.mjs";
 
 const BUDGET_MS = 75000;
@@ -86,19 +86,6 @@ export const ownerWithin = (started, read = portOwnerRead) => (port) => {
 // When the hook's process started: the deadline and the budget count from here (a direct call, as in the tests, from
 // the call itself).
 export const processStartedAt = () => Date.now() - Math.round(process.uptime() * 1000);
-
-// A title write that puts back, language for language, what a record of this page holds is the suite's own put-back
-// (page-guard.mjs revert), which may take out a language added since. A bare text names no language: never one.
-function keptTitle(pagesDir, ops) {
-  const v = ops.filter((o) => o?.path === "/title" && o.operation?.type === "set").at(-1)?.operation.value;
-  if (!Array.isArray(v?.translations)) return false;
-  try {
-    return fs.readdirSync(pagesDir).filter((f) => f.endsWith(".json") && !f.endsWith(".after.json")).sort().slice(-50).some((f) => {
-      const t = JSON.parse(fs.readFileSync(path.join(pagesDir, f), "utf8")).before?.title;
-      return Array.isArray(t?.translations) && stable(t) === stable(v);
-    });
-  } catch { return false; }
-}
 
 export async function preflight(event, { startedAt = Date.now() } = {}) {
   const started = startedAt;
@@ -229,10 +216,18 @@ export async function preflight(event, { startedAt = Date.now() } = {}) {
         if (deletes) { try { record.folder = documentsListed(results(await mcp.call("lisp_run_script", { script: `(find-document Pages$Page ${moduleName})` }))[0]).find((d) => d.qualifiedName === name)?.folder; } catch {} }
       }
       if (!deletes && !noSuchPage(record.beforeError)) {
-        const ops = record.script ? scriptOperations(record.script, name, record.own?.$id) : record.operations ?? asOperations(record.patches);
-        const { refuse, note } = await titleRefusal(name, ops, record.before?.title, client, { tool, full: record.own?.title });
-        if (refuse && !keptTitle(pagesDir, ops)) { decide("deny", refuse); return; }
+        const { operations, unsure } = record.script ? scriptOperations(record.script, name, record.own) : { operations: record.operations ?? asOperations(record.patches) };
+        const { refuse, lost, note } = await titleRefusal(name, operations, record.before?.title, client, { tool, full: record.own?.title, unsure });
+        // the suite's own put-back may take a language out: only the very call page-guard.mjs revert printed (page-printed.mjs)
+        if (refuse && !wasPrinted(stateDir(dir), input)) { decide("deny", refuse); return; }
+        if (refuse) notes.push(`This is the put-back page-guard.mjs printed, so it goes through, and it ${lost ? `takes ${lost} out of the title of ${name}` : `replaces the title of ${name}, whose languages couldn't be read`}. If that was added after the printout, put it back.`);
         if (note) notes.push(note);
+      } else if (!deletes && record.patches) {
+        // a page this makes: up to 11.15, told by the tools the connection has (ped_delete_document came with 11.16)
+        try {
+          const conn = await client(), refuse = newPageTitle(name, record.patches);
+          if (refuse && (await conn.kind()) !== "script" && !conn.names.includes("ped_delete_document")) { decide("deny", refuse); return; }
+        } catch {}
       }
       const built = buildTime(project.checkoutDir);
       record.build = { at: built ? new Date(built).toISOString() : null, gates: built ? scanGates(project.checkoutDir, [name])[name] : null };

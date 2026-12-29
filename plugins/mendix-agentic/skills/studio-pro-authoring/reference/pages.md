@@ -145,16 +145,17 @@ Watching these writes, and up to 11.16 a `pg_patch_page` too, takes about 2 s fo
 **A page's title and its languages (SPB-318).** A title holds one text per language, and Studio Pro drops them with no error:
 
 - **Up to 11.15 any `pg_patch_page` leaves the title in `en_US` only**, one that changes a widget's class too, since it knows the title as one bare text. It can't
-  be avoided with that tool. You're told before the write which languages go; the check after it prints the `ped_update_document` calls that put them back.
+  be avoided with that tool. You're told before the write which languages go; the check after it prints the `ped_update_document` calls that put them back; new words you gave the title stay.
   Send those last: the next `pg_patch_page` on the page takes them again. For a small change use `ped_update_document`, which keeps them.
-- **From 11.16** `pg_patch_page` keeps them, unless the value for `/title`, or for the whole page, leaves one out. Give the title as `pg_read_page` has it.
+- **From 11.16** `pg_patch_page` keeps them, unless the value for `/title`, or for the whole page, leaves one out. Give the title as `pg_read_page` has it now: one from an older read leaves out a language added since.
 - **`/title` whole with `ped_update_document`** keeps one language, and given `translations` no text at all. **A script's `:title (Texts$Text "…")`** (11.17 up) keeps one.
 
-A write whose value would drop a language is refused with the languages named; up to 11.15 so is a `pg_patch_page` title that isn't a bare text, which would
-read "[object Object]". Set one language's text at its own path: `/title/translations/<n>/text` (`/1` in 11.18's pairs), or in a script
+A write whose value would drop a language is refused with the languages named; up to 11.15 so is a `pg_patch_page` title that isn't a bare text, on a new page too, which would
+read "[object Object]". The one exception is a call `page-guard.mjs revert` printed, sent as printed within an hour: it passes, and you're told which language goes. After the hour, run `revert` again. Set one language's text at its own path: `/title/translations/<n>/text` (`/1` in 11.18's pairs), or in a script
 `(set (id "<the translation's id>") :text "…")`, its id from `(read (Pages$Page M.P :depth 5))`. Add one with `add` at `/title/translations`; remove one by its number.
-**What a script can hide:** it is read from the script's text, so a new text whose language isn't spelled out (one bound with `let`) counts as `en_US`, and
-a translation removed or given another language by its id isn't stopped. The check after the write reports those.
+**A script's ids:** the title's ids are read just before the write, so a translation removed or emptied by its id is named, and one given another language is refused.
+When they can't be read, you're told to look at the title afterwards. A new text whose language can't be told from the script counts as `en_US`; the check after the write reports what it did.
+**A call sent from a shell** (`mcp-call.mjs`) passes none of these checks: nothing is said, kept or compared.
 
 These writes are kept, compared and in `role-visibility.mjs check` like any other page write. `page-guard.mjs revert` prints the page's own settings (address, documentation,
 pop-up size, roles, class, a title's languages) as `ped_update_document` calls and the rest as one `pg_patch_page` call. When it says to run it again after that call, do:

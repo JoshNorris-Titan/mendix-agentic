@@ -41,7 +41,7 @@ if (!todo.length) process.exit(0);
 
 const { connect } = await import("../skills/studio-pro-authoring/scripts/lib/mcp.mjs");
 const { noSuchPage, notCompared, pageFindings, readOwnFor, renamedTo } = await import("../skills/studio-pro-authoring/scripts/lib/page-own.mjs");
-const { titleCalls } = await import("../skills/studio-pro-authoring/scripts/lib/page-title.mjs");
+const { titleCalls, withWords } = await import("../skills/studio-pro-authoring/scripts/lib/page-title.mjs");
 const unread = ({ name, file }, why) => said.push(`The page check after this write ${why} ${name}. Re-read it yourself and compare with ${file} (page-guard.mjs check) before going on.`);
 
 // One deadline for all the re-reads, under the hook's 60 s limit, so Claude always hears something.
@@ -72,8 +72,9 @@ for (; at < todo.length; at++) {
   keep({ page: after, own, ...(renamed ? { renamed } : {}) });
   if (renamed) said.push(`This write renamed ${name} to ${renamed}. Studio Pro changes a button that opens the page with it; tests and documents that name the page are yours to change.`);
 
-  // pg_patch_page took the title's other languages along (up to 11.15): the calls that put them back, whatever else the write was for
-  const lost = record.patches && own && typeof after.title === "string" ? titleCalls(name, record.own.title, own.title, { texts: false }) : [];
+  // pg_patch_page took the title's other languages along (up to 11.15): the calls that put them back, whatever else the write was for.
+  // New words the write gave the title stay, in the language whose words it replaced
+  const lost = record.patches && own && typeof after.title === "string" ? titleCalls(name, withWords(record.own.title, record.before.title, after.title), own.title, { texts: false }) : [];
   if (lost.length) said.push(`This write left the title of ${name} in one language, as any pg_patch_page does up to Studio Pro 11.15. Put the others back now, with ped_update_document, one call at a time and in this order (a later pg_patch_page on the page takes them again, so do it last):`, ...lost.map((c) => JSON.stringify(c)));
   if (notCompared(record).length) said.push(`This write named ${notCompared(record).join(", ")} on ${name}, which isn't among what is kept and compared: read it back yourself.`);
 

@@ -728,7 +728,8 @@ It works on 11.12.2, 11.12.6, 11.15.0 and 11.16.1, and changes nothing but the v
   the calls for them; sent, `check` finds no difference (11.12.6, 11.15.0 and 11.16.1, `live5-*.txt`, `live6-*.txt`). After a button was given another microflow with `ped_update_document`
   and the app was built again, `role-visibility.mjs check` named the button and its roles before and after (11.15.0, `live8-11.15.0.txt`). A page of an imported module can't be changed this way (`Module 'Administration' is not writeable`).
 - **What that costs:** on a page 0.7 to 1 s more before the write and 0.8 to 1.1 s after it (medians of 9 on each version, on the test app's page with a Data grid 2 and on a plain one). On any other document
-  nothing before it and about 0.1 s after it; no page is read. Evidence: `planning/reviews/spb-317-evidence/`.
+  nothing before it and about 0.1 s after it; no page is read. A `pg_patch_page` up to 11.16, which the suite watched before too, takes 0.4 to 0.6 s more before it and
+  0.3 to 0.5 s more after it than it did (medians of 6 on 11.15.0 and 11.16.1, `live9-*.txt`). Evidence: `planning/reviews/spb-317-evidence/`.
 
 ### A page title's languages (SPB-318)
 
@@ -748,7 +749,11 @@ Each tried on a copy of `Administration.Account_Overview` with an `en_US` and an
 | A script's `:text` on one translation, or `insert` of one | | | the others kept | the others kept |
 
 Refused by Studio Pro itself on every version: the path `/` with `pg_patch_page`; the path `""` or `/` with `ped_update_document`, `/Title` there, `documentType` `Page` or `Forms$Page`, and `operations` or
-`patches` as a JSON string or a single object. `title` without its slash works with `ped_update_document` and is watched like `/title`. `pg_patch_page` accepts `/Title` up to 11.17 and changes no title with it.
+`patches` as a JSON string or a single object. `title` without its slash works with `ped_update_document` and is watched like `/title`. `pg_patch_page` accepts `/Title` up to 11.17 and doesn't change the title's words with it; up to 11.15 that call too leaves the title in `en_US` only, as any `pg_patch_page` does.
+
+Tried with the suite's own checks on (`live9-*.txt`): on 11.16.1 the title as read, sent whole with `ped_update_document`, and a whole page from a read older than a new language were refused; on 11.18.0 a
+translation given another language by its id was refused, one removed or emptied was named, and `page-guard.mjs revert` put back a swapped language and a deleted page in `nl_NL` only; on 11.15.0 new words
+given to a page in `nl_NL` only stayed, in `nl_NL`. A title object sent all the same on 11.15.0, by `add` at `/title` or on a new page, became "[object Object]".
 
 ### Convert in an imported (Marketplace) module on 11.18.0
 
