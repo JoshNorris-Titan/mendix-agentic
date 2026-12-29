@@ -1,0 +1,1 @@
+00:17:55 Studio Pro 11.12.6: opened in 48 s; tools: glob, install_marketplace_module, list_modules, ped_check_errors, ped_create_document, ped_create_module, ped_find_document, ped_get_schema, ped_list_folder, ped_read_document, ped_update_document, pg_patch_page, pg_read_page, read_file, read_skill, search_mendix_knowledge_base, write_file

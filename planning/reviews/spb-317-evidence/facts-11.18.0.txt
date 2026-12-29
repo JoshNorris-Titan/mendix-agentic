@@ -1,0 +1,121 @@
+00:10:03 Studio Pro 11.18.0: opened in 55 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+00:10:58 title as pg_read_page gives it: {"$Type":"Texts$Text","translations":[["en_US","Accounts"],["nl_NL","Gebruikers"]]}
+00:10:59 read by script: ('(read-result (Pages$Page MyFirstModule.ZZ_0 :depth 5) (Page (id "eb2f") "ZZ_0" "kept?" false 1200 600 () (LayoutCall (id "cda7") "Atlas_Core.Atlas_Default" ((LayoutCallArgument (id "7de7") "Atlas_Core.Atlas_Default.Main" ((DivContainer (id "3baf") "container1" (Appearance (id "83d9") "pageheader pageheader-fullwidth " "" "" "{}") 0 nil ((LayoutGrid (id "e6f0") "layoutGrid1" (stub Appearance (id "db16")) 0 nil "FullWidth" ((stub LayoutGridRow (id "4da2"))))) "Div" (NoClientAction (id "0873") true) false nil) (LayoutGrid (id "f697") "layoutGrid4" (Appearance (id "affb") "" "" "" "{}") 0 nil "FullWidth" ((LayoutGridRow (id "1d77") ((stub LayoutGridColumn (id "90f7"))) nil (stub Appearance (id "e1eb")) "None" "None" true))))))) (Texts$Text (id "fb12") ((Texts$Translation (id "402b") "en_US" "Accounts") (Texts$Translation (id "2f26") "nl_NL" "Gebruikers"))) (Appearance (id "fc8c") "app-kept" "" "" "{}") ("MyFirstModule.User") "" false 0 0 true false "zz_0" "DesktopOnly" () (CancelChangesClientAction (id "51b0") true true)))\n(stored-element-shapes ((signature Pages$Page (name documentation excluded canvasWidth canvasHeight parameters layoutCall title appearance allowedRoles popupCloseAction useOldPopupCloseAction popupWidth popupHeight popupResizable markAsUsed url autofocus variables popupOnCloseAction)) (signature Pages$LayoutCall (layout arguments)) (signature Pages$LayoutCallArgument (parameter widgets)) (signature Pages$DivContainer (name appearance tabIndex conditionalVisi
+00:10:59 -- describe: ok ("((constructor Texts$Text (optional-slot text :type (optional string) :doc \"Text content\") (optional-slot languageCode :type (optional string) :doc \"Whenever possible, AVOID SETTING this property as it defaults to 'en_US'.\") :call (Text text? languageCode?) :doc \"Describes text that is translatable, however we will use only english -- this means translations array will have only one element with languageCode 'en' and text set to the actual text.\") (constructor Texts$Translation (optional-slot languageCode :type string :default \"\" :doc \"The language code for this translation (e.g., 'en_US').\") (optional-slot text :type string :default \"\" :doc \"The actual text in the specified language.\") :call (Translation languageCode? text?) :doc \"Represents a translation of text in a specific language.\"))")
+00:11:04 ## pg root "", title in en_US only
+   answer: Page 'ZZ_0' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:11:07 ## pg root "/", title in en_US only
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Invalid patch path '/': trailing '/' produces an empty key, which is not supported.
+   nothing changed
+00:11:11 ## pg root "", no title in the value
+   answer: Page 'ZZ_2' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US="
+00:11:16 ## pg root "", title whole with both languages
+   answer: Page 'ZZ_3' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL=Mensen"
+00:11:19 ## pg root "", the value as read
+   answer: Page 'ZZ_4' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   nothing changed
+00:11:22 ## pg /title bare
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Cannot change property 'title': Property 'title' only allows elements as values
+   nothing changed
+00:11:25 ## pg /title bare, page in nl_NL only
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Cannot change property 'title': Property 'title' only allows elements as values
+   nothing changed
+00:11:29 ## pg /title whole en_US, page in nl_NL only
+   answer: Page 'ZZ_7' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   title: "nl_NL=Gebruikers" -> "en_US=People"
+00:11:32 ## pg /title whole, nl_NL empty
+   answer: Page 'ZZ_8' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dat
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL="
+00:11:34 ## pg add array at /title/translations
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input at patches[0].value
+   nothing changed
+00:11:38 ## pg add de_DE at /title/translations/-
+   answer: Page 'ZZ_10' patched successfully.
+The page has 2 consistency error(s):
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'User' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'dataGrid21')
+- No read access to attribute 'IsLocalUser' in entity 'Administration.Account' for user role 'Manager' (with role 'User' in module 'Administration'). (at: Columns/7/Attribute of columns (7/8) of data grid 2 'da
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=Accounts | nl_NL=Gebruikers | de_DE=Konten"
+00:11:41 ## pg /Title
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Operation at index 0 failed.
+Details: {
+  "errors": [
+    {
+      "code": "PROP_NOT_FOUND",
+      "message": "Property 'Title' not found on type 'Pages$Page'",
+      "context": {
+        "operationIndex": 0,
+        "propertyName": "Title",
+        "availableProperties": [
+          "parameters",
+          "layoutCall",
+          "title",
+          "appearance",
+          "popupOnCloseAction",
+          "variables",
+       
+   nothing changed
+00:11:43 ## pg title (no slash)
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Property 'titl' not found at '': available keys are [$Type, parameters, layoutCall, title, appearance, popupOnCloseAction, variables, documentation, excluded, exportLevel, canvasWidth, canvasHeight, allowedRoles, useOldPopupCloseAction, popupWidth, popupHeight, popupResizable, markAsUsed, url, autofocus]
+   nothing changed
+00:11:46 ## pg patches as a JSON string
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input: expected array, received string at patches
+   nothing changed
+00:11:48 ## pg patches as one object
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input: expected array, received object at patches
+   nothing changed
+00:11:53 ## script :title (Texts$Text "People")
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:11:58 ## script :title (Texts$Text "Mensen"), page in nl_NL only
+   answer: ('("success")')
+   title: "nl_NL=Gebruikers" -> "en_US=Mensen"
+00:12:02 ## script :title "People"
+   answer: ("('error: expected Texts$Text, found \"People\"')\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:12:07 ## script :title (Text "People")
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:12:11 ## script :title (Texts$Text :translations pairs)
+   answer: ("(\"error: Texts$Text has no ':translations' argument; hint: it takes text, languageCode; make sure that you use the constructor form, not the stored element form\")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:12:15 ## script :title (Texts$Text :translations (Translation ..))
+   answer: ("(\"error: Texts$Text has no ':translations' argument; hint: it takes text, languageCode; make sure that you use the constructor form, not the stored element form\")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:12:16    title id e9f9
+00:12:19 ## script, the title's own :translations
+   answer: ('("error: translations is a list; hint: insert into it or remove from it instead")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>')
+   nothing changed
+00:12:24 ## script, the title's own :translations, let
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:12:25    translation id 4ac9
+00:12:30 ## script, one translation's :text
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL=Gebruikers"
+00:12:35 ## script, add nl_NL back, page in en_US only
+   answer: ('("success")')
+   title: "en_US=Accounts" -> "en_US=Accounts | nl_NL=Gebruikers"
+00:12:41 closed: closing: throwaway-11.18.0, Studio Pro pid 988 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.18.0 (Studio Pro pid 988); lock present: False
+00:12:43 checkout, branches, remote and the app's own database are as found (34447e30); Studio Pro's built files are its own to rewrite

@@ -1,0 +1,84 @@
+00:06:08 Studio Pro 11.17.1: opened in 108 s; tools: compile_java, execute_handler, glob, lisp_run_script, list_modules, pg_patch_page, pg_read_page, query_handlers, read_file, write_file
+00:07:05 title as pg_read_page gives it: {"$Type":"Texts$Text","translations":[{"$Type":"Texts$Translation","languageCode":"en_US","text":"Accounts"},{"$Type":"Texts$Translation","languageCode":"nl_NL","text":"Gebruikers"}]}
+00:07:06 read by script: ('(read-result (Pages$Page MyFirstModule.ZZ_0 :depth 5) (Page (id "9305") "ZZ_0" "kept?" false 1200 600 () (LayoutCall (id "74a2") "Atlas_Core.Atlas_Default" ((LayoutCallArgument (id "aea9") "Atlas_Core.Atlas_Default.Main" ((DivContainer (id "722a") "container1" (Appearance (id "91ec") "pageheader pageheader-fullwidth " "" "" "{}") 0 nil ((LayoutGrid (id "d0f8") "layoutGrid1" (stub Appearance (id "48fc")) 0 nil "FullWidth" ((stub LayoutGridRow (id "de1a"))))) "Div" (NoClientAction (id "cb47") true) false nil) (LayoutGrid (id "ae57") "layoutGrid4" (Appearance (id "d67d") "" "" "" "{}") 0 nil "FullWidth" ((LayoutGridRow (id "1fdb") ((stub LayoutGridColumn (id "518d"))) nil (stub Appearance (id "5565")) "None" "None" true))))))) (Texts$Text (id "32c3") ((Texts$Translation (id "2ea6") "en_US" "Accounts") (Texts$Translation (id "1957") "nl_NL" "Gebruikers"))) (Appearance (id "8c4c") "app-kept" "" "" "{}") ("MyFirstModule.User") "" false 0 0 true false "zz_0" "DesktopOnly" () (CancelChangesClientAction (id "1a21") true true)))\n(element-shapes ((signature Pages$Page (name documentation excluded canvasWidth canvasHeight parameters layoutCall title appearance allowedRoles popupCloseAction useOldPopupCloseAction popupWidth popupHeight popupResizable markAsUsed url autofocus variables popupOnCloseAction)) (signature Pages$LayoutCall (layout arguments)) (signature Pages$LayoutCallArgument (parameter widgets)) (signature Pages$DivContainer (name appearance tabIndex conditionalVisibilityS
+00:07:06 -- describe: ok ("((constructor Texts$Text (optional-slot text :type (optional string) :doc \"Text content\") (optional-slot languageCode :type (optional string) :doc \"Whenever possible, AVOID SETTING this property as it defaults to 'en_US'.\") :call (Text text? languageCode?) :doc \"Describes text that is translatable, however we will use only english -- this means translations array will have only one element with languageCode 'en' and text set to the actual text.\") (element Texts$Translation (optional-slot languageCode :type string :default \"\" :doc \"The language code for this translation (e.g., 'en_US').\") (optional-slot text :type string :default \"\" :doc \"The actual text in the specified language.\") :call (Translation languageCode? text?) :doc \"Represents a translation of text in a specific language.\"))")
+00:07:12 ## pg root "", title in en_US only
+   answer: Page 'ZZ_0' patched successfully.
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:07:16 ## pg root "/", title in en_US only
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Invalid patch path '/': trailing '/' produces an empty key, which is not supported.
+   nothing changed
+00:07:19 ## pg root "", no title in the value
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Cannot change property 'title': Property 'title' only allows elements as values
+   nothing changed
+00:07:26 ## pg root "", title whole with both languages
+   answer: Page 'ZZ_3' patched successfully.
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL=Mensen"
+00:07:31 ## pg root "", the value as read
+   answer: Page 'ZZ_4' patched successfully.
+   nothing changed
+00:07:35 ## pg /title bare
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Cannot change property 'title': Property 'title' only allows elements as values
+   nothing changed
+00:07:38 ## pg /title bare, page in nl_NL only
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Cannot change property 'title': Property 'title' only allows elements as values
+   nothing changed
+00:07:42 ## pg /title whole en_US, page in nl_NL only
+   answer: Page 'ZZ_7' patched successfully.
+   title: "nl_NL=Gebruikers" -> "en_US=People"
+00:07:47 ## pg /title whole, nl_NL empty
+   answer: Page 'ZZ_8' patched successfully.
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL="
+00:07:49 ## pg add array at /title/translations
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input at patches[0].value
+   nothing changed
+00:07:53 ## pg add de_DE at /title/translations/-
+   answer: Page 'ZZ_10' patched successfully.
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=Accounts | nl_NL=Gebruikers | de_DE=Konten"
+00:07:58 ## pg /Title
+   answer: Page 'ZZ_11' patched successfully.
+   nothing changed
+00:08:01 ## pg title (no slash)
+   answer (error): Error invoking tool 'pg_patch_page': Error executing tool pg_patch_page: Property 'titl' not found at '': available keys are [title, layout, allowedRoles, parameters, variables, widgets]
+   nothing changed
+00:08:04 ## pg patches as a JSON string
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input: expected array, received string at patches
+   nothing changed
+00:08:08 ## pg patches as one object
+   answer (error): MCP error -32602: Input validation error: Invalid arguments for tool pg_patch_page: Invalid input: expected array, received object at patches
+   nothing changed
+00:08:13 ## script :title (Texts$Text "People")
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:08:17 ## script :title (Texts$Text "Mensen"), page in nl_NL only
+   answer: ('("success")')
+   title: "nl_NL=Gebruikers" -> "en_US=Mensen"
+00:08:21 ## script :title "People"
+   answer: ("('error: expected Texts$Text, found \"People\"')\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:08:26 ## script :title (Text "People")
+   answer: ("(\"error: unknown type 'Pages$Text'\")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:08:31 ## script :title (Texts$Text :translations pairs)
+   answer: ("(\"error: Texts$Text has no ':translations' argument\")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:08:35 ## script :title (Texts$Text :translations (Translation ..))
+   answer: ("(\"error: Texts$Text has no ':translations' argument\")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>")
+   nothing changed
+00:08:36    title id 6352
+00:08:39 ## script, the title's own :translations
+   answer: ('("error: translations is a list")\n<system-reminder>No buffered changes have been saved. However, remove, overwrite, or rename operations can have persisted side effects. CAREFULLY ANALYZE THE ERROR MESSAGES, REREAD THE AFFECTED DOCUMENT, AND PLAN THE NEXT STEPS.</system-reminder>')
+   nothing changed
+00:08:44 ## script, the title's own :translations, let
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People"
+00:08:46    translation id 3977
+00:08:50 ## script, one translation's :text
+   answer: ('("success")')
+   title: "en_US=Accounts | nl_NL=Gebruikers" -> "en_US=People | nl_NL=Gebruikers"
+00:08:54 ## script, add nl_NL back, page in en_US only
+   answer: ('("success")')
+   title: "en_US=Accounts" -> "en_US=Accounts | nl_NL=Gebruikers"
+00:09:04 closed: closing: throwaway-11.17.1, Studio Pro pid 4916 [Throwaway (Main line ('main'), private server, Git)]
+closed: throwaway-11.17.1 (Studio Pro pid 4916); lock present: False
+00:09:06 checkout, branches, remote and the app's own database are as found (d0a84b6f); Studio Pro's built files are its own to rewrite
