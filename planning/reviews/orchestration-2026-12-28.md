@@ -99,3 +99,10 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - Changelog fragment (REPLACES the earlier one):
   > **Pages changed with `ped_update_document` are guarded like the rest (SPB-317).** Before 11.17 such a write is kept before, compared after, put back by `page-guard.mjs revert`, and covered by `role-visibility.mjs check`. A written path the check can't compare is named.
   > **A page title keeps its languages (SPB-318).** A write that would drop one is refused with the languages named, whichever tool makes it, scripts on 11.17 and 11.18 included. Up to 11.15 every `pg_patch_page` leaves a title in en_US only: you are told before, and the check after prints the calls that put the rest back. Send those last. Nothing to do in a project.
+
+### Second review of 317/318 (4a1f5ac6): 2 high, 3 medium, 5 low; 328 of 328 tests. Fix round 2 (last) sent
+
+- High, both about how the hook knows the suite's own put-back (`keptTitle`): it lets a title write through on 11.16 that empties every language, and on 11.17/11.18 refuses put-back calls the suite printed itself.
+- Medium: a write built from an older read drops a newer language unsaid; the put-back calls up to 11.15 can undo a wanted title change; a script removing a translation by its id gets no word.
+- 317's three criteria met. 318 #1 NOT met, #2 met.
+- After this round I rerun the probes (`review-317b`) myself and merge.
