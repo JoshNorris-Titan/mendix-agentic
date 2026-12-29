@@ -115,3 +115,15 @@ SPB-318 criterion 1 is not met as worded until the high one is fixed.
 - 327 settled: the remote's log entries carry the library's empty message while git.exe's own push says "push"; library loaded throughout; two pushes on 11.17.0 watched with a longest gap of 59 ms.
 - Final changelog fragment (REPLACES the earlier one):
   > **Commits no longer time out behind a document a suite script changed (SPB-328).** Before a commit over Studio Pro's connection, open documents the suite changed are saved first, and the answer names them. If Studio Pro also has unsaved work the suite didn't make, nothing is saved and the commit is refused, naming it. If Studio Pro shows an error there, the commit is stopped with its text. When a changed document is open in a tab, the commit takes about half a minute longer, up to about four minutes on a very busy computer. If none is open, a person's own unsaved document can still hold the commit for 30 s; nothing is saved, and the answer names it. Projects need do nothing.
+
+## SPB-317 and SPB-318: fix round 2 done, my rerun passed, merged. All 11 are on main
+
+- Head 7adee6cb. The hook now knows a put-back only by the exact call `page-guard.mjs revert` printed, for one hour (`.claude/state/page-put-backs.json`).
+- My rerun of the second reviewer's probes (scratchpad `verify317`): findings 1 to 8 behave; put-back chains on 11.17 and 11.18 end with the title as it was. Finding 9 left alone (an id of another length was never seen on a page).
+- Live this round: 11.18.0, 11.16.1, 11.15.0. By stand-in only: finding 7's warning, 11.17's put-back paths. 11.12.2 not run.
+- Final changelog fragment (REPLACES the earlier ones):
+  > - **Pages changed with `ped_update_document` are watched like any other page write** (SPB-317): kept before, compared after, put back by `page-guard.mjs revert`, and in the who-can-see-it check. This adds about 2 s to each page write; a `pg_patch_page` up to 11.16 takes about 1 s longer than before.
+  > - **A page title keeps its languages** (SPB-318). A write that would drop one is refused with the languages named, a script's on 11.17 and 11.18 too; one taken out on purpose, by its number or id, is named. Up to 11.15 any `pg_patch_page` leaves a title in `en_US` only: you're told before it, and the check after it prints the calls that put the rest back, keeping any new words. A title that isn't plain text is refused there, on a new page too.
+  > - **A put-back that `revert` printed passes these checks for an hour**, sent exactly as printed; after that, run `revert` again. Calls sent from a shell with `mcp-call.mjs` pass no checks.
+  > - Nothing for a project to do.
+- Next: full tests on main (three sets), release, close the tickets.
