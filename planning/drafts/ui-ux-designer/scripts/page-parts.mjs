@@ -7,26 +7,20 @@
 export const PAGE_CSS = String.raw`
 :root {
   --bg: #f4f6f7; --surface: #ffffff; --ink: #17212a; --muted: #586472; --line: #d6dde3;
-  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3; --human-soft: #ebe5f6;
-  --bug: #a4372b; --bug-soft: #f8e3df;
+  --accent: #1f6f78; --accent-soft: #dcefef; --human: #6a4fa3;
+  --bug: #a4372b;
   --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root {
     --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
-    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
-    --bug: #f0a196; --bug-soft: #3a1f1b;
+    --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0;
+    --bug: #f0a196;
     color-scheme: dark;
   }
-}
-:root[data-theme="dark"] {
-  --bg: #11171c; --surface: #19212a; --ink: #e4e9ee; --muted: #98a4b1; --line: #2a3541;
-  --accent: #5fbcc5; --accent-soft: #173336; --human: #b19be0; --human-soft: #2a2340;
-  --bug: #f0a196; --bug-soft: #3a1f1b;
-  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -47,13 +41,9 @@ p { margin: 0; max-width: 72ch; }
 .muted { color: var(--muted); }
 .eyebrow { font: 500 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 header.top { display: grid; gap: 10px; }
-.kind { display: inline-block; justify-self: start; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1.6 var(--body); }
-.kind.bug { background: var(--bug-soft); color: var(--bug); }
 section { display: grid; gap: 14px; }
 .summary { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; gap: 14px; }
-.moved { border-left: 3px solid var(--human); padding-left: 14px; }
-.moved b { color: var(--human); }
-ul.plain, ol.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72ch; }
 .settled { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .settled li { display: grid; grid-template-columns: 9rem 1fr; gap: 12px; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .settled li b { font: 500 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
@@ -72,7 +62,7 @@ ul.plain, ol.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max
 .design-head { display: grid; gap: 6px; }
 .letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--accent); color: var(--surface); font-size: .9em; margin-right: 4px; }
 .frame-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #ffffff; -webkit-overflow-scrolling: touch; }
-.frame-wrap iframe { display: block; border: 0; max-width: none; background: #ffffff; }
+.frame-wrap iframe { display: block; margin: 0 auto; border: 0; max-width: none; background: #ffffff; }
 .frame-error { color: var(--bug); font-size: 14px; }
 .pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; font-size: 14px; }
 .pick { display: grid; gap: 8px; }
@@ -131,7 +121,7 @@ export const PAGE_SCRIPT = String.raw`
     if (!slot) return;
     var f = document.createElement("iframe");
     f.title = d === c.today ? (c.name ? c.name + ", " : "") + d.title : (c.name ? c.name + ", design " : "Design ") + d.id + ": " + d.title;
-    f.style.width = d.width === "auto" ? "100%" : "max(100%, " + d.width + "px)";
+    f.style.width = d.width === "auto" ? "100%" : d.width + "px";
     f.style.height = d.minHeight + "px";
     f.setAttribute("loading", "eager");
     // scripts run, but in an origin of their own: a design can't reach this page (no allow-same-origin)
@@ -175,6 +165,8 @@ export const PAGE_SCRIPT = String.raw`
     var lines = ["Answers on the design: " + data.title];
     data.components.forEach(function (c) {
       if (c.name) lines.push("", "== " + c.name + (c.approved ? " (already approved)" : ""));
+      // what's picked in a tab nobody opened is only what the page picked, so it isn't passed on
+      if (unseen(c)) { lines.push("This tab wasn't opened. Not approved."); return; }
       var picked = null;
       if (c.designs.length > 1) {
         picked = document.querySelector('input[name="design-' + c.key + '"]:checked');
@@ -197,12 +189,9 @@ export const PAGE_SCRIPT = String.raw`
       });
       if (!c.approved) {
         var ap = document.querySelector('input[name="approval-' + c.key + '"]:checked'), said = ap ? ap.value : "(none)";
-        // an approval with no design behind it, or of a tab nobody opened, approves nothing
-        if (unseen(c)) said = "Not yet (this tab wasn't opened)";
-        else if (c.designs.length > 1 && (!picked || picked.value === "none") && /^Approved/.test(said)) said = "Not yet (no design picked)";
+        // an approval with no design behind it approves nothing
+        if (c.designs.length > 1 && (!picked || picked.value === "none") && /^Approved/.test(said)) said = "Not yet (no design picked)";
         lines.push("Approval: " + said);
-        var ac = val("#approval-note-" + c.key);
-        if (ac) lines.push("  Comment: " + ac);
       }
     });
     var notes = val("#notes");
@@ -210,7 +199,7 @@ export const PAGE_SCRIPT = String.raw`
     return lines.join("\n");
   }
 
-  document.getElementById("copy").addEventListener("click", function () {
+  if (document.getElementById("copy")) document.getElementById("copy").addEventListener("click", function () {
     var text = answers();
     var skipped = data.components.filter(unseen).map(function (c) { return c.name; });
     var missed = skipped.length ? " Not approved, because you haven't opened it: " + skipped.join(", ") + "." : "";
@@ -236,7 +225,16 @@ export const FRAME_HELPER = String.raw`
   var root = document.getElementById("ux-root");
   var extra = 0;
   function send(m) { m.ux = 1; m.id = ID; try { parent.postMessage.call(parent, m, "*"); } catch (e) {} }
-  function size() { send({ type: "size", h: Math.max(Math.ceil(root.getBoundingClientRect().height), extra) }); }
+  // an open combo box's menu floats, so it's counted too
+  function size() {
+    var menus = qsa(".widget-combobox-menu").map(function (m) { return m.offsetHeight ? Math.ceil(m.getBoundingClientRect().bottom + window.scrollY + 16) : 0; });
+    send({ type: "size", h: Math.max.apply(null, [Math.ceil(root.getBoundingClientRect().height), extra].concat(menus)) });
+  }
+  window.addEventListener("error", function (e) {
+    if (/ResizeObserver/.test(e.message)) return;
+    window.__uxerr = e.message;
+    send({ type: "error", msg: e.message });
+  });
   window.addEventListener("message", function (e) {
     var d = e.data || {};
     if (!d.ux || e.source !== parent) return;
@@ -251,6 +249,7 @@ export const FRAME_HELPER = String.raw`
       send({ type: "themed" });
       setTimeout(size, 30);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+      extra = 0; // measured before the theme arrived
       openPopups().forEach(place);
     } else if (d.type === "mark") {
       document.documentElement.classList.toggle("ux-nomark", !d.on);

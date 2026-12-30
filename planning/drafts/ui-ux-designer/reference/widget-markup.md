@@ -21,8 +21,8 @@ doesn't have, add nothing Mendix wouldn't.
   `order-total` and the design properties Alignment Center + Weight Bold →
   `class="mx-text mx-name-txtTotal order-total text-center d-block text-bold"`.
   The design-property classes come from every module's `themesource/<module>/web/design-properties.json`
-  (Atlas's spacing is `spacing-outer-bottom-medium`, `spacing-inner-left` and so on); read the
-  file rather than guessing a class.
+  (Atlas's spacing is `spacing-outer-bottom-medium`, `spacing-inner-left` and so on); search
+  those files rather than guessing a class. Atlas's is over 100,000 characters: never read it whole.
 - **Hidden means absent.** A widget whose visibility is false is not in the DOM at all; there is
   no hidden element to style. Show the state the design is about, and switch states with the
   page's click helpers (`page.md`).
@@ -43,15 +43,8 @@ A content page is wrapped by the client:
 </div>
 ```
 
-The Atlas layouts' classes: `Atlas_Default` → `layout-atlas layout-atlas-responsive-default`,
-`Atlas_TopBar` → `layout-atlas layout-atlas-responsive-topbar`, `Atlas_SideBar` →
-`layout-atlas layout-atlas-responsive-sidebar`. A project's own layout carries its own Class. Many
-theme rules key off these on `.mx-page`, so a design sets the page's classes through the page
-builder's `pageClass` (it wraps the markup in that `div.mx-page`) rather than writing them by hand.
-
-A design shows **only the part that changes**, plus a slim edge of what surrounds it: the heading
-above, the neighbouring widgets, the edge of the grid it sits in. Don't draw the menu bar or the
-whole layout unless they are what changes.
+Many theme rules key off these classes, so set them through the page builder's `pageClass` (`page.md` says where to find them). It wraps
+the markup in that `div.mx-page`.
 
 ## Layout grid
 
@@ -250,8 +243,7 @@ The group is a normal form group (`mx-name-{Name} {class} form-group no-columns`
 
 Read-only as text: the container's `form-control` becomes `form-control-static` and the down arrow
 goes. The combo box's own styles are in the widget's CSS file
-(`deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`), not the theme: pass it to
-the page builder with `--css`.
+(`deployment/web/widgets/com/mendix/widget/web/combobox/Combobox.css`), not the theme; the page builder adds it.
 
 ## Data view
 
@@ -335,6 +327,12 @@ pane is empty with `style="display: none"`.
 
 `role="presentation"` instead of `alt` when the image has no alternative text.
 
+Newer apps use the Image widget (pluggable) instead:
+
+```html
+<div class="mx-image-viewer [mx-image-viewer-responsive] mx-name-{Name} {class}"><img src="{image}" alt="{text}" role="img"></div>
+```
+
 ## Badge (pluggable widget)
 
 ```html
@@ -365,6 +363,6 @@ Data grid 2 with its filters, and popup windows. Read it when the design uses ei
 ## Not covered here
 
 A widget not on this page (a Marketplace widget, a project's own pluggable widget): read its
-`.mjs` under `deployment/web/widgets/` for the class names it renders, and its `.css` there for
-its own styles (pass that to the page builder with `--css`). Say in the design's `watchOut` that its
+`.mjs` under `deployment/web/widgets/` for the class names it renders. The page
+builder adds its styles. Say in the design's `watchOut` that its
 markup was read from the widget, not from this page.

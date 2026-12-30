@@ -4,6 +4,8 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
 
 ## Data grid 2 (pluggable widget)
 
+Filters, widths and custom content were checked against Data widgets 3.5.0; other versions may differ a little.
+
 ```html
 <div class="mx-name-{Name} {class} widget-datagrid">
   <div class="table-header widget-datagrid-top-bar">
@@ -12,7 +14,7 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
     </div>
   </div>
   <div class="widget-datagrid-content">
-    <div class="table widget-datagrid-grid" role="grid" style="grid-template-columns: minmax(auto, 1fr) minmax(auto, 1fr) 54px;">
+    <div class="table widget-datagrid-grid" role="grid" style="grid-template-columns: 1fr 1fr 54px; --widgets-grid-template-columns: 1fr 1fr 54px;">
       <div class="widget-datagrid-grid-head" role="rowgroup">
         <div class="tr" role="row">
           <div class="th" role="columnheader" aria-sort="none" data-column-id="0" title="{header}">
@@ -21,7 +23,7 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
                 <span>{header}</span>
                 <svg class="svg-inline--fa fa-arrows-alt-v fa-w-8" aria-hidden="true" viewBox="0 0 256 512">…</svg>
               </div>
-              <div class="filter-container" data-focusindex="0">…column filter, below…</div>   ← column with a filter
+              <div class="filter">…column filter, below…</div>   ← column with a filter
             </div>
           </div>
           …one th per column…
@@ -37,7 +39,7 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
           <div class="align-column-left td [td-borders]" role="gridcell" data-position="0,0" tabindex="0">
             <span class="td-text">{value}</span>                                               ← an attribute column
           </div>
-          <div class="align-column-left td td-custom-content" role="gridcell" data-position="1,0" tabindex="-1">…widgets…</div>   ← custom content
+          <div class="align-column-left td" role="gridcell" data-position="1,0" tabindex="-1"><div class="td-custom-content">…widgets…</div></div>   ← custom content
           <div class="column-selector td" role="gridcell" tabindex="-1"></div>
         </div>
       </div>
@@ -61,14 +63,9 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
 </div>
 ```
 
-- The grid's columns are an inline style on `.widget-datagrid-grid`, and its form depends on the
-  app's Data grid 2 version: older ones write `style="grid-template-columns: …"` directly, newer
-  ones (data widgets 3.x with the theme rule that reads it) write the custom property
-  `--widgets-grid-template-columns: …`. Check which: search the app's
-  `deployment/web/widgets/com/mendix/widget/web/datagrid/Datagrid.mjs` for `gridTemplateColumns`
-  (the direct style) or `--widgets-grid-template-columns`. The wrong one stacks every cell in one
-  column. One entry per visible column: `minmax(auto, 1fr)` for auto-fill, `{n}px` for a fixed width, `max-content` for
-  auto-fit; the column selector adds `54px` at the end.
+- Set the grid's columns both ways, since which one it reads depends on the app's Data grid 2 version:
+  `style="grid-template-columns: {columns}; --widgets-grid-template-columns: {columns}"`. One entry per visible column: `1fr` for
+  auto-fill, `{n}fr` for a manual width, `minmax(auto, auto)` for auto-fit; the column selector adds `54px` at the end.
 - The first row's cells get `td-borders`; only the first cell of the grid has `tabindex="0"`.
 - Column alignment: `align-column-left|center|right`. A sortable header has `clickable`;
   sorted, `aria-sort="ascending|descending"` and the arrow icon becomes `fa-long-arrow-alt-up|down`.
@@ -79,11 +76,14 @@ The rest of `widget-markup.md`: its notation and class rules apply here too.
 - Selection with check boxes adds a first column `th.widget-datagrid-col-select` /
   `td.widget-datagrid-col-select` holding `<input type="checkbox">`, and the grid root gets
   `widget-datagrid-selectable-rows widget-datagrid-selection-method-checkbox`.
-- Header widgets (the grid's header placeholder) sit in `.widget-datagrid-tb-start`.
+- Header widgets (the grid's header placeholder) sit in `<div class="widget-datagrid-header header-filters">`, between the top bar and
+  the content. The top bar is there only with paging or a selection count at the top.
+- When a click on a row does something, its cells also get `clickable`.
 
 ### Data grid filters
 
-Text, number and date filters share one shape:
+Text and number filters share this shape. A date filter also has
+`<button class="btn btn-default btn-calendar" aria-label="Show calendar">…calendar icon, class button-icon…</button>` after the input.
 
 ```html
 <div class="filter-container" data-focusindex="0">
@@ -98,9 +98,21 @@ Text, number and date filters share one shape:
 ```
 
 `filter-input` only when the filter is adjustable (has the selector). The selector's icon class names
-the function (`contains`, `startsWith`, `equal`, `greater`, …). The drop-down filter is a combo box
-look-alike inside `filter-container` (`dropdown-filter`). The filter icons need the data widgets'
+the function (`contains`, `startsWith`, `equal`, `greater`, …). The filter icons need the data widgets'
 fonts (they are in the compiled theme).
+
+The drop-down filter has no `filter-container`:
+
+```html
+<div class="widget-dropdown-filter form-control variant-select" [data-empty="true"] role="combobox" tabindex="0">
+  <div class="widget-dropdown-filter-input-container">
+    <span class="widget-dropdown-filter-toggle">{value, or the empty caption}</span>
+    <div class="widget-dropdown-filter-controls">
+      <svg class="widget-dropdown-filter-state-icon" width="16" height="16" viewBox="0 0 32 32">…the combo box arrow's path…</svg>
+    </div>
+  </div>
+</div>
+```
 
 ## Popup window (a page opened as a popup)
 
@@ -142,6 +154,4 @@ against the window's edge. A project's own popup layout: read its compiled file 
 `deployment/web/layouts/` for its classes.
 
 There is no `.mx-page` in a popup: the page's classes go on `.modal-dialog`. The theme makes
-`.mx-window` 600px wide unless the page sets a size (then `style` carries `width`/`height`). The
-client places it at `top = max(20, 0.7 × (viewport height / 2 − height / 2))`,
-`left = max(20, viewport width / 2 − width / 2)`; the page builder's popup helper does the same.
+`.mx-window` 600px wide unless the page sets a size (then `style` carries `width`/`height`). The page builder places it.

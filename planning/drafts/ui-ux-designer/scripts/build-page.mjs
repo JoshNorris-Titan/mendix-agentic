@@ -1,12 +1,11 @@
 // Builds the design page: each design of the part of the screen that changes, in its own frame, styled by the app's own
 // compiled theme, with any questions, an approval choice and one "Copy answers" button. Rebuilt until it's approved.
 //
-//   node build-page.mjs <page.json> <out.html> --theme <compiled theme .css> [--css <more .css>]...
-//                       [--web <folder>]... [--all-fonts]
+//   node build-page.mjs <the Mendix app's folder> <work folder>
 //
-// page.json: see ../reference/page.md. --web names a folder the theme's url()s resolve against (the app's deployment/web);
-// fonts and small images found there are inlined so the page works straight off disk. Fonts: normal-style faces of
-// weight 300-700 only, unless --all-fonts.
+// Reads page.json in the work folder (see ../reference/page.md) and writes design.html beside it, then has look.mjs put pictures
+// of every design in pictures/. The app's folder is only read: its compiled theme, fonts, images and widget styles go into the
+// page, so it works straight off disk.
 //
 // Each design is an <iframe srcdoc> document of its own. The theme is in the page once and is handed to every frame by
 // postMessage, so it styles the designs and never touches the page around them.
@@ -18,28 +17,28 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { findTheme } from "./theme.mjs";
 import { PAGE_CSS, PAGE_SCRIPT, FRAME_HELPER } from "./page-parts.mjs";
 
-const argv = process.argv.slice(2);
-const pos = [];
-const opt = { css: [], web: [] };
-for (let i = 0; i < argv.length; i++) {
-  const a = argv[i];
-  if (a === "--theme") opt.theme = argv[++i];
-  else if (a === "--css") opt.css.push(argv[++i]);
-  else if (a === "--web") opt.web.push(argv[++i]);
-  else if (a === "--all-fonts") opt.allFonts = true;
-  else pos.push(a);
-}
-const [inPath, outPath] = pos;
-if (!inPath || !outPath) {
-  console.error("usage: node build-page.mjs <page.json> <out.html> [--theme file.css] [--css file.css]... [--web folder]... [--all-fonts]");
+const [appArg, workArg] = process.argv.slice(2);
+if (!appArg || !workArg || process.argv.length > 4) {
+  console.error("usage: node build-page.mjs <the Mendix app's folder> <work folder>");
   process.exit(2);
 }
+const app = path.resolve(appArg), work = path.resolve(workArg);
+const inPath = path.join(work, "page.json"), outPath = path.join(work, "design.html");
 
 const failAll = (msg) => { console.log(`failed  ${msg}`); process.exit(1); }, fail = failAll;
 const noteAll = (msg) => console.log(`note    ${msg}`), note = noteAll;
 const pass = (msg) => console.log(`passed  ${msg}`);
+
+if (!fs.existsSync(path.join(app, "themesource"))) fail(`${app} isn't a Mendix app's folder (the one with its .mpr file)`);
+{
+  const inside = path.relative(app, work);
+  if (!inside || (!inside.startsWith("..") && !path.isAbsolute(inside))) fail("the work folder is inside the Mendix app's folder; use one outside it");
+}
 
 let page;
 try { page = JSON.parse(fs.readFileSync(inPath, "utf8").replace(/^\uFEFF/, "")); } catch (e) { fail(`read ${inPath}: ${e.message}`); }
@@ -141,98 +140,105 @@ const designs = components.flatMap((c) => (c.today ? [c.today, ...c.designs] : c
 const allApproved = components.every((c) => c.approved);
 
 // ---- the theme -------------------------------------------------------------------------------------
-let themeCss = "";
 const fontLinks = new Set();
-{
-  if (!opt.theme) fail("the page has a design but no --theme: designs are styled by the app's compiled theme (compile-theme.mjs)");
-  let raw;
-  try { raw = fs.readFileSync(opt.theme, "utf8"); } catch (e) { fail(`read theme ${opt.theme}: ${e.message}`); }
-  for (const extra of opt.css) {
-    try { raw += "\n" + fs.readFileSync(extra, "utf8"); } catch (e) { fail(`read css ${extra}: ${e.message}`); }
+const web = path.join(app, "deployment", "web");
+const MIME = { ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2", svg: "image/svg+xml", png: "image/png",
+  gif: "image/gif", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+const dataUri = (file) => `data:${MIME[path.extname(file).slice(1).toLowerCase()] || "application/octet-stream"};base64,${fs.readFileSync(file).toString("base64")}`;
+// A file the css or a design names: from beside its own css first, then from the app's web folders.
+const resolve = (ref, own) => {
+  const clean = ref.replace(/[?#].*$/, "");
+  let rel;
+  try { rel = decodeURIComponent(clean); } catch { rel = clean; }
+  for (const p of [own && path.join(own, rel), ...[web, path.join(web, "widgets"), path.join(app, "theme-cache", "web"), path.join(app, "theme", "web")].map((d) => path.join(d, rel.replace(/^(\.?\/)+/, "")))]) {
+    if (p && fs.existsSync(p) && fs.statSync(p).isFile()) return p;
   }
-  themeCss = prepareCss(raw);
-  pass(`theme: ${path.resolve(opt.theme)}${opt.css.length ? ` + ${opt.css.length} more file(s)` : ""}, ${Math.round(Buffer.byteLength(themeCss) / 1024)} KB after inlining`);
+  return null;
+};
+// A frame grows to fit its design, so 100vh would chase it forever: a screen here is always 700px high.
+const fixedVh = (css) => css.replace(/(?<=[\s:(,])(-?[\d.]+)[dsl]?vh\b/g, "calc($1 * 7px)");
+
+const missing = new Set();
+let themeCss;
+{
+  const theme = findTheme(app);
+  if (theme.error) fail(theme.error);
+  if (theme.note) note(theme.note);
+  themeCss = prepareCss(theme.css);
+  const widgets = path.join(web, "widgets");
+  const sheets = fs.existsSync(widgets) ? fs.readdirSync(widgets, { recursive: true }).map(String).filter((f) => f.endsWith(".css")).sort() : [];
+  if (!fs.existsSync(widgets)) note("the app hasn't been run here, so its fonts, images and some widgets' styles may be missing. Tell the person: running the app once fixes it");
+  for (const f of sheets) themeCss += "\n" + prepareCss(fs.readFileSync(path.join(widgets, f), "utf8"), path.dirname(path.join(widgets, f)));
+  pass(`theme: ${theme.from}, with ${sheets.length} widget style file(s)`);
 }
 
-function prepareCss(css) {
-  const stats = { fonts: 0, facesDropped: 0, images: 0, unresolved: new Set(), remote: 0, big: 0, localImports: 0 };
-  css = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  if (css.charCodeAt(0) === 0xfeff) css = css.slice(1);
+function prepareCss(css, own) {
+  css = css.replace(/^\uFEFF/, "").replace(/\/\*[\s\S]*?\*\//g, "");
   // @import: Google Fonts become <link>s in each frame; anything else would load from elsewhere, so it goes.
-  css = css.replace(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)["']?\s*\)?[^;]*;/g, (m, url) => {
+  css = css.replace(/@import\s+(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)?[^;]*;/g, (m, a, b, c) => {
+    const url = a ?? b ?? c;
     if (/^https:\/\/fonts\.googleapis\.com\//.test(url)) fontLinks.add(url);
-    else if (/^(https?:)?\/\//i.test(url)) stats.remote++;
-    else stats.localImports++; // a compiled theme has its own imports resolved already; one left over can't load off disk
     return "";
   });
-  const resolve = (ref) => {
-    const clean = ref.replace(/[?#].*$/, "").replace(/^\.?\//, "").replace(/^\//, "");
-    let rel;
-    try { rel = decodeURIComponent(clean); } catch { rel = clean; }
-    for (const dir of opt.web) {
-      const p = path.join(dir, rel);
-      if (fs.existsSync(p) && fs.statSync(p).isFile()) return p;
-    }
-    return null;
-  };
-  const MIME = { ttf: "font/ttf", otf: "font/otf", woff: "font/woff", woff2: "font/woff2", svg: "image/svg+xml", png: "image/png",
-    gif: "image/gif", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
-  const dataUri = (file) => `data:${MIME[path.extname(file).slice(1).toLowerCase()] || "application/octet-stream"};base64,${fs.readFileSync(file).toString("base64")}`;
-  // Fonts: rebuild each @font-face's src from the best format found on disk.
+  // Fonts: rebuild each @font-face's src from the best format found on disk; italic and very light or heavy faces are left out.
   css = css.replace(/@font-face\s*\{([^}]*)\}/g, (m, body) => {
     const weight = (body.match(/font-weight\s*:\s*([^;]+)/) || [])[1];
     const style = (body.match(/font-style\s*:\s*([^;]+)/) || [])[1];
     // A weight or a variable font's range ("100 900"); kept when it reaches into 300-700.
     const ws = String(weight || "400").trim().split(/\s+/).map((x) => (/^bold(er)?$/i.test(x) ? 700 : /^(normal|lighter)$/i.test(x) ? 400 : Number(x))).filter((n) => n > 0);
     const lo = ws.length ? Math.min(...ws) : 400, hi = ws.length ? Math.max(...ws) : 400;
-    if (!opt.allFonts && ((style && /italic|oblique/i.test(style)) || hi < 300 || lo > 700)) { stats.facesDropped++; return ""; }
+    if ((style && /italic|oblique/i.test(style)) || hi < 300 || lo > 700) return "";
     const urls = [...body.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((x) => x[1]);
-    const rank = { woff2: 0, woff: 1, ttf: 2, otf: 3 };
-    const found = urls.filter((u) => !/^data:/.test(u))
-      .map((u) => ({ u, ext: path.extname(u.replace(/[?#].*$/, "")).slice(1).toLowerCase() }))
-      .filter((x) => x.ext in rank).sort((a, b) => rank[a.ext] - rank[b.ext])
-      .map((x) => ({ ...x, file: resolve(x.u) })).find((x) => x.file);
     if (urls.some((u) => /^data:/.test(u))) return m;
-    if (!found) { urls.forEach((u) => stats.unresolved.add(u)); return m; }
-    stats.fonts++;
+    const rank = { woff2: 0, woff: 1, ttf: 2, otf: 3 };
+    const found = urls.map((u) => ({ u, ext: path.extname(u.replace(/[?#].*$/, "")).slice(1).toLowerCase() }))
+      .filter((x) => x.ext in rank).sort((a, b) => rank[a.ext] - rank[b.ext])
+      .map((x) => ({ ...x, file: resolve(x.u, own) })).find((x) => x.file);
+    if (!found) { if (!urls.some((u) => /^https:\/\/fonts\.gstatic\.com\//.test(u))) urls.forEach((u) => missing.add(u)); return m; }
     const fmt = { woff2: "woff2", woff: "woff", ttf: "truetype", otf: "opentype" }[found.ext];
     return `@font-face{${body.replace(/src\s*:[^;]*;?/g, "")};src:url("${dataUri(found.file)}") format("${fmt}");}`;
   });
-  // Other url()s: small local files are inlined; remote ones (other than Google Fonts) are dropped.
-  css = css.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (m, q, ref) => {
-    if (/^data:/i.test(ref) || ref.startsWith("#")) return m;
-    if (/^(https?:)?\/\//i.test(ref)) {
-      if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(ref)) return m;
-      stats.remote++;
-      return 'url("data:,")';
-    }
-    const file = resolve(ref);
-    if (!file) { stats.unresolved.add(ref); return m; }
-    if (fs.statSync(file).size > 200 * 1024) { stats.big++; return m; }
-    stats.images++;
-    return `url("${dataUri(file)}")`;
-  });
-  pass(`theme files inlined: ${stats.fonts} font face(s), ${stats.images} image(s)${opt.web.length ? "" : " (no --web folder given)"}`);
-  if (stats.facesDropped) note(`${stats.facesDropped} italic or very light/heavy font face(s) left out (--all-fonts keeps them)`);
-  if (stats.unresolved.size) note(`${stats.unresolved.size} theme file(s) not found under --web, left as they were: ${[...stats.unresolved].slice(0, 4).join(", ")}${stats.unresolved.size > 4 ? " …" : ""}`);
-  if (stats.remote) note(`${stats.remote} reference(s) to another site removed (the page loads nothing but Google Fonts)`);
-  if (stats.big) note(`${stats.big} image(s) over 200 KB not inlined`);
-  if (stats.localImports) note(`${stats.localImports} local @import(s) removed (pass that file with --css instead)`);
-  return css;
+  return fixedVh(inlineUrls(css, own));
 }
 
-// ---- fidelity lint: classes in the designs that the theme doesn't have ----------------------------
+// Local files go into the page; other sites' files are dropped, apart from Google Fonts.
+function inlineUrls(css, own) {
+  return css.replace(/url\(\s*(["']?)([^"')]+)\1\s*\)/g, (m, q, ref) => {
+    if (/^data:/i.test(ref) || ref.startsWith("#") || /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(ref)) return m;
+    if (/^(https?:)?\/\//i.test(ref)) return 'url("data:,")';
+    const file = resolve(ref, own);
+    if (!file) { missing.add(ref); return m; }
+    return fs.statSync(file).size > 200 * 1024 ? m : `url("${dataUri(file)}")`;
+  });
+}
+
+// Pictures a design shows: <img src> as the app's build writes it.
+for (const d of designs) {
+  d.markup = d.markup.replace(/(<img\b[^>]*?\ssrc\s*=\s*)(["'])(.*?)\2/gi, (m, pre, q, ref) => {
+    if (/^data:/i.test(ref)) return m;
+    const file = /^(https?:)?\/\//i.test(ref) ? null : resolve(ref);
+    if (!file) { note(`${d.label}: picture not found in the app's deployment/web: ${ref}`); return m; }
+    return `${pre}"${dataUri(file)}"`;
+  });
+  d.markup = d.markup.replace(/(\sstyle\s*=\s*)(["'])(.*?)\2/gis, (m, pre, q, css) => pre + q + fixedVh(css) + q);
+  d.css = fixedVh(inlineUrls(str(d.css)));
+}
+
+// ---- classes nothing styles --------------------------------------------------------------------------
 {
   const known = new Set([...themeCss.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
-  for (const d of designs) {
-    for (const m of String(d.css || "").matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) known.add(m[1]);
-    const used = [...String(d.markup).matchAll(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/)).filter(Boolean);
-    // mx-name-* is the widget's name, and the theme rarely styles every Mendix structural class (row, tr, …): those are expected
-    const missing = [...new Set(used.filter((c) => !known.has(c) && !/^mx-name-/.test(c)))];
-    if (missing.length) note(`${d.label}: ${missing.length} class(es) the theme doesn't style (expected for some of Mendix's own structural classes; anything made up needs the design's css): ${missing.slice(0, 8).join(", ")}${missing.length > 8 ? " …" : ""}`);
-    if (!d.isToday && !/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
-    if (/\bstyle\s*=/.test(d.markup)) note(`${d.label}: uses style attributes; fine where Mendix writes them (a widget's Style, the client's inline sizes), not as a shortcut`);
+  // Mendix's own classes that no theme styles are all named in the widget guide.
+  for (const f of ["widget-markup.md", "widget-markup-more.md"]) {
+    try { for (const m of fs.readFileSync(new URL(`../reference/${f}`, import.meta.url), "utf8").matchAll(/[a-zA-Z][\w-]*/g)) known.add(m[0]); } catch { /* the check just says more */ }
   }
+  for (const d of designs) {
+    const own = new Set([...d.css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
+    const used = [...d.markup.matchAll(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/)).filter(Boolean);
+    const unstyled = [...new Set(used.filter((c) => !known.has(c) && !own.has(c) && !/^(mx-name-|col(-|$))/.test(c)))];
+    if (unstyled.length) note(`${d.label}: nothing styles these classes; check their spelling, or add the design's css if they're new: ${unstyled.slice(0, 8).join(", ")}${unstyled.length > 8 ? " …" : ""}`);
+    if (!d.isToday && !/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
+  }
+  if (missing.size && fs.existsSync(web)) note(`${missing.size} font or image file(s) the styling names aren't in the app's folder: ${[...missing].slice(0, 3).join(", ")}${missing.size > 3 ? " …" : ""}`);
 }
 
 // ---- assemble ---------------------------------------------------------------------------------------
@@ -246,7 +252,7 @@ const para = (t) => `<p>${esc(t)}</p>`;
 const list = (items) => `<ul class="plain">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
 const settled = arr(page.settled).filter((s) => s && (str(s.topic) || str(s.answer)));
 const markBox = '<label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>';
-const todayArticle = (d) => !d ? "" : `
+const todayArticle = (d, approved) => !d ? "" : `
     <article class="design today" id="design-${esc(d.key)}">
       <header class="design-head">
         <h3>Today's screen</h3>
@@ -254,18 +260,16 @@ const todayArticle = (d) => !d ? "" : `
       </header>
       <div class="frame-wrap"><div class="frame-slot" data-design="${esc(d.key)}"></div></div>
       <p class="frame-error" data-error-for="${esc(d.key)}" hidden></p>
-      <textarea class="note" data-design-note="${esc(d.key)}" aria-label="Anything wrong with today's screen" placeholder="Does anything here not match your app? (optional)"></textarea>
+      ${approved ? "" : `<textarea class="note" data-design-note="${esc(d.key)}" aria-label="Anything wrong with today's screen" placeholder="Does anything here not match your app? (optional)"></textarea>`}
     </article>`;
-const designSection = ({ key, name, note, today, designs }) => `
+const designSection = ({ key, name, note, today, designs, approved }) => `
   <section class="designs" aria-labelledby="h-design-${key}">
     <div class="sect-head">
       <h2 id="h-design-${key}">${tabbed ? esc(name) : designs.length > 1 ? "Designs" : "The design"}</h2>
       ${tabbed ? "" : markBox}
     </div>
-    <p class="muted">${esc(note || (designs.length > 1
-      ? "Each design shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work. Pick one and say what you would change."
-      : "This shows only the part of the screen that changes, in place, styled by the app itself. Click around: the buttons, tabs and popups work."))}</p>
-    ${todayArticle(today)}
+    ${note ? `<p class="muted">${esc(note)}</p>` : ""}
+    ${todayArticle(today, approved)}
     ${designs.map((d) => `
     <article class="design" id="design-${esc(d.key)}">
       <header class="design-head">
@@ -278,17 +282,17 @@ const designSection = ({ key, name, note, today, designs }) => `
         ${arr(d.good).length ? `<div><h4>Good</h4>${list(arr(d.good).map(str))}</div>` : ""}
         ${arr(d.watchOut).length ? `<div><h4>Watch out</h4>${list(arr(d.watchOut).map(str))}</div>` : ""}
       </div>` : ""}
-      <div class="pick">
+      ${approved ? "" : `<div class="pick">
         ${designs.length > 1 ? `<label class="opt"><input type="radio" name="design-${key}" value="${esc(d.id)}"${d.recommended === true ? " checked" : ""}><span>Pick design ${esc(d.id)}</span></label>` : ""}
         <textarea class="note" data-design-note="${esc(d.key)}" aria-label="Your notes on design ${esc(d.id)}" placeholder="Notes on design ${esc(d.id)}: what to change, keep or drop (optional)"></textarea>
-      </div>
+      </div>`}
     </article>`).join("")}
     ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design-${key}" value="none"><span>None of these, see my notes</span></label>` : ""}
   </section>`;
 
 const no = "Not yet, redraw it from my notes first";
 const questionSection = ({ key, designs, questions, approved }) => {
-const yes = designs.length > 1 ? "Approved, build the design I picked" : "Approved, build this design";
+const yes = designs.length > 1 ? "Approved, go with the design I picked" : "Approved, go with this design";
 return `
   <section aria-labelledby="h-q-${key}">
     <h2 id="h-q-${key}">${questions.length ? "Questions" : "Your call"}</h2>
@@ -306,7 +310,6 @@ return `
       <legend>Approve?</legend>
       <label class="opt"><input type="radio" name="approval-${key}" value="${esc(yes)}" checked><span>${esc(yes)}</span></label>
       <label class="opt"><input type="radio" name="approval-${key}" value="${esc(no)}"><span>${esc(no)}</span></label>
-      <textarea class="note" id="approval-note-${key}" aria-label="Comment on the approval" placeholder="Comment (optional)"></textarea>
     </fieldset>` : ""}
   </section>`;
 };
@@ -346,6 +349,9 @@ ${str(d.css) ? `<style id="ux-design">${d.css.replace(/<\/style/gi, "<\\/style")
 </body></html>`;
 }
 
+const choose = components.some((c) => !c.approved && c.designs.length > 1);
+const how = `You can click around in ${designs.length > 1 ? "the designs" : "the design"}; nothing here touches your app. ${tabbed ? `Go through each tab${choose ? " and pick a design" : ""}, then` : choose ? "Pick one, then" : "When you're done,"} press <b>Copy answers</b> at the bottom and paste into the chat.`;
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -365,15 +371,16 @@ ${PAGE_CSS}
   </header>
   <section class="summary" aria-label="Summary">
     ${summary.map(para).join("\n    ")}
+    ${allApproved ? "" : `<p><b>How to answer:</b> ${how}</p>`}
   </section>
   ${settled.length ? `<section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2><ul class="settled">${settled.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul></section>` : ""}
   ${componentSection}
-  <section aria-labelledby="h-notes">
+  ${allApproved ? "" : `<section aria-labelledby="h-notes">
     <h2 id="h-notes">Anything else</h2>
     <textarea class="note" id="notes" aria-label="Anything else" placeholder="Notes for me (optional)"></textarea>
     <div class="actions"><button type="button" id="copy">Copy answers</button><span id="status" role="status"></span></div>
     <textarea id="out" hidden readonly aria-label="Answers to copy"></textarea>
-  </section>
+  </section>`}
 </main>
 <script type="application/json" id="ux-data">${jsonForScript({ title: str(page.title), components: components.map((c) => ({ key: c.key, name: tabbed ? c.name : "", approved: c.approved, today: c.today ? designData([c.today])[0] : null, designs: designData(c.designs), questions: c.questions.map((q) => ({ id: q.id, text: str(q.text) })) })) })}</script>
 <script type="text/plain" id="ux-theme">${scriptSafe(themeCss)}</script>
@@ -385,10 +392,8 @@ ${PAGE_SCRIPT}
 </html>
 `;
 
-try {
-  fs.mkdirSync(path.dirname(path.resolve(outPath)), { recursive: true });
-  fs.writeFileSync(outPath, html);
-} catch (e) { fail(`write ${outPath}: ${e.message}`); }
-const kb = Math.round(Buffer.byteLength(html) / 1024);
-if (kb > 15 * 1024) note(`the page is ${kb} KB; a browser opens it, but think about fewer designs or --web without --all-fonts`);
-pass(`page written: ${path.resolve(outPath)} (${kb} KB)`);
+try { fs.writeFileSync(outPath, html); } catch (e) { fail(`write ${outPath}: ${e.message}`); }
+pass(`page written: ${outPath} (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
+
+const looked = spawnSync(process.execPath, [fileURLToPath(new URL("./look.mjs", import.meta.url)), outPath, path.join(work, "pictures")], { stdio: "inherit" });
+process.exit(looked.status === 0 ? 0 : 1);

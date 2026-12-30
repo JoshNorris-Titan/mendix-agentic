@@ -1,6 +1,6 @@
 // Takes pictures of every design on a built design page, so they can be checked before anyone else sees them.
 //
-//   node look.mjs <design.html> <out folder>
+//   node look.mjs <design.html> <out folder>      (build-page.mjs runs this itself)
 //
 // Each design (and today's screen) is opened by itself in a hidden browser, with the app's theme. It's pictured as it opens, then
 // after each thing that can be clicked, up to 12 pictures each. Reads the page; writes only the pictures. Needs Node 22+
@@ -50,16 +50,17 @@ const send = (method, params = {}, sessionId) => new Promise((res, rej) => {
   ws.send(JSON.stringify({ id, method, params, sessionId }));
 });
 
+const CAN = 'button,a[href="#"],[role=button],[role=tab],[data-ux-open],[data-ux-toggle],.mx-groupbox-collapsible>.mx-groupbox-header,.widget-combobox-input-container,.widget-combobox-item:not(.widget-combobox-item-selected)';
 // Runs in the design: numbers each thing that can be clicked. The same button on every row counts once.
 const LIST = `(() => { const seen = new Set(), out = [];
-  document.querySelectorAll('button,a[href="#"],[role=button],[role=tab],[data-ux-open],[data-ux-toggle],.mx-groupbox-collapsible>.mx-groupbox-header,.widget-combobox-input-container').forEach((e, i) => {
-    if (!e.getClientRects().length || e.disabled || e.closest('[data-ux-close],.widget-combobox-menu') || e.matches('.close')) return;
+  document.querySelectorAll('${CAN}').forEach((e, i) => {
+    if (!e.getClientRects().length || e.disabled || e.closest('[data-ux-close]') || (e.closest('.widget-combobox-menu') && !e.matches('.widget-combobox-item')) || e.matches('.close')) return;
     if (e.matches('[role=tab][aria-selected=true]') || (e.closest('.widget-combobox-input-container') && !e.matches('.widget-combobox-input-container'))) return;
-    const box = e.closest('.form-group'), name = (e.getAttribute('aria-label') || (e.matches('.widget-combobox-input-container') && box && box.querySelector('label') || e).textContent || e.title || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
-    const key = e.tagName + '|' + e.className + '|' + name; if (seen.has(key)) return; seen.add(key);
+    const box = e.closest('.form-group'), name = e.matches('.widget-combobox-item') ? 'a choice in ' + (box && box.querySelector('label') || { textContent: 'the list' }).textContent.trim() : (e.getAttribute('aria-label') || (e.matches('.widget-combobox-input-container') && box && box.querySelector('label') || e).textContent || e.title || '').trim().replace(/\\s+/g, ' ').slice(0, 40);
+    const pop = e.closest('[data-ux-popup]'), key = [e.tagName, e.className, name, e.dataset.uxOpen, e.dataset.uxToggle, pop && pop.id].join('|'); if (seen.has(key)) return; seen.add(key);
     out.push({ i, key, name: name || 'a button with no name' }); });
   return out; })()`;
-const CLICK = (i) => `document.querySelectorAll('button,a[href="#"],[role=button],[role=tab],[data-ux-open],[data-ux-toggle],.mx-groupbox-collapsible>.mx-groupbox-header,.widget-combobox-input-container')[${i}].click()`;
+const CLICK = (i) => `document.querySelectorAll('${CAN}')[${i}].click()`;
 
 // What the design shows right now; a closed pop-up counts as nothing, whatever is in it.
 const STATE = `(() => { const c = document.getElementById("ux-root").cloneNode(true);
@@ -88,6 +89,7 @@ async function look(job) {
   };
   const picture = async () => {
     const h = await ev(`Math.ceil(Math.max(document.getElementById("ux-root").getBoundingClientRect().height, ...[...document.querySelectorAll(".mx-window,.modal-dialog,.widget-combobox-menu")].map((e) => e.getBoundingClientRect().bottom + 24)))`);
+    if (h > 6000) lines.push(`note    ${job.name}: too tall for one picture; its last ${h - 6000}px aren't shown`);
     await size(Math.min(6000, Math.max(job.minHeight, h)));
     await wait(120);
     return Buffer.from((await send("Page.captureScreenshot", { format: "png" }, sessionId)).data, "base64");
@@ -120,7 +122,8 @@ async function look(job) {
       if (!fresh) await open(s.clicks), fresh = true;
       await ev(CLICK(t.i));
       await wait(60);
-      const now = await ev(STATE);
+      const now = await ev(STATE), broke = await ev("window.__uxerr || ''");
+      if (broke && broke !== err) lines.push(`failed  ${job.name}: clicking "${t.name}" hit a script error: ${broke}`);
       if (now === here) { dead.push(t.name); continue; }
       fresh = false;
       if (seen.has(now)) continue;
@@ -139,6 +142,7 @@ async function look(job) {
 let bad = false;
 try {
   fs.mkdirSync(outDir, { recursive: true });
+  for (const f of fs.readdirSync(outDir)) if (/^t\d+-[\w-]+-\d+\.png$/.test(f)) fs.rmSync(path.join(outDir, f)); // the last build's
   const portFile = path.join(tmp, "profile", "DevToolsActivePort");
   for (let i = 0; i < 100 && started && !fs.existsSync(portFile); i++) await wait(150);
   await wait(100);
