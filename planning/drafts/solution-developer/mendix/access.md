@@ -4,6 +4,8 @@ Get this right the first time, and read every rule back.
 
 - **A new rule gives read *and write* to every field unless you say otherwise.** Always send the default as none (`defaultMemberAccessRights: "None"`), then give each field what it needs. Read it back. *T 11.15*
 - **A rule sent along with a new entity is dropped without a word.** Add the entity, then the rule. *T 11.15*
+- **A rule can't name a field made in the same step** on 11.17 and later. If a rule's default would open the new field, set that default to none first, then add the field, give it its access in each
+  rule, and put the default back. *S 11.18*
 - **Rules add up.** Someone gets everything any of their rules allows, so a stricter rule beside a loose one changes nothing. Tighten the loose one, or replace it where the version can't change it. *T*
 - **A rule without a condition shows every record** to that role. Fine for a list of countries, rarely for anything else. *J*
 - **List every field in the rule, even those with no access.** Otherwise Studio Pro may report that access is out of date, and a person has to click **Update security**. *S 11.15*

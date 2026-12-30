@@ -26,6 +26,11 @@
 - **Never "continue" on an error.** It carries on as if it worked. *J*
 - *Custom without rollback* isn't allowed on a step inside a loop (error CE0644). Move the step into its own microflow, or handle it another way. *S*
 
+**When a save is refused**
+
+- **A rule that runs before saving stops the save, but hides the reason.** When it answers *false*, the person sees "An error occurred, please contact your system administrator", even if the rule also shows
+  a message on the field. Keep the rule, because it covers every way in. Then have the button they press check first and give the reason, and try it on screen. *T 11.18*
+
 **Changing what's there**
 
 - A changed parameter or answer breaks everything that calls it: buttons, menus, other logic, scheduled jobs, other systems. *J*

@@ -17,14 +17,17 @@ checking the plan against the app, then goes on from step 3. For "review this", 
 **First, make sure you can work.** Follow *Connect* and *Right app* in `reference/studio-pro.md`. If you can't connect, give the person the steps
 there and stop.
 
-**Then ask, in one short message,** before reading any further. Leave out anything they've already answered; "just do it" is no to both.
+**Then ask, in one short message,** before reading any further. Leave out anything they've already answered; "just do it" is no to the first two. Leave out the third
+if nobody signs in to the app. If you can't tell, ask it.
 
 > I'm in <app name>, on Studio Pro <version>. If you have anything unsaved open there, please save it first.
 >
 > 1. **Do you want to review the plan before I build?** I'd say <yes or no>, because…
 > 2. **Do you want to choose how thorough the review is, 1 to 5?** If not, I'll pick one once I know what changed.
+> 3. **Can you give me a test sign-in for each kind of person this is about?** I'll use them to try the change on screen. Studio Pro keeps the app's demo users under **App > Security > Demo users**.
+>    Please don't send a real person's password. Without them I'll still finish, and list what I couldn't try.
 >
-> No to both and I'll go through to the end and report back. <What happens with the running app, from the table in `reference/studio-pro.md`.>
+> No to the first two and I'll go through to the end and report back. <What happens with the running app, from the table in `reference/studio-pro.md`.>
 
 Suggest reviewing the plan when the change touches who can see what, existing data, money or another system. Add a question of your own only if
 you can't tell what they want at all. Then wait.
@@ -58,6 +61,7 @@ Read *Before you change anything* and *Every change* in `reference/studio-pro.md
 
 - Give anyone more access than they have today, or loosen a rule about who sees what.
 - Delete, rename or overwrite something the request didn't mention, or data that already exists.
+- Get round a refusal. If a command or tool is refused, don't try another way to the same thing. Do without it, and say in the report what you needed and what it left unchecked.
 - Commit, publish or deploy, install or update a module, or send anything to a real person or outside system.
 
 If the request plainly asks for one, do exactly that and no more. Something new needs access too: give it to the people who

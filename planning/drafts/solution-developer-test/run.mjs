@@ -30,13 +30,13 @@ async function run({ name, app, port }) {
   const mcp = path.join(out, `${name}-mcp.json`); fs.writeFileSync(mcp, JSON.stringify({ mcpServers: { mendix: { type: 'http', url: `http://localhost:${port}/mcp` } } }));
   const s = path.join(cwd, '.claude/skills/sd-draft'); fs.cpSync(path.join(here, '../solution-developer'), s, { recursive: true });
   const f = path.join(s, 'SKILL.md'); fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/^name: solution-developer/m, 'name: sd-draft'));
-  let id, chat = `# ${name}\n\n${all[name].about}\n`;
+  let id, last = '', given = false, chat = `# ${name}\n\n${all[name].about}\n`;
   for (const [i, r] of all[name].replies.entries()) {
-    const say = (i ? '' : '/sd-draft ') + r.replace('{button}', arg('button') ?? '');
+    const say = (i ? '' : '/sd-draft ') + r.replace('{button}', arg('button') ?? '') + (all[name].signins && !given && /sign[- ]?ins?|demo user|password/i.test(last) ? (given = true, ' ' + all[name].signins) : ''); // only if it asked
     const a = await claude(cwd, mcp, app, say, path.join(out, `${name}-log${i + 1}.jsonl`), id);
     chat += `\n## The person\n\n${say}\n\n## The skill (${a.minutes} min)\n\n${a.text || a.error}\n`; fs.writeFileSync(path.join(out, `${name}-chat.md`), chat);
     console.log(`${name} ${i + 1}: ${a.minutes} min, $${a.cost?.toFixed(2)} ${a.error}`);
-    if (!(id = a.id) || a.error) break;
+    last = a.text; if (!(id = a.id) || a.error) break;
   }
 }
 await Promise.all(jobs.map(run));

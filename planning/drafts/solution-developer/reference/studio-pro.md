@@ -30,7 +30,7 @@ If it's set up but doesn't answer: check the app has finished loading, switch th
 | 11.12.5 to 11.12.9 | by itself | Only they can: "When it's built I'll need you to press Run Locally (F5) so I can try it. If you're away, I'll finish and list what I couldn't try." |
 | 11.12.2 to 11.12.4, 11.13, 11.14 | they choose **File > Save All** | The same, with Save All first |
 
-If they said no to both questions and it's one of the lower two rows, don't wait for them. Finish everything else, mark what needs the app as not checked, and put the clicks at the top of the report.
+If they said no to the first two questions and it's one of the lower two rows, don't wait for them. Finish everything else, mark what needs the app as not checked, and put the clicks at the top of the report.
 
 ## Which tools
 
@@ -89,7 +89,8 @@ within a minute, send it once more. Run it again after more changes.
 
 - Click through it with whatever browser tools you have. Studio Pro may have its own: look for `playwright` in `query_handlers`. None: say which promises weren't checked, and the clicks to try.
 - Even on this computer, a service it calls can be a real one. Don't save, send or delete anything that would reach it.
-- Sign in with the app's demo users, one for each kind of person. Never ask for or use a real person's password.
+- Sign in with the test sign-ins they gave you, one for each kind of person. Didn't get any? Don't go looking for passwords in the app or its files: what needs them is not checked. Never use a real person's
+  password, and never write a password in the work file, the report or a brief.
 - Use made-up records with an obvious name, and remove them afterwards. Leave the app as you found it: running or stopped.
 
 Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every version. On another version, go by the tools it offers, and say it's untested.

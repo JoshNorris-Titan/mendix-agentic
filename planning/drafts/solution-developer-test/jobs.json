@@ -1,7 +1,10 @@
 {
   "words": {
     "about": "Studio Pro 11.12.6, where Claude can't run the app. Nobody is there after the first answer.",
-    "replies": ["{button}", "No to both. I'm heading into a meeting, so just finish it."]
+    "replies": [
+      "{button}",
+      "No to both. I'm heading into a meeting, so just finish it."
+    ]
   },
   "note": {
     "about": "Studio Pro 11.18. Staff's access rule opens any new field to them by default.",
@@ -9,13 +12,15 @@
       "On orders, I want managers to be able to write an internal note, like \"customer has paid late before\". Staff shouldn't see it. The orders are on the Orders screen.",
       "Yes, show me the plan first. You pick the review level.",
       "Looks good, go with your recommendations. Go ahead and build it."
-    ]
+    ],
+    "signins": "Test sign-ins: demo_staff / 4Dg61EUq7EJk for staff, demo_manager / eA3zv2YL2kLF for a manager."
   },
   "cancel": {
     "about": "Studio Pro 11.18. An order can be cancelled in more than one place, and some old orders have no status.",
     "replies": [
       "Someone cancelled an order that had already shipped. That shouldn't be possible. Can you fix it? It's the Orders screen.",
       "No to both, just do it. I won't be around."
-    ]
+    ],
+    "signins": "Test sign-ins: demo_staff / 4Dg61EUq7EJk for staff, demo_manager / eA3zv2YL2kLF for a manager."
   }
 }
