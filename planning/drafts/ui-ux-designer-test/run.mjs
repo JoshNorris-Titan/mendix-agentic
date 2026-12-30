@@ -23,7 +23,7 @@ const claude = (cwd, prompt, log, resume) => new Promise(done => {
   const p = spawn('claude', ['-p', '--setting-sources', 'project', '--strict-mcp-config', '--mcp-config', mcp, '--allowedTools', tools, '--add-dir', app,
     '--output-format', 'stream-json', '--verbose', ...(resume ? ['--resume', resume] : [])], { cwd, env: { ...process.env, CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' } });
   let s = '', e = ''; p.stdout.on('data', d => s += d); p.stderr.on('data', d => e += d); p.on('error', x => e += x);
-  const t = setTimeout(() => { e += 'stopped after 40 minutes'; p.kill(); }, 40 * 60000);
+  const t = setTimeout(() => { e += 'stopped after 90 minutes'; p.kill(); }, 90 * 60000);
   p.on('close', () => { clearTimeout(t); fs.writeFileSync(log, s);
     const lines = s.split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
     const r = lines.findLast(x => x.type === 'result');
