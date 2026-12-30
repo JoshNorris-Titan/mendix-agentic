@@ -1,0 +1,15 @@
+{
+ "tail": "The app is open in Studio Pro and connected. Its files are in {app}.",
+ "plainTail": "The app is open in Studio Pro and connected. Its files are in {app}. Don't change the app: make me a local web page I can open to see how it would look, and tell me where it is.",
+ "requests": [
+  {"id": 1, "tests": "level 1, then a yes with a note", "text": "on the account overview page, add a Blocked column right after Active that says Yes or No. show me what it'll look like",
+   "reply": "approved, looks right. just call the column Locked instead"},
+  {"id": 2, "tests": "a vague ask from a non-technical person, two decisions, then a mix with one tab unopened", "plain": true, "text": "i'm the office manager and i look after who has a login. on the page with all the accounts i can't tell who hasn't logged in for ages, and also when i click to add someone new i never know what the roles mean. can you show me a few ways to fix those",
+   "reply": "for the accounts page I like the first one, but can it also do the thing the second one does? haven't looked at the other part yet"},
+  {"id": 3, "tests": "level 3 with helpers, then a rejection that says too little", "text": "the new user form feels like a lot. show me a good range of options for making it easier to fill in",
+   "reply": "hmm none of these really, still feels like a lot"},
+  {"id": 4, "tests": "level 5 end to end, then a plain yes", "plain": true, "text": "rethink how an administrator looks after users in this app: finding someone, adding someone, changing them. I'm open to a big redesign, go all the way",
+   "yes": "yes, level 5",
+   "reply": "go with the one you recommend, approved"}
+ ]
+}
