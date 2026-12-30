@@ -1,0 +1,18 @@
+{
+ "late": {"ticket":"ORD-1","title":"Late orders stand out in the list",
+  "summary":["On the Orders screen, nobody can see which orders have been waiting too long. An order that's still open more than 14 days after its order date should show as Late in the list, so people know which ones to chase."],
+  "criteria":["In the Orders list, an order that's still open more than 14 days after its order date shows the word Late.","Orders that aren't late don't show it.","Staff and managers both see it."],
+  "design":"One new column in the existing Orders table, in the app's own look. No separate drawing."},
+ "customers": {"ticket":"ORD-2","title":"Customers are picked from a list",
+  "summary":["Today people type the customer's name on every order, so the same customer ends up written in different ways. Customers should have their own list, and an order should pick its customer from it."],
+  "criteria":["On an order, new or existing, staff and managers pick the customer from a list instead of typing the name.","Every existing order keeps its customer.","The same customer appears only once in the list.","Managers have a Customers screen, in the menu, where they can add a customer and rename one. Staff can't do either.","The Orders list still shows each order's customer."],
+  "design":"A drop-down on the existing order form in place of the name box, and a simple Customers screen built like the Orders one. The app's own look. No separate drawing."},
+ "totals": {"ticket":"ORD-3","title":"Managers see what was ordered each month",
+  "summary":["Managers want to see how much was ordered each month without adding it up by hand. They need a new screen with one line for each month."],
+  "criteria":["Managers can open a Monthly totals screen from the menu.","It has one line for each month that has orders, newest first, with the number of orders and their total added up.","Cancelled orders don't count.","The month is the one in the order date people see on the Orders screen.","Staff can't see any of this."],
+  "design":"A simple table with three columns: Month, Orders, Total. The app's own look. No separate drawing."},
+ "practice": {"ticket":"ORD-0","title":"A clearer button name",
+  "summary":["On the Orders screen, the button that cancels the ticked orders should say Cancel ticked orders."],
+  "criteria":["The button above the Orders list says Cancel ticked orders."],
+  "design":"Only the button's words change. No separate drawing."}
+}
