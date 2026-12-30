@@ -204,8 +204,9 @@ async function look(job) {
 
 // The page as the person gets it: one picture a tab, with whatever is showing first.
 async function lookAtPage() {
-  const lines = [], { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const lines = [], { targetId } = await send("Target.createTarget", { url: "about:blank", newWindow: true });
   const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true }, sessionId); // drawn as if in front, whatever else is open
   const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value;
   const size = (height) => send("Emulation.setDeviceMetricsOverride", { width: 1280, height, deviceScaleFactor: 1, mobile: false }, sessionId);
   await size(900);
@@ -216,10 +217,13 @@ async function lookAtPage() {
     if (data.components.length > 1) await ev(`document.getElementById("tab-${c.key}").click()`);
     await wait(700);
     const h = await ev("Math.ceil(document.querySelector('main').getBoundingClientRect().height)");
-    await size(Math.min(6000, Math.max(900, h)));
-    await wait(200);
+    await size(Math.min(6000, Math.max(900, h))); // a browser leaves the part of a design that was off screen unpainted until it has had time to draw it
+    const shoot = async () => Buffer.from((await send("Page.captureScreenshot", { format: "png" }, sessionId)).data, "base64");
+    await wait(500);
+    await shoot(); // taking one makes it draw the rest
+    await wait(900);
     const out = path.join(outDir, `page-${i + 1}.png`);
-    fs.writeFileSync(out, Buffer.from((await send("Page.captureScreenshot", { format: "png" }, sessionId)).data, "base64"));
+    fs.writeFileSync(out, await shoot());
     lines.push(`look    the finished page${c.name ? `, ${c.name} tab` : ""}: ${path.resolve(out)}`);
     const cut = await ev(`[...document.querySelectorAll(".frame-wrap")].filter((w) => w.clientWidth && w.scrollWidth > w.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0)`);
     if (cut) lines.push(`failed  the finished page${c.name ? `, ${c.name} tab` : ""}: something is cut off at the side`);

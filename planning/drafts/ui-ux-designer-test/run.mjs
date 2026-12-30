@@ -44,7 +44,8 @@ async function run([r, arm]) {
   let a = await claude(cwd, say, path.join(out, `${arm}-${r.id}-log1.jsonl`)), asked = '';
   const hasPage = d => fs.readdirSync(d, { withFileTypes: true }).some(f => f.isDirectory() ? !f.name.startsWith('.') && hasPage(path.join(d, f.name)) : f.name.endsWith('.html'));
   // It asked something before drawing: answer once, then carry on.
-  if (a.id && !hasPage(cwd)) {
+  const named = [...a.text.matchAll(/[A-Z]:[\\/][^`*"\n]*?\.html/g)].some(m => fs.existsSync(m[0])); // some runs save the page elsewhere
+  if (a.id && !named && !hasPage(cwd)) {
     asked = `## It asked first\n\n${a.text}\n\n## The person then said\n\n${r.yes || 'yes, go ahead'}\n\n`;
     console.log(`${arm}-${r.id} asked before drawing: ${a.minutes} min`);
     a = await claude(cwd, r.yes || 'yes, go ahead', path.join(out, `${arm}-${r.id}-log1b.jsonl`), a.id);

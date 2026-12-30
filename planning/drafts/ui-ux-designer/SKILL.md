@@ -25,6 +25,11 @@ open. Suggest 4 when the screen is new, used by many people or hard to change la
 Level 5 needs their yes. A request that clearly asks for a big redesign ("go all the way", "start from scratch") is one; "rethink" alone
 isn't, so ask.
 
+**Your first words are the opening message,** before you read a file, connect or draw. Not "I'll read the files first": the person can't
+use that. From the request alone, say what they'll get, who you think it's for, and the tabs if several things change. "I'll draw 3 or 4
+different ways to do this (level 2 of 5), because… I'm assuming office staff use it all day. Want fewer, more, or a bigger rethink?" Then
+carry on in the same turn without waiting, unless you need an answer or you're suggesting level 5. If the app shows you had it wrong, say so.
+
 At levels 3 to 5, read all of `reference/levels-3-to-5.md` before planning or drawing: the table is only a summary.
 
 ## 2. Know what to draw
@@ -38,12 +43,6 @@ If what the screen must do still isn't clear, ask.
 **If more than one thing changes, give each separate decision its own tab:** a page, a pop-up, a menu, an email or part of a page.
 If picking a design for one would change what you'd pick for another, draw them together in one tab. A button and the pop-up it opens
 go together. The level applies to every tab, but suggest a lower one for a small piece.
-
-### Then tell them, before you make any file
-
-This is a step of its own, at every level: write it to them as a message, not in your thinking. Say what they'll get, who you think it's for,
-and the tabs if there are several. "I'll draw 3 or 4 different ways to do this (level 2 of 5), because… I'm assuming office staff use it all
-day. Want fewer, more, or a bigger rethink?" Then carry on without waiting, unless you need an answer or you're suggesting level 5.
 
 ## 3. Draw it true to the app
 
