@@ -17,6 +17,7 @@
 
 - **Nothing that reads, saves, deletes or calls out goes inside a loop.** Collect, then do it once after. *M*
 - Filter in the search itself, not afterwards. *M*
+- **The exception is records already in hand, such as ticked rows.** On 11.18 a database search can't be limited to them (`[id = $List]` is an error). Filter that list itself. *S 11.18*
 - Work through large numbers in batches of about 500 to 1,000, each saved by itself. Don't skip ahead by count over records the batch has just changed: it misses some. *J*
 - Never load an unlimited list for a screen. *M*
 
