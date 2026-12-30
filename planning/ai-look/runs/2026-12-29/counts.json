@@ -1,0 +1,448 @@
+{
+ "date": "2026-12-30",
+ "pages": {
+  "ai": 69,
+  "sites": 45,
+  "apps": 12
+ },
+ "signs": {
+  "Small capitals label above a heading": {
+   "ai": 33,
+   "sites": 22,
+   "apps": 8
+  },
+  "Three or more of those labels": {
+   "ai": 20,
+   "sites": 9,
+   "apps": 0
+  },
+  "Five or more spaced small capitals labels": {
+   "ai": 42,
+   "sites": 24,
+   "apps": 0
+  },
+  "Five or more short monospace labels": {
+   "ai": 20,
+   "sites": 18,
+   "apps": 8
+  },
+  "Numbered labels (01, 02)": {
+   "ai": 32,
+   "sites": 9,
+   "apps": 0
+  },
+  "Pill above the main heading": {
+   "ai": 20,
+   "sites": 4,
+   "apps": 0
+  },
+  "One word of the main heading in another colour": {
+   "ai": 35,
+   "sites": 11,
+   "apps": 17
+  },
+  "One word of the main heading in italics": {
+   "ai": 9,
+   "sites": 2,
+   "apps": 0
+  },
+  "Main heading centred": {
+   "ai": 46,
+   "sites": 40,
+   "apps": 8
+  },
+  "Arrow on a button": {
+   "ai": 57,
+   "sites": 9,
+   "apps": 0
+  },
+  "Two buttons side by side under it": {
+   "ai": 45,
+   "sites": 47,
+   "apps": 17
+  },
+  "Serif main heading": {
+   "ai": 19,
+   "sites": 11,
+   "apps": 0
+  },
+  "Cream page": {
+   "ai": 17,
+   "sites": 4,
+   "apps": 0
+  },
+  "Cream page and serif heading": {
+   "ai": 7,
+   "sites": 0,
+   "apps": 0
+  },
+  "Orange or amber main button": {
+   "ai": 10,
+   "sites": 4,
+   "apps": 0
+  },
+  "Purple or indigo main button": {
+   "ai": 6,
+   "sites": 13,
+   "apps": 17
+  },
+  "Purple gradient": {
+   "ai": 16,
+   "sites": 22,
+   "apps": 8
+  },
+  "Gradient text": {
+   "ai": 25,
+   "sites": 16,
+   "apps": 0
+  },
+  "Five or more gradients": {
+   "ai": 33,
+   "sites": 42,
+   "apps": 25
+  },
+  "Dark page": {
+   "ai": 36,
+   "sites": 18,
+   "apps": 8
+  },
+  "Coloured glow": {
+   "ai": 25,
+   "sites": 9,
+   "apps": 0
+  },
+  "Blurred blob": {
+   "ai": 23,
+   "sites": 2,
+   "apps": 0
+  },
+  "Frosted glass": {
+   "ai": 67,
+   "sites": 47,
+   "apps": 8
+  },
+  "Grid or dot background": {
+   "ai": 4,
+   "sites": 2,
+   "apps": 0
+  },
+  "Three equal cards in a row": {
+   "ai": 51,
+   "sites": 24,
+   "apps": 0
+  },
+  "Three equal blocks, each with an icon": {
+   "ai": 41,
+   "sites": 24,
+   "apps": 0
+  },
+  "Four equal cards in a row": {
+   "ai": 30,
+   "sites": 9,
+   "apps": 0
+  },
+  "Ten or more cards": {
+   "ai": 46,
+   "sites": 60,
+   "apps": 8
+  },
+  "Three or more cards with both border and shadow": {
+   "ai": 29,
+   "sites": 9,
+   "apps": 0
+  },
+  "Coloured stripe on the left edge": {
+   "ai": 1,
+   "sites": 4,
+   "apps": 0
+  },
+  "Coloured stripe on the top edge": {
+   "ai": 3,
+   "sites": 4,
+   "apps": 0
+  },
+  "Row of big numbers": {
+   "ai": 22,
+   "sites": 11,
+   "apps": 0
+  },
+  "Icon in a tinted square": {
+   "ai": 46,
+   "sites": 18,
+   "apps": 8
+  },
+  "Three or more of those icons": {
+   "ai": 43,
+   "sites": 7,
+   "apps": 0
+  },
+  "Lucide icons": {
+   "ai": 81,
+   "sites": 7,
+   "apps": 0
+  },
+  "Emoji": {
+   "ai": 14,
+   "sites": 9,
+   "apps": 17
+  },
+  "Sparkle or lightning icon": {
+   "ai": 35,
+   "sites": 2,
+   "apps": 8
+  },
+  "Pulsing dot": {
+   "ai": 16,
+   "sites": 2,
+   "apps": 0
+  },
+  "Content hidden until scrolled to": {
+   "ai": 48,
+   "sites": 29,
+   "apps": 0
+  },
+  "Three or more em dashes": {
+   "ai": 19,
+   "sites": 27,
+   "apps": 0
+  },
+  "Em dash in a heading": {
+   "ai": 6,
+   "sites": 9,
+   "apps": 0
+  },
+  "Inter": {
+   "ai": 43,
+   "sites": 11,
+   "apps": 8
+  },
+  "Geist": {
+   "ai": 6,
+   "sites": 0,
+   "apps": 0
+  },
+  "Space Grotesk": {
+   "ai": 7,
+   "sites": 0,
+   "apps": 0
+  },
+  "PILE-UP: three or more of the twelve": {
+   "ai": 78,
+   "sites": 20,
+   "apps": 0
+  },
+  "PILE-UP: six or more of the twelve": {
+   "ai": 38,
+   "sites": 0,
+   "apps": 0
+  }
+ },
+ "headingFonts": {
+  "ai": [
+   [
+    "Inter",
+    15
+   ],
+   [
+    "ui-sans-serif",
+    6
+   ],
+   [
+    "Playfair Display",
+    5
+   ],
+   [
+    "Space Grotesk",
+    4
+   ],
+   [
+    "Cormorant Garamond",
+    3
+   ],
+   [
+    "Plus Jakarta Sans",
+    3
+   ],
+   [
+    "DM Serif Display",
+    2
+   ],
+   [
+    "Inter Tight",
+    2
+   ]
+  ],
+  "sites": [
+   [
+    "Poppins",
+    2
+   ],
+   [
+    "sohne-var",
+    1
+   ],
+   [
+    "Inter Variable",
+    1
+   ],
+   [
+    "Die Grotesk",
+    1
+   ],
+   [
+    "Charlie Display",
+    1
+   ],
+   [
+    "Graphik",
+    1
+   ],
+   [
+    "HubSpot Serif",
+    1
+   ],
+   [
+    "Avant Garde for Salesforce",
+    1
+   ]
+  ],
+  "apps": [
+   [
+    "-apple-system",
+    4
+   ],
+   [
+    "(none)",
+    2
+   ],
+   [
+    "Inter",
+    1
+   ],
+   [
+    "Mona Sans VF",
+    1
+   ],
+   [
+    "GitLab Sans",
+    1
+   ],
+   [
+    "ui-sans-serif",
+    1
+   ],
+   [
+    "FiraGO",
+    1
+   ],
+   [
+    "system-ui",
+    1
+   ]
+  ]
+ },
+ "bodyFonts": {
+  "ai": [
+   [
+    "Inter",
+    27
+   ],
+   [
+    "ui-sans-serif",
+    6
+   ],
+   [
+    "DM Sans",
+    4
+   ],
+   [
+    "Geist",
+    3
+   ],
+   [
+    "Nunito",
+    2
+   ],
+   [
+    "Inter Tight",
+    2
+   ],
+   [
+    "Noto Sans Bengali",
+    1
+   ],
+   [
+    "Zen Maru Gothic",
+    1
+   ]
+  ],
+  "sites": [
+   [
+    "Inter",
+    3
+   ],
+   [
+    "Tally",
+    2
+   ],
+   [
+    "sohne-var",
+    1
+   ],
+   [
+    "Inter Variable",
+    1
+   ],
+   [
+    "Die Grotesk",
+    1
+   ],
+   [
+    "Charlie Text",
+    1
+   ],
+   [
+    "Graphik",
+    1
+   ],
+   [
+    "HubSpot Sans",
+    1
+   ]
+  ],
+  "apps": [
+   [
+    "-apple-system",
+    4
+   ],
+   [
+    "Inter",
+    1
+   ],
+   [
+    "Mona Sans VF",
+    1
+   ],
+   [
+    "GitLab Sans",
+    1
+   ],
+   [
+    "Verdana",
+    1
+   ],
+   [
+    "ui-sans-serif",
+    1
+   ],
+   [
+    "Open Sans",
+    1
+   ],
+   [
+    "FiraGO",
+    1
+   ]
+  ]
+ }
+}
