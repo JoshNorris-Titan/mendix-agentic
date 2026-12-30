@@ -20,3 +20,6 @@ Points out of 35, skill then plain Claude.
 | Date | Draft | Request 2 | Request 4 | Notes |
 |---|---|---|---|---|
 | 2026-12-29 | After S1 to S5, I1 to I9 and the AI look list | 31 to 27, 29 to 26 | 30 to 24, 30 to 24 | Judges 60 to 70% sure. Wide designs cut off on the page; opening message skipped at levels 1 to 3; level 5 took about 56 minutes. |
+| 2026-12-29 | After F1 to F9 | 31 (old draft 26, plain 27) | 31 (old draft 26, plain 21) | One judge each, all three versions at once, 70 to 75% sure. First page in 7.4 and 48 minutes. The opening message was skipped again, then moved to the skill's first words; a short check of all four requests showed it each time. |
+
+The runs switch background work off so a run waits for its helpers. That also makes messages to several helpers go one after another, so level 5 looks slower here than it is.
