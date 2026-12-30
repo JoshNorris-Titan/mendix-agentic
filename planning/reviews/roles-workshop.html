@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows how the best agent setups plan, build and check their work, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the first draft of the Solution Developer, and collects decisions and answers to copy back.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -45,40 +45,548 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 .pairs td:nth-last-child(3){width:42%}@media(max-width:760px){.pairs{min-width:0}.pairs thead,.pairs td[data-l="#"]{display:none}.pairs tr{display:block;border-top:1px solid var(--line);padding:12px 0}.pairs td{display:block;width:auto!important;border:0;padding:3px 0}.pairs td:nth-last-child(2)::before{content:"Instead: ";font-weight:600}.pairs td:last-child::before{content:"Fine when: ";font-weight:600}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{margin-top:6px;color:var(--soft)}</style></head><body>
-<header class="band strip"><div class="in"><h1>Most good setups use one builder and one fresh reviewer</h1>
-<p>Yes, other developers mostly work differently from our three roles. One agent plans and builds, then a fresh agent checks the result. Ten agents each researched a different area, and eight of them recommended joining planning and building. The other two covered only reviewing and the knowledge library, and what they found fits. Nothing has changed yet.</p>
-<nav><a href="#others">What others do</a><a href="#list">The list</a><a href="#shape">What ours could look like</a><a href="#different">Completely different setups</a><a href="#stop">What to stop</a><a href="#sure">How sure this is</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
-<section class="band" id="others"><div class="in"><h2>What others do</h2><ul>
-<li><strong>Well-known developers.</strong> Of 19 we compared, 8 don't describe separate roles, 6 use one builder and a separate review, and 3 use several roles. The other 2 were unclear.</li>
-<li><strong>The big coding products.</strong> For everyday work, one agent usually plans and builds. The split they keep is a fresh reviewer.</li>
-<li><strong>Popular open kits.</strong> They're getting simpler. <a href="https://github.com/bmad-code-org/BMAD-METHOD/blob/main/CHANGELOG.md" target="_blank" rel="noopener">BMAD</a>, known for its many roles, now has one agent build, test and get the review done. It keeps a separate planner for larger work.</li>
-<li><strong>Mendix and other low-code makers.</strong> The ones we could read mostly use one agent that switches between planning and building.</li></ul></div></section>
-<section class="band zone" id="list"><div class="in"><h2>The best behaviours, most useful first</h2><p class="lead">The order is my judgement from all ten reports. "Today" is what our three roles do now.</p><ol><li style="margin-bottom:18px"><strong>Prove it by running the app.</strong> The builder tries each thing you asked for in the running app before saying it's done. This had the widest agreement. In <a href="https://arxiv.org/abs/2605.17242" target="_blank" rel="noopener">a test on 20 web apps</a>, building against checks in the running app raised accuracy by 15 to 24 points.<br><strong>Today:</strong> No. The builder only makes sure Mendix shows no errors. The app gets run later, in testing.</li><li style="margin-bottom:18px"><strong>Read back what was saved.</strong> Mendix can report success and still save something different. <a href="https://github.com/Emilvdijk/mendix-change-toolkit/blob/main/WRITING-TO-THE-MODEL.md" target="_blank" rel="noopener">One team's notes</a> describe a text length and a default that didn't match the plan, with no warning.<br><strong>Today:</strong> Partly. Pages get compared, but most other things only get an error check.</li><li style="margin-bottom:18px"><strong>Find what the request didn't say.</strong> Who can see it, what happens to existing data, what else uses it. Missing these was the biggest cause of failure in <a href="https://arxiv.org/abs/2608.09072" target="_blank" rel="noopener">a test on 163 real tasks</a>, at 25% to 46% of runs.<br><strong>Today:</strong> Partly. It isn't a step of its own.</li><li style="margin-bottom:18px"><strong>Let one agent carry the change from plan to finish.</strong> In <a href="https://arxiv.org/abs/2610.10263" target="_blank" rel="noopener">a test on 354 tasks</a>, Claude Code did 24 points worse on small fixes when it could use helpers, and 14 points better on very large builds. A rival tool didn't change on the small fixes.<br><strong>Today:</strong> No. The roles are split, and helpers can build parts.</li><li style="margin-bottom:18px"><strong>Give every promise its own line and its own check.</strong> Then account for each one at the end. In <a href="https://arxiv.org/abs/2611.36197" target="_blank" rel="noopener">a small study</a>, 31 of 33 promises made it into the finished work this way, against 11 of 18 with ordinary plans.<br><strong>Today:</strong> Partly. Each promise has a planned check, but the builder doesn't report against them.</li><li style="margin-bottom:18px"><strong>Use one thorough, fresh reviewer.</strong> In <a href="https://arxiv.org/abs/2610.13668" target="_blank" rel="noopener">a Microsoft test</a>, using several agents found slightly more, for nearly four times the cost.<br><strong>Today:</strong> Mostly. We use up to three, and the lighter levels use a smaller model.</li><li style="margin-bottom:18px"><strong>Fit the process to the size of the change.</strong> In <a href="https://runpod-labs.github.io/planmode-bench" target="_blank" rel="noopener">one Claude Code test</a>, planning first scored the same 87% as not planning, and cost more than twice as much. Bigger and riskier work is where plans help.<br><strong>Today:</strong> Partly. Every change gets the full plan step.</li><li style="margin-bottom:18px"><strong>Limit the fixing.</strong> One review, fix what's real, check the risky fixes again, then stop. In <a href="https://arxiv.org/abs/2607.06065" target="_blank" rel="noopener">one study</a>, about 90% of the gain came in the first two rounds.<br><strong>Today:</strong> No. We didn't find a limit.</li><li style="margin-bottom:18px"><strong>Decide, write it down and keep going.</strong> It stops only for a short list of dangers, such as deleting data or changing access. The most popular open kit <a href="https://raw.githubusercontent.com/obra/superpowers/main/skills/executing-plans/SKILL.md" target="_blank" rel="noopener">works this way</a>, though nobody has measured this part by itself.<br><strong>Today:</strong> Partly. It reports its choices, but it still stops for you twice.</li><li style="margin-bottom:18px"><strong>End with an honest report.</strong> What was decided for you, what wasn't checked, and proof for each promise. In <a href="https://arxiv.org/abs/2611.25760" target="_blank" rel="noopener">a check of 435 agent reports</a>, 37% had at least one claim that was false or had nothing behind it.<br><strong>Today:</strong> Partly.</li><li style="margin-bottom:18px"><strong>Keep the Mendix library small and specific.</strong> Write down only what the agent gets wrong without help, name the right page at the right step, and turn rules into automatic checks. In <a href="https://arxiv.org/abs/2603.15401" target="_blank" rel="noopener">a test of 98 public skills</a>, 92 made no clear difference.<br><strong>Today:</strong> Partly. Our automatic rules are off unless a project turns them on.</li></ol></div></section>
-<section class="band" id="shape"><div class="in"><h2>What ours could look like</h2><ol>
-<li><strong>Ask</strong> whether you want to review the plan and choose the review level.</li>
-<li><strong>Plan.</strong> Read the app, work out what the request left unsaid, and write a short plan with a check for each promise. For risky work, a fresh agent looks for holes in it.</li>
-<li><strong>Build.</strong> One agent makes every change and reads each one back.</li>
-<li><strong>Prove.</strong> Run the app and try every promise.</li>
-<li><strong>Review.</strong> A fresh agent checks the result. Real problems get fixed, for two rounds at most.</li>
-<li><strong>Report.</strong> Decisions made for you, anything left out or not checked, and the proof.</li></ol>
-<p style="margin-top:14px">The QA Tester stays separate and still tests it like any other app. The builder trying its own work doesn't replace that.</p></div></section>
-<section class="band zone" id="different"><div class="in"><h2>Completely different setups</h2><h3 style="margin-top:18px">Worth testing here</h3><ul>
-<li><strong>Checks first.</strong> Before building, a separate agent turns each promise into something to try in the app. The builder works until they all pass, and can question a check but not change it. The risk is a wrong check: in the test on 20 web apps, 5 correct apps were failed by mistake.</li>
-<li><strong>Rival approaches.</strong> For hard jobs only, two or three agents each suggest a way to do it and another picks the best. The evidence is for full builds, not outlines, so this is more of a guess.</li></ul>
-<h3 style="margin-top:24px">Not a good fit</h3><ul>
-<li><strong>Teams of agents working at once.</strong> They'd all be changing one open app. This suits very large builds where each agent has its own copy.</li>
-<li><strong>Repeating the same request until it works.</strong> It needs lots of automatic tests, and Mendix apps usually have few.</li>
-<li><strong>Agents rewriting their own instructions.</strong> Studies found no clear gain, or worse results. They can suggest library entries for you to approve.</li></ul></div></section>
-<section class="band" id="stop"><div class="in"><h2>What to stop</h2><ul>
-<li>Having helpers build parts of an ordinary change.</li><li>Adding more reviewers as the main way to be thorough.</li><li>Writing a full plan for a small, clear change.</li><li>Treating "no errors" as finished.</li><li>Asking non-technical people to approve a technical plan. A few good questions work better.</li></ul></div></section>
-<section class="band zone" id="sure"><div class="in"><h2>How sure this is</h2><ul>
-<li><strong>Nobody has tested joining the planner and builder directly.</strong> The agents were 75% to 80% sure of this shape, but only 60% to 65% sure where they rated the joining itself.</li>
-<li><strong>There's evidence for a separate planner too.</strong> In <a href="https://www.anthropic.com/engineering/harness-design-long-running-apps" target="_blank" rel="noopener">one long experiment by Anthropic</a>, the builder took on too little without one.</li>
-<li><strong>Almost none of it is from Mendix.</strong> Most comes from ordinary code, and some from companies testing their own products.</li>
-<li><strong>A fresh reviewer helps less than people claim.</strong> The author of the best-known study <a href="https://arxiv.org/abs/2610.01471" target="_blank" rel="noopener">rechecked it</a>, and the gain was no longer clear. It's still cheap, so I'd keep it.</li>
-<li><strong>The ten agents aren't ten separate opinions.</strong> They read some of the same sources, and I'd told them joining the roles was one option being considered.</li></ul>
-<p style="margin-top:14px">I checked the main study figures against their sources. The way to settle it for us is to run about ten finished jobs both ways on a copy of an app, once there's a draft.</p></div></section>
-<section class="band" id="questions"><div class="in"><h2>Five questions</h2><p class="lead">The recommended answers are already picked. These replace last round's questions.</p><div id="qs"></div></div></section>
+<header class="band strip"><div class="in"><h1>The first draft of the Solution Developer</h1>
+<p>One role now plans, builds, tries and reports a change, and has a fresh agent review it. It's a separate shared version, so today's three roles haven't changed. It hasn't built anything in an app yet.</p>
+<nav><a href="#how">How it works</a><a href="#eleven">Your eleven behaviours</a><a href="#safe">What keeps it safe</a><a href="#library">The library</a><a href="#checked">What I checked</a><a href="#draft">Read the draft</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
+<section class="band" id="how"><div class="in"><h2>How it works</h2><ol>
+<li><strong>Start.</strong> It checks it can reach the app, then asks your two questions in one message: review the plan, and choose the review level.</li>
+<li><strong>Plan.</strong> It reads the app, works out what the request didn't say, and lists each promise with how it'll be tried.</li>
+<li><strong>Build.</strong> It makes a safety copy, then makes each change itself and reads it back.</li>
+<li><strong>Prove.</strong> It runs the app and tries every promise as the people it's for.</li>
+<li><strong>Review.</strong> A fresh agent checks the work without hearing the reasons behind it. There are two rounds of fixing at most.</li>
+<li><strong>Report.</strong> Whether it's done, what needs you, the proof, and what it decided for you.</li></ol>
+<p style="margin-top:14px">"Just plan it", "build this plan" and "review this" work by themselves too.</p>
+<h3 style="margin-top:24px">The review levels</h3><p>I kept 1 to 5. If you don't choose, it picks 1 to 4 to match the riskiest thing it changed. Level 5 is only used when someone asks for it.</p></div></section>
+<section class="band zone" id="eleven"><div class="in"><h2>Your eleven behaviours</h2><p>Ten are in the draft. The last one, a small Mendix library, is only partly there: the library is in, but turning its rules into automatic checks isn't. I'd wait for the trial to show which rules are worth it.</p>
+<p style="margin-top:12px">The idea of a separate agent writing the checks first isn't in, as you chose. It can be tested once this works.</p></div></section>
+<section class="band" id="safe"><div class="in"><h2>What keeps it safe</h2><p>Your own workflow has automatic guards that other people won't have, so the draft needs its own.</p><ul style="margin-top:12px">
+<li><strong>A safety copy before the first change,</strong> with written steps for going back. It includes the app's local data when it can, and it says so when it can't.</li>
+<li><strong>Things it never does unless the request asks:</strong> give people more access, delete or rename something, publish, or contact anyone outside. It leaves that part out and tells you.</li>
+<li><strong>It won't start the app</strong> if the database is shared, or if starting could send something to real people.</li>
+<li><strong>It never commits.</strong> That stays with the person.</li></ul></div></section>
+<section class="band zone" id="library"><div class="in"><h2>The library</h2><p>Four short pages: data, access, logic and screens. The plan names which page to read for each part. Every entry is marked as tested, seen go wrong, Mendix's advice or our own judgement.</p>
+<p style="margin-top:12px">Quite a few are still only judgement, so those are the first to question. The role can suggest new entries, but a person has to accept them.</p></div></section>
+<section class="band" id="checked"><div class="in"><h2>What I checked</h2><ul>
+<li><strong>A fresh agent read the whole draft</strong> and found 15 problems. I fixed 14. The other said several reviewers can't use Studio Pro at once, but your workflow already does that, so I only made the wording clearer.</li>
+<li><strong>The worst ones were about safety.</strong> The draft could have started an app connected to a shared database, and the copy left out local data without saying so.</li>
+<li><strong>Going back works.</strong> I damaged a copy of a test app, followed the written steps, and it came back with no errors.</li></ul>
+<h3 style="margin-top:24px">Not checked</h3><ul><li>Nobody has used it to build anything yet.</li><li>The fixes haven't had a second review.</li><li>We don't know yet if it's better than today's three roles.</li></ul></div></section>
+<section class="band zone" id="draft"><div class="in"><h2>Read the draft</h2><p class="lead">The main file is about 1,300 words. The instructions for the three roles come to about 4,600. The other files open only when needed.</p>
+<details><summary>The main file</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem">---
+name: solution-developer
+description: Takes an agreed change to a Mendix app from request to finished, checked work in Studio Pro. Plans it, builds it, tries it in the running app, has a fresh agent review it and reports what it did. Asks at the start whether the person wants to review the plan and choose the review level; with no to both, it runs to the end by itself. Use when someone wants a change to a Mendix app planned, built, fixed or reviewed, or says &quot;solution developer&quot;, &quot;architect&quot;, &quot;developer&quot;, &quot;build it&quot;, &quot;plan the build&quot; or &quot;review this change&quot;. Not for working out what the change should be, designing screens, or testing the finished app as a user would.
+---
+
+# Solution Developer
+
+Take a change from request to finished work that you&#x27;ve proved, not just built. The person may be technical or not: write for the one
+who isn&#x27;t, and keep technical detail in the work file.
+
+## 1. Start
+
+**Which parts do they want?** Usually all of it. &quot;Just plan it&quot; ends after step 2 and never changes the app. &quot;Build this plan&quot; starts by
+checking the plan against the app, then goes on from step 3. For &quot;review this&quot;, on work you didn&#x27;t build, follow *Reviewing someone else&#x27;s work* in
+`reference/review.md` instead of the steps here.
+
+**First, make sure you can work.** Follow *Connect* and *Right app* in `reference/studio-pro.md`. If you can&#x27;t connect, give the person the steps
+there and stop.
+
+**Then ask, in one short message,** before reading any further. Leave out anything they&#x27;ve already answered; &quot;just do it&quot; is no to both.
+
+&gt; I&#x27;m in &lt;app name&gt;, on Studio Pro &lt;version&gt;. If you have anything unsaved open there, please save it first.
+&gt;
+&gt; 1. **Do you want to review the plan before I build?** I&#x27;d say &lt;yes or no&gt;, because…
+&gt; 2. **Do you want to choose how thorough the review is, 1 to 5?** If not, I&#x27;ll pick one once I know what changed.
+&gt;
+&gt; No to both and I&#x27;ll go through to the end and report back. &lt;What happens with the running app, from the table in `reference/studio-pro.md`.&gt;
+
+Suggest reviewing the plan when the change touches who can see what, existing data, money or another system. Add a question of your own only if
+you can&#x27;t tell what they want at all. Then wait.
+
+After that, **stop only for what they chose**, and when you truly can&#x27;t go on. Decide everything else yourself, write down what you
+decided and why, and carry on.
+
+## 2. Plan
+
+Read `reference/plan.md`. Read the app before deciding anything, find what the request didn&#x27;t say, and write the work file: a line for each
+**promise** (what must be true when it&#x27;s done), how you&#x27;ll try it, and each thing in the app that will change.
+
+Match the plan to the change. A new label or one setting needs a few lines. Data, access, money, other systems or logic that several screens
+share need all of it, and a fresh agent to look for holes first.
+
+If they chose to review the plan, show it as that file describes and wait for a clear yes. Otherwise go on.
+
+## 3. Build
+
+Read *Before you change anything* and *Every change* in `reference/studio-pro.md`.
+
+- **Make a way back first,** as that section says. Undo in Studio Pro doesn&#x27;t undo these changes.
+- **You make every change yourself, one at a time.** Helper agents may read, but never build.
+- **Open the page of `mendix/` the plan names** just before the part it&#x27;s about.
+- **Read back each thing you change** and compare it with its line in the plan: names, lengths, defaults, who can use it. &quot;Success&quot; only means the
+  change was accepted. Then check it for errors, and tick it off in the work file.
+- **When the plan turns out wrong,** change the plan, note why, and go on. Never drop or reword a promise to make it fit.
+- **Never clear an error by deleting or simplifying what the person has.**
+
+### What you never do without being asked
+
+- Give anyone more access than they have today, or loosen a rule about who sees what.
+- Delete, rename or overwrite something the request didn&#x27;t mention, or data that already exists.
+- Commit, publish or deploy, install or update a module, or send anything to a real person or outside system.
+
+If the request plainly asks for one, do exactly that and no more. Something new needs access too: give it to the people who
+already use the screen it belongs to, and only for what they can already see. For anything else on this list, **leave that part out, finish what doesn&#x27;t depend on it,** and put it at the
+top of the report. Don&#x27;t stop to ask unless they&#x27;re reviewing the plan with you.
+
+## 4. Prove it
+
+Check the whole app for errors. Then follow *Run the app* in `reference/studio-pro.md`, which says when not to, and try every promise yourself, as each kind of person
+it&#x27;s about, on the screen where they&#x27;d do it. Try one thing that should *not* work too. Write down what you did and what you saw.
+
+&quot;No errors&quot; only means the app starts. A promise you didn&#x27;t try is **not checked**, with the clicks that would prove it. Fix what fails and try it
+again. If the same thing fails twice, stop and work out why before changing anything else.
+
+## 5. Have it reviewed
+
+Read `reference/review.md`. A fresh agent checks the work without hearing your reasons.
+
+| Level | For | Review |
+|---|---|---|
+| 1 | Wording or looks only | One reviewer, quick: is anything plainly broken? |
+| 2 | Ordinary changes | One reviewer, everything that changed |
+| 3 | Logic or data that other parts use | One reviewer, going deeper |
+| 4 | Access, money, existing data, other systems | Two reviewers looking for different things |
+| 5 | When they ask for it | Three reviewers |
+
+If they chose the level, use it, and say in the report if the finished work deserved a higher one. If not, take the highest level
+anything you really changed falls under, up to 4.
+
+Judge and fix what comes back as that file says. **Two rounds of fixing at most:** whatever is left goes in the report as unresolved.
+
+## 6. Report
+
+Write it from the work file, not from memory, and check every claim has something behind it. Plain language, shortest first, leaving out any part
+with nothing to say:
+
+- **Is it done?** One line. If a promise failed or wasn&#x27;t checked, say that here, not further down.
+- **Needs you.** First, Save All if their version needs it. Then what you left out and why, anything unresolved, and steps only they can do.
+- **What&#x27;s different now,** for the people who use it.
+- **Each promise:** works, doesn&#x27;t work or not checked, with what you saw.
+- **What I decided for you,** and how to change it.
+- **The review:** the level, what it found, and what you did about each. Include anything you turned down, and why.
+- **To undo it:** where the copy is, and that its `HOW TO GO BACK.txt` says how. Say that nothing has been committed.
+- **Worth adding to the library:** a Mendix fact that surprised you, for them to accept. Never add it yourself.
+
+Give the work file&#x27;s path, then stop. Testing it as a real user is someone else&#x27;s job: say it&#x27;s ready for that, not that it&#x27;s been done.
+</pre></details><details><summary>Planning</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Planning the change
+
+## Read first
+
+1. **What was agreed.** A description, ticket, design or plain request. Keep its &quot;what done means&quot; items word for word as your promises. If there
+   are none, write one to six that anyone could check by using the app. If a design was approved, build that design.
+2. **What&#x27;s there now.** Every screen, data and logic the change touches, live in Studio Pro. For a bug, find the cause: name one, say what you saw
+   that points to it and what would prove you wrong, then check that before planning a fix.
+3. **What relies on it.** Everything that opens, calls, shows or changes the same thing. This is where changes usually break an app.
+
+## Find what the request didn&#x27;t say
+
+Missing these causes more failures than bad plans do. Go through all of them, and answer from the app first:
+
+- **Who** can see it and use it, and who mustn&#x27;t?
+- **What about what&#x27;s already there?** Records made before this change, with the new field empty.
+- **Where else** is the same thing shown, changed, exported or calculated?
+- **What if** there&#x27;s nothing to show, a great many, a missing value, or two people at once?
+- **What if it fails halfway?** What&#x27;s saved, and what does the person see?
+- **What works today** that someone would lose?
+
+What the app can&#x27;t answer, decide yourself: take the choice that&#x27;s safest and easiest to change, and list it as assumed. If they&#x27;re reviewing the plan, ask them instead: three
+questions at most, each with your recommendation.
+
+## The work file
+
+One Markdown file, in the folder you were started in. If that&#x27;s the Mendix app&#x27;s own folder or inside it, use Documents. It&#x27;s the plan, then the
+record of the build, and what you pick up from if the session is cut off, so update it as you go. Leave out the parts a small change doesn&#x27;t need.
+
+```
+# &lt;The change&gt;
+Started &lt;date&gt; · Level &lt;…&gt; · Way back: &lt;path&gt; · Now: &lt;planning, building, proving, reviewing, done&gt;
+
+## Asked for
+&lt;the request, word for word, or where it is&gt;
+
+## Promises
+| # | What must be true | How I&#x27;ll try it (who, where, what they do) | Result, and what I saw |
+
+## Changes
+| # | What in the app | New, changed or removed | Exactly what, one detail per line | How it was before | Library page | Read back | No errors |
+
+## Relying on
+| Mendix fact this depends on | Tested, or unproven? |
+
+## Decided and assumed
+| What | Why | How to change it |
+
+## Left out
+```
+
+- **One detail per line:** each field&#x27;s type and length, who may use it, each button&#x27;s action. Details buried in a sentence get missed.
+- Order the changes so each only needs what&#x27;s above it: data, who may see it, logic, screens, then menus.
+- **An unproven fact** gets a small try before anything depends on it, or a different approach that doesn&#x27;t need it.
+- Prefer what the app already does. Name the existing screen or logic you&#x27;re following.
+
+## Have risky plans checked
+
+When it touches access, money, existing data, another system or shared logic, start one fresh agent before building or showing the plan. Give it the request, the work
+file and how to read the app, nothing else:
+
+&gt; Read this plan and the app. Don&#x27;t change anything. Try to prove the plan wrong. What did it forget? Look at people who&#x27;d gain or lose access, existing
+&gt; records, everything else that uses what&#x27;s changing, failing halfway, promises that could pass while the real problem remains, and Mendix facts it takes for granted.
+&gt; For each problem say what you read in the app that shows it. Report only what would change the plan.
+
+Change the plan for what&#x27;s real. Note what you turned down, and why.
+
+## If they&#x27;re reviewing it
+
+Show it in the chat in plain words, half a page at most: what will be different, what you decided for them, anything that gives or takes away access or deletes something, what&#x27;s not
+included, and how you&#x27;ll prove it. Then the questions. Give the work file&#x27;s path for the detail. Silence or a question isn&#x27;t a yes. After a
+yes, don&#x27;t ask again unless what they&#x27;d get changes.
+</pre></details><details><summary>Working in Studio Pro</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Working in Studio Pro
+
+## Connect
+
+Look for a Mendix connection among your tools: one that offers `list_modules` and `pg_read_page`. Its name varies (often `mendix` or `mendix-studio-pro`).
+If it&#x27;s there, go to *Right app*. If not, give the person these steps in plain words. They need Studio Pro 11.12 or later.
+
+1. Open the app in Studio Pro.
+2. Go to **Preferences &gt; AI &gt; MCP Server**, tick **Enable MCP Server**, and note the port.
+3. Connect Claude, the way that fits their version:
+   - **11.18 or later (a beta in 11.17):** choose **View &gt; Terminal**, type `claude` and press Enter. Claude Code has to be installed and signed in. Ask again there, with the request: that
+     session won&#x27;t remember this one.
+   - **Otherwise:** ask for the port and run `claude mcp add --transport http mendix http://localhost:&lt;port&gt;/mcp` yourself, saying it adds the connection to Claude&#x27;s settings. Then ask
+     them to restart Claude Code in the same folder with `claude --continue`.
+
+If it&#x27;s set up but doesn&#x27;t answer: check the app has finished loading, switch the MCP server off and on in Preferences, reconnect with `/mcp`.
+
+## Right app
+
+1. Read `mendix://studio-pro/system-prompt`, if the connection has it. Studio Pro asks for that first.
+2. List the modules and read the app&#x27;s title from its navigation. Another open Studio Pro can answer instead, and nothing says so. Name the app in your first message.
+3. Find its folder: the one with the `.mpr` file and a `.mpr.lock` beside it, which means it&#x27;s open. On Windows, the running Studio Pro&#x27;s command line often names it, and the program&#x27;s own path gives
+   the version. Check the folder holds the same modules. If you can&#x27;t be sure of the folder or the version, ask.
+
+**What the version means for the person.** Say theirs in your first message:
+
+| Version | Saving | Running the app |
+|---|---|---|
+| 11.15 and later | by itself | You can: &quot;I&#x27;ll run the app on this computer to try the change, unless you&#x27;d rather I didn&#x27;t.&quot; |
+| 11.12.5 to 11.12.9 | by itself | Only they can: &quot;When it&#x27;s built I&#x27;ll need you to press Run Locally (F5) so I can try it. If you&#x27;re away, I&#x27;ll finish and list what I couldn&#x27;t try.&quot; |
+| 11.12.2 to 11.12.4, 11.13, 11.14 | they choose **File &gt; Save All** | The same, with Save All first |
+
+If they said no to both questions and it&#x27;s one of the lower two rows, don&#x27;t wait for them. Finish everything else, mark what needs the app as not checked, and put the clicks at the top of the report.
+
+## Which tools
+
+| | 11.12 to 11.16 | 11.17 and later |
+|---|---|---|
+| Find, read | `ped_find_document`, `ped_list_folder`, `ped_read_document` | `lisp_run_script` with `find-document`, `list-folder`, `read` |
+| The shape of a thing | `ped_get_schema` | `describe` |
+| Make, change | `ped_create_document`, `ped_update_document` | `create`, `update` |
+| Check for errors | `ped_check_errors` | `check-errors` |
+| Pages | `pg_read_page`; new pages and new parts: `pg_patch_page`; **a small change: `ped_update_document`** | `pg_read_page`, `pg_patch_page` |
+
+**Mendix&#x27;s own how-to files come with the connection:** the `read_skill` tool on 11.12, `read_file /skills/&lt;name&gt;/SKILL.md` from 11.15. Read the one for what you&#x27;re about to change (pages:
+`page-gen-common`; logic: `microflow-common`, or `microflow-common-auto-layout` on 11.17 and later; filters: `microflow-xpath`; checks on input: `validation-microflow`). They cover how to write each thing. The `mendix/` pages here cover what goes wrong anyway, and win where they differ.
+
+**Can&#x27;t be done this way,** so plan round it or give the person the clicks:
+
+- every version: scheduled events, modules from the Marketplace
+- before 11.18: nanoflows. Before 11.17: snippets, deleting a document. Before 11.16: layouts, new Java actions.
+- 11.12.6, and don&#x27;t count on it on 11.12 to 11.14: a module&#x27;s or the app&#x27;s roles, overall security, app settings. You can&#x27;t read them either.
+- 11.17 and later: taking a role off a rule or a user
+- 11.12.2, 11.12.3 and 11.13: changing a field&#x27;s rights or a rule&#x27;s default, or removing a rule. Set the old rule&#x27;s condition to `[false()]` and add a corrected copy.
+
+## Before you change anything
+
+1. **Make the way back:** `node &quot;&lt;this skill&#x27;s folder&gt;/scripts/way-back.mjs&quot; &quot;&lt;app folder&gt;&quot;`. It never touches the app, and writes its own steps for going back. Put the path in the work file. If Node isn&#x27;t
+   installed, copy the app&#x27;s folder yourself, outside it, without `deployment` (but with `deployment/data`), `.mendix-cache` and `.git`. If you can&#x27;t make a copy, don&#x27;t build: say why.
+2. **Know what was already changed.** If the app is in Git, `git status` in its folder. What&#x27;s already there isn&#x27;t yours, so leave it alone.
+3. **Check the whole app for errors now,** where the version can, and note them. Old errors aren&#x27;t yours to fix. They do stop the app running, so report that.
+
+## Every change
+
+- **Find before you make.** If the name exists, read it and change that. Never remove and remake something: everything pointing at it breaks.
+- **Read it, get its shape, then write.** Never from memory: shapes differ between versions, and between what you send and what you read.
+- **One addition or removal per list, per call,** then read again. Several at once can land in reverse order or on the wrong thing.
+- **Send defaults you care about.** What you leave out can become something else, without a word.
+- **A timeout isn&#x27;t a failure.** It may have gone through. Read first; never send it again blind.
+- **One change at a time.** Never send two together.
+- **Never edit the app&#x27;s model files** directly. Theme and code files are fine.
+- **On a page,** compare the whole page with how it was: widgets, words, what each field shows, button actions, who sees what, order and styling. Changing one part can drop
+  another without an error.
+
+**Checking for errors**
+
+- Check each thing by its exact name. A wrong name, or the wrong capitals, can also answer &quot;no problems&quot;, so make sure it exists.
+- Errors that don&#x27;t change after a fix may be an old answer: wait a moment and check again. Two tries at the same error, then work out why.
+- **The whole app:** the check with no name given. On 11.12 to 11.14 there isn&#x27;t one; running the app does it.
+
+## Run the app
+
+**Starting it is already a change.** It updates the database to match the app, and runs whatever is set to run at startup. So before the first run, read the app&#x27;s settings, its startup logic and its
+scheduled events, if you can. **Don&#x27;t start it** if the database isn&#x27;t on this computer, or if starting would send anything to real people or another system. If you can&#x27;t tell, ask when they&#x27;re
+there; otherwise leave it, and list what wasn&#x27;t checked.
+
+Use `execute_handler` with `mendix_app` and `{&quot;action&quot;: &quot;run&quot;, &quot;timeoutSeconds&quot;: 30}`, then ask for its `status` until the address answers in a browser: &quot;running&quot; can come first. If nothing starts
+within a minute, send it once more. Run it again after more changes.
+
+- Click through it with whatever browser tools you have. Studio Pro may have its own: look for `playwright` in `query_handlers`. None: say which promises weren&#x27;t checked, and the clicks to try.
+- Even on this computer, a service it calls can be a real one. Don&#x27;t save, send or delete anything that would reach it.
+- Sign in with the app&#x27;s demo users, one for each kind of person. Never ask for or use a real person&#x27;s password.
+- Use made-up records with an obvious name, and remove them afterwards. Leave the app as you found it: running or stopped.
+
+Based on tests with Studio Pro 11.12.2 to 11.18.0, not every line on every version. On another version, go by the tools it offers, and say it&#x27;s untested.
+</pre></details><details><summary>The review</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Having the work reviewed
+
+## Brief the reviewer
+
+Start a new agent that has seen none of this conversation. Never a copy of yourself. Give it only facts:
+
+- the request, word for word, and the promises
+- the list of what changed: each thing&#x27;s name, new, changed or removed, and **how it was before**. There&#x27;s no list of differences in Mendix, so without this it can&#x27;t tell
+  what&#x27;s yours.
+- the level, and its one topic at levels 4 and 5
+- how to connect (`studio-pro.md`), the `mendix/` folder, and any rules the project has written down
+
+Never give it your reasons, what you already checked, what you suspect or that anything is fine. If you can&#x27;t start an agent, check it
+yourself against the same brief and say in the report that nobody independent looked.
+
+&gt; Review this change to a Mendix app. Read only: don&#x27;t change, run or save anything, and don&#x27;t start other agents. Read each changed thing in the app yourself. The list is a claim, not proof.
+&gt;
+&gt; Answer two questions, separately. **Is it the right thing?** Every promise met, nothing missing that a reasonable person would expect, nothing changed that wasn&#x27;t asked for.
+&gt; **Is it built well?** Against the pages of `mendix/` that apply, and the project&#x27;s own rules, which win.
+&gt;
+&gt; For each finding give the exact place, what goes wrong and for whom, and what you read that shows it. If you can&#x27;t show it, call it a question, not a finding.
+&gt; Order them: must fix, should fix, minor. Leave out taste. Finding nothing is a fine answer; say what you read. If this deserved a deeper review, say so.
+
+**What to add for each level:**
+
+- **1:** look only for what plainly breaks: wrong or missing words, dead buttons, something no one can open.
+- **2:** read everything on the list.
+- **3:** also empty and missing values, first and last dates, what happens when a step fails, each kind of person one at a time, and everything that uses what changed.
+- **4:** two reviewers, both at level 3: one on **access and data** (who can now see or change what, records that could be lost or made wrong), one on **behaviour** (the promises, and
+  everything that relies on the change).
+- **5:** three: access and data, behaviour, and speed with a lot of records.
+
+Tell the reviewers what they each cover, so nothing falls between them.
+
+## Judge what comes back
+
+1. **Read or run the thing yourself before acting.** A finding can be wrong, and so can a fix for it. If it&#x27;s about behaviour, try it in the running app.
+2. **Real:** fix it, read it back, check for errors, and try that promise again.
+3. **Not real:** keep what you saw that shows it. If the reviewer called it *must fix*, you can&#x27;t dismiss it alone: give a fresh agent the finding, their evidence and yours,
+   and let it decide from the app.
+4. **Real, but not part of this change:** leave it, and put it in the report.
+
+**Then one more look, only at risky fixes.** If a fix changed logic, data or access, a fresh agent reads those fixes and what they touch, not the whole change again.
+Fix what it finds once more, prove it, and stop. Anything still open is **unresolved**, with what you know about it.
+
+## Reviewing someone else&#x27;s work
+
+You didn&#x27;t build it, so you&#x27;re the fresh reviewer: do it yourself, by the brief above, at the level they choose. Don&#x27;t change, save or run anything.
+
+1. **Connect,** then ask in one message for what you don&#x27;t have: what the change was meant to do, what was changed, and the level, with the one you&#x27;d suggest.
+2. **Find what changed.** From 11.15, `read_file /version-control/changes.json` lists what isn&#x27;t committed yet. For committed work, use the names in the commit messages, or ask. That list can
+   hold other people&#x27;s work too, so say what you took to be this change.
+3. **If you can&#x27;t tell how something was before,** say the review only covers how it is now.
+4. **Report:** what you looked at, the findings in order, what you couldn&#x27;t check with the clicks that would, and whether you&#x27;d accept it. Then stop. Fix nothing unless they ask; if they do, that&#x27;s a
+   new change, from step 1 of `SKILL.md`.
+</pre></details><details><summary>Library: front page</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># The Mendix library
+
+Things that go wrong in Mendix even when you know Mendix. Read only the page for what you&#x27;re about to change; the plan names it.
+
+| Changing | Page |
+|---|---|
+| Information the app stores: entities, fields, links between them, lists of values | `data.md` |
+| Who can see or do what | `access.md` |
+| Logic: microflows, conditions, imports, calls to other systems, bulk work | `logic.md` |
+| Screens and tables | `pages.md` |
+
+**A project&#x27;s own rules win over these pages.**
+
+Where each entry came from:
+
+- **T** tested in Studio Pro, with the versions
+- **S** seen go wrong in a real build
+- **M** Mendix&#x27;s own advice
+- **J** our judgement, not tested
+
+**To add one:** only what an agent gets wrong without it, after it&#x27;s gone wrong twice, or once if it was serious, and a person has agreed. Never name a client, a person or a project.
+
+Last looked over: 2026-12-30, against Studio Pro 11.12.2 to 11.18.0. Look again when a new version comes out.
+</pre></details><details><summary>Library: data</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Data
+
+- **A new field needs its access set in every rule that&#x27;s already on that entity.** Each rule has its own default for new fields, which can open it to people who shouldn&#x27;t see it. Set it in each, then read them back. See `access.md`. *T*
+- **A new field is empty on every record that already exists.** Decide what that means on each screen, filter and calculation, or fill them in as part of the change. *J*
+- **Text fields are 200 characters unless you say otherwise.** Set the length on purpose, then read it back. *T 11.15*
+- **Decide what happens on delete, for every new link.** The default keeps the other side, which can leave records belonging to nothing. Choose: delete them too, refuse while they exist, or
+  keep them on purpose. *T 11.15*
+- **Read a new link back.** Which side is &quot;one&quot; and which is &quot;many&quot; is easy to get the wrong way round, and nothing complains. *S 11.15*
+- **Add linked things in separate steps.** Add one entity, read again, add the next, then the link. Together they can be wired to the wrong entities. *S 11.15*
+- **Never remove and re-add to rename.** The app sees a new thing, and what was stored in the old one is lost. *J*
+- **Removing an entity removes its links too.** *T*
+- **Index what a large table is filtered or sorted by.** Worth it from about 10,000 records. Links are indexed already. *J*
+- **Rules written on the entity only cover some of what you&#x27;d want checked.** Look at how this app checks input today, and do it the same way everywhere data comes in: screens, imports and other systems. *J*
+- **A list of values has two names for each value:** the one stored and the one shown. Filters and logic use the stored one. *T*
+</pre></details><details><summary>Library: access</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Who can see and do what
+
+Get this right the first time, and read every rule back.
+
+- **A new rule gives read *and write* to every field unless you say otherwise.** Always send the default as none (`defaultMemberAccessRights: &quot;None&quot;`), then give each field what it needs. Read it back. *T 11.15*
+- **A rule sent along with a new entity is dropped without a word.** Add the entity, then the rule. *T 11.15*
+- **Rules add up.** Someone gets everything any of their rules allows, so a stricter rule beside a loose one changes nothing. Tighten the loose one, or replace it where the version can&#x27;t change it. *T*
+- **A rule without a condition shows every record** to that role. Fine for a list of countries, rarely for anything else. *J*
+- **List every field in the rule, even those with no access.** Otherwise Studio Pro may report that access is out of date, and a person has to click **Update security**. *S 11.15*
+- **Records that are never saved can&#x27;t have &quot;none&quot; or a condition.** Give read or write, or no rule at all. *S 11.15*
+- **Hiding a button isn&#x27;t access.** The page and the logic behind it each need their own allowed roles. With none, nobody can use them. *T*
+- **Logic can ignore access rules.** Check whether it applies them before relying on them: if it doesn&#x27;t, it must check who&#x27;s asking. *J*
+- **People who aren&#x27;t signed in** get nothing that&#x27;s stored, unless the request says so. After any access change, check that what they could reach before still works. *S*
+- **Which rule?** Find it by its roles and condition, never by its place in the list. If two match, stop and work out which. *T*
+- **11.17 and later can&#x27;t take a role off a rule this way.** Give the person the steps. *T 11.17, 11.18*
+- **Errors about access only show once the app&#x27;s security is fully on.** With it off, a clean check proves nothing. *T 11.12.6*
+
+**Prove it** by signing in as someone who should see it and someone who shouldn&#x27;t. A wrong condition is often valid, and just shows the wrong records.
+</pre></details><details><summary>Library: logic</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Logic
+
+**Writing it**
+
+- **An empty shell passes for a step.** Before 11.18, steps are often made without their action, conditions without their test and ends without their answer. Make the outline, read it, fill those in, read it again. *T 11.12 to 11.17*
+- **Follow every line.** After adding a step, read where each line starts and ends, including the ones for *false*, *empty* and errors. *S 11.15*
+- **A choice on a list of values needs a line for every value, and one for empty.** *T*
+
+**Conditions**
+
+- Links are written in full: `$Order/Shop.Order_Customer/…`. Divide with `div`. *Not* is `not(…)`. *T*
+- In logic, a value is `Shop.Status.Open`; in a filter it&#x27;s `&#x27;Open&#x27;`, the stored name in quotes. *T*
+- **`=` on text cares about capitals** on most databases. &quot;ACME&quot; won&#x27;t match &quot;Acme&quot;. *S*
+- A filter that finds nothing isn&#x27;t an error. Check the stored name, the direction of the link, and whether access hides the records. *T*
+
+**Many records**
+
+- **Nothing that reads, saves, deletes or calls out goes inside a loop.** Collect, then do it once after. *M*
+- Filter in the search itself, not afterwards. *M*
+- Work through large numbers in batches of about 500 to 1,000, each saved by itself. Don&#x27;t skip ahead by count over records the batch has just changed: it misses some. *J*
+- Never load an unlimited list for a screen. *M*
+
+**When something fails**
+
+- **Every call to another system or to Java code needs its own error path:** write it to the log, then stop or say it failed. *J*
+- **Never &quot;continue&quot; on an error.** It carries on as if it worked. *J*
+- *Custom without rollback* isn&#x27;t allowed on a step inside a loop (error CE0644). Move the step into its own microflow, or handle it another way. *S*
+
+**Changing what&#x27;s there**
+
+- A changed parameter or answer breaks everything that calls it: buttons, menus, other logic, scheduled jobs, other systems. *J*
+- Follow this app&#x27;s names and folders, not Mendix&#x27;s examples. *J*
+- Past about 25 steps, split it. *M*
+</pre></details><details><summary>Library: screens</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem"># Screens
+
+- **Words are kept once for each language.** Read which language each one is before changing it: the first isn&#x27;t always English. *T 11.12 to 11.18*
+- **Styling inside a table&#x27;s columns can be lost** by any change to that page (Data grid 2). Read which there are first. If they&#x27;re gone after, the person has to set them again in Studio Pro, so
+  list each one. On 11.12 to 11.16, `ped_update_document` leaves them alone. *T 11.12, 11.15, 11.16*
+- **Up to 11.15, `pg_patch_page` keeps only the English title.** Use `ped_update_document` on the exact text for a small change. Otherwise put the other languages back last. *T 11.12, 11.15*
+- **Give every widget a clear name.** Without one, nobody can tell later whether it&#x27;s gone. *J*
+- **New page:** it needs roles, a title and a way in. Don&#x27;t add it to the menu or change anyone&#x27;s home page unless that was asked for. *J*
+- **Use the app&#x27;s own look:** the same frame, widgets and classes as the screen next to it. Never style one thing by hand. *J*
+- **Closing a pop-up with the ×** can throw away what was typed on the screen behind it, when both show the same unsaved record. Try it. *S 11.15*
+- **A screen can be reached more than one way.** Something that opens or closes a page behaves differently depending on where it started. Try each way in. *S*
+- **A new field on a form isn&#x27;t saved by being there.** Follow the button to where it&#x27;s saved and checked. *J*
+- **If a design was approved,** put the finished screen beside it, and report each difference. *J*
+</pre></details><details><summary>The safety copy script</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem">// Copies a Mendix app&#x27;s own files somewhere safe before anything is changed. Reads the app&#x27;s folder, never writes to it.
+// node way-back.mjs &quot;&lt;app folder&gt;&quot; [--to &quot;&lt;folder for copies&gt;&quot;]
+import fs from &quot;node:fs&quot;;
+import os from &quot;node:os&quot;;
+import path from &quot;node:path&quot;;
+
+const stop = (why) =&gt; { console.error(`NO COPY MADE: ${why}`); process.exit(1); };
+const args = process.argv.slice(2);
+const at = args.indexOf(&quot;--to&quot;);
+const root = at &gt;= 0 ? args.splice(at, 2)[1] : path.join(os.homedir(), &quot;solution-developer-copies&quot;);
+if (args.length !== 1 || !root) stop(&#x27;give the app\&#x27;s folder: node way-back.mjs &quot;&lt;app folder&gt;&quot;&#x27;);
+
+const app = path.resolve(args[0]);
+if (!fs.existsSync(app) || !fs.statSync(app).isDirectory()) stop(`${app} isn&#x27;t a folder.`);
+const models = fs.readdirSync(app).filter((n) =&gt; n.toLowerCase().endsWith(&quot;.mpr&quot;));
+if (models.length !== 1) stop(`${app} has ${models.length} .mpr files; it should have one.`);
+
+const inside = path.relative(app, path.resolve(root));
+if (!inside || (!inside.startsWith(&quot;..&quot;) &amp;&amp; !path.isAbsolute(inside))) stop(&quot;the copy can&#x27;t go inside the app&#x27;s own folder.&quot;);
+
+// Made again by Studio Pro, or not part of the app. Only at the top: a module can hold a folder with one of these names.
+const SKIP = new Set([&quot;deployment&quot;, &quot;.mendix-cache&quot;, &quot;theme-cache&quot;, &quot;node_modules&quot;, &quot;releases&quot;, &quot;.git&quot;, &quot;.svn&quot;]);
+const skip = (dir, name) =&gt; dir === app &amp;&amp; (SKIP.has(name.toLowerCase()) || name.toLowerCase().endsWith(&quot;.mpr.lock&quot;));
+
+const stamp = new Date().toISOString().replace(/[:T]/g, &quot;-&quot;).slice(0, 19);
+const to = path.join(path.resolve(root), path.basename(models[0], path.extname(models[0])), stamp);
+if (fs.existsSync(to)) stop(`${to} is already there.`);
+
+let files = 0, bytes = 0;
+const links = [];
+const copy = (from, dest) =&gt; {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+    if (skip(from, e.name)) continue;
+    const a = path.join(from, e.name), b = path.join(dest, e.name);
+    if (e.isSymbolicLink()) links.push(path.relative(app, a));
+    else if (e.isDirectory()) copy(a, b);
+    else if (e.isFile()) {
+      fs.copyFileSync(a, b);
+      const size = fs.statSync(b).size;
+      if (size !== fs.statSync(a).size) throw new Error(`${path.relative(app, a)} changed while it was being copied`);
+      files += 1; bytes += size;
+    }
+  }
+};
+const whole = path.join(to, &quot;app&quot;);
+try { copy(app, whole); } catch (e) { stop(`${e.message}. An unfinished copy is in ${to}; don&#x27;t use it.`); }
+
+// Mendix&#x27;s built-in database and uploaded files live inside the build output. A running app keeps them locked or changing.
+const data = path.join(app, &quot;deployment&quot;, &quot;data&quot;);
+let local = &quot;There was no local data to copy.&quot;;
+if (fs.existsSync(data)) {
+  const dest = path.join(whole, &quot;deployment&quot;, &quot;data&quot;);
+  try { copy(data, dest); local = &quot;It includes the app&#x27;s local data (built-in database and uploaded files).&quot;; }
+  catch (e) {
+    fs.rmSync(dest, { recursive: true, force: true });
+    local = `LOCAL DATA NOT COPIED: ${e.message}. Stop the app and run this again if what&#x27;s stored in it matters.`;
+  }
+}
+
+const git = fs.existsSync(path.join(app, &quot;.git&quot;));
+const steps = [
+  &quot;HOW TO GO BACK&quot;,
+  &quot;&quot;,
+  `This is ${models[0]} as it was last saved before ${new Date().toLocaleString()}.`,
+  local,
+  &quot;A database outside the app&#x27;s folder isn&#x27;t in this copy.&quot;,
+  &quot;&quot;,
+  &quot;Going back also undoes everything done in the app since then, other people&#x27;s work included. These steps keep it, so nothing is lost.&quot;,
+  &quot;&quot;,
+  &quot;1. Stop the app and close Studio Pro.&quot;,
+  `2. Rename the folder ${app} by adding &quot; (before going back)&quot; to its name.`,
+  `3. Copy the &quot;app&quot; folder next to this file to where the old one was, and name it ${path.basename(app)}.`,
+  ...(git ? [&quot;4. Move the hidden .git folder from the renamed folder into the new one. It holds the version history.&quot;] : []),
+  `${git ? 5 : 4}. Open ${models[0]} in the new folder.`,
+  &quot;&quot;,
+];
+fs.writeFileSync(path.join(to, &quot;HOW TO GO BACK.txt&quot;), steps.join(&quot;\r\n&quot;));
+
+console.log(`COPY: ${to}`);
+console.log(`${files} files, ${(bytes / 1048576).toFixed(1)} MB. ${local}`);
+console.log(&quot;Left out: build output, caches and version history. It holds what was last saved in Studio Pro.&quot;);
+if (links.length) console.log(`Not copied, because they&#x27;re links to somewhere else: ${links.join(&quot;, &quot;)}`);
+console.log(`HOW TO GO BACK.txt in that folder says how to put it back.`);
+</pre></details></div></section>
+<section class="band" id="questions"><div class="in"><h2>Three questions</h2><p class="lead">The recommended answers are already picked.</p><div id="qs"></div></div></section>
 <section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -86,7 +594,7 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=27,$=i=>document.getElementById(i);
+const ROUND=28,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -118,7 +626,7 @@ gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every t
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
 const groups=[];
 const words=[["Build it", "Leave it out"], ["Run the test", "Skip it"], ["Do it now", "Hold it"]],ch=groups.flat();
-const qs=[["Q1", "Which shape do you want?", "", [["One Solution Developer that plans, builds and proves the work, then starts a fresh reviewer", "The person only ever deals with one role."], ["Keep the planner separate, and combine the rest", "Safer if you often want a plan and nothing else."], ["Keep all three separate", "They would still take on the behaviours in the list."]]], ["Q2", "Which behaviours should go into it?", "To leave some out, put their numbers in the box at the end.", [["All eleven", "Some replace what we do today, so it should still end up shorter."], ["Only the first six", "The ones most likely to change the result."]]], ["Q3", "A separate agent writes the checks before building starts. Try it?", "This is the first idea under \"Completely different setups\".", [["Test it once the first draft works", "We compare the draft with and without it on the same jobs."], ["Build it in from the start", "Good evidence elsewhere, but nobody has tried it in Mendix."], ["Leave it out", ""]]], ["Q4", "Running on its own, what if the work would give someone more access, or delete something the request didn't mention?", "", [["Leave that part out, finish what doesn't depend on it, and list it at the end", "It never waits for you, and nothing risky happens unseen."], ["Stop and ask", "The safest, but it can sit waiting for you."], ["Do it, and list it at the end", "Fully hands-off, but you find out afterwards."]]], ["Q5", "What should I do next?", "", [["Have three agents check today's three roles against this list", "You'd get what to keep, cut and add. Nothing changes until you pick."], ["Go straight to a first draft", "Faster, but you'd see the choices after they're made."]]]];
+const qs=[["Q1", "How should we test it first?", "All on throwaway copies of a test app.", [["A small trial: three made-up jobs, using only the draft", "A wording change, a new field only some people may see, and a change to logic with a trap in it. It shows what breaks before we compare anything."], ["Go straight to comparing it with today's three roles", "A better answer, but slower, and a simple fault could spoil the comparison."], ["No test yet", "I'd change the draft from your notes first."]]], ["Q2", "Is the library a good starting size?", "Four short pages, mostly facts and mistakes we'd already recorded.", [["Yes, start small and add what goes wrong", "The trial should show what's missing."], ["Add Mendix's own advice on speed now", "It's broader, but most of it is probably known without help."]]], ["Q3", "Should it support Studio Pro 11.12 to 11.14?", "On those versions it can't start the app by itself.", [["Yes, and say what it needs from the person", "They press Run at the end. If they're away, it finishes and lists what it couldn't try."], ["No, only 11.15 and later", "Simpler, and it can always try its own work. Apps on older versions couldn't use it."]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
