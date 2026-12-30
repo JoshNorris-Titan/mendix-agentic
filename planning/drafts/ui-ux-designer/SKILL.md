@@ -83,6 +83,9 @@ Make a new work folder in the current folder, or in Documents if that's inside t
 build's page, and each design with today's. Fix anything cut off, overlapping, unstyled or not working, one problem at a time, then look
 once more. If you couldn't look, tell them.
 
+**Check it doesn't look AI-made.** Go through the same pictures with `reference/looks-ai-made.md` and fix what your designs added. Leave
+anything the app already does or the person asked for, and never change today's screen for this.
+
 Open the page, give its full path, and stop.
 
 ## 5. Rework it until there's a yes

@@ -13,14 +13,15 @@ With several tabs, do this for each one at level 3 or above, and tell the helper
    already taken. Each writes its designs as a JSON list in the form `page.md` gives for `designs`, to its own file in the work folder.
 3. **Build the page,** which takes the pictures (section 4 of the skill).
 4. **One checks the whole set,** from the pictures and the JSON: markup Mendix wouldn't render, a design that breaks section 3 or can't
-   do what was asked, and any two that work the same way.
+   do what was asked, any two that work the same way, and anything added that's on the list in `looks-ai-made.md`.
 
 Fix or drop what the check finds. If two work the same way, redraw the weaker one with a new idea or drop it, and say so. Then recommend
 one, build again and look once more.
 
 Give each helper only what it needs. All of them: what was asked, who uses the screen and their main job, what's already decided, and the
 page's read-out. The drawers and the checker also get today's screen, the sample data, and the paths of `SKILL.md` (section 3 is how to
-draw) and `widget-markup.md`. Only the drawers get `page.md`. Helpers only read the app. If one returns nothing, run it again once, then
+draw) and `widget-markup.md`. Only the drawers get `page.md`, and only the checker gets
+`looks-ai-made.md`. Helpers only read the app. If one returns nothing, run it again once, then
 say what's missing. Without helper agents, do the same steps yourself.
 
 ## Level 4: think it through

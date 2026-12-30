@@ -73,11 +73,12 @@ Build one local page, delivered the way Josh's instructions say. Put on it:
 - how sure it is and what wasn't checked;
 - one Copy answers button.
 
-The page itself must pass the list. Give the link and stop.
+Give the link and stop.
 
 ## 5. After a yes
 
 Make only the approved changes to `avoid.md`. Update `evidence.md`, including the numbers and a dated line under "Changes". Copy `ai-pages.json`, `counts.json` and
 `exclude.txt` to `planning/ai-look/runs/<date>/`. Set "Checked" to today and "Check again by" to two months on. If no changes were needed, still do the dates and the run folder.
 
-If another skill has its own copy of the list, tell Josh it's now out of date. Don't change that skill unless he asks.
+The shared Designer draft has its own copy, `planning/drafts/ui-ux-designer/reference/looks-ai-made.md`. Bring it up to date too: the same text, without the
+sentence that points to `evidence.md`. If any other skill has a copy, tell Josh it's out of date and leave it alone.
