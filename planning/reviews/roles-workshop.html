@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, weighs up combining the Solution Architect and the Developer, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, weighs up one role that plans, builds and gets the work reviewed, and collects decisions and answers to copy back.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -45,42 +45,40 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 .pairs td:nth-last-child(3){width:42%}@media(max-width:760px){.pairs{min-width:0}.pairs thead,.pairs td[data-l="#"]{display:none}.pairs tr{display:block;border-top:1px solid var(--line);padding:12px 0}.pairs td{display:block;width:auto!important;border:0;padding:3px 0}.pairs td:nth-last-child(2)::before{content:"Instead: ";font-weight:600}.pairs td:last-child::before{content:"Fine when: ";font-weight:600}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{margin-top:6px;color:var(--soft)}</style></head><body>
-<header class="band strip"><div class="in"><h1>Keep two roles, and give them one shared library</h1>
-<p>Three agents looked at combining the Solution Architect and the Developer. Each worked alone, and all three said the same thing. They were 65%, 75% and 80% sure. Nothing has changed yet.</p>
-<nav><a href="#proscons">Pros and cons</a><a href="#why">What decides it</a><a href="#library">The library</a><a href="#gaps">Gaps found</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
-<section class="band" id="proscons"><div class="in"><h2>Combining them: pros and cons</h2>
+<header class="band strip"><div class="in"><h1>One Solution Developer that plans, builds and gets reviewed</h1>
+<p>I'd now combine all three. Two things you added change my answer from last round: you choose when it stops, and the QA Tester doesn't need the Mendix library. This is my own comparison, using last round's research and the three roles as they are today. Nothing has changed yet.</p>
+<nav><a href="#how">How it would work</a><a href="#proscons">Pros and cons</a><a href="#changed">What changed my mind</a><a href="#rules">What makes it safe</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
+<section class="band" id="how"><div class="in"><h2>How it would work</h2>
+<p>It asks two things at the start:</p><ul style="margin-top:12px">
+<li><strong>Do you want to review the plan?</strong> Yes: it stops and shows you before building. No: it goes straight on.</li>
+<li><strong>Do you want to choose the review level?</strong> Yes: you pick from 1 to 5. No: it picks one to match how risky the finished work is.</li></ul>
+<p style="margin-top:14px">Say no to both and it plans, builds, gets the work reviewed, fixes what's found and gives you one report at the end.</p></div></section>
+<section class="band zone" id="proscons"><div class="in"><h2>Pros and cons</h2>
 <div class="two" style="margin-top:18px"><div><h3>For</h3><ul>
-<li><strong>Plans miss what builders know.</strong> In nine past plans, the build ran into a Mendix limit or a fact about the app that the plan didn't have. This is the best reason to combine.</li>
-<li><strong>Less gets lost between them.</strong> Today the Developer reads the app again and finds the limits itself.</li>
-<li><strong>They often run together anyway.</strong> Two of your projects already skip the stop between them.</li>
-<li><strong>Splitting may not make the work better.</strong> In <a href="https://arxiv.org/pdf/2604.00073" target="_blank" rel="noopener">one large test on other business systems</a>, one strong model did as well alone as when split into planner and builder.</li></ul></div>
+<li><strong>One place to go.</strong> Someone outside your workflow asks for a change and gets finished, reviewed work. They don't need to know there are three steps.</li>
+<li><strong>You decide how involved to be.</strong> The same role covers "show me everything" and "just do it".</li>
+<li><strong>The library has one home.</strong> The three jobs that need the Mendix knowledge would be the three inside this role.</li>
+<li><strong>Less gets lost.</strong> What the planner learned about the app is still there during the build and when fixing what the review finds.</li>
+<li><strong>The review can stay independent.</strong> Today's Code Reviewer already sends the work to fresh agents that aren't told the builder's reasoning. That carries over as it is.</li></ul></div>
 <div><h3>Against</h3><ul>
-<li><strong>Planning alone has to be safe.</strong> A planner can promise never to touch the app. A combined role can't, and "look at this" could be taken as "build it".</li>
-<li><strong>Shorter instructions get followed better.</strong> Combined, the rules for both jobs load every time, about 3,400 words before trimming.</li>
-<li><strong>The Mendix knowledge isn't just theirs.</strong> The Code Reviewer and QA Tester need it too, so it shouldn't sit inside a combined role.</li>
-<li><strong>It means more rework.</strong> The hands-off run, settings and tests in your suite use the two names.</li></ul></div></div></div></section>
-<section class="band zone" id="why"><div class="in"><h2>What decides it</h2>
-<p>The best reason to combine is really about knowledge. The planner isn't sent to most of what we already know about building in Mendix, and some of it was never written down. Combining wouldn't fix that by itself, but a shared library would.</p>
-<p style="margin-top:12px">Your approval between plan and build matters more than the number of roles. Extra checks on four risky plans raised 55 problems before anything was built, and 54 were accepted.</p>
-<p style="margin-top:12px">One role with separate plan and build parts was the second choice for two of the agents. Nobody has tested the two side by side in Mendix.</p></div></section>
-<section class="band" id="library"><div class="in"><h2>The library</h2>
-<p>You already have the start of one: 22 chapters that most of the suite's skills use. It's strong on how to work the tools, but thin on what good Mendix development looks like.</p>
-<h3 style="margin-top:24px">How it would grow</h3><ol>
-<li>The Architect reads the right topic before planning, and lists the Mendix facts the plan relies on, marked tested or unproven.</li>
-<li>Unproven facts get a small trial, or a fallback, before the build depends on them.</li>
-<li>When the build proves a fact wrong, the Developer reports it, and the correction goes into the library.</li></ol>
-<h3 style="margin-top:24px">What I'd put in first</h3><ul>
-<li><strong>Data design:</strong> what happens on delete, what to store and what to calculate.</li>
-<li><strong>Speed:</strong> <a href="https://docs.mendix.com/refguide/performance-best-practices/" target="_blank" rel="noopener">Mendix's own list</a>, with each item marked as a check or a judgement.</li>
-<li><strong>Who can see what:</strong> safe patterns, and the ways access leaks.</li>
-<li><strong>Errors and large jobs.</strong></li>
-<li><strong>Mistakes we've really made,</strong> with the fix and how to spot each one. Client details stay out.</li></ul>
-<p style="margin-top:14px">It has to stay small. In <a href="https://arxiv.org/html/2602.12670" target="_blank" rel="noopener">one study of skills</a>, compact ones helped a lot and exhaustive ones barely helped. Each entry should have one home, a source, a date and the Mendix version it was tested on.</p></div></section>
-<section class="band zone" id="gaps"><div class="in"><h2>Gaps found on the way</h2><p class="lead">These are in the suite today. I checked all three.</p><ul>
-<li><strong>Two limits disagree.</strong> One check says a microflow should have at most 15 activities and calls that Mendix's advice. Another says 25, which is what Mendix really advises.</li>
-<li><strong>The planner isn't sent to the data design chapter,</strong> though that chapter covers choices a plan has to make.</li>
-<li><strong>A limit a past build hit was never written down.</strong> Mendix refuses one error setting inside a loop.</li></ul></div></section>
-<section class="band" id="questions"><div class="in"><h2>Four questions</h2><p class="lead">The recommended answers are already picked.</p><div id="qs"></div></div></section>
+<li><strong>A wrong plan can go all the way through.</strong> With no to both, nobody sees a misunderstanding until the end. Today even your hands-off run waits for your yes to the plan.</li>
+<li><strong>It has a say in its own marking.</strong> Fresh agents find the problems, but the builder decides which ones are real. That's true today too, but with nobody watching it matters more.</li>
+<li><strong>It's a lot for one role.</strong> The three sets of instructions come to about 4,600 words before any trimming.</li>
+<li><strong>Choosing the level at the start is a guess.</strong> Today you pick after the build, when you know what really changed.</li>
+<li><strong>Using one part alone gets less obvious.</strong> "Just review this" or "just plan this" has to keep working.</li></ul></div></div></div></section>
+<section class="band" id="changed"><div class="in"><h2>What changed my mind</h2>
+<p>Last round, all three agents said to keep the Solution Architect and Developer separate. They weren't asked about this version, and two of their main reasons are now weaker:</p><ul style="margin-top:12px">
+<li><strong>"The knowledge isn't just theirs."</strong> With the reviewer inside and the QA Tester left out, now it is.</li>
+<li><strong>"Planning alone has to be safe."</strong> Saying yes to reviewing the plan gives you that stop. It's an instruction to wait, though, which isn't as strong as a planner that never builds.</li></ul>
+<p style="margin-top:14px">The third reason, that shorter instructions get followed better, still stands. The first rule below is there for that. Nobody has tested one role against three in Mendix, so this is a judgement.</p></div></section>
+<section class="band zone" id="rules"><div class="in"><h2>What would make it safe</h2><p class="lead">I'd only combine them with these five rules.</p><ol>
+<li><strong>A short front page and three separate parts.</strong> It opens the plan, build or review instructions only when it gets there.</li>
+<li><strong>The reviewer is always a fresh agent.</strong> It gets the request, what done means and what changed. It never gets the builder's reasons.</li>
+<li><strong>A second agent settles disagreements.</strong> The builder can't dismiss a finding by itself. Today that only happens at levels 4 and 5.</li>
+<li><strong>Skipping your review of the plan doesn't skip the check.</strong> For risky work, a fresh agent still looks for holes in the plan. Those checks raised 55 problems on four of your past plans, and 54 were accepted.</li>
+<li><strong>You can start or stop at any part.</strong> "Just plan it" never touches the app, and "review this" works on something it didn't build.</li></ol>
+<p style="margin-top:14px">If you pick a level at the start and the build turns out riskier, your pick stands and the report says a higher one would be better.</p></div></section>
+<section class="band" id="questions"><div class="in"><h2>Four questions</h2><p class="lead">The recommended answers are already picked. I'm leaving today's suite alone, including the three gaps from last round, unless you say otherwise.</p><div id="qs"></div></div></section>
 <section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -88,7 +86,7 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=25,$=i=>document.getElementById(i);
+const ROUND=26,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -120,7 +118,7 @@ gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every t
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
 const groups=[];
 const words=[["Build it", "Leave it out"], ["Run the test", "Skip it"], ["Do it now", "Hold it"]],ch=groups.flat();
-const qs=[["Q1", "One role or two?", "", [["Two short roles, one shared library", "They run as one job when you want both. Your yes to the plan stays between them."], ["One role with a plan part and a build part", "It would still stop for your yes between the two. It would probably work about as well."]]], ["Q2", "Who should the library serve?", "It decides where the library lives.", [["All the roles", "It gets its own place, and the Architect, Developer, Code Reviewer and QA Tester all read it."], ["Only the Architect and Developer", "Simpler to start with, but the reviewer and tester would need their own copies of the same facts."]]], ["Q3", "What should I do first?", "", [["Look over both roles for things to cut, as we did for the other two", "Three agents, with nothing changed until you pick. The library gets planned from what they find."], ["Plan the library first", "What goes in it, where it comes from and how it stays true. The roles follow."]]], ["Q4", "The three gaps found in the suite today: fix them there too?", "They're listed under \"Gaps found on the way\".", [["No, only in the new shared versions", "This matches how we've handled the other roles."], ["Yes, fix them in the suite as well", "It would go out as a normal suite release."]]]];
+const qs=[["Q1", "Combine all three?", "", [["One role: the Solution Developer", "It plans, builds and gets the work reviewed, with your two choices at the start."], ["Combine the planning and building, keep the Code Reviewer separate", "Closest to last round's second choice."], ["Keep all three separate", "They would share the Mendix library."]]], ["Q2", "If you say no to choosing the review level, what happens?", "I read your message as the first one.", [["It picks the level itself and still reviews the work", "The level depends on how risky the finished work is."], ["No review at all", "Faster, but nothing fresh looks at the work before testing."]]], ["Q3", "Running on its own, what if the work would give someone more access, or delete something the request didn't mention?", "Today these need your yes.", [["Leave that part out, finish everything that doesn't depend on it, and list it at the end", "It never waits for you, and nothing risky happens unseen."], ["Do it, and list it at the end", "Fully hands-off, but you find out afterwards."], ["Stop and ask", "The safest, but it can sit waiting for you."]]], ["Q4", "What should I do next?", "", [["Have three agents look over all three roles for things to cut", "Same as we did for the other roles. Nothing changes until you pick."], ["Go straight to a first draft", "Faster, but it starts from everything the three roles say today."]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -135,7 +133,7 @@ const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('text
 try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
 document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
 const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
-$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Solution Architect and Developer`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Solution Developer`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
 const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
 $('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
 }</script></body></html>
