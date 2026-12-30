@@ -43,10 +43,42 @@ const copy = (from, dest) => {
     }
   }
 };
-try { copy(app, to); } catch (e) { stop(`${e.message}. An unfinished copy is in ${to}; don't use it.`); }
+const whole = path.join(to, "app");
+try { copy(app, whole); } catch (e) { stop(`${e.message}. An unfinished copy is in ${to}; don't use it.`); }
+
+// Mendix's built-in database and uploaded files live inside the build output. A running app keeps them locked or changing.
+const data = path.join(app, "deployment", "data");
+let local = "There was no local data to copy.";
+if (fs.existsSync(data)) {
+  const dest = path.join(whole, "deployment", "data");
+  try { copy(data, dest); local = "It includes the app's local data (built-in database and uploaded files)."; }
+  catch (e) {
+    fs.rmSync(dest, { recursive: true, force: true });
+    local = `LOCAL DATA NOT COPIED: ${e.message}. Stop the app and run this again if what's stored in it matters.`;
+  }
+}
+
+const git = fs.existsSync(path.join(app, ".git"));
+const steps = [
+  "HOW TO GO BACK",
+  "",
+  `This is ${models[0]} as it was last saved before ${new Date().toLocaleString()}.`,
+  local,
+  "A database outside the app's folder isn't in this copy.",
+  "",
+  "Going back also undoes everything done in the app since then, other people's work included. These steps keep it, so nothing is lost.",
+  "",
+  "1. Stop the app and close Studio Pro.",
+  `2. Rename the folder ${app} by adding " (before going back)" to its name.`,
+  `3. Copy the "app" folder next to this file to where the old one was, and name it ${path.basename(app)}.`,
+  ...(git ? ["4. Move the hidden .git folder from the renamed folder into the new one. It holds the version history."] : []),
+  `${git ? 5 : 4}. Open ${models[0]} in the new folder.`,
+  "",
+];
+fs.writeFileSync(path.join(to, "HOW TO GO BACK.txt"), steps.join("\r\n"));
 
 console.log(`COPY: ${to}`);
-console.log(`${files} files, ${(bytes / 1048576).toFixed(1)} MB. Left out: build output, caches and version history.`);
+console.log(`${files} files, ${(bytes / 1048576).toFixed(1)} MB. ${local}`);
+console.log("Left out: build output, caches and version history. It holds what was last saved in Studio Pro.");
 if (links.length) console.log(`Not copied, because they're links to somewhere else: ${links.join(", ")}`);
-console.log("It holds what was last saved in Studio Pro.");
-console.log(`To go back: close Studio Pro, delete ${models[0]} and the mprcontents folder in ${app}, copy everything from the copy into it, then open the app again.`);
+console.log(`HOW TO GO BACK.txt in that folder says how to put it back.`);

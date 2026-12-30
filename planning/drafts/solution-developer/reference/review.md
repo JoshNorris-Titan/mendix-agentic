@@ -21,10 +21,10 @@ yourself against the same brief and say in the report that nobody independent lo
 > For each finding give the exact place, what goes wrong and for whom, and what you read that shows it. If you can't show it, call it a question, not a finding.
 > Order them: must fix, should fix, minor. Leave out taste. Finding nothing is a fine answer; say what you read. If this deserved a deeper review, say so.
 
-**What each level adds:**
+**What to add for each level:**
 
-- **1:** only what plainly breaks: wrong or missing words, dead buttons, something no one can open.
-- **2:** everything on the list.
+- **1:** look only for what plainly breaks: wrong or missing words, dead buttons, something no one can open.
+- **2:** read everything on the list.
 - **3:** also empty and missing values, first and last dates, what happens when a step fails, each kind of person one at a time, and everything that uses what changed.
 - **4:** two reviewers, both at level 3: one on **access and data** (who can now see or change what, records that could be lost or made wrong), one on **behaviour** (the promises, and
   everything that relies on the change).
@@ -43,4 +43,13 @@ Tell the reviewers what they each cover, so nothing falls between them.
 **Then one more look, only at risky fixes.** If a fix changed logic, data or access, a fresh agent reads those fixes and what they touch, not the whole change again.
 Fix what it finds once more, prove it, and stop. Anything still open is **unresolved**, with what you know about it.
 
-A clean review isn't proof. Reviewers miss things, which is why you tried it first and someone tests it after.
+## Reviewing someone else's work
+
+You didn't build it, so you're the fresh reviewer: do it yourself, by the brief above, at the level they choose. Don't change, save or run anything.
+
+1. **Connect,** then ask in one message for what you don't have: what the change was meant to do, what was changed, and the level, with the one you'd suggest.
+2. **Find what changed.** From 11.15, `read_file /version-control/changes.json` lists what isn't committed yet. For committed work, use the names in the commit messages, or ask. That list can
+   hold other people's work too, so say what you took to be this change.
+3. **If you can't tell how something was before,** say the review only covers how it is now.
+4. **Report:** what you looked at, the findings in order, what you couldn't check with the clicks that would, and whether you'd accept it. Then stop. Fix nothing unless they ask; if they do, that's a
+   new change, from step 1 of `SKILL.md`.

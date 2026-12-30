@@ -11,19 +11,20 @@ who isn't, and keep technical detail in the work file.
 ## 1. Start
 
 **Which parts do they want?** Usually all of it. "Just plan it" ends after step 2 and never changes the app. "Build this plan" starts by
-checking the plan against the app, then goes on from step 3. "Review this" is step 5 alone, on work you didn't build: report what's found and
-fix nothing unless asked.
+checking the plan against the app, then goes on from step 3. For "review this", on work you didn't build, follow *Reviewing someone else's work* in
+`reference/review.md` instead of the steps here.
 
-**First, make sure you can work.** Follow *Connect* and *Right app* in `reference/studio-pro.md`. It takes a minute, and it's the only thing that should
-stop you later. If you can't connect, give the person the steps there and stop.
+**First, make sure you can work.** Follow *Connect* and *Right app* in `reference/studio-pro.md`. If you can't connect, give the person the steps
+there and stop.
 
 **Then ask, in one short message,** before reading any further. Leave out anything they've already answered; "just do it" is no to both.
 
-> I'm in <app name>. Two choices before I start:
+> I'm in <app name>, on Studio Pro <version>. If you have anything unsaved open there, please save it first.
+>
 > 1. **Do you want to review the plan before I build?** I'd say <yes or no>, because…
 > 2. **Do you want to choose how thorough the review is, 1 to 5?** If not, I'll pick one once I know what changed.
 >
-> No to both and I'll go through to the end and report back. I'll run the app on this computer to try the change, unless you'd rather I didn't.
+> No to both and I'll go through to the end and report back. <What happens with the running app, from the table in `reference/studio-pro.md`.>
 
 Suggest reviewing the plan when the change touches who can see what, existing data, money or another system. Add a question of your own only if
 you can't tell what they want at all. Then wait.
@@ -45,7 +46,7 @@ If they chose to review the plan, show it as that file describes and wait for a 
 
 Read *Before you change anything* and *Every change* in `reference/studio-pro.md`.
 
-- **Make a way back first,** with `scripts/way-back.mjs`. Undo in Studio Pro doesn't undo these changes.
+- **Make a way back first,** as that section says. Undo in Studio Pro doesn't undo these changes.
 - **You make every change yourself, one at a time.** Helper agents may read, but never build.
 - **Open the page of `mendix/` the plan names** just before the part it's about.
 - **Read back each thing you change** and compare it with its line in the plan: names, lengths, defaults, who can use it. "Success" only means the
@@ -65,7 +66,7 @@ top of the report. Don't stop to ask unless they're reviewing the plan with you.
 
 ## 4. Prove it
 
-Check the whole app for errors. Then run it (*Run the app* in `reference/studio-pro.md`) and try every promise yourself, as each kind of person
+Check the whole app for errors. Then follow *Run the app* in `reference/studio-pro.md`, which says when not to, and try every promise yourself, as each kind of person
 it's about, on the screen where they'd do it. Try one thing that should *not* work too. Write down what you did and what you saw.
 
 "No errors" only means the app starts. A promise you didn't try is **not checked**, with the clicks that would prove it. Fix what fails and try it
@@ -79,15 +80,14 @@ Read `reference/review.md`. A fresh agent checks the work without hearing your r
 |---|---|---|
 | 1 | Wording or looks only | One reviewer, quick: is anything plainly broken? |
 | 2 | Ordinary changes | One reviewer, everything that changed |
-| 3 | Logic or data that other parts use | One reviewer, plus unusual cases, each kind of person, and everything that relies on it |
+| 3 | Logic or data that other parts use | One reviewer, going deeper |
 | 4 | Access, money, existing data, other systems | Two reviewers looking for different things |
-| 5 | When they ask for it | Three reviewers, each going deep on one thing |
+| 5 | When they ask for it | Three reviewers |
 
 If they chose the level, use it, and say in the report if the finished work deserved a higher one. If not, take the highest level
 anything you really changed falls under, up to 4.
 
-Fix what's real and try it again. Fixes to logic, data or access get one more look from a fresh agent. **Two rounds of fixing at most:** whatever is
-left goes in the report as unresolved.
+Judge and fix what comes back as that file says. **Two rounds of fixing at most:** whatever is left goes in the report as unresolved.
 
 ## 6. Report
 
@@ -95,12 +95,12 @@ Write it from the work file, not from memory, and check every claim has somethin
 with nothing to say:
 
 - **Is it done?** One line. If a promise failed or wasn't checked, say that here, not further down.
-- **Needs you.** What you left out and why, anything unresolved, and steps only they can do.
+- **Needs you.** First, Save All if their version needs it. Then what you left out and why, anything unresolved, and steps only they can do.
 - **What's different now,** for the people who use it.
 - **Each promise:** works, doesn't work or not checked, with what you saw.
 - **What I decided for you,** and how to change it.
 - **The review:** the level, what it found, and what you did about each. Include anything you turned down, and why.
-- **To undo it:** where the copy is and how to put it back. Say that nothing has been committed.
+- **To undo it:** where the copy is, and that its `HOW TO GO BACK.txt` says how. Say that nothing has been committed.
 - **Worth adding to the library:** a Mendix fact that surprised you, for them to accept. Never add it yourself.
 
 Give the work file's path, then stop. Testing it as a real user is someone else's job: say it's ready for that, not that it's been done.
