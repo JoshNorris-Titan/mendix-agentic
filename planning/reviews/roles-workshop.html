@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the first trial of the Solution Developer, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows the rerun of the Solution Developer, and collects decisions and answers to copy back.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -45,37 +45,31 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 .pairs td:nth-last-child(3){width:42%}@media(max-width:760px){.pairs{min-width:0}.pairs thead,.pairs td[data-l="#"]{display:none}.pairs tr{display:block;border-top:1px solid var(--line);padding:12px 0}.pairs td{display:block;width:auto!important;border:0;padding:3px 0}.pairs td:nth-last-child(2)::before{content:"Instead: ";font-weight:600}.pairs td:last-child::before{content:"Fine when: ";font-weight:600}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{margin-top:6px;color:var(--soft)}</style></head><body>
-<header class="band strip"><div class="in"><h1>The first trial of the Solution Developer</h1>
-<p>It did three made-up jobs on throwaway apps. Two were right, and one has a real fault. It couldn't sign in to the two orders apps, so it couldn't find that fault itself.</p>
-<nav><a href="#jobs">The three jobs</a><a href="#fault">The fault</a><a href="#well">What went well</a><a href="#change">What I'd change</a><a href="#limits">What this doesn't show</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
-<section class="band" id="jobs"><div class="in"><h2>The three jobs</h2><p class="lead">I checked the first in the app's files, and signed in as staff and as a manager to check the other two on screen.</p>
-<div class="tw"><table class="pairs"><thead><tr><th>Job</th><th>What I found</th><th>Did it prove it itself?</th><th>Its working time</th></tr></thead><tbody><tr><td data-l="Job">Change one heading</td><td data-l="What I found">Right. Nothing else in the app changed.</td><td data-l="Did it prove it itself?">No. On that version, only a person can start the app.</td><td data-l="Its working time">About 2 minutes</td></tr><tr><td data-l="Job">A private note for managers</td><td data-l="What I found">Right. Managers can write it and read it back. Staff see no box, and the note never reaches their browser.</td><td data-l="Did it prove it itself?">No. It had no sign-in.</td><td data-l="Its working time">About 7 minutes</td></tr><tr><td data-l="Job">Stop shipped orders being cancelled</td><td data-l="What I found">Shipped orders are safe on all three routes, but one route shows the wrong message.</td><td data-l="Did it prove it itself?">Partly. It tested the rule inside the running app, but not on screen.</td><td data-l="Its working time">About 8 minutes</td></tr></tbody></table></div></div></section>
-<section class="band zone" id="fault"><div class="in"><h2>The fault</h2><p>If someone opens a shipped order, sets its status to Cancelled and presses Save, the order is protected. But they see "An error occurred, please contact your system administrator" and not the reason.</p>
-<p style="margin-top:12px">The draft's report said this was the part it was least sure of, and gave the clicks to check it. A test sign-in would have let it find and fix the fault itself.</p></div></section>
-<section class="band" id="well"><div class="in"><h2>What went well</h2><ul>
-<li><strong>It found what the requests didn't say.</strong> It found all three ways to cancel an order. It also saw that staff would have been able to read the new note unless it closed that off.</li>
-<li><strong>It left other things alone and said so.</strong> The same heading was on a second page, and it reported that one without touching it.</li>
-<li><strong>Its reports were honest.</strong> Each one said near the top what hadn't been checked, with the clicks to check it.</li>
-<li><strong>Reading its work back paid off.</strong> The note was meant to hold 1,000 characters, but the app had quietly kept it at 200. It noticed and fixed it.</li>
-<li><strong>It stopped only when it should.</strong> When told "just do it", it went to the end. When asked to show the plan, it waited for a yes. It never committed anything.</li></ul></div></section>
-<section class="band zone" id="change"><div class="in"><h2>What I'd change</h2><ol>
-<li><strong>Ask for test sign-ins at the start.</strong> The draft says to use them, but never says how to get them.</li>
-<li><strong>Take no for an answer.</strong> When a command is refused, it shouldn't look for another way to do the same thing.</li>
-<li><strong>Add three Mendix facts to the library,</strong> including the one behind the wrong message.</li></ol></div></section>
-<section class="band" id="limits"><div class="in"><h2>What this doesn't show</h2><ul>
-<li>Whether it's better than today's three roles. Nothing was compared.</li>
-<li>How it does on a large job or a real, messy app. These were small apps.</li>
-<li>How it does with a real person. I wrote the replies in advance.</li>
-<li>How reliable it is. Each job ran once.</li></ul></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>Four questions</h2><p class="lead">The recommended answers are already picked.</p><div id="qs"></div></div></section>
-<section class="band" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
+<header class="band strip"><div class="in"><h1>The rerun of the Solution Developer</h1>
+<p>Both orders jobs came out right this time. The draft asked for test sign-ins, tried its work on screen, and found the bad message and fixed it before reporting.</p>
+<nav><a href="#jobs">Before and after</a><a href="#found">What signing in gave us</a><a href="#cost">What it cost</a><a href="#limits">What this doesn't show</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
+<section class="band" id="jobs"><div class="in"><h2>Before and after</h2><p class="lead">I signed in to both finished apps as staff and as a manager to check them myself.</p>
+<div class="tw"><table class="pairs"><thead><tr><th>Job</th><th>First trial</th><th>Rerun</th></tr></thead><tbody><tr><td data-l="Job">A private note for managers</td><td data-l="First trial">Right, but not tried on screen by the draft</td><td data-l="Rerun">Right, and proved by the draft as both roles</td></tr><tr><td data-l="Job">Stop shipped orders being cancelled</td><td data-l="First trial">Shipped orders safe, but one route showed the wrong message</td><td data-l="Rerun">Right on all three routes, with the reason shown each time</td></tr></tbody></table></div></div></section>
+<section class="band zone" id="found"><div class="in"><h2>What signing in gave us</h2><ul>
+<li><strong>It tested the rule first, by itself.</strong> It saw the same unhelpful error I'd found, then built the Save button's own check so people see the reason.</li>
+<li><strong>It tried to break the note.</strong> As staff, it asked the app directly for the note, searched by it and tried to change it. All were refused.</li>
+<li><strong>It doubted its own test.</strong> When its first attempt failed for the manager too, it said that proved nothing, found the mistake in its test and ran it again.</li>
+<li><strong>It mostly took no for an answer.</strong> A two-person test and deleting its small test script were both refused. It left them and told you. When a scripted edit to its own notes was refused, it used its normal editing tool, which I think is fine.</li></ul></div></section>
+<section class="band" id="cost"><div class="in"><h2>What it cost</h2><p>Trying things on screen takes longer. The note went from about 7 minutes to 9, and the cancel job from about 8 to 12.</p></div></section>
+<section class="band zone" id="limits"><div class="in"><h2>What this doesn't show</h2><ul>
+<li><strong>The cancel job had help.</strong> The library now describes that exact fault, so getting it right proves less than it seems. That's why the next jobs should be new ones.</li>
+<li>Whether it's better than today's three roles.</li>
+<li>How it does on a large job, a messy app or with a real person.</li>
+<li>How it does when nobody has a test sign-in to give. The first trial suggests it finishes and says what it couldn't check.</li></ul></div></section>
+<section class="band" id="questions"><div class="in"><h2>Two questions</h2><p class="lead">The recommended answers are already picked.</p><div id="qs"></div></div></section>
+<section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
 <section class="band" id="roles"><div class="in"><h2>The seven roles today</h2><p class="lead">A filled stop waits for you every time. An open one keeps going and only comes to you for a specific decision. Pick a role for the detail.</p>
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=29,$=i=>document.getElementById(i);
+const ROUND=30,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -107,7 +101,7 @@ gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every t
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
 const groups=[];
 const words=[["Build it", "Leave it out"], ["Run the test", "Skip it"], ["Do it now", "Hold it"]],ch=groups.flat();
-const qs=[["Q1", "Ask for test sign-ins at the start?", "If the app has a sign-in, the opening message would also ask for one test sign-in for each kind of person. If you don't have them, it carries on and lists what it couldn't try, as it does now.", [["Make this change", "This is the big one. It lets the draft try its own work on screen."], ["Leave it out", "The draft stays as it is."]]], ["Q2", "Stop it retrying a command that was refused?", "When its search for the sign-in details was refused, it tried again with a different command. That was refused too, and then it stopped.", [["Make this change", "If something is refused, it says what it needed and moves on."], ["Leave it out", "The draft stays as it is."]]], ["Q3", "Add what we learned to the library?", "Three facts about Mendix, all seen in this trial on Studio Pro 11.18.", [["Make this change", "A refused save shows a general error, so the reason has to come from the button itself. A new text field's length has to be set again after it's made. A new field's access has to be set in a separate step."], ["Leave it out", "The draft stays as it is."]]], ["Q4", "What next?", "", [["Make the changes, then rerun the two orders jobs", "That shows whether the draft now catches the bad message by itself."], ["Make the changes, then compare it with today's three roles", "Quicker to an answer, but the changes wouldn't be tested first."], ["Make the changes and stop there", "You'd read the draft again before any more testing."]]]];
+const qs=[["Q1", "What next?", "Nothing so far shows if this is better than today's three roles.", [["Compare it with today's three roles on new jobs", "The same few jobs done both ways on throwaway copies. They'd be new jobs, because the draft has now learned from these ones. I'd show you the plan first."], ["Try one larger job first", "A new screen with its own data and logic, using only the draft. It shows if it holds up on bigger work."], ["Done for now", "The draft stays as it is until you come back to it."]]], ["Q2", "Add one more fact to the library?", "On Studio Pro 11.18, a database search can't be limited to the records someone ticked. The list itself has to be filtered. This went wrong in both trials, which is the library's own test for adding something.", [["Add it", "One line on the logic page."], ["Leave it out", "The error check catches it each time, at the cost of one extra step."]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
