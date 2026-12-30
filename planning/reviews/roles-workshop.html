@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Roles workshop</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, shows how the UI/UX Designer draft did in a test of four requests, with suggested fixes, and collects decisions and answers to copy back.">
+<meta name="claude:search" content="A working page about the seven roles in a software workflow. Shows each role at a glance and in detail, weighs up combining the Solution Architect and the Developer, and collects decisions and answers to copy back.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffa);--soft:light-dark(#505872,#a9b1cc);--zone:light-dark(#eef2ff,#141a30);--line:light-dark(#c9d2f0,#2c3558);--blue:light-dark(#1240e0,#8fa8ff);--on:light-dark(#fff,#0a0d18);--strip:light-dark(#1240e0,#152a7c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -45,30 +45,42 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 .pairs td:nth-last-child(3){width:42%}@media(max-width:760px){.pairs{min-width:0}.pairs thead,.pairs td[data-l="#"]{display:none}.pairs tr{display:block;border-top:1px solid var(--line);padding:12px 0}.pairs td{display:block;width:auto!important;border:0;padding:3px 0}.pairs td:nth-last-child(2)::before{content:"Instead: ";font-weight:600}.pairs td:last-child::before{content:"Fine when: ";font-weight:600}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{margin-top:6px;color:var(--soft)}</style></head><body>
-<header class="band strip"><div class="in"><h1>Keep the drawings, but change how you use them</h1>
-<p>Ten agents looked for much bigger changes to the Designer. None found a reason to start over. Two ideas are worth building, and two are worth a quick test. The draft hasn't changed.</p>
-<nav><a href="#picture">How it could work</a><a href="#build">Build</a><a href="#test">Test first</a><a href="#hold">Hold</a><a href="#agree">Agreed and disagreed</a><a href="#questions">Question</a><a href="#send">Send it back</a></nav></div></header>
-<section class="band" id="picture"><div class="in"><h2>How it could work</h2><p class="lead">This is the Designer if the first three ideas all work out.</p>
-<div class="tw"><table style="min-width:560px"><thead><tr><th>Step</th><th>Now</th><th>It could be</th></tr></thead><tbody>
-<tr><td>Start</td><td>You describe the change</td><td>You also agree the one to three jobs the screen is for (N2)</td></tr>
-<tr><td>Compare</td><td>You look at designs, with good points and things to watch out for</td><td>You do the job on each one, and see its clicks next to today's screen (N2)</td></tr>
-<tr><td>Correct</td><td>You type notes, copy them, paste them into the chat and wait for a new page</td><td>You click the part you mean, say what's wrong, and watch it change (N1)</td></tr>
-<tr><td>Approve</td><td>You approve a drawing</td><td>You try the favourite in the real app, then approve it (N3)</td></tr></tbody></table></div></div></section>
-<section class="band zone" id="build"><div class="in"><h2>I'd build these</h2><p class="lead">The box under each is what I'd do.</p><div id="g0"></div></div></section>
-<section class="band" id="test"><div class="in"><h2>I'd test these first</h2><div id="g1"></div></div></section>
-<section class="band zone" id="hold"><div class="in"><h2>I'd hold these</h2><div id="g2"></div></div></section>
-<section class="band" id="agree"><div class="in"><h2>Agreed and disagreed</h2><ul>
-<li><strong>Drawings should stay as the first step.</strong> The agent that designed the role without seeing ours also chose a clickable copy of the app's own screen. The agent sent to argue against us said the approach holds up when the look is still open, and is weakest for small, settled changes.</li>
-<li><strong>AI can't stand in for real users.</strong> In <a href="https://arxiv.org/html/2605.18311" target="_blank" rel="noopener">one 2026 study</a>, AI picked people's first choice about half the time. Real people matter here too: what they like and what they do best with <a href="https://www.nngroup.com/articles/satisfaction-vs-performance-metrics/" target="_blank" rel="noopener">disagree about 30% of the time</a>.</li>
-<li><strong>They split on the number of designs.</strong> Several backed showing about three. None found proof that 6 to 8 leads to better choices, but the studies weren't about business screens.</li>
-<li><strong>They split on who builds.</strong> Two would have the Designer build the approved screen itself. I'd leave that until N3 has been tested.</li>
-<li><strong>Not worth it:</strong> learning your taste from what you approve, AI voting on designs, moving to a tool like Figma, and adding more helper agents.</li></ul>
-<h3 style="margin-top:28px">How far to trust this</h3><ul>
-<li>Nobody found a study of a designer like this one on business apps. Most of the evidence is small studies, or companies describing their own tools.</li>
-<li>The agents read about these tools but didn't use them. I checked some of the main sources myself, not all of them.</li>
-<li>Nothing has been tried in Mendix yet. I only confirmed that <a href="https://docs.mendix.com/refguide/mendix-cli/" target="_blank" rel="noopener">the new Mendix tool</a> exists, and that the throwaway app keeps each screen in its own file, which the private preview needs.</li>
-<li>The throwaway app's Mendix version isn't one the new tool was listed as able to save, so that test needs a copy on a newer version.</li></ul></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>One question</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
+<header class="band strip"><div class="in"><h1>Keep two roles, and give them one shared library</h1>
+<p>Three agents looked at combining the Solution Architect and the Developer. Each worked alone, and all three said the same thing. They were 65%, 75% and 80% sure. Nothing has changed yet.</p>
+<nav><a href="#proscons">Pros and cons</a><a href="#why">What decides it</a><a href="#library">The library</a><a href="#gaps">Gaps found</a><a href="#questions">Questions</a><a href="#send">Send it back</a></nav></div></header>
+<section class="band" id="proscons"><div class="in"><h2>Combining them: pros and cons</h2>
+<div class="two" style="margin-top:18px"><div><h3>For</h3><ul>
+<li><strong>Plans miss what builders know.</strong> In nine past plans, the build ran into a Mendix limit or a fact about the app that the plan didn't have. This is the best reason to combine.</li>
+<li><strong>Less gets lost between them.</strong> Today the Developer reads the app again and finds the limits itself.</li>
+<li><strong>They often run together anyway.</strong> Two of your projects already skip the stop between them.</li>
+<li><strong>Splitting may not make the work better.</strong> In <a href="https://arxiv.org/pdf/2604.00073" target="_blank" rel="noopener">one large test on other business systems</a>, one strong model did as well alone as when split into planner and builder.</li></ul></div>
+<div><h3>Against</h3><ul>
+<li><strong>Planning alone has to be safe.</strong> A planner can promise never to touch the app. A combined role can't, and "look at this" could be taken as "build it".</li>
+<li><strong>Shorter instructions get followed better.</strong> Combined, the rules for both jobs load every time, about 3,400 words before trimming.</li>
+<li><strong>The Mendix knowledge isn't just theirs.</strong> The Code Reviewer and QA Tester need it too, so it shouldn't sit inside a combined role.</li>
+<li><strong>It means more rework.</strong> The hands-off run, settings and tests in your suite use the two names.</li></ul></div></div></div></section>
+<section class="band zone" id="why"><div class="in"><h2>What decides it</h2>
+<p>The best reason to combine is really about knowledge. The planner isn't sent to most of what we already know about building in Mendix, and some of it was never written down. Combining wouldn't fix that by itself, but a shared library would.</p>
+<p style="margin-top:12px">Your approval between plan and build matters more than the number of roles. Extra checks on four risky plans raised 55 problems before anything was built, and 54 were accepted.</p>
+<p style="margin-top:12px">One role with separate plan and build parts was the second choice for two of the agents. Nobody has tested the two side by side in Mendix.</p></div></section>
+<section class="band" id="library"><div class="in"><h2>The library</h2>
+<p>You already have the start of one: 22 chapters that most of the suite's skills use. It's strong on how to work the tools, but thin on what good Mendix development looks like.</p>
+<h3 style="margin-top:24px">How it would grow</h3><ol>
+<li>The Architect reads the right topic before planning, and lists the Mendix facts the plan relies on, marked tested or unproven.</li>
+<li>Unproven facts get a small trial, or a fallback, before the build depends on them.</li>
+<li>When the build proves a fact wrong, the Developer reports it, and the correction goes into the library.</li></ol>
+<h3 style="margin-top:24px">What I'd put in first</h3><ul>
+<li><strong>Data design:</strong> what happens on delete, what to store and what to calculate.</li>
+<li><strong>Speed:</strong> <a href="https://docs.mendix.com/refguide/performance-best-practices/" target="_blank" rel="noopener">Mendix's own list</a>, with each item marked as a check or a judgement.</li>
+<li><strong>Who can see what:</strong> safe patterns, and the ways access leaks.</li>
+<li><strong>Errors and large jobs.</strong></li>
+<li><strong>Mistakes we've really made,</strong> with the fix and how to spot each one. Client details stay out.</li></ul>
+<p style="margin-top:14px">It has to stay small. In <a href="https://arxiv.org/html/2602.12670" target="_blank" rel="noopener">one study of skills</a>, compact ones helped a lot and exhaustive ones barely helped. Each entry should have one home, a source, a date and the Mendix version it was tested on.</p></div></section>
+<section class="band zone" id="gaps"><div class="in"><h2>Gaps found on the way</h2><p class="lead">These are in the suite today. I checked all three.</p><ul>
+<li><strong>Two limits disagree.</strong> One check says a microflow should have at most 15 activities and calls that Mendix's advice. Another says 25, which is what Mendix really advises.</li>
+<li><strong>The planner isn't sent to the data design chapter,</strong> though that chapter covers choices a plan has to make.</li>
+<li><strong>A limit a past build hit was never written down.</strong> Mendix refuses one error setting inside a loop.</li></ul></div></section>
+<section class="band" id="questions"><div class="in"><h2>Four questions</h2><p class="lead">The recommended answers are already picked.</p><div id="qs"></div></div></section>
 <section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -76,7 +88,7 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=24,$=i=>document.getElementById(i);
+const ROUND=25,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -106,14 +118,14 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[["N1", "Work on the page, with no copying and pasting", "Click the part you mean and say or type \"move this up\", and that spot changes while you carry on. You can fix wording yourself, mix designs (\"B, with D's filter\") and undo. Four agents landed on pointing at the screen. The leading tools already work this way, but there's little proof it gives better designs.", "Build it into the draft. \"Copy answers\" stays as the backup. You left pinned comments out in an earlier round, and this would bring a form of them back."], ["N2", "Judge a design by doing the job on it", "You agree the one to three jobs the screen is for, such as \"find who hasn't logged in and switch them off\". Each design shows how many clicks and screens each job takes, next to today's screen. For an important screen, you could send a link to a few people who use it. Four agents raised a version of this.", "Build the jobs and counts into the draft, and make the link to real users optional. It would say \"fewer steps\", never \"proven better\"."]], [["N3", "Try your favourite in the real app", "Drawings still come first. Then the one you like opens in the real app, with its real menus and buttons. Five agents raised a version of this. There are two ways to do it: a private preview that swaps one screen in your running app, or a throwaway copy of the app with the page really built.", "Test both on the throwaway app before deciding. The preview can't show new data, and Save would have to be blocked. The copy needs a Mendix tool that has been in beta since 18 December."], ["N4", "See if a much shorter skill does as well", "One agent read our draft and argued that the page builder, the checks and the Mendix facts matter more than the pages of design advice. In a study of skills on other kinds of work, short focused ones beat long ones.", "Rerun requests 2 and 4 with a cut-down version and judge them blind against the current one. About 10 agents. Nothing gets cut unless it does as well."]], [["N5", "Start from someone doing the job", "Before drawing, it would look at a five-minute screen recording or some support tickets, and say what's really going wrong. A few weeks after release, it would check whether the change helped. Two agents called this the biggest gap in the role.", "Hold it. It finds better problems, but most people won't have the recording or data to hand. It could also turn into watching staff. A light version would be to use them if they're offered."], ["N6", "A wall of rough sketches first", "You'd see 12 to 16 small grey sketches, mark the ones you like, and only then would one or two be drawn properly. This would replace the 6 to 8 finished designs.", "Hold it. The agent behind it was only 40% sure the final design would be better, and you've chosen to keep 6 to 8."]]];
+const groups=[];
 const words=[["Build it", "Leave it out"], ["Run the test", "Skip it"], ["Do it now", "Hold it"]],ch=groups.flat();
-const qs=[["Q1", "If you say yes to more than one, where should I start?", "", [["Run the N3 and N4 tests first, then build", "They could change what's worth building."], ["Build N1 and N2 first", "They improve the draft whatever the tests show."], ["None of these for now", "Call the Designer done and move on to the Solution Architect."]]]];
+const qs=[["Q1", "One role or two?", "", [["Two short roles, one shared library", "They run as one job when you want both. Your yes to the plan stays between them."], ["One role with a plan part and a build part", "It would still stop for your yes between the two. It would probably work about as well."]]], ["Q2", "Who should the library serve?", "It decides where the library lives.", [["All the roles", "It gets its own place, and the Architect, Developer, Code Reviewer and QA Tester all read it."], ["Only the Architect and Developer", "Simpler to start with, but the reviewer and tester would need their own copies of the same facts."]]], ["Q3", "What should I do first?", "", [["Look over both roles for things to cut, as we did for the other two", "Three agents, with nothing changed until you pick. The library gets planned from what they find."], ["Plan the library first", "What goes in it, where it comes from and how it stays true. The roles follow."]]], ["Q4", "The three gaps found in the suite today: fix them there too?", "They're listed under \"Gaps found on the way\".", [["No, only in the new shared versions", "This matches how we've handled the other roles."], ["Yes, fix them in the suite as well", "It would go out as a normal suite release."]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
 $('detail').innerHTML=`<h2>${r.n}</h2><p style="margin-top:8px">${esc(r.job)}</p><div class="cols"><div><h3>What it does</h3>${li(r.does)}</div><div><h3>What you get</h3><p>${esc(r.gives)}</p><h3 style="margin-top:18px">When it stops for you</h3><p>${esc(r.stop)}</p></div><div><h3>Worth keeping anywhere</h3>${li(r.keep)}</div><div><h3>What ties it to this workflow</h3>${li(r.tied)}</div></div>`};
-$('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(1);
+$('route').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};show(2);
 const opt=(n,v,l,d,c)=>`<label class="o"><input type="radio" name="${n}" id="${n}-${v}" value="${v}" ${c?'checked':''}><span>${esc(l)}${d?`<span>${esc(d)}</span>`:''}</span></label>`;
 const acts=['Cut it','Keep it','Change it, see my note'];
 groups.forEach((g,k)=>$('g'+k).innerHTML=g.map(([id,t,w,q])=>`<div class="item"><div><h3><span class="kind">${id}</span> ${esc(t)}</h3><p>${esc(w)}</p><p class="quote">${esc(q)}</p></div><fieldset><legend>Your call on ${id}</legend>${[...words[k],acts[2]].map((a,i)=>opt(id,i,a,'',i===(k===2?1:0))).join('')}<textarea id="${id}-note" rows="1" aria-label="Note on ${id}" placeholder="Note"></textarea></fieldset></div>`).join(''));
@@ -123,7 +135,7 @@ const key='roles-workshop-'+ROUND,fields=()=>[...document.querySelectorAll('text
 try{const s=JSON.parse(localStorage.getItem(key)||'{}');fields().forEach(f=>{if(f.type==='radio'){if(s[f.name]!==undefined)f.checked=s[f.name]===f.value}else if(s[f.id])f.value=s[f.id]})}catch{}
 document.addEventListener('input',()=>{const s={};fields().forEach(f=>{if(f.type==='radio'){if(f.checked)s[f.name]=f.value}else s[f.id]=f.value});try{localStorage.setItem(key,JSON.stringify(s))}catch{}});
 const pick=n=>+document.querySelector(`input[name="${n}"]:checked`).value,note=id=>{const v=$(id+'-note').value.trim();return v?`\n   Note: ${v}`:''};
-$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: UI/UX Designer`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
+$('copy').onclick=async()=>{const txt=[`Roles workshop, round ${ROUND}: Solution Architect and Developer`,'',...ch.map(c=>`${c[0]} ${c[1]}: ${document.querySelector(`input[name="${c[0]}"]:checked`).closest('label').textContent.trim()}${note(c[0])}`),'',...qs.map(q=>`${q[0]} ${q[1]} ${q[3][pick(q[0])][0]}${note(q[0])}`),'','Anything else',$('notes').value.trim()||'(nothing)'].join('\n');
 const o=$('out');o.hidden=false;o.value=txt;let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch{o.focus();o.select();try{ok=document.execCommand('copy')}catch{}}
 $('said').textContent=ok?'Copied. Paste it into the session.':'Copying was blocked. Press Ctrl+C to copy the selected text.';if(!ok){o.focus();o.select()}};
 }</script></body></html>
