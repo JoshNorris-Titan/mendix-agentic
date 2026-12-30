@@ -28,7 +28,10 @@ const claude = (cwd, prompt, log, resume) => new Promise(done => {
     const lines = s.split('\n').filter(Boolean).flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } });
     const r = lines.findLast(x => x.type === 'result');
     const agents = lines.flatMap(x => x.type === 'assistant' ? x.message.content : []).filter(c => c.type === 'tool_use' && /^(Agent|Task)$/.test(c.name)).length;
-    done({ text: r?.result ?? '', id: r?.session_id, agents, minutes: ((Date.now() - started) / 60000).toFixed(1), error: r && !r.is_error ? '' : (e || r?.result || 'no output').slice(0, 300) }); });
+    // What it told the person before the first file or picture: the opening message, if it sent one.
+    const own = lines.filter(x => x.type === 'assistant' && !x.parent_tool_use_id).flatMap(x => x.message.content), first = own.findIndex(c => c.type === 'tool_use' && c.name === 'Write');
+    const said = own.slice(0, first < 0 ? own.length : first).filter(c => c.type === 'text').map(c => c.text).join('\n\n');
+    done({ said, text: r?.result ?? '', id: r?.session_id, agents, minutes: ((Date.now() - started) / 60000).toFixed(1), error: r && !r.is_error ? '' : (e || r?.result || 'no output').slice(0, 300) }); });
   p.stdin.end(prompt);
 });
 async function run([r, arm]) {
@@ -50,7 +53,7 @@ async function run([r, arm]) {
   const copy = path.join(out, `${arm}-${r.id}-first`); fs.cpSync(cwd, copy, { recursive: true, filter: f => !f.includes('.claude') });
   const b = a.id ? await claude(cwd, r.reply, path.join(out, `${arm}-${r.id}-log2.jsonl`), a.id) : { text: '', error: 'first reply failed' };
   console.log(`${arm}-${r.id} second: ${b.minutes} min, ${b.agents} helpers ${b.error}`);
-  fs.writeFileSync(path.join(out, `${arm}-${r.id}-chat.md`), `# Request ${r.id}\n\n${say}\n\n${asked}## First reply\n\n${a.text}\n\n## The person then said\n\n${r.reply}\n\n## Second reply\n\n${b.text}\n`);
+  fs.writeFileSync(path.join(out, `${arm}-${r.id}-chat.md`), `# Request ${r.id}\n\n${say}\n\n${asked}## While working, before the first file\n\n${a.said || '(nothing)'}\n\n## First reply\n\n${a.text}\n\n## The person then said\n\n${r.reply}\n\n## Second reply\n\n${b.text}\n`);
 }
 await Promise.all(Array.from({ length: Number(arg('at-once', 4)) }, async () => { while (jobs.length) await run(jobs.shift()); }));
 console.log(state() === before ? 'The app has no new changes.' : 'THE APP CHANGED:\n' + state());

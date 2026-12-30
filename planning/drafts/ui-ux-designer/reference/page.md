@@ -9,13 +9,17 @@ node "<this skill>/scripts/build-page.mjs" "<the Mendix app's folder>" "<work fo
 The app's folder is the one with its `.mpr` file; ask if you can't tell which. It's only read: the app's theme, fonts and images are
 copied into the page.
 
-The builder writes `design.html`, then opens each design in a hidden Chrome, Edge or Brave, tries its clicks, and saves a picture of each
-state in `pictures/`. It prints:
+The builder writes `design.html`, then opens each design in a hidden Chrome, Edge or Brave, tries its clicks and its `tries`, and saves a
+picture of each state in `pictures/`. It prints:
 
 - `failed`: fix it.
-- `note`: check it. Pass on anything it says to tell the person.
-- `picture`: open it and look. A click that does nothing is fine only when nothing in the design is meant to happen. After a choice in a
-  combo box, check the rest of the design changed as it should. It doesn't type, so check a search box's `script` yourself.
+- `note`: check it. Pass on anything it says to tell the person. A click that does nothing is fine only when nothing in the design is
+  meant to happen.
+- `look`: open this picture and look, every time.
+- `picture`: open it if it shows what the change is for.
+
+With two or more designs the page shows one at a time, the recommended one first, with buttons for today's screen and the others. A design
+wider than the page is shrunk to fit, with a button for full size.
 
 If `node` isn't found, use Studio Pro's own on Windows:
 `C:/Program Files/Mendix/<version>/modeler/tools/node/win-x64/node.exe`. If that isn't there either, ask them to install Node 22 or later.
@@ -26,7 +30,9 @@ If `node` isn't found, use Studio Pro's own on Windows:
 {
   "title": "Filter orders by status",
   "summary": ["What will be different, in plain words."],
-  "settled": [{ "topic": "Opens on", "answer": "Open orders" }],
+  "settled": [{ "topic": "Opens on", "answer": "Open orders" }],         // only what they've told you
+  "assumed": [{ "topic": "Who uses it", "answer": "Office staff" }],     // what you decided without asking
+  "shared": { "script": "@shared.js", "css": "@shared.css", "around": "@around.html" },   // optional
   "designNote": "…",                       // optional line above the designs
   "today": { "markup": "…", "frame": {}, "script": "", "css": "" },   // the screen as it is now; leave out for a new one
   "designs": [{
@@ -35,7 +41,8 @@ If `node` isn't found, use Studio Pro's own on Windows:
     "frame": { "width": 1024, "pageClass": "layout-atlas layout-atlas-responsive-default", "minHeight": 420 },
     "markup": "<div class='mx-name-…'>…</div>",
     "script": "…body of function(root)…",
-    "css": ""                              // only classes the build would add to the theme module
+    "css": "",                             // only classes the build would add to the theme module
+    "tries": [{ "name": "Find someone", "steps": [{ "type": "Full name", "text": "maria" }, { "expect": "2 of 18" }] }]
   }],
   "questions": [{
     "text": "…?", "why": "…",              // "why" is optional
@@ -57,7 +64,14 @@ If `node` isn't found, use Studio Pro's own on Windows:
 `name` is what the tab says, and `note` is an optional line above its designs. A tab they never opened is copied back as not
 opened, with none of its picks.
 
-- `today` is shown above the designs. It can't be picked, but the person can say what doesn't match their app. Give it the same
+- **Files instead of long strings:** `"@name.html"` as a `markup`, `script` or `css` reads that file in the work folder, so nothing needs
+  escaping. `"@designs-1.json"` in `designs` adds that file's list.
+- **`shared`** goes into today's screen and every design. Its `script` runs first and outside `function(root)`, so what it defines can be
+  used in each `script`. `around` is the markup a design sits in, with `{{design}}` where it goes; `"around": false` on a design leaves it out.
+- **`tries`** act a design out and check it. Give one to everything that needs typing, and to the main job from start to finish. Each step is one of
+  `type` (with `text`), `click`, `press` (`Enter`, `Escape`, `Tab`…), `expect` and `gone` (words that should, or shouldn't, be showing).
+  Name a field or button by its label, or by a selector. Don't write your own tester.
+- `today` is there to compare with. It can't be picked, but the person can say what doesn't match their app. Give it the same
   `frame` and data as the designs, and no `data-ux-changed`.
 - Mark one design recommended when a tab has several (its `summary` says why), and exactly one option in each question. The page adds "None of these"
   and "Not sure" itself.
@@ -74,6 +88,8 @@ opened, with none of its picks.
 | Markup | What a click does |
 |---|---|
 | a tab in a `.mx-tabcontainer` | switches tab and pane |
+| a `.widget-dropdown-filter` / one of its items | opens it / shows that choice. Filtering the rows goes in `script` |
+| the top bar's `.toggle-btn` | opens or closes the app's menu |
 | the header of a `.mx-groupbox-collapsible` | collapses or expands it |
 | `.widget-combobox-input-container` / a `.widget-combobox-item` | opens the menu / sets the value and closes it |
 | `data-ux-open="#id"` | shows what the selector names |
@@ -81,5 +97,7 @@ opened, with none of its picks.
 | `data-ux-toggle="#id"` | shows or hides what the selector names |
 | `<div data-ux-popup id="…" hidden>` holding the window and underlay markup | a pop-up; its header's `×` closes it. When the pop-up is the design itself, leave out `hidden` and `pageClass` |
 | `<a href="#">` | stays on the page |
+
+`<svg data-ux-icon="sort"></svg>` becomes that table icon; `uxIcon("sort")` gives it to a `script`. The names are in `widget-markup-more.md`.
 
 Anything else goes in `script`, the body of `function(root)`. Keep it inside `root`, with no network or storage.

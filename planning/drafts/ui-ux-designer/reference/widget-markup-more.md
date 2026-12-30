@@ -1,4 +1,4 @@
-# More widgets: Data grid 2 and popup windows
+# More widgets: Data grid 2, popup windows, the top bar and menu
 
 The rest of `widget-markup.md`: its notation and class rules apply here too.
 
@@ -21,7 +21,7 @@ Filters, widths and custom content were checked against Data widgets 3.5.0; othe
             <div class="column-container" id="{id}-column0">
               <div class="align-column-left clickable column-header" role="button" tabindex="0" aria-label="sort {header}">
                 <span>{header}</span>
-                <svg class="svg-inline--fa fa-arrows-alt-v fa-w-8" aria-hidden="true" viewBox="0 0 256 512">…</svg>
+                <svg data-ux-icon="sort"></svg>                                            ← sortable columns only
               </div>
               <div class="filter">…column filter, below…</div>   ← column with a filter
             </div>
@@ -29,7 +29,7 @@ Filters, widths and custom content were checked against Data widgets 3.5.0; othe
           …one th per column…
           <div class="column-selector th" role="columnheader" aria-label="Column selector" title="Column selector">
             <div class="column-selector-content">
-              <button class="btn btn-default column-selector-button" aria-label="Column selector" aria-haspopup="true" aria-expanded="false">…eye icon…</button>
+              <button class="btn btn-default column-selector-button" aria-label="Column selector" aria-haspopup="true" aria-expanded="false"><svg data-ux-icon="columns"></svg></button>
             </div>
           </div>                                                                              ← columns can be hidden
         </div>
@@ -50,12 +50,12 @@ Filters, widths and custom content were checked against Data widgets 3.5.0; othe
       <div class="widget-datagrid-pb-start"></div>
       <div class="widget-datagrid-pb-end">
         <div class="pagination-bar" aria-label="Pagination">
-          <button class="btn pagination-button" aria-label="Go to first page" [disabled]>…</button>
-          <button class="btn pagination-button" aria-label="Go to previous page" [disabled]>…</button>
+          <button class="btn pagination-button" aria-label="Go to first page" [disabled]><svg data-ux-icon="page-first"></svg></button>
+          <button class="btn pagination-button" aria-label="Go to previous page" [disabled]><svg data-ux-icon="page-previous"></svg></button>
           <span class="sr-only sr-only-focusable">Currently showing 1 to 20 of 134</span>
           <div class="paging-status" aria-hidden="true">1 to 20 of 134</div>
-          <button class="btn pagination-button" aria-label="Go to next page">…</button>
-          <button class="btn pagination-button" aria-label="Go to last page">…</button>
+          <button class="btn pagination-button" aria-label="Go to next page" [disabled]><svg data-ux-icon="page-next"></svg></button>
+          <button class="btn pagination-button" aria-label="Go to last page" [disabled]><svg data-ux-icon="page-last"></svg></button>
         </div>
       </div>
     </div>
@@ -63,14 +63,16 @@ Filters, widths and custom content were checked against Data widgets 3.5.0; othe
 </div>
 ```
 
+- **Icons:** `data-ux-icon` is swapped for the widget's real drawing. There are `sort`, `sort-up`, `sort-down`, `columns`, `page-first`,
+  `page-previous`, `page-next`, `page-last`, `calendar`, `filter-arrow`, `filter-clear`, `combobox-arrow` and `combobox-clear`.
 - Set the grid's columns both ways, since which one it reads depends on the app's Data grid 2 version:
   `style="grid-template-columns: {columns}; --widgets-grid-template-columns: {columns}"`. One entry per visible column: `1fr` for
   auto-fill, `{n}fr` for a manual width, `minmax(auto, auto)` for auto-fit; the column selector adds `54px` at the end.
 - The first row's cells get `td-borders`; only the first cell of the grid has `tabindex="0"`.
 - Column alignment: `align-column-left|center|right`. A sortable header has `clickable`;
-  sorted, `aria-sort="ascending|descending"` and the arrow icon becomes `fa-long-arrow-alt-up|down`.
-- Paging buttons use `svg.pagination-icon` with `step-backward`, `backward`, `forward`,
-  `step-forward`. A virtual-scrolling grid has no paging bar; a "load more" grid has, between
+  sorted, `aria-sort="ascending|descending"` and the icon becomes `sort-up` or `sort-down`. The column the list already
+  opens sorted by (`"sort"` in its data source in the build) starts that way.
+- `showPagingButtons` in the build: `always` keeps the page buttons when the list is empty; otherwise they go then. With one page they show, all four switched off. A virtual-scrolling grid has no paging bar; a "load more" grid has, between
   `-pb-start` and `-pb-end`, `<div class="widget-datagrid-pb-middle"><button class="btn btn-primary widget-datagrid-load-more" tabindex="0">{caption}</button></div>`
   while there are more rows.
 - Selection with check boxes adds a first column `th.widget-datagrid-col-select` /
@@ -83,7 +85,7 @@ Filters, widths and custom content were checked against Data widgets 3.5.0; othe
 ### Data grid filters
 
 Text and number filters share this shape. A date filter also has
-`<button class="btn btn-default btn-calendar" aria-label="Show calendar">…calendar icon, class button-icon…</button>` after the input.
+`<button class="btn btn-default btn-calendar" aria-label="Show calendar"><svg data-ux-icon="calendar"></svg></button>` after the input.
 
 ```html
 <div class="filter-container" data-focusindex="0">
@@ -93,7 +95,7 @@ Text and number filters share this shape. A date filter also has
       <ul class="filter-selectors hidden">…<li class="filter-listitem [filter-selected]">…</li>…</ul>
     </div>
   </div>
-  <input class="form-control filter-input" type="text" aria-label="{screen reader caption}" placeholder="{placeholder}" value="">
+  <input class="form-control filter-input" type="text" aria-label="{screen reader caption}" [placeholder="{placeholder}"] value="">
 </div>
 ```
 
@@ -101,14 +103,24 @@ Text and number filters share this shape. A date filter also has
 the function (`contains`, `startsWith`, `equal`, `greater`, …). The filter icons need the data widgets'
 fonts (they are in the compiled theme).
 
+**No hint unless the build has one:** an empty `placeholder` means an empty box, date filters included. Don't add `mm/dd/yyyy`.
+
 The drop-down filter has no `filter-container`:
 
 ```html
 <div class="widget-dropdown-filter form-control variant-select" [data-empty="true"] role="combobox" tabindex="0">
   <div class="widget-dropdown-filter-input-container">
-    <span class="widget-dropdown-filter-toggle">{value, or the empty caption}</span>
+    <span class="widget-dropdown-filter-toggle">{value, or the empty caption: `emptySelectionCaption`, often "Select"}</span>
     <div class="widget-dropdown-filter-controls">
-      <svg class="widget-dropdown-filter-state-icon" width="16" height="16" viewBox="0 0 32 32">…the combo box arrow's path…</svg>
+      <button class="widget-dropdown-filter-clear" aria-label="Clear selection"><svg data-ux-icon="filter-clear"></svg></button>   ← clearable, with a value
+      <svg data-ux-icon="filter-arrow"></svg>
+    </div>
+  </div>
+  <div class="widget-dropdown-filter-popover" style="position: absolute; z-index: 60" hidden>       ← the open list
+    <div class="widget-dropdown-filter-menu-slot">
+      <ul class="widget-dropdown-filter-menu" role="listbox">
+        <li class="widget-dropdown-filter-menu-item" role="option" aria-selected="false" [data-selected]><span class="widget-dropdown-filter-menu-item-text">{choice}</span></li>
+      </ul>
     </div>
   </div>
 </div>
@@ -155,3 +167,43 @@ against the window's edge. A project's own popup layout: read its compiled file 
 
 There is no `.mx-page` in a popup: the page's classes go on `.modal-dialog`. The theme makes
 `.mx-window` 600px wide unless the page sets a size (then `style` carries `width`/`height`). The page builder places it.
+
+## The app's top bar and menu
+
+Only when a design shows whole screens. This is Atlas's own layout, `Atlas_Core.Atlas_Default`; for any other, read
+`deployment/web/layouts/<the layout>.js` and keep its regions, names and classes. The menu is closed (icons only) unless the
+layout says `initiallyOpen`.
+
+```html
+<div class="mx-scrollcontainer mx-scrollcontainer-vertical mx-scrollcontainer-fixed mx-name-layoutContainer">
+  <div class="mx-scrollcontainer-top region-topbar" style="--sidebar-size: min-content"><div class="mx-scrollcontainer-wrapper">
+    <div class="mx-name-layoutGrid1 mx-layoutgrid mx-layoutgrid-fluid container-fluid"><div class="row"><div class="col-lg-12 col-md-12 col-12">
+      <div class="mx-name-container1 topbar-content flex-row flex-nowrap" style="flex: var(--flex-grow)">
+        <button type="button" class="btn mx-button mx-name-sidebarToggle3 toggle-btn btn-lg spacing-inner-top spacing-inner-right spacing-inner-bottom spacing-inner-left btn-primary"
+          title="Toggle Menu" aria-label="Toggle Menu" aria-expanded="false"><span class="mx-icon-filled mx-icon-navigation-menu" aria-hidden="true"></span> </button>
+        <div class="mx-name-layoutGrid2 mx-layoutgrid mx-layoutgrid-fluid navbar-brand"><div class="row align-children-center">
+          <div class="col-lg col-md col"><div class="mx-image-viewer mx-name-staticImage1"><img src="img/Atlas_Core$Layout$logo.svg" alt="" role="img"></div></div>
+          <div class="col-lg-auto col-md-auto col-auto align-self-center"><div class="mx-name-languageSelector1 widget-language-selector popupmenu">
+            <div class="popupmenu-trigger popupmenu-trigger-alignment" aria-label="Language selector" tabindex="0"><span class="current-language-text">{language}</span>
+              <span class="language-arrow" aria-hidden="true"><div class="arrow-image arrow-down"></div></span></div></div></div>
+        </div></div>
+      </div>
+    </div></div></div>
+  </div></div>
+  <div class="mx-scrollcontainer-middle"><div class="mx-scrollcontainer-wrapper mx-scrollcontainer-nested">
+    <div class="mx-scrollcontainer mx-scrollcontainer-horizontal mx-scrollcontainer-fixed mx-scrollcontainer-shrink [mx-scrollcontainer-open]" style="--toggleable-sidebar-width: 232px">
+      <div class="mx-scrollcontainer-left region-sidebar mx-scrollcontainer-toggleable" style="--sidebar-size: 232px"><div class="mx-scrollcontainer-wrapper">
+        <div class="mx-navigationtree mx-name-navigationTree3" tabindex="-1"><div class="navbar-inner"><ul role="menu">
+          <li class="" role="none"><a href="#" role="menuitem" class="[active]" title="{caption}">{icon} {caption}</a></li>
+          <li class="mx-navigationtree-has-items [mx-navigationtree-collapsed]" role="none"><a href="#" role="menuitem" class="dropbox" title="{caption}">{icon} {caption}<span class="caret"></span></a><ul role="menu">…</ul></li>
+        </ul></div></div>
+      </div></div>
+      <div class="mx-scrollcontainer-center region-content"><div class="mx-scrollcontainer-wrapper"><div class="mx-placeholder">{{design}}</div></div></div>
+    </div>
+  </div></div>
+</div>
+```
+
+The menu's items, captions and icons are in the layout file. The screen scrolls inside the frame, as in the app, with this in the
+shared `css`: `.mx-page{height:668px} .mx-page .mx-scrollcontainer-middle{min-height:0;overflow:hidden}`. A pop-up's markup goes inside
+`{{design}}` like the rest.

@@ -3,7 +3,8 @@
 //   node look.mjs <design.html> <out folder>      (build-page.mjs runs this itself)
 //
 // Each design (and today's screen) is opened by itself in a hidden browser, with the app's theme. It's pictured as it opens, then
-// after each thing that can be clicked, up to 12 pictures each. Reads the page; writes only the pictures. Needs Node 22+
+// after each thing that can be clicked, up to 12 pictures each, then at the end of each of its "tries" (typing, clicking and checking).
+// The finished page is pictured too. "look" lines are the pictures that must be looked at; "picture" lines are the rest. Reads the page; writes only the pictures. Needs Node 22+
 // and Chrome, Edge or Brave.
 
 import fs from "node:fs";
@@ -62,6 +63,21 @@ const LIST = `(() => { const seen = new Set(), out = [];
   return out; })()`;
 const CLICK = (i) => `document.querySelectorAll('${CAN}')[${i}].click()`;
 
+// Finds what a try's step names: a selector, or the words on or labelling something the person can see. Exact words win.
+const FIND = `(q, typing) => {
+  const say = (t) => (t || "").replace(/\\s+/g, " ").trim().toLowerCase(), want = say(q), seen = (e) => e.getClientRects().length > 0;
+  let hits = []; try { hits = [...document.querySelectorAll(q)].filter(seen); } catch {}
+  if (typing) hits = hits.filter((e) => e.matches("input,textarea,select,[contenteditable]"));
+  if (hits.length) return hits[0];
+  const names = (e) => [e.getAttribute("aria-label"), e.id && (document.querySelector('label[for="' + CSS.escape(e.id) + '"]') || {}).textContent, (e.closest("label") || {}).textContent, (e.getAttribute("aria-labelledby") || "").split(" ").map((i) => (document.getElementById(i) || {}).textContent || "").join(" "), e.placeholder, e.title, typing ? "" : e.innerText].map(say).filter(Boolean);
+  const all = [...document.querySelectorAll(typing ? "input,textarea,select,[contenteditable]" : "button,a,input,label,summary,option,[role],[tabindex],[data-ux-open],[data-ux-toggle],[data-ux-close],li,.td,.tr")].filter(seen);
+  const top = [...document.querySelectorAll("[data-ux-popup]")].filter((p) => !p.hidden).pop(), order = top ? [...all.filter((e) => top.contains(e)), ...all.filter((e) => !top.contains(e))] : all;
+  return order.find((e) => names(e).includes(want)) || order.filter((e) => names(e).some((x) => x.includes(want))).sort((a, b) => a.innerText.length - b.innerText.length)[0] || null; }`;
+// Whether the words are somewhere the person can see, in a field or on the screen.
+const SHOWS = (t) => `(() => { const say = (x) => x.replace(/\s+/g, " ").toLowerCase(), want = say(${JSON.stringify(t)}).trim();
+  return say(document.body.innerText).includes(want) || [...document.querySelectorAll("input,textarea,select")].some((e) => e.getClientRects().length && say(e.matches("select") ? (e.selectedOptions[0] || {}).text || "" : e.value).includes(want)); })()`;
+const KEYS = { Enter: [13, "\r"], Escape: [27], Tab: [9], Space: [32, " "], Backspace: [8], Delete: [46], ArrowUp: [38], ArrowDown: [40], ArrowLeft: [37], ArrowRight: [39], Home: [36], End: [35] };
+
 // What the design shows right now; a closed pop-up counts as nothing, whatever is in it.
 const STATE = `(() => { const c = document.getElementById("ux-root").cloneNode(true);
   c.querySelectorAll("[data-ux-popup][hidden]").forEach((p) => p.replaceChildren());
@@ -96,10 +112,16 @@ async function look(job) {
   };
   const seen = new Set(), tried = new Set(), queue = [{ clicks: [], names: [] }], dead = [];
   let shots = 0;
+  const popups = `[...document.querySelectorAll("[data-ux-popup]:not([hidden]),.mx-window")].filter((e) => e.getClientRects().length).map((e) => e.id || e.className).join()`;
+  let popupsAtFirst = null;
+  const seenPopups = new Set();
   const save = async (s) => {
     const out = path.join(outDir, `${job.key}-${++shots}.png`);
     fs.writeFileSync(out, await picture());
-    lines.push(`picture ${job.name}, ${s.names.length ? `after clicking ${s.names.map((x) => `"${x}"`).join(", then ")}` : "as it opens"}: ${path.resolve(out)}`);
+    const up = await ev(popups), newPopup = popupsAtFirst !== null && up && up !== popupsAtFirst && !seenPopups.has(up);
+    if (popupsAtFirst === null) popupsAtFirst = up;
+    seenPopups.add(up);
+    lines.push(`${!s.names.length || newPopup ? "look   " : "picture"} ${job.name}, ${s.names.length ? `after clicking ${s.names.map((x) => `"${x}"`).join(", then ")}` : "as it opens"}: ${path.resolve(out)}`);
     const wide = await ev(`Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) - innerWidth`);
     if (wide > 1) lines.push(`note    ${job.name}: ${wide}px wider than its frame in that picture`);
   };
@@ -133,8 +155,76 @@ async function look(job) {
       queue.push(next);
     }
   }
+  // The design's own tries: type, click, press a key, and check what shows.
+  for (const [i, t] of (job.tries || []).entries()) {
+    const name = `${job.name}, trying "${t.name || `try ${i + 1}`}"`;
+    await open([]);
+    let bad = "";
+    for (const [j, s] of t.steps.entries()) {
+      const wrong = (m) => { bad = `step ${j + 1}: ${m}`; };
+      if (s.expect || s.gone) {
+        const want = !!s.expect, text = s.expect || s.gone;
+        let ok = false;
+        for (let k = 0; k < 15 && !ok; k++) { ok = (await ev(SHOWS(text))) === want; if (!ok) await wait(100); }
+        if (!ok) wrong(want ? `"${text}" isn't showing` : `"${text}" is still showing`);
+      } else if (s.press) {
+        const [code, text] = KEYS[s.press] || [];
+        if (!code) wrong(`can't press "${s.press}"; it can press ${Object.keys(KEYS).join(", ")}`);
+        else for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: s.press === "Space" ? " " : s.press, code: s.press, windowsVirtualKeyCode: code, ...(type === "keyDown" && text ? { text } : {}) }, sessionId);
+      } else if (s.click) {
+        const got = await ev(`(() => { const e = (${FIND})(${JSON.stringify(s.click)}, false); if (!e) return "none"; if (e.disabled || e.getAttribute("aria-disabled") === "true") return "off"; if (e.focus) e.focus(); e.click(); return ""; })()`);
+        if (got) wrong(got === "none" ? `nothing to click called "${s.click}"` : `"${s.click}" can't be clicked: it's switched off`);
+      } else {
+        const got = await ev(`(() => { const e = (${FIND})(${JSON.stringify(s.type)}, true), t = ${JSON.stringify(s.text)}; if (!e) return "none"; if (e.disabled || e.readOnly) return "off"; e.focus();
+          const tell = () => ["input", "change"].forEach((n) => e.dispatchEvent(new Event(n, { bubbles: true })));
+          if (e.matches("select")) { const o = [...e.options].find((x) => x.text.trim().toLowerCase() === t.trim().toLowerCase()); if (!o) return "option"; e.value = o.value; tell(); return "done"; }
+          if (/^(date|time|month|week|datetime-local|color|range)$/.test(e.type)) { e.value = t; tell(); return "done"; }
+          if (e.select) e.select(); window.__typed = e; return ""; })()`);
+        if (got && got !== "done") wrong(got === "none" ? `nothing to type in called "${s.type}"` : got === "option" ? `"${s.type}" has no choice "${s.text}"` : `"${s.type}" can't be typed in`);
+        else if (!got) {
+          if (s.text) await send("Input.insertText", { text: s.text }, sessionId);
+          else await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Delete", code: "Delete", windowsVirtualKeyCode: 46 }, sessionId);
+          await ev(`["keyup", "change"].forEach((n) => window.__typed.dispatchEvent(n === "keyup" ? new KeyboardEvent(n, { bubbles: true }) : new Event(n, { bubbles: true })))`);
+        }
+      }
+      await wait(120);
+      const broke = await ev("window.__uxerr || ''");
+      if (!bad && broke && broke !== err) wrong(`a script error: ${broke}`);
+      if (bad) break;
+    }
+    const out = path.join(outDir, `${job.key}-try${i + 1}.png`);
+    fs.writeFileSync(out, await picture());
+    lines.push(`${bad ? `failed  ${name}, ${bad}.` : `passed  ${name}.`}`, `look    ${name}, as it ended: ${path.resolve(out)}`);
+  }
   if (dead.length) lines.push(`note    ${job.name}: clicking did nothing: ${dead.join(", ")}`);
   if (untried.length) lines.push(`note    ${job.name}: stopped at ${MAX} pictures; not tried: ${untried.join(", ")}`);
+  await send("Target.closeTarget", { targetId });
+  return lines;
+}
+
+// The page as the person gets it: one picture a tab, with whatever is showing first.
+async function lookAtPage() {
+  const lines = [], { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await send("Target.attachToTarget", { targetId, flatten: true });
+  const ev = async (expression) => (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }, sessionId)).result.value;
+  const size = (height) => send("Emulation.setDeviceMetricsOverride", { width: 1280, height, deviceScaleFactor: 1, mobile: false }, sessionId);
+  await size(900);
+  await send("Page.navigate", { url: pathToFileURL(path.resolve(inPath)).href }, sessionId);
+  const ready = `document.readyState === "complete" && [...document.querySelectorAll(".frame-slot iframe")].filter((f) => f.getClientRects().length).every((f) => f.dataset.themed) && document.querySelectorAll(".frame-slot iframe").length > 0`;
+  for (let i = 0; i < 100 && !(await ev(ready)); i++) await wait(100);
+  for (const [i, c] of data.components.entries()) {
+    if (data.components.length > 1) await ev(`document.getElementById("tab-${c.key}").click()`);
+    await wait(700);
+    const h = await ev("Math.ceil(document.querySelector('main').getBoundingClientRect().height)");
+    await size(Math.min(6000, Math.max(900, h)));
+    await wait(200);
+    const out = path.join(outDir, `page-${i + 1}.png`);
+    fs.writeFileSync(out, Buffer.from((await send("Page.captureScreenshot", { format: "png" }, sessionId)).data, "base64"));
+    lines.push(`look    the finished page${c.name ? `, ${c.name} tab` : ""}: ${path.resolve(out)}`);
+    const cut = await ev(`[...document.querySelectorAll(".frame-wrap")].filter((w) => w.clientWidth && w.scrollWidth > w.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0)`);
+    if (cut) lines.push(`failed  the finished page${c.name ? `, ${c.name} tab` : ""}: something is cut off at the side`);
+    await size(900);
+  }
   await send("Target.closeTarget", { targetId });
   return lines;
 }
@@ -142,7 +232,7 @@ async function look(job) {
 let bad = false;
 try {
   fs.mkdirSync(outDir, { recursive: true });
-  for (const f of fs.readdirSync(outDir)) if (/^t\d+-[\w-]+-\d+\.png$/.test(f)) fs.rmSync(path.join(outDir, f)); // the last build's
+  for (const f of fs.readdirSync(outDir)) if (/^(t\d+-[\w-]+-(try)?\d+|page-\d+)\.png$/.test(f)) fs.rmSync(path.join(outDir, f)); // the last build's
   const portFile = path.join(tmp, "profile", "DevToolsActivePort");
   for (let i = 0; i < 100 && started && !fs.existsSync(portFile); i++) await wait(150);
   await wait(100);
@@ -152,11 +242,12 @@ try {
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("couldn't talk to the browser")); });
   ws.onmessage = (e) => { const m = JSON.parse(e.data); const f = waiting.get(m.id); if (f) { waiting.delete(m.id); f(m); } };
   const results = [];
+  const whole = lookAtPage().catch((e) => [`failed  couldn't look at the finished page: ${e.message}`]);
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(TOGETHER, jobs.length) }, async () => {
     while (next < jobs.length) { const i = next++; results[i] = await look(jobs[i]).catch((e) => [`failed  ${jobs[i].name}: couldn't look: ${e.message}`]); }
   }));
-  for (const l of results.flat()) { console.log(l); if (l.startsWith("failed")) bad = true; }
+  for (const l of [...results.flat(), ...(await whole)]) { console.log(l); if (l.startsWith("failed")) bad = true; }
 } catch (e) { console.log(`failed  couldn't look: ${e.message}`); bad = true; }
 try { if (ws) await send("Browser.close"); } catch { /* it closes below */ }
 await wait(400);

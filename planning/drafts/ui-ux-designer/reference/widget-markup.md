@@ -203,14 +203,15 @@ The checked option (or the first, when none is) is tabbable; the others get `tab
 
 ```html
 <div class="mx-compound-control">
-  <input class="form-control" type="text" value="{formatted date}" placeholder="{format, e.g. mm/dd/yyyy}" id="{id}">
+  <input class="form-control" type="text" value="{formatted date}" [placeholder="{text}"] id="{id}">
   <button type="button" class="btn mx-button" aria-label="Show date picker" tabindex="-1">
     <span class="mx-icon-filled mx-icon-calendar"></span>
   </button>                                                     ← not in time-only mode
 </div>
 ```
 
-The calendar popup (`div.mx-calendar`) is added to the end of `body` only while open.
+`placeholder` is the widget's own setting: if it's empty in the build, leave the hint out, here and in every other field and filter. Never
+make one up. The calendar popup (`div.mx-calendar`) is added to the end of `body` only while open.
 
 ### Combo box (pluggable widget; the group gets no type class)
 
@@ -358,7 +359,7 @@ Type Label gives `label` instead of `badge`. An empty badge really is empty.
 
 ## In `widget-markup-more.md`
 
-Data grid 2 with its filters, and popup windows. Read it when the design uses either.
+Data grid 2 with its icons, filters and page buttons, popup windows, and the app's top bar and menu. Read it when the design uses any.
 
 ## Not covered here
 

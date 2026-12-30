@@ -59,10 +59,26 @@ ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72
 .mark { font-size: 14px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .design { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
 .design.today { border-style: dashed; }
+.design[hidden] { display: none; }
+.views { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+.views button { font: 600 15px/1.2 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; min-width: 48px; min-height: 44px; cursor: pointer; }
+.views button b { font-weight: 600; }
+.views button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+.views button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.views button[aria-pressed="true"] small { color: inherit; }
+.fit { display: grid; gap: 8px; min-width: 0; }
+.fit > * { min-width: 0; }
+.scaled { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; color: var(--muted); }
+.scaled[hidden] { display: none; }
+.scaled button { font: 600 14px/1.2 var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+.fit.big { display: block; position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow: auto; padding: 0 12px 12px; }
+.big .scaled { position: sticky; top: 0; left: 0; background: var(--bg); padding: 10px 0; z-index: 1; }
+.big .frame-wrap { overflow: visible; width: max-content; margin: 0 auto; }
+body.has-big { overflow: hidden; }
 .design-head { display: grid; gap: 6px; }
 .letter { display: inline-grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 6px; background: var(--accent); color: var(--surface); font-size: .9em; margin-right: 4px; }
 .frame-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: #ffffff; -webkit-overflow-scrolling: touch; }
-.frame-wrap iframe { display: block; margin: 0 auto; border: 0; max-width: none; background: #ffffff; }
+.frame-wrap iframe { display: block; margin: 0 auto; border: 0; max-width: none; background: #ffffff; transform-origin: 0 0; }
 .frame-error { color: var(--bug); font-size: 14px; }
 .pros { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; font-size: 14px; }
 .pick { display: grid; gap: 8px; }
@@ -72,7 +88,6 @@ p.why { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
 label.opt { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; cursor: pointer; padding: 4px 0; }
 label.opt input { margin-top: 5px; accent-color: var(--accent); }
 label.opt small { display: block; color: var(--muted); font-size: 13px; }
-label.none { padding-left: 4px; }
 .rec { color: var(--accent); font: 600 12px/1 var(--body); letter-spacing: .02em; margin-left: 6px; white-space: nowrap; }
 textarea { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px; }
 textarea.note { min-height: 64px; }
@@ -109,7 +124,8 @@ export const PAGE_SCRIPT = String.raw`
     } else if (m.type === "themed") {
       fr.el.setAttribute("data-themed", "1");
     } else if (m.type === "size") {
-      fr.el.style.height = Math.max(fr.min, Number(m.h) || 0) + "px";
+      fr.h = Math.max(fr.min, Number(m.h) || 0);
+      fit(fr);
     } else if (m.type === "error") {
       var p = document.querySelector('[data-error-for="' + CSS.escape(m.id) + '"]');
       if (p) { p.hidden = false; p.textContent = "Some of this design's clicks don't work: " + m.msg; }
@@ -126,10 +142,51 @@ export const PAGE_SCRIPT = String.raw`
     f.setAttribute("loading", "eager");
     // scripts run, but in an origin of their own: a design can't reach this page (no allow-same-origin)
     f.setAttribute("sandbox", "allow-scripts");
-    frames[d.key] = { el: f, min: d.minHeight };
+    // a design wider than the page is shrunk to fit; the button shows it full size without reloading it
+    var wrap = slot.parentElement, box = document.createElement("div"), bar = document.createElement("div"), said = document.createElement("span"), big = document.createElement("button");
+    wrap.parentElement.insertBefore(box, wrap);
+    box.className = "fit"; bar.className = "scaled"; bar.hidden = true;
+    big.type = "button";
+    bar.appendChild(said); bar.appendChild(big);
+    box.appendChild(bar); box.appendChild(wrap);
+    var fr = frames[d.key] = { el: f, min: d.minHeight, h: d.minHeight, w: d.width, slot: slot, wrap: wrap, box: box, bar: bar, said: said, big: big };
+    big.addEventListener("click", function () { full(fr, !box.classList.contains("big")); });
+    if (window.ResizeObserver) new ResizeObserver(function () { fit(fr); }).observe(box);
     f.srcdoc = d.html;
     slot.appendChild(f);
   }); });
+  function full(fr, on) {
+    fr.box.classList.toggle("big", on);
+    document.body.classList.toggle("has-big", on);
+    fit(fr);
+    fr.big.focus();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") Object.keys(frames).forEach(function (k) { if (frames[k].box.classList.contains("big")) full(frames[k], false); });
+  });
+  function fit(fr) {
+    fr.el.style.height = fr.h + "px";
+    var isBig = fr.box.classList.contains("big"), room = fr.wrap.clientWidth;
+    if (fr.w === "auto" || (!room && !isBig)) return;
+    var by = isBig ? 1 : Math.min(1, room / fr.w);
+    fr.el.style.transform = by < 1 ? "scale(" + by + ")" : "";
+    fr.el.style.margin = by < 1 ? "0" : "";
+    fr.slot.style.height = by < 1 ? Math.ceil(fr.h * by) + "px" : "";
+    fr.slot.style.overflow = by < 1 ? "hidden" : "";
+    fr.bar.hidden = !isBig && by === 1;
+    fr.said.textContent = isBig ? "Full size" : "Shrunk to " + Math.round(by * 100) + "% to fit";
+    fr.big.textContent = isBig ? "Back to the page" : "See it full size";
+  }
+
+  // Two or more designs: the row of buttons shows one screen at a time.
+  Array.prototype.forEach.call(document.querySelectorAll("[data-show]"), function (b) {
+    b.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll('[data-in="' + b.getAttribute("data-in") + '"]'), function (o) {
+        o.setAttribute("aria-pressed", o === b ? "true" : "false");
+        document.getElementById("design-" + o.getAttribute("data-show")).hidden = o !== b;
+      });
+    });
+  });
 
   // One tab per component. A tab counts as looked at once it has been shown.
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]')), seen = {};
@@ -221,13 +278,14 @@ export const PAGE_SCRIPT = String.raw`
 
 export const FRAME_HELPER = String.raw`
 (function () {
-  var ID = __ID__;
+  var ID = __ID__, ICONS = __ICONS__;
+  window.uxIcon = function (name) { if (!ICONS[name]) throw new Error("no icon called " + name); return ICONS[name]; };
   var root = document.getElementById("ux-root");
   var extra = 0;
   function send(m) { m.ux = 1; m.id = ID; try { parent.postMessage.call(parent, m, "*"); } catch (e) {} }
   // an open combo box's menu floats, so it's counted too
   function size() {
-    var menus = qsa(".widget-combobox-menu").map(function (m) { return m.offsetHeight ? Math.ceil(m.getBoundingClientRect().bottom + window.scrollY + 16) : 0; });
+    var menus = qsa(".widget-combobox-menu,.widget-dropdown-filter-popover").map(function (m) { return m.offsetHeight ? Math.ceil(m.getBoundingClientRect().bottom + window.scrollY + 16) : 0; });
     send({ type: "size", h: Math.max.apply(null, [Math.ceil(root.getBoundingClientRect().height), extra].concat(menus)) });
   }
   window.addEventListener("error", function (e) {
@@ -272,6 +330,11 @@ export const FRAME_HELPER = String.raw`
     w.style.left = Math.max(20, W / 2 - r.width / 2) + "px";
   }
   window.addEventListener("resize", function () { openPopups().forEach(place); });
+  // a pop-up that grows after a click still fits, with its buttons in view
+  if (window.ResizeObserver) {
+    var grown = new ResizeObserver(function () { openPopups().forEach(place); });
+    qsa("[data-ux-popup]").forEach(function (p) { var w = p.querySelector(".mx-window, .modal-dialog"); if (w) grown.observe(w); });
+  }
   function show(el) {
     el.hidden = false;
     if (el.style.display === "none") el.style.display = "";
@@ -331,6 +394,28 @@ export const FRAME_HELPER = String.raw`
       if (body) body.style.display = collapsed ? "none" : "";
       size();
     }
+
+    // The menu button in the top bar opens and closes the app's menu.
+    var tb = t.closest(".toggle-btn, .toggle-btn-sidebar");
+    if (tb) {
+      var side = qsa(".mx-scrollcontainer").filter(function (c) { return qsa(":scope > .mx-scrollcontainer-toggleable", c).length; })[0];
+      if (side) tb.setAttribute("aria-expanded", side.classList.toggle("mx-scrollcontainer-open") ? "true" : "false");
+    }
+
+    // A table's drop-down filter: opens, takes a choice and shows it. Filtering the rows is the design's own script.
+    var fi = t.closest(".widget-dropdown-filter-menu-item"), df = t.closest(".widget-dropdown-filter");
+    qsa(".widget-dropdown-filter").forEach(function (f) {
+      var pop = f.querySelector(".widget-dropdown-filter-popover");
+      if (!pop) return;
+      if (f === df && fi) {
+        qsa(".widget-dropdown-filter-menu-item", f).forEach(function (li) { li.toggleAttribute("data-selected", li === fi); li.setAttribute("aria-selected", li === fi ? "true" : "false"); });
+        f.querySelector(".widget-dropdown-filter-toggle").textContent = fi.textContent.trim();
+      }
+      pop.hidden = !(f === df && !fi && pop.hidden);
+      f.toggleAttribute("data-expanded", !pop.hidden);
+      f.setAttribute("aria-expanded", pop.hidden ? "false" : "true");
+      size();
+    });
 
     // Combo box: the input opens and closes the menu; an item becomes the value.
     var item = t.closest(".widget-combobox-item");

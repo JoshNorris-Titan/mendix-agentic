@@ -11,4 +11,4 @@ const ev=async e=>(await c('Runtime.evaluate',{expression:e,returnByValue:true,a
 await c('Runtime.enable');await size(900);await c('Page.navigate',{url:pathToFileURL(path.resolve(page)).href});await z(2500);
 if(js){const r=await ev(js);console.log('ran:',r.value??r.description??r.type);await z(700)}
 const h=Math.min(8000,(await ev('document.documentElement.scrollHeight')).value);await size(h);await z(500);
-fs.writeFileSync(out,Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));console.log(out,wd+'x'+h);ws.close();p.kill();await z(400);try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:3})}catch{}process.exit(0);
+fs.writeFileSync(out,Buffer.from((await c('Page.captureScreenshot',{format:'png'})).data,'base64'));console.log(out,wd+'x'+h);await Promise.race([c('Browser.close'),z(3000)]);await z(600);p.kill();try{fs.rmSync(prof,{recursive:true,force:true,maxRetries:3})}catch{}process.exit(0);

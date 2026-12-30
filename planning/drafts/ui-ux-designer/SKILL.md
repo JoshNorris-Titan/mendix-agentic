@@ -22,7 +22,8 @@ one who isn't.
 
 If they named a level, use it. Otherwise pick 1 to 3 from how settled the look is: 1 when they've described it, 3 when it's wide
 open. Suggest 4 when the screen is new, used by many people or hard to change later, and 5 when they're open to a bigger redesign.
-Level 5 always needs a yes to the level itself: "rethink" in a request isn't one.
+Level 5 needs their yes. A request that clearly asks for a big redesign ("go all the way", "start from scratch") is one; "rethink" alone
+isn't, so ask.
 
 At levels 3 to 5, read all of `reference/levels-3-to-5.md` before planning or drawing: the table is only a summary.
 
@@ -38,9 +39,11 @@ If what the screen must do still isn't clear, ask.
 If picking a design for one would change what you'd pick for another, draw them together in one tab. A button and the pop-up it opens
 go together. The level applies to every tab, but suggest a lower one for a small piece.
 
-**Before drawing, send one short message:** what they'll get, who you think it's for, and the tabs if there are several. "I'll draw 3
-or 4 different ways to do this (level 2 of 5), because… I'm assuming office staff use it all day. Want fewer, more, or a bigger rethink?"
-Then carry on without waiting, unless you need an answer or you're suggesting level 5.
+### Then tell them, before you make any file
+
+This is a step of its own, at every level: write it to them as a message, not in your thinking. Say what they'll get, who you think it's for,
+and the tabs if there are several. "I'll draw 3 or 4 different ways to do this (level 2 of 5), because… I'm assuming office staff use it all
+day. Want fewer, more, or a bigger rethink?" Then carry on without waiting, unless you need an answer or you're suggesting level 5.
 
 ## 3. Draw it true to the app
 
@@ -72,21 +75,23 @@ or how much it asks of them. If two work the same way, or one can't do what was 
 isn't an alternative.
 
 **Recommend the one** that gets the main job done with the least effort and the least to relearn, not the most elaborate. Say why in
-its summary.
+its summary. First walk through it and ask what the person still has to notice, remember, check or do by hand. Fix what you can within what
+they asked for, and mention the rest.
 
 ## 4. Show it on a page
 
 Follow `reference/page.md` to build one local page with today's screen, the designs and any questions about how they look or behave.
 Make a new work folder in the current folder, or in Documents if that's inside the Mendix app's.
 
-**Look before they do.** The builder takes pictures of every design: look at every one. Compare today's screen with the
+**Look before they do.** The builder takes pictures and marks the ones to open with `look`: every design as it opens, each pop-up, the end
+of each try, and the finished page. Open all of those, and any other that shows what the change is for. Compare today's screen with the
 build's page, and each design with today's. Fix anything cut off, overlapping, unstyled or not working, one problem at a time, then look
 once more. If you couldn't look, tell them.
 
 **Check it doesn't look AI-made.** Go through the same pictures with `reference/looks-ai-made.md` and fix what your designs added. Leave
 anything the app already does or the person asked for, and never change today's screen for this.
 
-Open the page, give its full path, and stop.
+Open the page, give its full path, say in one line what the AI look check found (or that it found nothing), and stop.
 
 ## 5. Rework it until there's a yes
 

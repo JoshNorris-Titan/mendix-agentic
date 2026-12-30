@@ -21,6 +21,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { findTheme } from "./theme.mjs";
 import { PAGE_CSS, PAGE_SCRIPT, FRAME_HELPER } from "./page-parts.mjs";
+import { ICONS, drawIcons } from "./icons.mjs";
 
 const [appArg, workArg] = process.argv.slice(2);
 if (!appArg || !workArg || process.argv.length > 4) {
@@ -48,6 +49,24 @@ if (!page || typeof page !== "object" || Array.isArray(page)) fail(`${inPath} is
 const arr = (x) => (Array.isArray(x) ? x : x === undefined || x === null || x === "" ? [] : [x]);
 const str = (x) => (typeof x === "string" ? x.trim() : "");
 const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+// Longer pieces can sit in files of their own: "@name.html" is that file's text, and "@designs-1.json" in "designs" is its list.
+const fromFile = (x) => {
+  if (typeof x !== "string" || !/^@[^\s<>]+$/.test(x.trim())) return x;
+  const file = path.resolve(work, x.trim().slice(1));
+  try { return fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""); } catch (e) { return fail(`read ${file}: ${e.message}`); }
+};
+const parts = (d) => (isObj(d) ? { ...d, markup: fromFile(d.markup), script: fromFile(d.script), css: fromFile(d.css) } : d);
+const listed = (list) => (Array.isArray(list) ? list.flatMap((d) => {
+  if (typeof d !== "string") return [parts(d)];
+  let got;
+  try { got = JSON.parse(fromFile(d)); } catch (e) { fail(`"${d}" in "designs": ${e.message}`); }
+  return arr(got).map(parts);
+}) : list);
+// Shared by today's screen and every design: script and css put in first, and "around", the markup a design sits in.
+if (page.shared !== undefined && !isObj(page.shared)) fail('"shared" must be an object');
+const shared = { script: str(fromFile(page.shared?.script)), css: str(fromFile(page.shared?.css)), around: str(fromFile(page.shared?.around)) };
+if (shared.around && shared.around.split("{{design}}").length !== 2) fail('"shared.around" must hold {{design}} once, where each design goes');
+const wrapped = (d) => (shared.around && d.around !== false && str(d.markup) ? { ...d, markup: shared.around.replace("{{design}}", () => d.markup) } : d);
 // Ids go into attributes, selectors and the frame's script: letters, digits, _ and - only.
 const ID_RE = /^[A-Za-z0-9_-]+$/;
 if (!str(page.title)) fail('page has no "title" (the plain-language headline)');
@@ -78,9 +97,10 @@ oneLine(name, `component ${ci + 1}'s name`);
 const at = name ? `${name}: ` : "";
 const fail = (msg) => failAll(at + msg), note = (msg) => noteAll(at + msg);
 if (!Array.isArray(page.designs) || !page.designs.length) fail('needs at least one design in "designs"');
+page = { ...page, today: parts(page.today), designs: listed(page.designs) };
 if (page.questions !== undefined && !Array.isArray(page.questions)) fail('"questions" must be a list');
 arr(page.designs).forEach((d, i) => { if (!isObj(d)) fail(`design ${i + 1} is not an object`); });
-const designs = arr(page.designs).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) })).map((d) => ({ ...d, key: `t${ci}-${d.id}`, label: `${at}design ${d.id}` }));
+const designs = arr(page.designs).map(wrapped).map((d, i) => ({ ...d, id: idOf(d.id, String.fromCharCode(65 + i), `design ${i + 1}'s`) })).map((d) => ({ ...d, key: `t${ci}-${d.id}`, label: `${at}design ${d.id}` }));
 const ids = new Set();
 for (const d of designs) {
   if (!ID_RE.test(d.id)) fail(`design id "${d.id}" may hold only letters, digits, _ and -`);
@@ -102,8 +122,9 @@ if (page.today !== undefined && page.today !== null) {
   if (/<script\b/i.test(page.today.markup)) fail('"today" has a script tag in its markup; put behaviour in "script"');
   if (/\bdata-ux-changed\b/.test(page.today.markup)) fail('"today" marks something data-ux-changed; nothing in it has changed');
   if (ids.has("today")) fail('a design can\'t have the id "today"');
-  today = { ...page.today, id: "today", key: `t${ci}-today`, title: "Today's screen", label: `${at}today's screen`, isToday: true };
+  today = { ...wrapped(page.today), id: "today", key: `t${ci}-today`, title: "Today's screen", label: `${at}today's screen`, isToday: true };
 }
+for (const d of today ? [today, ...designs] : designs) checkTries(d, (m) => fail(`${d.label}: ${m}`));
 const recommendedDesigns = designs.filter((d) => d.recommended === true);
 if (recommendedDesigns.length > 1) fail("more than one design is marked recommended");
 if (designs.length > 1 && !recommendedDesigns.length) note("several designs and none marked recommended: nothing is preselected; mark the one you'd pick");
@@ -135,6 +156,19 @@ const approved = page.approved === true;
 if (approved && (designOpen || questions.length)) fail('"approved" is set but there are still open questions or more than one design: move each answered question to "settled" and keep only the picked design');
 pass(`${at}${designs.length} design(s), ${questions.length} open question(s)${approved ? ", approved" : ""}`);
 return { key: `t${ci}`, name, note: str(page.note), today, designs, questions, approved };
+}
+// What look.mjs acts out: "tries": [{ "name": "Search", "steps": [{ "type": "Full name", "text": "maria" }, { "expect": "2 of 18" }] }]
+function checkTries(d, fail) {
+  if (d.tries === undefined) return;
+  if (!Array.isArray(d.tries)) fail('"tries" must be a list');
+  d.tries.forEach((t, i) => {
+    if (!isObj(t) || !Array.isArray(t.steps) || !t.steps.length) fail(`try ${i + 1} needs "steps", a list`);
+    t.steps.forEach((s, j) => {
+      const does = isObj(s) ? ["type", "click", "press", "expect", "gone"].filter((k) => str(s[k])) : [];
+      if (does.length !== 1) fail(`try ${i + 1}, step ${j + 1} must be one of "type" (with "text"), "click", "press", "expect" or "gone"`);
+      if (does[0] === "type" && typeof s.text !== "string") fail(`try ${i + 1}, step ${j + 1} has no "text" to type`);
+    });
+  });
 }
 const designs = components.flatMap((c) => (c.today ? [c.today, ...c.designs] : c.designs));
 const allApproved = components.every((c) => c.approved);
@@ -214,6 +248,9 @@ function inlineUrls(css, own) {
 
 // Pictures a design shows: <img src> as the app's build writes it.
 for (const d of designs) {
+  const { out, unknown } = drawIcons(d.markup);
+  if (unknown.length) fail(`${d.label}: no icon called ${[...new Set(unknown)].join(", ")}; there are ${Object.keys(ICONS).join(", ")}`);
+  d.markup = out;
   d.markup = d.markup.replace(/(<img\b[^>]*?\ssrc\s*=\s*)(["'])(.*?)\2/gi, (m, pre, q, ref) => {
     if (/^data:/i.test(ref)) return m;
     const file = /^(https?:)?\/\//i.test(ref) ? null : resolve(ref);
@@ -221,7 +258,7 @@ for (const d of designs) {
     return `${pre}"${dataUri(file)}"`;
   });
   d.markup = d.markup.replace(/(\sstyle\s*=\s*)(["'])(.*?)\2/gis, (m, pre, q, css) => pre + q + fixedVh(css) + q);
-  d.css = fixedVh(inlineUrls(str(d.css)));
+  d.css = fixedVh(inlineUrls([shared.css, str(d.css)].filter(Boolean).join("\n")));
 }
 
 // ---- classes nothing styles --------------------------------------------------------------------------
@@ -231,11 +268,13 @@ for (const d of designs) {
   for (const f of ["widget-markup.md", "widget-markup-more.md"]) {
     try { for (const m of fs.readFileSync(new URL(`../reference/${f}`, import.meta.url), "utf8").matchAll(/[a-zA-Z][\w-]*/g)) known.add(m[0]); } catch { /* the check just says more */ }
   }
+  for (const m of JSON.stringify(ICONS).matchAll(/class=\\"([^"\\]*)/g)) m[1].split(/\s+/).forEach((c) => known.add(c));
   for (const d of designs) {
     const own = new Set([...d.css.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]));
     const used = [...d.markup.matchAll(/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].flatMap((m) => (m[1] ?? m[2]).split(/\s+/)).filter(Boolean);
     const unstyled = [...new Set(used.filter((c) => !known.has(c) && !own.has(c) && !/^(mx-name-|col(-|$))/.test(c)))];
     if (unstyled.length) note(`${d.label}: nothing styles these classes; check their spelling, or add the design's css if they're new: ${unstyled.slice(0, 8).join(", ")}${unstyled.length > 8 ? " …" : ""}`);
+    if (d.isToday) unstyled.forEach((c) => known.add(c)); // said once; the designs drawn from it carry the same ones
     if (!d.isToday && !/\bdata-ux-changed\b/.test(d.markup)) note(`${d.label}: nothing is marked data-ux-changed, so the page can't outline what changes`);
   }
   if (missing.size && fs.existsSync(web)) note(`${missing.size} font or image file(s) the styling names aren't in the app's folder: ${[...missing].slice(0, 3).join(", ")}${missing.size > 3 ? " …" : ""}`);
@@ -250,10 +289,14 @@ const eyebrow = ["Design", allApproved ? "approved" : components.some((c) => !c.
 
 const para = (t) => `<p>${esc(t)}</p>`;
 const list = (items) => `<ul class="plain">${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
-const settled = arr(page.settled).filter((s) => s && (str(s.topic) || str(s.answer)));
+const topicsOf = (x) => arr(x).filter((s) => s && (str(s.topic) || str(s.answer)));
+const settled = topicsOf(page.settled), assumed = topicsOf(page.assumed);
+const topics = (items) => `<ul class="settled">${items.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul>`;
 const markBox = '<label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>';
-const todayArticle = (d, approved) => !d ? "" : `
-    <article class="design today" id="design-${esc(d.key)}">
+// Two or more designs: a row of buttons shows one screen at a time, the recommended one first. One design: today's screen, then it.
+const firstShown = (c) => c.designs.find((d) => d.recommended === true) || c.designs[0];
+const todayArticle = (d, approved, hidden) => !d ? "" : `
+    <article class="design today" id="design-${esc(d.key)}"${hidden ? " hidden" : ""}>
       <header class="design-head">
         <h3>Today's screen</h3>
         <p>${esc(str(d.summary) || "How it looks now, to compare with. Drawn from the app, with sample data.")}</p>
@@ -262,6 +305,10 @@ const todayArticle = (d, approved) => !d ? "" : `
       <p class="frame-error" data-error-for="${esc(d.key)}" hidden></p>
       ${approved ? "" : `<textarea class="note" data-design-note="${esc(d.key)}" aria-label="Anything wrong with today's screen" placeholder="Does anything here not match your app? (optional)"></textarea>`}
     </article>`;
+const switcher = ({ key, today, designs }) => designs.length < 2 ? "" : `
+    <div class="views" role="group" aria-label="Show">
+      ${(today ? [today, ...designs] : designs).map((d) => `<button type="button" data-show="${esc(d.key)}" data-in="${key}" aria-pressed="${d === firstShown({ designs })}"${d.isToday ? "" : ` title="${esc(d.title)}"`}><b>${d.isToday ? "Today" : esc(d.id)}</b>${d.recommended === true ? "<small>Recommended</small>" : ""}</button>`).join("\n      ")}
+    </div>`;
 const designSection = ({ key, name, note, today, designs, approved }) => `
   <section class="designs" aria-labelledby="h-design-${key}">
     <div class="sect-head">
@@ -269,9 +316,10 @@ const designSection = ({ key, name, note, today, designs, approved }) => `
       ${tabbed ? "" : markBox}
     </div>
     ${note ? `<p class="muted">${esc(note)}</p>` : ""}
-    ${todayArticle(today, approved)}
+    ${switcher({ key, today, designs })}
+    ${todayArticle(today, approved, designs.length > 1)}
     ${designs.map((d) => `
-    <article class="design" id="design-${esc(d.key)}">
+    <article class="design" id="design-${esc(d.key)}"${designs.length > 1 && d !== firstShown({ designs }) ? " hidden" : ""}>
       <header class="design-head">
         <h3><span class="letter">${esc(d.id)}</span> ${esc(d.title)}${d.recommended === true && designs.length > 1 ? ' <span class="rec">Recommended</span>' : ""}</h3>
         ${str(d.summary) ? `<p>${esc(d.summary)}</p>` : ""}
@@ -283,11 +331,14 @@ const designSection = ({ key, name, note, today, designs, approved }) => `
         ${arr(d.watchOut).length ? `<div><h4>Watch out</h4>${list(arr(d.watchOut).map(str))}</div>` : ""}
       </div>` : ""}
       ${approved ? "" : `<div class="pick">
-        ${designs.length > 1 ? `<label class="opt"><input type="radio" name="design-${key}" value="${esc(d.id)}"${d.recommended === true ? " checked" : ""}><span>Pick design ${esc(d.id)}</span></label>` : ""}
         <textarea class="note" data-design-note="${esc(d.key)}" aria-label="Your notes on design ${esc(d.id)}" placeholder="Notes on design ${esc(d.id)}: what to change, keep or drop (optional)"></textarea>
       </div>`}
     </article>`).join("")}
-    ${designs.length > 1 ? `<label class="opt none"><input type="radio" name="design-${key}" value="none"><span>None of these, see my notes</span></label>` : ""}
+    ${designs.length > 1 ? `<fieldset class="q">
+      <legend>Which one?</legend>
+      ${designs.map((d) => `<label class="opt"><input type="radio" name="design-${key}" value="${esc(d.id)}"${d.recommended === true ? " checked" : ""}><span>${esc(d.id)}. ${esc(d.title)}${d.recommended === true ? ' <span class="rec">Recommended</span>' : ""}</span></label>`).join("\n      ")}
+      <label class="opt"><input type="radio" name="design-${key}" value="none"><span>None of these, see my notes</span></label>
+    </fieldset>` : ""}
   </section>`;
 
 const no = "Not yet, redraw it from my notes first";
@@ -330,27 +381,29 @@ const designData = (designs) => designs.map((d) => ({
   html: frameDoc(d),
   width: isObj(d.frame) && d.frame.width === "auto" ? "auto" : Number(d.frame && d.frame.width) > 0 ? Number(d.frame.width) : 1024,
   minHeight: Number(d.frame && d.frame.minHeight) > 0 ? Number(d.frame.minHeight) : 120,
+  tries: d.tries,
 }));
 
 function frameDoc(d) {
   const pageClass = str(isObj(d.frame) ? d.frame.pageClass : "");
   const markup = pageClass ? `<div class="mx-page ${esc(pageClass)}">${d.markup}</div>` : d.markup;
   const script = str(d.script);
+  const sharedScript = shared.script ? `<script>\n${scriptSafe(shared.script)}\n</script>` : "";
   const userScript = script
     ? `<script>try{(function(root){\n${scriptSafe(script)}\n})(document.getElementById("ux-root"))}catch(e){window.__uxerr=String(e&&e.message||e)}</script>`
     : "";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 ${[...fontLinks].map((u) => `<link rel="stylesheet" href="${esc(u)}">`).join("")}
-<style id="ux-frame">#ux-root{display:flow-root;padding:16px}[data-ux-changed]{outline:2px dashed #c2185b;outline-offset:4px}html.ux-nomark [data-ux-changed]{outline:none}[data-ux-popup][hidden]{display:none!important}[data-ux-popup] .mx-underlay{left:0}</style>
+<style id="ux-frame">#ux-root{display:flow-root;padding:16px}[data-ux-changed]{outline:2px dashed #c2185b;outline-offset:4px}:is(td,th,.td,.th,[role=gridcell],[role=columnheader])[data-ux-changed]{outline-offset:-3px}html.ux-nomark [data-ux-changed]{outline:none}[data-ux-popup][hidden]{display:none!important}[data-ux-popup] .mx-underlay{left:0}</style>
 ${str(d.css) ? `<style id="ux-design">${d.css.replace(/<\/style/gi, "<\\/style")}</style>` : ""}
 </head><body><div id="ux-root">${markup}</div>
-<script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.key))}</script>${userScript}
+<script>${FRAME_HELPER.replace("__ID__", () => jsonForScript(d.key)).replace("__ICONS__", () => scriptSafe(JSON.stringify(ICONS)))}</script>${sharedScript}${userScript}
 <script>if(window.__uxerr)parent.postMessage.call(parent,{ux:1,id:${jsonForScript(d.key)},type:"error",msg:window.__uxerr},"*")</script>
 </body></html>`;
 }
 
 const choose = components.some((c) => !c.approved && c.designs.length > 1);
-const how = `You can click around in ${designs.length > 1 ? "the designs" : "the design"}; nothing here touches your app. ${tabbed ? `Go through each tab${choose ? " and pick a design" : ""}, then` : choose ? "Pick one, then" : "When you're done,"} press <b>Copy answers</b> at the bottom and paste into the chat.`;
+const how = `You can click around in ${designs.length > 1 ? "the designs" : "the design"}; nothing here touches your app. ${components.some((c) => c.designs.length > 1) ? "The buttons above each design switch between them. " : ""}${tabbed ? `Go through each tab${choose ? " and pick a design" : ""}, then` : choose ? "Pick one, then" : "When you're done,"} press <b>Copy answers</b> at the bottom and paste into the chat.`;
 
 const html = `<!doctype html>
 <html lang="en">
@@ -373,7 +426,8 @@ ${PAGE_CSS}
     ${summary.map(para).join("\n    ")}
     ${allApproved ? "" : `<p><b>How to answer:</b> ${how}</p>`}
   </section>
-  ${settled.length ? `<section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2><ul class="settled">${settled.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul></section>` : ""}
+  ${settled.length ? `<section aria-labelledby="h-set"><h2 id="h-set">Settled so far</h2>${topics(settled)}</section>` : ""}
+  ${assumed.length ? `<section aria-labelledby="h-as"><h2 id="h-as">Assumed: say if any of these is wrong</h2>${topics(assumed)}</section>` : ""}
   ${componentSection}
   ${allApproved ? "" : `<section aria-labelledby="h-notes">
     <h2 id="h-notes">Anything else</h2>

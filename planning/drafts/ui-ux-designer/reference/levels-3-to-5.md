@@ -6,20 +6,24 @@ You need the live page's read-out and today's screen first (sections 2 and 3 of 
 
 With several tabs, do this for each one at level 3 or above, and tell the helpers what the other tabs change.
 
-1. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
+1. **You make the starting files,** once, so nobody works the same things out again: `shared.js` (the made-up people or orders, and any
+   function that draws a row), `shared.css`, `around.html` when designs are whole screens (the app's top bar and menu), and
+   `today.html`. `page.md` says how they're used. Build today's screen from them and check it before anyone draws.
+2. **One plans.** It proposes three directions that differ in how the thing works, not how it looks, spread from the smallest
    change that could work to a bolder rethink. It names the one idea behind each design, in a few words, with no two alike, and gives
-   each its letter.
-2. **Three draw,** one per direction, two or three designs each and eight at most in all. Give each one its ideas, and the others' as
-   already taken. Each writes its designs as a JSON list in the form `page.md` gives for `designs`, to its own file in the work folder.
-3. **Build the page,** which takes the pictures (section 4 of the skill).
-4. **One checks the whole set,** from the pictures and the JSON: markup Mendix wouldn't render, a design that breaks section 3 or can't
+   each its letter. **Before anyone draws,** read the ideas side by side: if two would feel the same to use, swap one or drop it now.
+3. **Three draw,** one per direction, two or three designs each and eight at most in all. Give each one its ideas, and the others' as
+   already taken. Each writes its designs as a JSON list in the form `page.md` gives for `designs`, to its own file in the work folder, using the starting files. Each builds its own designs once in a folder of its own, fixes what fails,
+   and hands them over: no polishing, and no testers of their own, since `tries` does that.
+4. **Build the page,** which takes the pictures (section 4 of the skill).
+5. **One checks the whole set,** from the pictures and the JSON: markup Mendix wouldn't render, a design that breaks section 3 or can't
    do what was asked, any two that work the same way, and anything added that's on the list in `looks-ai-made.md`.
 
-Fix or drop what the check finds. If two work the same way, redraw the weaker one with a new idea or drop it, and say so. Then recommend
-one, build again and look once more.
+Gather everything found, then fix or drop it all in one round. If two still work the same way, drop the weaker one and say so. Then
+recommend one, build again and look once more. Go round again only for something that stops a design working.
 
 Give each helper only what it needs. All of them: what was asked, who uses the screen and their main job, what's already decided, and the
-page's read-out. The drawers and the checker also get today's screen, the sample data, and the paths of `SKILL.md` (section 3 is how to
+page's read-out. The drawers and the checker also get the starting files and the paths of `SKILL.md` (section 3 is how to
 draw) and `widget-markup.md`. Only the drawers get `page.md`, and only the checker gets
 `looks-ai-made.md`. Helpers only read the app. If one returns nothing, run it again once, then
 say what's missing. Without helper agents, do the same steps yourself.
@@ -30,7 +34,8 @@ Same helpers and number as level 3, with more care:
 
 - Before planning, look at how the app's other screens handle the same job.
 - Rough out at least twelve ideas in a line each, and draw only the best six to eight.
-- The checker tries to get the job done in each design as someone new to it. At every step: would they know to do this, see where,
+- The checker works on the first drawings, before anything is polished, and tries to get the job done in each as someone new to it. At
+  every step: would they know to do this, see where,
   understand the label, and see that it worked? Fix every no.
 - Show the awkward moments too, reached by using the design: nothing there yet, a very long list, saving with a mistake.
 
@@ -54,6 +59,9 @@ together, and what gets moved, merged or removed.
   widgets, not by editing today's markup.
 - **Every design still has to** do what was asked and be possible to build in Mendix. If you're not sure it is, say so.
 - **Beside each design, say** what changes beyond the request, and what people would lose or have to relearn.
-- **Finish with a fresh critic:** one more agent, given only what the screen must do and the pictures of every design and state, not
+- **Don't pick the safe one.** Recommend the design that takes the most work off the person. Take your pick and ask what they still have to
+  notice, remember, check or do by hand: what needs attention when they arrive, a mistake it could catch, what they must pass on to
+  someone afterwards. Build those into the pick before showing it, even if another design had them first.
+- **Get a fresh critic too,** at the same time as the checker, so there's one list and one round of fixes: one more agent, given only what the screen must do and the pictures of every design and state, not
   just the good ones. It says what stops each design working, never that it's too bold. Check each point yourself, then fix the real
   ones without making the design tamer.
