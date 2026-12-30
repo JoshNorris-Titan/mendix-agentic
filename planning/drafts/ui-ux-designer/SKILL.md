@@ -62,6 +62,8 @@ Show **only the part of the screen that changes**, in place, with a slim edge of
 4. **Write real words.** A button says what it does and keeps that name throughout. An error says how to fix it. No text that explains
    the design inside the screen.
 5. **Make the clicks work:** tabs, pop-ups, combo boxes, and whatever the change is for: a filter really filters the rows.
+   Never lose what someone typed: carry it into the next step (search for a name, press Add, and the name is filled in), and say what
+   couldn't be read or matched.
    `reference/page.md` lists the clicks that work by themselves.
 6. **Keep it usable:** text easy to read against its background, a label on every field, colour never the only signal, everything
    usable by keyboard. Follow any screen or styling rules the project has written down.
@@ -80,7 +82,10 @@ they asked for, and mention the rest.
 ## 4. Show it on a page
 
 Follow `reference/page.md` to build one local page with today's screen, the designs and any questions about how they look or behave.
-Make a new work folder in the current folder, or in Documents if that's inside the Mendix app's.
+Make a new work folder in the folder you were started in and keep every file there. Use Documents only if that folder is the Mendix app's or
+inside it. Put a copy of the page anywhere else only if the person's own instructions ask for it.
+
+**If something is refused or blocked, stop there and tell the person** what you were trying to do. Don't look for another way round it.
 
 **Look before they do.** The builder takes pictures and marks the ones to open with `look`: every design as it opens, each pop-up, the end
 of each try, and the finished page. Open all of those, and any other that shows what the change is for. Compare today's screen with the

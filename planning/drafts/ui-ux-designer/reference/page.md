@@ -18,7 +18,9 @@ picture of each state in `pictures/`. It prints:
 - `look`: open this picture and look, every time.
 - `picture`: open it if it shows what the change is for.
 
-With two or more designs the page shows one at a time, the recommended one first, with buttons for today's screen and the others. A design
+The page shows one screen at a time, opening on the design (the recommended one of several), with named buttons for today's screen and the
+others. A design's button carries its `title` up to any colon, so start it with a name of two or three words: "Front desk: the day's work,
+ready to do". A design
 wider than the page is shrunk to fit, with a button for full size.
 
 If `node` isn't found, use Studio Pro's own on Windows:
@@ -31,7 +33,7 @@ If `node` isn't found, use Studio Pro's own on Windows:
   "title": "Filter orders by status",
   "summary": ["What will be different, in plain words."],
   "settled": [{ "topic": "Opens on", "answer": "Open orders" }],         // only what they've told you
-  "assumed": [{ "topic": "Who uses it", "answer": "Office staff" }],     // what you decided without asking
+  "assumed": [{ "topic": "Who uses it", "answer": "Office staff" }],     // what you decided without asking; never something in questions
   "shared": { "script": "@shared.js", "css": "@shared.css", "around": "@around.html" },   // optional
   "designNote": "…",                       // optional line above the designs
   "today": { "markup": "…", "frame": {}, "script": "", "css": "" },   // the screen as it is now; leave out for a new one
@@ -71,6 +73,7 @@ opened, with none of its picks.
 - **`tries`** act a design out and check it. Give one to everything that needs typing, and to the main job from start to finish. Each step is one of
   `type` (with `text`), `click`, `press` (`Enter`, `Escape`, `Tab`…), `expect` and `gone` (words that should, or shouldn't, be showing).
   Name a field or button by its label, or by a selector. Don't write your own tester.
+  Where typed words lead on to another step, try that too: `expect` also sees what's in a field.
 - `today` is there to compare with. It can't be picked, but the person can say what doesn't match their app. Give it the same
   `frame` and data as the designs, and no `data-ux-changed`.
 - Mark one design recommended when a tab has several (its `summary` says why), and exactly one option in each question. The page adds "None of these"

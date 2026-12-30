@@ -17,9 +17,9 @@ With several tabs, do this for each one at level 3 or above, and tell the helper
    and hands them over: no polishing, and no testers of their own, since `tries` does that.
 4. **Build the page,** which takes the pictures (section 4 of the skill).
 5. **One checks the whole set,** from the pictures and the JSON: markup Mendix wouldn't render, a design that breaks section 3 or can't
-   do what was asked, any two that work the same way, and anything added that's on the list in `looks-ai-made.md`.
+   do what was asked, any two that work the same way, typed words that get lost or go unanswered, and anything added that's on the list in `looks-ai-made.md`.
 
-Gather everything found, then fix or drop it all in one round. If two still work the same way, drop the weaker one and say so. Then
+Gather everything found, then fix it in one round. If two still work the same way, drop the weaker one and say so. Then
 recommend one, build again and look once more. Go round again only for something that stops a design working.
 
 Give each helper only what it needs. All of them: what was asked, who uses the screen and their main job, what's already decided, and the
@@ -62,6 +62,8 @@ together, and what gets moved, merged or removed.
 - **Don't pick the safe one.** Recommend the design that takes the most work off the person. Take your pick and ask what they still have to
   notice, remember, check or do by hand: what needs attention when they arrive, a mistake it could catch, what they must pass on to
   someone afterwards. Build those into the pick before showing it, even if another design had them first.
-- **Get a fresh critic too,** at the same time as the checker, so there's one list and one round of fixes: one more agent, given only what the screen must do and the pictures of every design and state, not
-  just the good ones. It says what stops each design working, never that it's too bold. Check each point yourself, then fix the real
-  ones without making the design tamer.
+- **Get a fresh critic too,** at the same time as the checker, so there's one list and one round of fixes. It's one more agent, given only
+  what the screen must do and the pictures of every design and state, not just the good ones. It says what stops each design working,
+  never that it's too bold. Check each point yourself, and don't let a fix make a design tamer.
+- **Choose your pick before the round of fixes, then polish only that one.** In the others, fix only what stops them working, breaks
+  section 3 or looks AI-made, and put the rest under "Watch out". If the person picks another, polish it then.

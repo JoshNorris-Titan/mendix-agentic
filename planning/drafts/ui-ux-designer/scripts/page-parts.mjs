@@ -61,7 +61,7 @@ ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 72
 .design.today { border-style: dashed; }
 .design[hidden] { display: none; }
 .views { display: flex; flex-wrap: wrap; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
-.views button { font: 600 15px/1.2 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; min-width: 48px; min-height: 44px; cursor: pointer; }
+.views button { font: 600 15px/1.2 var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; min-width: 48px; max-width: 15rem; min-height: 44px; text-align: left; cursor: pointer; }
 .views button b { font-weight: 600; }
 .views button small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
 .views button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
@@ -100,6 +100,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px
 @media (max-width: 560px) {
   .settled li { grid-template-columns: 1fr; gap: 2px; }
   .design { padding: 12px; }
+  .views { flex-wrap: nowrap; overflow-x: auto; }
+  .views button { flex: none; }
   .summary { padding: 16px; }
 }
 `;
@@ -151,7 +153,13 @@ export const PAGE_SCRIPT = String.raw`
     box.appendChild(bar); box.appendChild(wrap);
     var fr = frames[d.key] = { el: f, min: d.minHeight, h: d.minHeight, w: d.width, slot: slot, wrap: wrap, box: box, bar: bar, said: said, big: big };
     big.addEventListener("click", function () { full(fr, !box.classList.contains("big")); });
-    if (window.ResizeObserver) new ResizeObserver(function () { fit(fr); }).observe(box);
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      // a screen that was hidden measured itself as nothing, so it measures again when it's first seen
+      var seenNow = box.clientWidth > 0;
+      if (seenNow && !fr.seen && f.contentWindow) tell(f.contentWindow, { ux: 1, type: "shown" });
+      fr.seen = seenNow;
+      fit(fr);
+    }).observe(box);
     f.srcdoc = d.html;
     slot.appendChild(f);
   }); });
@@ -178,7 +186,7 @@ export const PAGE_SCRIPT = String.raw`
     fr.big.textContent = isBig ? "Back to the page" : "See it full size";
   }
 
-  // Two or more designs: the row of buttons shows one screen at a time.
+  // The row of buttons shows one screen at a time.
   Array.prototype.forEach.call(document.querySelectorAll("[data-show]"), function (b) {
     b.addEventListener("click", function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-in="' + b.getAttribute("data-in") + '"]'), function (o) {
@@ -309,6 +317,9 @@ export const FRAME_HELPER = String.raw`
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
       extra = 0; // measured before the theme arrived
       openPopups().forEach(place);
+    } else if (d.type === "shown") {
+      openPopups().forEach(place);
+      size();
     } else if (d.type === "mark") {
       document.documentElement.classList.toggle("ux-nomark", !d.on);
     }

@@ -293,7 +293,7 @@ const topicsOf = (x) => arr(x).filter((s) => s && (str(s.topic) || str(s.answer)
 const settled = topicsOf(page.settled), assumed = topicsOf(page.assumed);
 const topics = (items) => `<ul class="settled">${items.map((s) => `<li><b>${esc(s.topic)}</b><span>${esc(s.answer)}</span></li>`).join("")}</ul>`;
 const markBox = '<label class="mark"><input type="checkbox" id="mark" checked> Outline what changes</label>';
-// Two or more designs: a row of buttons shows one screen at a time, the recommended one first. One design: today's screen, then it.
+// More than one screen, today's included: a row of buttons shows one at a time, opening on the design (the recommended one of several).
 const firstShown = (c) => c.designs.find((d) => d.recommended === true) || c.designs[0];
 const todayArticle = (d, approved, hidden) => !d ? "" : `
     <article class="design today" id="design-${esc(d.key)}"${hidden ? " hidden" : ""}>
@@ -305,9 +305,11 @@ const todayArticle = (d, approved, hidden) => !d ? "" : `
       <p class="frame-error" data-error-for="${esc(d.key)}" hidden></p>
       ${approved ? "" : `<textarea class="note" data-design-note="${esc(d.key)}" aria-label="Anything wrong with today's screen" placeholder="Does anything here not match your app? (optional)"></textarea>`}
     </article>`;
-const switcher = ({ key, today, designs }) => designs.length < 2 ? "" : `
+const buttonName = (d, alone) => d.isToday ? "Today" : alone ? "The design" : `${d.id}. ${d.title.split(":")[0].trim()}`; // the part before a colon is its short name
+const hasButtons = (c) => c.designs.length + (c.today ? 1 : 0) > 1;
+const switcher = ({ key, today, designs }) => !hasButtons({ today, designs }) ? "" : `
     <div class="views" role="group" aria-label="Show">
-      ${(today ? [today, ...designs] : designs).map((d) => `<button type="button" data-show="${esc(d.key)}" data-in="${key}" aria-pressed="${d === firstShown({ designs })}"${d.isToday ? "" : ` title="${esc(d.title)}"`}><b>${d.isToday ? "Today" : esc(d.id)}</b>${d.recommended === true ? "<small>Recommended</small>" : ""}</button>`).join("\n      ")}
+      ${(today ? [today, ...designs] : designs).map((d) => `<button type="button" data-show="${esc(d.key)}" data-in="${key}" aria-pressed="${d === firstShown({ designs })}"><b>${esc(buttonName(d, designs.length < 2))}</b>${d.recommended === true && designs.length > 1 ? "<small>Recommended</small>" : ""}</button>`).join("\n      ")}
     </div>`;
 const designSection = ({ key, name, note, today, designs, approved }) => `
   <section class="designs" aria-labelledby="h-design-${key}">
@@ -317,7 +319,7 @@ const designSection = ({ key, name, note, today, designs, approved }) => `
     </div>
     ${note ? `<p class="muted">${esc(note)}</p>` : ""}
     ${switcher({ key, today, designs })}
-    ${todayArticle(today, approved, designs.length > 1)}
+    ${todayArticle(today, approved, designs.length > 0)}
     ${designs.map((d) => `
     <article class="design" id="design-${esc(d.key)}"${designs.length > 1 && d !== firstShown({ designs }) ? " hidden" : ""}>
       <header class="design-head">
@@ -403,7 +405,7 @@ ${str(d.css) ? `<style id="ux-design">${d.css.replace(/<\/style/gi, "<\\/style")
 }
 
 const choose = components.some((c) => !c.approved && c.designs.length > 1);
-const how = `You can click around in ${designs.length > 1 ? "the designs" : "the design"}; nothing here touches your app. ${components.some((c) => c.designs.length > 1) ? "The buttons above each design switch between them. " : ""}${tabbed ? `Go through each tab${choose ? " and pick a design" : ""}, then` : choose ? "Pick one, then" : "When you're done,"} press <b>Copy answers</b> at the bottom and paste into the chat.`;
+const how = `You can click around in ${designs.length > 1 ? "the designs" : "the design"}; nothing here touches your app. ${components.some(hasButtons) ? `The buttons above ${designs.length > 1 ? "each design switch between them" : "it switch between today's screen and the design"}. ` : ""}${tabbed ? `Go through each tab${choose ? " and pick a design" : ""}, then` : choose ? "Pick one, then" : "When you're done,"} press <b>Copy answers</b> at the bottom and paste into the chat.`;
 
 const html = `<!doctype html>
 <html lang="en">

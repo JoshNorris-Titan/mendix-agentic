@@ -45,37 +45,22 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 .tw{overflow-x:auto;margin-top:20px}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}th{font-weight:600}
 .zone .quote{background:var(--bg)}
 .pairs td:nth-last-child(3){width:42%}@media(max-width:760px){.pairs{min-width:0}.pairs thead,.pairs td[data-l="#"]{display:none}.pairs tr{display:block;border-top:1px solid var(--line);padding:12px 0}.pairs td{display:block;width:auto!important;border:0;padding:3px 0}.pairs td:nth-last-child(2)::before{content:"Instead: ";font-weight:600}.pairs td:last-child::before{content:"Fine when: ";font-weight:600}}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}figure{margin:0}figure img{width:100%;display:block;border:1px solid var(--line)}figcaption{margin-top:6px;color:var(--soft)}</style></head><body>
-<header class="band strip"><div class="in"><h1>The fixed Designer came first on both requests</h1>
-<p>All nine fixes are in the draft, and I reran the two requests that showed the most faults. The rethink is better but still slow.</p>
-<nav><a href="#results">Results</a><a href="#try">Try the designs</a><a href="#fixes">The nine fixes</a><a href="#fix">New suggestions</a><a href="#questions">Question</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
-<section class="band" id="results"><div class="in"><h2>Results</h2><p class="lead">One judge for each request scored all three out of 35, without knowing which was which.</p>
-<div class="tw"><table style="min-width:520px"><thead><tr><th>Request</th><th>New draft</th><th>Old draft</th><th>Plain Claude</th><th>How sure it's first</th></tr></thead><tbody>
-<tr><td>2. Old logins, and what roles mean</td><td><strong>31</strong></td><td>26</td><td>27</td><td>75%</td></tr>
-<tr><td>4. Rethink looking after users</td><td><strong>31</strong></td><td>26</td><td>21</td><td>70% over the old draft</td></tr></tbody></table></div>
-<div class="tw" style="margin-top:18px"><table style="min-width:420px"><thead><tr><th>Time to the first page</th><th>New draft</th><th>Old draft</th></tr></thead><tbody>
-<tr><td>2. Old logins</td><td><strong>7 minutes</strong></td><td>16 minutes</td></tr><tr><td>4. Rethink</td><td><strong>48 minutes</strong></td><td>about 56 minutes</td></tr></tbody></table></div>
-<ul style="margin-top:18px"><li><strong>Why it won:</strong> nothing is cut off, designs are easy to switch between, and the rethink's pick opens on people who need something today.</li>
-<li><strong>The rethink should be quicker than 48 minutes in normal use.</strong> My test setup made three helpers take turns in the fix round, which took 21 minutes. The longest of them needed about 8.</li>
-<li><strong>Don't credit all the time saved to the fixes.</strong> My test tools had left hidden Chrome windows open, using most of this machine's memory. That may have slowed the first test. It's fixed.</li>
-<li><strong>It's still one run of each, with one judge each.</strong> No real person has tried it, and I couldn't compare with the running app.</li></ul></div></section>
-<section class="band zone" id="try"><div class="in"><h2>Try the designs</h2><p class="lead">All the people are made up. Nothing you click changes an app.</p>
-<div class="two"><figure><img src="designer-test/rethink-second-try.png" alt="The new pick: a list of people who are locked out, starting, leaving or gone quiet, each with buttons"><figcaption>The rethink now</figcaption></figure><figure><img src="designer-test/rethink-skill.png" alt="The old pick: a search box asking who you need, with one blocked person below"><figcaption>The rethink last time</figcaption></figure></div>
-<ul style="margin-top:20px"><li><strong>2. Old logins and roles:</strong> <a href="designer-test/2-second-try.html">first page</a>, <a href="designer-test/2-second-try-after-the-reply.html">after the reply</a>. Last time: <a href="designer-test/2-first.html">first page</a></li>
-<li><strong>4. Rethink looking after users:</strong> <a href="designer-test/4-second-try.html">seven designs</a>. Last time: <a href="designer-test/4-rethink.html">six designs</a></li></ul></div></section>
-<section class="band" id="fixes"><div class="in"><h2>How the nine fixes did</h2><ul>
-<li><strong>F1 wide designs:</strong> worked. They shrink to fit, with a full-size button.</li>
-<li><strong>F2 one at a time:</strong> worked.</li>
-<li><strong>F3 opening message:</strong> skipped in both reruns, so I moved it to be the first thing the skill says. A short check on all four requests then showed it every time.</li>
-<li><strong>F4 typing:</strong> worked. The rethink passed 41 typed and clicked tests. Its helpers still built their own designs many times.</li>
-<li><strong>F5 "go all the way":</strong> worked. It didn't stop to ask.</li>
-<li><strong>F6 faster level 5:</strong> partly. Drawing took 10 minutes instead of about 16.</li>
-<li><strong>F7 bolder pick:</strong> worked. It also warns about duplicates and writes the sign-in message.</li>
-<li><strong>F8 table parts:</strong> worked. The made-up date hint is gone, and the page buttons and sort arrow are right.</li>
-<li><strong>F9 wording:</strong> worked. Assumptions are listed separately, and the reply says what the AI look check found.</li></ul>
-<p style="margin-top:14px">I made two more changes after the reruns: the opening message, and the picture of the finished page, which came out half blank for long tables. I checked each by itself, not in a full run.</p></div></section>
-<section class="band zone" id="fix"><div class="in"><h2>What I'd fix next</h2><p class="lead">The box under each is what I'd do. All of these are small.</p><div id="g0"></div></div></section>
-<section class="band" id="next"><div class="in"><h2>Two more lines</h2><div id="g1"></div></div></section>
-<section class="band zone" id="questions"><div class="in"><h2>One question</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
+<header class="band strip"><div class="in"><h1>The six fixes are in the Designer draft</h1>
+<p>I checked them on last round's designs. I haven't run the skill again from the start.</p>
+<nav><a href="#fixes">What changed</a><a href="#checks">Checks</a><a href="#questions">Question</a><a href="#send">Send it back</a><a href="#roles">The seven roles</a></nav></div></header>
+<section class="band" id="fixes"><div class="in"><h2>What changed</h2><ul>
+<li><strong>H1 Names on the buttons:</strong> each design's button now has a short name, such as "D. Front desk". On a phone the buttons stay in one row that slides. <a href="designer-test/4-new-buttons.html">See it on the rethink</a></li>
+<li><strong>H2 Buttons after a reply:</strong> with one design left, the page opens on it, and "Today" is one click away. <a href="designer-test/2-new-buttons.html">See it on the old logins page</a></li>
+<li><strong>H3 Polish only the pick:</strong> at level 5 the other designs get only the repairs that matter. Smaller faults are listed under "Watch out". If you pick another design, it gets polished then.</li>
+<li><strong>H4 Typed words aren't lost:</strong> they carry into the next step, and the design says what it couldn't read. The checker looks for this too.</li>
+<li><strong>H5 Stop at a refusal:</strong> it stops and tells the person. It keeps its files in the folder it was started in, and copies the page elsewhere only if the person's own instructions ask for it.</li>
+<li><strong>H6 No asking twice:</strong> anything asked as a question stays out of the assumptions.</li></ul>
+<p style="margin-top:14px">The designs behind those two links are the same as last round. Only the page around them is new, so the faults the judges found in them are still there.</p></div></section>
+<section class="band zone" id="checks"><div class="in"><h2>Checks</h2><ul>
+<li><strong>Both pages were rebuilt,</strong> and all their typed and clicked tests passed.</li>
+<li><strong>I found and fixed one more fault.</strong> A screen that started hidden could open squashed to a thin strip. It affected "Today" on the new two-button page.</li>
+<li><strong>Not tested yet:</strong> H3 to H6 are written instructions, so only a full run will show whether Claude follows them.</li></ul></div></section>
+<section class="band" id="questions"><div class="in"><h2>One question</h2><p class="lead">The recommended answer is already picked.</p><div id="qs"></div></div></section>
 <section class="band zone" id="send"><div class="in"><h2>Send it back</h2><p class="lead">Add anything you want changed in the draft. Then paste the copied text into the session. I'll update this page in reply.</p>
 <label for="notes"><strong>Anything else</strong></label><textarea id="notes" style="min-height:130px;margin:8px 0 16px"></textarea>
 <button class="act" id="copy">Copy answers</button> <span id="said" role="status"></span><textarea id="out" hidden readonly aria-label="Your answers as text"></textarea></div></section>
@@ -83,7 +68,7 @@ textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1p
 <div class="route" id="route"></div><div id="detail" aria-live="polite"></div></div></section>
 
 <script>{
-const ROUND=22,$=i=>document.getElementById(i);
+const ROUND=23,$=i=>document.getElementById(i);
 const roles=[
 {n:'Project Manager',s:1,t:'Says what will change and what done means',job:'Catches a wrong reading of the request while it still costs a sentence to fix.',
 does:['Reads the whole request and how things work today, changing nothing','Says whether it is a bug or a feature, and what will be different, in plain language','Writes three to six "done" statements','Says where its reading differs from the ticket','Asks the open questions, and the design level when a screen changes'],
@@ -113,9 +98,9 @@ keep:['"It passed" without output is not a result','A new test counts only once 
 does:['Writes the summary and the deploy checklist','Checks the summary against the reviewer\'s list and the app\'s own list of changes','Drafts the commit message','Offers one lesson from the work','Clears the working files'],
 gives:'A ticket summary, a deploy checklist and a commit message.',stop:'Every time. It posts only the exact text you approve.',
 keep:['A change missing from the summary goes at the top as a blocker','Your own note is copied word for word'],tied:['The change list comes from Studio Pro','It writes about releases, but committing and deploying are separate skills']}];
-const groups=[[["H1", "Put names on the design buttons", "They only say A, B and C, so you have to click to learn what each one is.", "A short name on each button, such as \"D. Front desk\"."], ["H2", "Use the buttons after a reply too", "Once you've picked one, the page still stacks all of today's screen above it, which makes it long again.", "Two buttons, \"Today\" and \"The design\", opening on the design."], ["H3", "At level 5, polish the pick and only repair the rest", "The one round of fixes covered about 45 points across seven designs, though only one gets picked.", "Fix the recommended design fully. In the others, fix only what stops them working."], ["H4", "Never lose what someone typed", "In the rethink's pick, searching for a name nobody has and then pressing \"Add someone\" opens an empty form. In another design, a pasted request was dropped without a word.", "Add both to the check: carry typed words into the next step, and say what couldn't be read."]], [["H5", "Don't look for a way around a refusal", "In the rethink, copying the page to your artifacts folder needed approval. It copied it with a small script instead, and said so. It only added that one page, but other people won't expect that.", "Add one line: if something is refused, stop there and tell the person. It should also keep its files in the folder it was started in; this time it used Documents."], ["H6", "Don't assume and ask the same thing", "\"3 months\" was listed as an assumption and asked as a question, so the page is longer than it needs to be.", "If it's a question, leave it out of the assumptions."]]];
+const groups=[];
 const words=[["Do it", "Leave it out"], ["Do it", "Leave it out"], ["Do it", "Leave it out"]],ch=groups.flat();
-const qs=[["Q1", "After these, what next for the Designer?", "", [["Make the fixes, check them lightly, then call it done for now", "Like the Project Manager. You'd pick the next role."], ["Make the fixes and test all four requests again", "About 20 agents. Requests 1 and 3 haven't been fully rerun since the changes."], ["Make the fixes, then I'll try it myself", "I'd write you a short guide to trying it on one of your apps."]]]];
+const qs=[["Q1", "What next?", "", [["Call the Designer done for now and pick the next role", "Solution Architect is next in line. Write a different one in the comment if you prefer."], ["Test all four requests again first", "About 20 agents. Requests 1 and 3 haven't been fully rerun since the changes."], ["I'll try the Designer myself first", "I'd write you a short guide to trying it on one of your apps."]]]];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;'),li=a=>'<ul>'+a.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>';
 $('route').innerHTML=roles.map((r,i)=>`<button type="button" class="${r.s?'stop':''}" data-i="${i}"><span class="dot"></span><b>${r.n}</b><small>${r.t}</small></button>`).join('');
 const show=i=>{const r=roles[i];document.querySelectorAll('#route button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
